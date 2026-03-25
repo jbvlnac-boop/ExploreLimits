@@ -1,0 +1,1987 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="manifest" href="explorelimits-manifest.json"/>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>PDF Solver — ExploreLimits</title>
+<meta property="og:title" content="PDF Problem Solver — ExploreLimits"/>
+<meta property="og:description" content="Solve chemistry olympiad problems from PDF with a full LaTeX editor and instant feedback."/>
+<meta property="og:type" content="website"/>
+<meta property="og:site_name" content="ExploreLimits"/>
+<meta name="twitter:card" content="summary_large_image"/>
+<meta name="twitter:title" content="PDF Problem Solver — ExploreLimits"/>
+<meta name="description" content="Solve chemistry olympiad problems from PDF with a full LaTeX editor and instant feedback."/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,600;1,700&family=Syne:wght@400;500;600;700;800&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=Lora:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/katex.min.css"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="explorelimits-checker-v2.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/contrib/auto-render.min.js"></script>
+<style>
+:root{
+  --bg:#060509;--bg1:#0D0B13;--bg2:#141119;--bg3:#1C1924;--bg4:#252230;--bg5:#33303F;
+  --lime:#C8FF47;--lime2:#A8D830;--sage:#52D49C;--gold:#F2C240;--amber:#F08830;
+  --rose:#EE6868;--sky:#5EB4F4;--violet:#9878EE;
+  --t1:#EDE8DC;--t2:#8A8478;--t3:#504A44;
+  --fd:"Cormorant Garamond",serif;--fb:"Lora",serif;--fu:"Syne",sans-serif;--fm:"DM Mono",monospace;
+  --e:cubic-bezier(.16,1,.3,1);--es:cubic-bezier(.34,1.56,.64,1);
+  --pdf-w:42%;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--t1);font-family:var(--fu);-webkit-font-smoothing:antialiased;cursor:none}
+::selection{background:rgba(200,255,71,.2)}
+::-webkit-scrollbar{width:4px;height:4px}::-webkit-scrollbar-thumb{background:var(--bg5);border-radius:2px}
+body::before{content:"";position:fixed;inset:0;z-index:9;pointer-events:none;opacity:.018;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size:160px;animation:grain 12s steps(8) infinite}
+@keyframes grain{0%{background-position:0 0}25%{background-position:-42px 22px}50%{background-position:18px -32px}75%{background-position:-18px 14px}100%{background-position:0 0}}
+#cur{position:fixed;z-index:9999;pointer-events:none;width:6px;height:6px;background:var(--lime);border-radius:50%;transform:translate(-50%,-50%);mix-blend-mode:normal}
+#cur-r{position:fixed;z-index:9998;pointer-events:none;width:28px;height:28px;border:1.5px solid rgba(200,255,71,.22);border-radius:50%;transform:translate(-50%,-50%);transition:width .32s var(--e),height .32s var(--e)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+@keyframes correctPop{0%{transform:scale(.7);opacity:0}60%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}
+@keyframes confettiFall{0%{transform:translateY(-20px) rotate(0);opacity:1}100%{transform:translateY(80px) rotate(720deg);opacity:0}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes draw{from{stroke-dashoffset:600}to{stroke-dashoffset:0}}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.38;transform:scale(1.35)}}
+@keyframes timerWarn{0%,100%{color:var(--rose)}50%{color:var(--t1)}}
+@keyframes toastIn{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:translateX(0)}}
+@keyframes toastOut{from{opacity:1}to{opacity:0;transform:scale(.88) translateX(12px)}}
+@keyframes slideIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes ringFill{from{stroke-dashoffset:var(--full)}to{stroke-dashoffset:var(--offset)}}
+
+/* ── NAV ── */
+.nav{height:50px;display:flex;align-items:center;padding:0 16px;gap:8px;background:rgba(6,5,9,.96);backdrop-filter:blur(20px);border-bottom:1px solid rgba(255,255,255,.07);position:relative;z-index:200;flex-shrink:0;overflow:hidden}
+.nav::after{content:"";position:absolute;inset:0 0 auto;height:1px;background:linear-gradient(90deg,transparent,rgba(200,255,71,.5) 30%,rgba(82,212,156,.3) 60%,transparent)}
+.nav-logo{display:flex;align-items:center;gap:8px;text-decoration:none;flex-shrink:0}
+.nl-m{font-family:var(--fd);font-size:18px;font-weight:700;font-style:italic;color:var(--t1);letter-spacing:-.02em;line-height:1}
+.nl-m em{color:var(--lime);font-style:normal}
+.nav-prob-title{font-family:var(--fd);font-size:17px;font-weight:600;font-style:italic;color:var(--t1);font-optical-sizing:auto;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+/* Part pills */
+.part-pills{display:flex;gap:3px;flex-shrink:0}
+.pp{width:26px;height:26px;border-radius:6px;border:1.5px solid;display:flex;align-items:center;justify-content:center;font-family:var(--fm);font-size:9px;font-weight:700;cursor:pointer;transition:all .14s}
+.pp-blank{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.1);color:var(--t3)}
+.pp-active{background:rgba(200,255,71,.1);border-color:rgba(200,255,71,.45);color:var(--lime)}
+.pp-correct{background:rgba(82,212,156,.1);border-color:rgba(82,212,156,.4);color:var(--sage)}
+.pp-partial{background:rgba(242,196,64,.1);border-color:rgba(242,196,64,.3);color:var(--gold)}
+.pp-wrong{background:rgba(238,104,104,.1);border-color:rgba(238,104,104,.3);color:var(--rose)}
+/* Timer */
+.nav-timer{font-family:var(--fm);font-size:14px;font-weight:700;color:var(--t1);letter-spacing:.06em;cursor:pointer;flex-shrink:0;padding:4px 8px;border-radius:6px;border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.04)}
+.nav-timer.warn{animation:timerWarn 1s ease-in-out infinite;border-color:rgba(238,104,104,.3)}
+/* Score */
+.nav-score{flex-shrink:0;display:flex;align-items:baseline;gap:3px}
+.ns-val{font-family:var(--fd);font-size:20px;font-weight:700;font-style:italic;color:var(--lime);font-optical-sizing:auto;line-height:1;padding:3px 8px;background:rgba(200,255,71,.08);border:1px solid rgba(200,255,71,.2);border-radius:6px}
+.ns-max{font-family:var(--fm);font-size:9px;color:var(--t3)}
+/* Nav buttons */
+.nb{padding:5px 11px;border-radius:6px;font-family:var(--fu);font-size:11.5px;font-weight:700;cursor:pointer;border:1px solid;transition:all .13s;white-space:nowrap;flex-shrink:0}
+.nb-g{background:none;color:var(--t2);border-color:rgba(255,255,255,.1)}.nb-g:hover{color:var(--t1)}
+.nb-l{background:var(--lime);color:#060509;border-color:var(--lime)}.nb-l:hover{background:#dcff50}
+.nb-r{background:rgba(238,104,104,.08);color:var(--rose);border-color:rgba(238,104,104,.25)}.nb-r:hover{background:rgba(238,104,104,.16)}
+
+/* ── SHELL ── */
+.shell{display:grid;grid-template-rows:50px 1fr;height:100vh;overflow:hidden}
+.workspace{display:grid;grid-template-columns:var(--pdf-w) 1fr 280px;height:100%;overflow:hidden}
+
+/* ══════════════════ PDF PANE ══════════════════ */
+.pdf-pane{display:flex;flex-direction:column;border-right:1px solid rgba(255,255,255,.07);background:rgba(5,4,8,.92);overflow:hidden;position:relative}
+.pdf-toolbar{display:flex;align-items:center;gap:4px;padding:7px 12px;background:rgba(6,5,9,.95);border-bottom:1px solid rgba(255,255,255,.07);flex-shrink:0;overflow-x:auto}
+.pdf-toolbar::-webkit-scrollbar{display:none}
+.ptb{width:26px;height:26px;border-radius:5px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);color:var(--t2);font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .12s;flex-shrink:0}
+.ptb:hover{background:rgba(255,255,255,.09);color:var(--t1)}
+.ptb-sep{width:1px;height:16px;background:rgba(255,255,255,.08);margin:0 3px;flex-shrink:0}
+.ptb-pg{font-family:var(--fm);font-size:9.5px;color:var(--t2);display:flex;align-items:center;gap:4px;flex-shrink:0}
+.ptb-pg-in{width:28px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:4px;padding:2px 4px;font-family:var(--fm);font-size:9px;color:var(--t1);outline:none;text-align:center}
+.ptb-zoom{font-family:var(--fm);font-size:9.5px;color:var(--t2);min-width:34px;text-align:center;flex-shrink:0}
+.pdf-view-tabs{display:flex;gap:2px;margin-left:auto;flex-shrink:0;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:6px;padding:2px}
+.pvt{padding:3px 9px;border-radius:4px;font-family:var(--fm);font-size:8.5px;color:var(--t3);background:none;border:none;cursor:pointer;transition:all .12s;white-space:nowrap}
+.pvt:hover{color:var(--t2)}.pvt.on{background:rgba(255,255,255,.08);color:var(--t1)}
+/* Problem navigation strip */
+.prob-strip{display:flex;gap:3px;padding:7px 12px;background:rgba(8,6,12,.8);border-bottom:1px solid rgba(255,255,255,.06);flex-shrink:0;overflow-x:auto}
+.prob-strip::-webkit-scrollbar{display:none}
+.prob-chip{font-family:var(--fm);font-size:8.5px;font-weight:700;padding:4px 10px;border-radius:6px;cursor:pointer;border:1px solid;transition:all .13s;white-space:nowrap;flex-shrink:0}
+.pc-blank{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.1);color:var(--t3)}.pc-blank:hover{color:var(--t2)}
+.pc-active{background:rgba(200,255,71,.08);border-color:rgba(200,255,71,.35);color:var(--lime)}
+/* Canvas area */
+.pdf-canvas-area{flex:1;overflow:auto;display:flex;flex-direction:column;align-items:center;padding:12px;gap:6px;background:rgba(4,3,7,.9)}
+.pdf-canvas-area::-webkit-scrollbar{width:3px}
+.pdf-page-canvas{box-shadow:0 4px 24px rgba(0,0,0,.85);border-radius:1px;display:block;max-width:100%}
+.pdf-page-label{font-family:var(--fm);font-size:8px;color:rgba(200,255,71,.45);letter-spacing:.06em;margin-top:2px;text-align:center}
+/* Problem highlight bar on PDF */
+.pdf-prob-marker{width:100%;max-width:100%;background:rgba(200,255,71,.04);border:1px solid rgba(200,255,71,.18);border-radius:6px;padding:5px 10px;font-family:var(--fm);font-size:9px;color:rgba(200,255,71,.7);text-align:center;flex-shrink:0}
+/* Empty */
+.pdf-empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px}
+.pem-ico{font-size:44px;opacity:.14}
+.pem-t{font-family:var(--fd);font-size:22px;font-style:italic;color:var(--t2);font-optical-sizing:auto}
+.pem-s{font-family:var(--fb);font-size:13px;color:var(--t3);text-align:center;line-height:1.65;max-width:220px}
+.pem-btn{padding:9px 20px;background:rgba(200,255,71,.08);border:1px solid rgba(200,255,71,.25);border-radius:8px;font-family:var(--fu);font-size:13px;font-weight:700;color:var(--lime);cursor:pointer;transition:all .14s}
+.pem-btn:hover{background:rgba(200,255,71,.15)}
+/* Drag resize */
+.drag-handle{position:absolute;right:-4px;top:0;bottom:0;width:8px;cursor:col-resize;z-index:20;display:flex;align-items:center;justify-content:center}
+.drag-handle::before{content:"";width:2px;height:40px;background:rgba(255,255,255,.1);border-radius:1px;transition:all .15s}
+.drag-handle:hover::before{background:rgba(200,255,71,.45);height:60px}
+
+/* ══════════════════ EDITOR PANE ══════════════════ */
+.editor-pane{display:flex;flex-direction:column;overflow:hidden;background:var(--bg);border-right:1px solid rgba(255,255,255,.07)}
+/* Part header */
+.part-header{display:flex;align-items:center;gap:10px;padding:10px 16px;background:rgba(13,11,19,.9);border-bottom:1px solid rgba(255,255,255,.07);flex-shrink:0}
+.ph-part-label{font-family:var(--fd);font-size:22px;font-weight:700;font-style:italic;color:var(--lime);font-optical-sizing:auto;line-height:1}
+.ph-desc{font-family:var(--fb);font-size:13px;color:var(--t2);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ph-pts{font-family:var(--fd);font-size:18px;font-weight:700;font-style:italic;color:var(--t3);font-optical-sizing:auto;line-height:1;flex-shrink:0}
+.ph-pts em{color:var(--lime);font-style:normal}
+/* Toolbar */
+.editor-toolbar{display:flex;gap:2px;padding:5px 12px;background:rgba(13,11,19,.85);border-bottom:1px solid rgba(255,255,255,.06);flex-shrink:0;flex-wrap:wrap;align-items:center}
+.et-lbl{font-family:var(--fm);font-size:7.5px;color:var(--t3);letter-spacing:.1em;text-transform:uppercase;flex-shrink:0;padding:0 3px;align-self:center}
+.et-sep{width:1px;height:16px;background:rgba(255,255,255,.08);margin:0 4px;flex-shrink:0}
+.et{height:24px;padding:0 7px;border-radius:4px;font-family:var(--fm);font-size:9.5px;color:var(--t3);background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);cursor:pointer;transition:all .11s;white-space:nowrap;display:flex;align-items:center;gap:2px;flex-shrink:0}
+.et:hover{background:rgba(255,255,255,.09);color:var(--t1);border-color:rgba(255,255,255,.14)}
+.et-mode-grp{display:flex;gap:2px;margin-left:auto;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:6px;padding:2px;flex-shrink:0}
+.etm{padding:3px 8px;border-radius:4px;font-family:var(--fm);font-size:9px;color:var(--t3);background:none;border:none;cursor:pointer;transition:all .12s}
+.etm:hover{color:var(--t2)}.etm.on{background:rgba(255,255,255,.08);color:var(--t1)}
+/* Editor body */
+.editor-body{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.editor-body.split{display:grid;grid-template-columns:1fr 1fr;flex:unset;overflow:hidden}
+.editor-body.split .work-area{overflow:hidden;min-width:0}
+.editor-body.split .work-ta{height:100%}
+.work-area{flex:1;display:flex;overflow:hidden;min-width:0}
+.line-nums{width:38px;background:rgba(13,11,19,.7);border-right:1px solid rgba(255,255,255,.05);padding:14px 0;user-select:none;flex-shrink:0;overflow:hidden}
+.ln{font-family:var(--fm);font-size:11.5px;color:var(--t3);height:22.5px;line-height:22.5px;text-align:right;padding-right:7px;opacity:.4}
+.work-ta{flex:1;background:var(--bg);color:var(--t1);font-family:var(--fm);font-size:13px;line-height:22.5px;padding:14px 16px;border:none;outline:none;resize:none;caret-color:var(--lime);tab-size:2;overflow-y:auto}
+.work-ta::-webkit-scrollbar{width:2px}
+.work-ta::placeholder{color:var(--t3);font-family:var(--fb);font-size:13.5px;font-style:italic;line-height:1.75}
+/* Preview pane */
+.preview-pane{overflow:auto;padding:14px 18px;font-family:var(--fb);font-size:14px;color:var(--t1);line-height:1.82;background:rgba(13,11,19,.5);border-left:1px solid rgba(255,255,255,.06);display:none;min-width:0}
+.preview-pane::-webkit-scrollbar{width:2px}
+.preview-pane.visible{display:block}
+.preview-pane h1,.preview-pane h2,.preview-pane h3{font-family:var(--fd);font-optical-sizing:auto;margin:10px 0 6px}
+.preview-pane h1{font-size:24px;font-weight:700;font-style:italic;color:var(--t1)}
+.preview-pane h2{font-size:19px;font-weight:600;font-style:italic;color:var(--t2)}
+.preview-pane p{margin-bottom:10px}
+.preview-pane strong{color:var(--t1)}
+.preview-pane .katex-display{overflow-x:auto;margin:10px 0}
+/* Answer section */
+.answer-sec{flex-shrink:0;border-top:2px solid rgba(200,255,71,.18);background:rgba(200,255,71,.025);padding:11px 14px}
+.ans-hd{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.ans-lbl{font-family:var(--fm);font-size:8.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--lime)}
+.ans-type-badge{font-family:var(--fm);font-size:8px;padding:1px 7px;border:1px solid rgba(200,255,71,.25);background:rgba(200,255,71,.08);border-radius:4px;color:var(--lime)}
+.ans-fmt-hint{font-family:var(--fb);font-size:11px;color:var(--t3);font-style:italic;margin-left:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:200px}
+.ans-row{display:flex;gap:7px}
+.ans-in{flex:1;background:rgba(255,255,255,.05);border:1.5px solid rgba(200,255,71,.22);border-radius:8px;padding:9px 13px;font-family:var(--fu);font-size:14px;color:var(--t1);outline:none;transition:all .2s}
+.ans-in:focus{border-color:rgba(200,255,71,.55);background:rgba(200,255,71,.03);box-shadow:0 0 0 3px rgba(200,255,71,.07)}
+.ans-in::placeholder{color:var(--t3);font-size:13px;font-style:italic}
+.ans-in.correct{border-color:rgba(82,212,156,.55);background:rgba(82,212,156,.04)}
+.ans-in.wrong{border-color:rgba(238,104,104,.45);animation:shake .35s ease}
+.ans-in.partial{border-color:rgba(242,196,64,.45);background:rgba(242,196,64,.03)}
+.ans-in:disabled{opacity:.6;cursor:default}
+.check-btn{padding:9px 18px;background:var(--lime);color:#060509;border:none;border-radius:8px;font-family:var(--fu);font-size:13.5px;font-weight:700;cursor:pointer;transition:all .17s;flex-shrink:0;display:flex;align-items:center;gap:6px;min-width:100px;justify-content:center}
+.check-btn:hover:not(:disabled){background:#dcff50;transform:translateY(-1px);box-shadow:0 4px 12px rgba(200,255,71,.25)}
+.check-btn:disabled{opacity:.4;pointer-events:none}
+.check-btn.loading{background:var(--bg4);color:var(--t3);pointer-events:none}
+.cb-spinner{width:14px;height:14px;border:2px solid rgba(255,255,255,.15);border-top-color:var(--t2);border-radius:50%;animation:spin .7s linear infinite;display:none}
+.check-btn.loading .cb-spinner{display:block}
+/* Result */
+.check-result{flex-shrink:0;display:none;border-top:1px solid rgba(255,255,255,.07);padding:10px 14px;animation:slideIn .3s var(--e)}
+.check-result.show{display:block}
+.cr-hd{display:flex;align-items:center;gap:9px;margin-bottom:7px}
+.cr-ico{font-size:20px;animation:correctPop .4s var(--es)}
+.cr-score{font-family:var(--fd);font-size:28px;font-weight:700;font-style:italic;font-optical-sizing:auto;line-height:1}
+.cr-score-max{font-family:var(--fm);font-size:9px;color:var(--t3);align-self:flex-end;margin-bottom:4px}
+.cr-lbl{font-family:var(--fu);font-size:13.5px;font-weight:700;flex:1}
+.cr-body{font-family:var(--fm);font-size:11px;line-height:1.75;white-space:pre-line;padding:9px 12px;border-radius:8px;border:1px solid}
+/* Solution reveal */
+.sol-reveal{flex-shrink:0;display:none;border-top:1px solid rgba(255,255,255,.07)}
+.sol-reveal.show{display:block}
+.sol-toggle{display:flex;align-items:center;gap:8px;padding:9px 14px;cursor:pointer;transition:background .12s}
+.sol-toggle:hover{background:rgba(255,255,255,.03)}
+.sol-lbl{font-family:var(--fm);font-size:8.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--sage);flex:1}
+.sol-chev{font-size:10px;color:var(--t3);transition:transform .2s}
+.sol-chev.open{transform:rotate(180deg)}
+.sol-body{max-height:0;overflow:hidden;transition:max-height .35s var(--e)}
+.sol-body.open{max-height:600px;overflow-y:auto;scrollbar-width:thin}
+.sol-content{padding:14px 16px;font-family:var(--fb);font-size:14px;color:var(--t1);line-height:1.84;border-top:1px solid rgba(255,255,255,.07)}
+.sol-content .katex-display{overflow-x:auto;margin:10px 0}
+/* Footer nav */
+.editor-footer{display:flex;align-items:center;gap:8px;padding:9px 14px;border-top:1px solid rgba(255,255,255,.07);flex-shrink:0;background:rgba(13,11,19,.5)}
+.ef-btn{padding:7px 14px;border-radius:7px;font-family:var(--fu);font-size:12px;font-weight:700;cursor:pointer;border:1px solid;transition:all .13s}
+.ef-prev{background:none;color:var(--t2);border-color:rgba(255,255,255,.1)}.ef-prev:hover{color:var(--t1)}
+.ef-next{background:var(--lime);color:#060509;border-color:var(--lime)}.ef-next:hover{background:#dcff50}
+.ef-skip{background:none;color:var(--t3);border-color:rgba(255,255,255,.08);font-size:11px}.ef-skip:hover{color:var(--t2)}
+.ef-progress{flex:1;display:flex;align-items:center;gap:8px}
+.ef-prog-track{flex:1;height:3px;background:rgba(255,255,255,.07);border-radius:2px;overflow:hidden}
+.ef-prog-fill{height:100%;background:linear-gradient(90deg,var(--lime2),var(--lime));border-radius:2px;transition:width .5s var(--e)}
+.ef-prog-text{font-family:var(--fm);font-size:9px;color:var(--t3);white-space:nowrap}
+.ef-total{font-family:var(--fd);font-size:18px;font-weight:700;font-style:italic;color:var(--lime);font-optical-sizing:auto;line-height:1;flex-shrink:0}
+.ef-total-l{font-family:var(--fm);font-size:8px;color:var(--t3)}
+
+/* ══════════════════ SCORE PANEL ══════════════════ */
+.score-pane{display:flex;flex-direction:column;overflow:hidden;background:rgba(13,11,19,.98)}
+.score-inner{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:12px}
+.score-inner::-webkit-scrollbar{width:2px}
+/* Score circle */
+.sc-section{background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:14px}
+.sc-lbl{font-family:var(--fm);font-size:8.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--t3);margin-bottom:10px}
+.score-ring{position:relative;width:84px;height:84px;margin:0 auto 10px}
+.score-ring svg{width:84px;height:84px}
+.sr-bg{fill:none;stroke:rgba(255,255,255,.06);stroke-width:7}
+.sr-fill{fill:none;stroke-width:7;stroke-linecap:round;transition:stroke-dashoffset 1.2s var(--e)}
+.sr-inner{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.sr-pct{font-family:var(--fd);font-size:20px;font-weight:700;font-style:italic;font-optical-sizing:auto;line-height:1}
+.sr-sub{font-family:var(--fm);font-size:8px;color:var(--t3);margin-top:2px}
+/* Parts list */
+.parts-list{display:flex;flex-direction:column;gap:5px}
+.pl-item{display:flex;align-items:center;gap:7px;padding:7px 9px;border-radius:7px;cursor:pointer;transition:all .12s;border:1px solid transparent}
+.pl-item:hover{background:rgba(255,255,255,.05)}
+.pl-item.active{background:rgba(200,255,71,.06);border-color:rgba(200,255,71,.2)}
+.pl-item.correct{border-color:rgba(82,212,156,.18)}
+.pl-item.partial{border-color:rgba(242,196,64,.18)}
+.pli-lbl{font-family:var(--fm);font-size:9px;font-weight:700;width:16px;flex-shrink:0;color:var(--t3)}
+.pl-item.active .pli-lbl{color:var(--lime)}
+.pli-bar{flex:1;height:5px;background:rgba(255,255,255,.07);border-radius:3px;overflow:hidden}
+.pli-fill{height:100%;border-radius:3px;transition:width 1s var(--e)}
+.pli-score{font-family:var(--fm);font-size:9px;color:var(--t3);flex-shrink:0;min-width:28px;text-align:right}
+.pli-ico{font-size:11px;flex-shrink:0;width:14px;text-align:center}
+/* Timer */
+.timer-sec{background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:14px;text-align:center}
+.timer-disp{font-family:var(--fd);font-size:38px;font-weight:700;font-style:italic;color:var(--t1);font-optical-sizing:auto;letter-spacing:-.02em;line-height:1;cursor:pointer;margin-bottom:8px;transition:color .2s}
+.timer-disp.warn{color:var(--rose);animation:timerWarn 1s ease-in-out infinite}
+.timer-controls{display:flex;gap:5px;justify-content:center}
+.tc-btn{padding:4px 10px;border-radius:5px;font-family:var(--fm);font-size:9px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);color:var(--t2);cursor:pointer;transition:all .12s}
+.tc-btn:hover{background:rgba(255,255,255,.1);color:var(--t1)}
+/* Hints */
+.hints-sec{background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.07);border-radius:12px;overflow:hidden}
+.hs-hd{display:flex;align-items:center;gap:7px;padding:12px 14px;cursor:pointer;transition:background .12s}
+.hs-hd:hover{background:rgba(255,255,255,.03)}
+.hs-title{font-family:var(--fm);font-size:8.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);flex:1}
+.hs-ct{font-family:var(--fm);font-size:9px;color:var(--t3)}
+.hints-body{display:none;border-top:1px solid rgba(255,255,255,.07)}
+.hints-body.open{display:block}
+.hint-locked{display:flex;align-items:center;gap:8px;padding:9px 14px;cursor:pointer;transition:background .12s;border-bottom:1px solid rgba(255,255,255,.05)}
+.hint-locked:last-child{border-bottom:none}
+.hint-locked:hover{background:rgba(242,196,64,.05)}
+.hl-ico{font-size:13px;flex-shrink:0}
+.hl-t{font-family:var(--fu);font-size:12px;color:var(--gold);flex:1}
+.hl-pen{font-family:var(--fm);font-size:8.5px;color:var(--rose)}
+.hint-revealed{padding:10px 14px;border-bottom:1px solid rgba(255,255,255,.05);background:rgba(242,196,64,.04)}
+.hint-revealed:last-child{border-bottom:none}
+.hrev-num{font-family:var(--fm);font-size:8px;color:var(--gold);letter-spacing:.08em;margin-bottom:4px}
+.hrev-text{font-family:var(--fb);font-size:12.5px;color:var(--t2);line-height:1.65}
+.hrev-pen{font-family:var(--fm);font-size:8.5px;margin-top:4px}
+/* SRS */
+.srs-sec{background:rgba(152,120,238,.05);border:1px solid rgba(152,120,238,.15);border-radius:10px;padding:12px 13px}
+.srs-t{font-family:var(--fm);font-size:8.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--violet);margin-bottom:5px}
+.srs-info{font-family:var(--fm);font-size:10px;color:var(--t2);line-height:1.65}
+/* Submit all */
+.submit-all-btn{width:100%;padding:11px;background:none;color:var(--rose);border:1.5px solid rgba(238,104,104,.3);border-radius:10px;font-family:var(--fu);font-size:13.5px;font-weight:700;cursor:pointer;transition:all .17s;display:flex;align-items:center;justify-content:center;gap:7px}
+.submit-all-btn:hover{background:rgba(238,104,104,.1)}
+/* Markscheme viewer */
+.ms-overlay{position:fixed;inset:0;z-index:9900;background:rgba(6,5,9,.88);backdrop-filter:blur(12px);display:none;flex-direction:column;animation:fadeUp .2s var(--e)}
+.ms-overlay.open{display:flex}
+.ms-nav{height:48px;display:flex;align-items:center;padding:0 16px;gap:10px;background:rgba(13,11,19,.98);border-bottom:1px solid rgba(255,255,255,.07);flex-shrink:0}
+.ms-title{font-family:var(--fd);font-size:18px;font-weight:600;font-style:italic;color:var(--t1);font-optical-sizing:auto;flex:1}
+.ms-close{padding:6px 14px;background:none;border:1px solid rgba(255,255,255,.12);border-radius:7px;color:var(--t2);cursor:pointer;font-family:var(--fu);font-size:12px;font-weight:600;transition:all .13s}
+.ms-close:hover{color:var(--t1)}
+.ms-canvas-area{flex:1;overflow:auto;display:flex;flex-direction:column;align-items:center;padding:16px;gap:8px;background:rgba(4,3,7,.9)}
+/* Summary modal */
+.summary-ov{position:fixed;inset:0;z-index:9950;background:rgba(6,5,9,.88);backdrop-filter:blur(14px);display:none;align-items:center;justify-content:center;padding:24px}
+.summary-ov.open{display:flex;animation:fadeUp .25s var(--e)}
+.summary-box{background:var(--bg1);border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:32px 36px;max-width:600px;width:100%;box-shadow:0 28px 70px rgba(0,0,0,.9)}
+.sb-title{font-family:var(--fd);font-size:40px;font-weight:700;font-style:italic;color:var(--t1);font-optical-sizing:auto;text-align:center;margin-bottom:4px;letter-spacing:-.03em}
+.sb-sub{font-family:var(--fb);font-size:14px;color:var(--t2);text-align:center;margin-bottom:24px;font-style:italic}
+.sb-ring-wrap{position:relative;width:140px;height:140px;margin:0 auto 24px}
+.sb-ring-wrap svg{width:140px;height:140px}
+.sb-bg{fill:none;stroke:rgba(255,255,255,.06);stroke-width:10}
+.sb-fill{fill:none;stroke-width:10;stroke-linecap:round;transition:stroke-dashoffset 2s var(--e)}
+.sb-inner{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.sb-pct{font-family:var(--fd);font-size:38px;font-weight:700;font-style:italic;font-optical-sizing:auto;line-height:1}
+.sb-pts-lbl{font-family:var(--fm);font-size:10px;color:var(--t3);margin-top:3px}
+.sb-parts{display:flex;flex-direction:column;gap:6px;margin-bottom:20px}
+.sbp-row{display:grid;grid-template-columns:auto 1fr auto auto;gap:9px;align-items:center;padding:8px 12px;background:rgba(255,255,255,.03);border-radius:8px;border:1px solid rgba(255,255,255,.07)}
+.sbp-lbl{font-family:var(--fm);font-size:9.5px;font-weight:700;color:var(--t3)}
+.sbp-bar{height:5px;background:rgba(255,255,255,.07);border-radius:3px;overflow:hidden}
+.sbp-fill{height:100%;border-radius:3px;transition:width 1.5s var(--e)}
+.sbp-score{font-family:var(--fd);font-size:18px;font-weight:700;font-style:italic;font-optical-sizing:auto;line-height:1;min-width:28px;text-align:right}
+.sbp-ico{font-size:14px}
+.sb-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:22px}
+.sbs{background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.07);border-radius:9px;padding:11px;text-align:center}
+.sbs-n{font-family:var(--fd);font-size:24px;font-weight:700;font-style:italic;font-optical-sizing:auto;line-height:1;margin-bottom:3px}
+.sbs-l{font-family:var(--fm);font-size:8px;color:var(--t3);letter-spacing:.08em}
+.sb-actions{display:flex;gap:9px;justify-content:center}
+.sba{padding:10px 22px;border-radius:10px;font-family:var(--fu);font-size:14px;font-weight:700;cursor:pointer;border:1px solid;transition:all .15s}
+.sba-lime{background:var(--lime);color:#060509;border-color:var(--lime)}.sba-lime:hover{background:#dcff50}
+.sba-g{background:none;color:var(--t2);border-color:rgba(255,255,255,.14)}.sba-g:hover{color:var(--t1)}
+/* Confetti */
+.confetti-piece{position:fixed;width:7px;height:7px;border-radius:2px;pointer-events:none;z-index:9999;animation:confettiFall 1.5s ease-in forwards}
+/* Toast */
+.toast-tray{position:fixed;top:60px;right:14px;z-index:9999;display:flex;flex-direction:column;gap:5px;pointer-events:none}
+.toast{background:rgba(13,11,19,.96);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:9px 13px;display:flex;align-items:center;gap:9px;box-shadow:0 8px 26px rgba(0,0,0,.65);max-width:290px;pointer-events:auto;animation:toastIn .3s var(--e)}
+.toast.out{animation:toastOut .28s ease forwards}
+.t-ico{font-size:14px;flex-shrink:0}.t-t{font-family:var(--fu);font-size:11.5px;font-weight:700;color:var(--t1);margin-bottom:1px}.t-m{font-family:var(--fm);font-size:9px;color:var(--t2)}
+
+/* ── SCRATCH PAD + TOOLS PANEL ── */
+.tools-panel{position:fixed;bottom:0;left:var(--pdf-w,42%);width:calc(100%-var(--pdf-w,42%)-280px);height:0;background:rgba(8,7,12,.98);border-top:2px solid rgba(200,255,71,.2);z-index:150;transition:height .3s var(--e);overflow:hidden;backdrop-filter:blur(16px)}
+.tools-panel.open{height:220px}
+.tools-tabs{display:flex;gap:0;border-bottom:1px solid rgba(255,255,255,.07);flex-shrink:0}
+.tt{padding:8px 16px;font-family:var(--fm);font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--t3);background:none;border:none;cursor:pointer;border-bottom:2px solid transparent;transition:all .14s}
+.tt:hover{color:var(--t2)}.tt.on{color:var(--lime);border-bottom-color:var(--lime)}
+.tool-view{display:none;padding:14px 16px;height:calc(100%-36px);overflow-y:auto}
+.tool-view.on{display:flex;flex-direction:column;gap:9px}
+.tool-view::-webkit-scrollbar{width:2px}
+/* MW Calculator */
+.mw-row{display:flex;align-items:center;gap:8px}
+.mw-in{flex:1;background:rgba(255,255,255,.06);border:1.5px solid rgba(200,255,71,.22);border-radius:8px;padding:9px 13px;font-family:var(--fu);font-size:14px;color:var(--t1);outline:none;transition:all .18s}
+.mw-in:focus{border-color:rgba(200,255,71,.5);background:rgba(200,255,71,.03)}
+.mw-in::placeholder{color:var(--t3);font-style:italic;font-size:13px}
+.mw-calc-btn{padding:9px 18px;background:rgba(200,255,71,.08);border:1.5px solid rgba(200,255,71,.25);border-radius:8px;color:var(--lime);font-family:var(--fu);font-size:13px;font-weight:700;cursor:pointer;transition:all .14s}
+.mw-calc-btn:hover{background:rgba(200,255,71,.16)}
+.mw-result{font-family:var(--fd);font-size:24px;font-weight:700;font-style:italic;font-optical-sizing:auto;color:var(--lime);line-height:1}
+.mw-breakdown{font-family:var(--fm);font-size:10.5px;color:var(--t2);line-height:1.7}
+.mw-insert-btn{padding:5px 12px;background:rgba(200,255,71,.06);border:1px solid rgba(200,255,71,.2);border-radius:6px;color:var(--lime);font-family:var(--fu);font-size:11px;font-weight:700;cursor:pointer;align-self:flex-start;transition:all .12s}
+.mw-insert-btn:hover{background:rgba(200,255,71,.14)}
+/* Unit converter */
+.uc-grid{display:grid;grid-template-columns:1fr 80px 1fr;gap:7px;align-items:center}
+.uc-in{background:rgba(255,255,255,.05);border:1.5px solid rgba(255,255,255,.1);border-radius:8px;padding:8px 12px;font-family:var(--fm);font-size:13px;color:var(--t1);outline:none;width:100%;transition:all .18s}
+.uc-in:focus{border-color:rgba(200,255,71,.35)}
+.uc-sel{background:rgba(255,255,255,.05);border:1.5px solid rgba(255,255,255,.09);border-radius:7px;padding:8px 10px;font-family:var(--fm);font-size:12px;color:var(--t1);outline:none;color-scheme:dark;width:100%;cursor:pointer}
+.uc-arrow{text-align:center;font-size:18px;color:var(--t3)}
+.uc-result-box{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:9px;padding:10px 14px}
+.uc-res-val{font-family:var(--fd);font-size:22px;font-weight:700;font-style:italic;color:var(--t1);font-optical-sizing:auto}
+.uc-res-unit{font-family:var(--fm);font-size:11px;color:var(--t2);margin-top:2px}
+/* Scratch toggle */
+.scratch-toggle-btn{position:fixed;bottom:0;left:var(--pdf-w,42%);font-family:var(--fm);font-size:9px;letter-spacing:.1em;text-transform:uppercase;background:rgba(13,11,19,.95);border:1px solid rgba(255,255,255,.1);border-bottom:none;border-radius:8px 8px 0 0;padding:5px 14px;color:var(--t3);cursor:pointer;transition:all .14s;z-index:151}
+.scratch-toggle-btn:hover{color:var(--t1);border-color:rgba(255,255,255,.18)}
+.scratch-toggle-btn.open{color:var(--lime);border-color:rgba(200,255,71,.3);background:rgba(13,11,19,.98)}
+.katex{font-size:1.05em}.katex-display{overflow-x:auto;padding:4px 0}
+/* Supabase status */
+.supa-badge{font-family:var(--fm);font-size:8.5px;display:flex;align-items:center;gap:5px;padding:3px 8px;border-radius:5px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);white-space:nowrap;flex-shrink:0}
+/* Formula sheet */
+.formula-sheet{position:fixed;right:0;top:50px;width:280px;height:calc(100vh - 50px);background:rgba(8,7,12,.97);border-left:1px solid rgba(255,255,255,.1);z-index:300;display:flex;flex-direction:column;transform:translateX(100%);transition:transform .3s var(--e);backdrop-filter:blur(20px)}
+.formula-sheet.open{transform:translateX(0)}
+.fs-head{padding:14px 16px;border-bottom:1px solid rgba(255,255,255,.07);display:flex;align-items:center;gap:8px;flex-shrink:0}
+.fs-title{font-family:var(--fd);font-size:18px;font-weight:700;font-style:italic;color:var(--t1);font-optical-sizing:auto;flex:1}
+.fs-close{width:26px;height:26px;border-radius:6px;background:none;border:1px solid rgba(255,255,255,.1);color:var(--t2);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:12px;transition:all .12s}
+.fs-close:hover{background:rgba(255,255,255,.08);color:var(--t1)}
+.fs-tabs{display:flex;gap:2px;padding:8px 12px;border-bottom:1px solid rgba(255,255,255,.06);flex-shrink:0;flex-wrap:wrap}
+.fs-tab{padding:4px 10px;border-radius:5px;font-family:var(--fm);font-size:9px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);color:var(--t3);cursor:pointer;transition:all .12s}
+.fs-tab:hover{color:var(--t2)}.fs-tab.on{background:rgba(200,255,71,.08);border-color:rgba(200,255,71,.25);color:var(--lime)}
+.fs-content{flex:1;overflow-y:auto;padding:12px}
+.fs-content::-webkit-scrollbar{width:2px}
+.fs-section{margin-bottom:16px}
+.fs-section-title{font-family:var(--fm);font-size:8px;color:var(--t3);letter-spacing:.12em;text-transform:uppercase;margin-bottom:8px;padding-bottom:5px;border-bottom:1px solid rgba(255,255,255,.06)}
+.fs-formula{background:rgba(255,255,255,.025);border-radius:8px;padding:9px 11px;margin-bottom:6px;cursor:pointer;transition:all .14s;border:1px solid rgba(255,255,255,.06)}
+.fs-formula:hover{background:rgba(255,255,255,.055);border-color:rgba(200,255,71,.2)}
+.fs-formula:hover .fs-f-label::after{content:" (click to insert)";color:var(--lime);font-size:7.5px}
+.fs-f-label{font-family:var(--fu);font-size:11px;font-weight:600;color:var(--t2);margin-bottom:4px}
+.fs-f-math{font-family:var(--fb);font-size:13px;color:var(--t1);line-height:1.55}
+/* Save status */
+.save-indicator{font-family:var(--fm);font-size:8.5px;color:var(--t3);display:flex;align-items:center;gap:4px;transition:all .2s}
+.si-dot{width:5px;height:5px;border-radius:50%;flex-shrink:0}
+.si-saved{color:var(--sage)}.si-saved .si-dot{background:var(--sage)}
+.si-saving{color:var(--gold)}.si-saving .si-dot{background:var(--gold);animation:pulse 1s ease-in-out infinite}
+.si-error{color:var(--rose)}.si-error .si-dot{background:var(--rose)}
+/* Diagnostic card */
+.diag-card{background:rgba(255,255,255,.03);border-radius:8px;padding:9px 12px;margin-top:8px;border:1px solid rgba(255,255,255,.07);font-family:var(--fm);font-size:10px;line-height:1.7;color:var(--t2)}
+.diag-card.correct{background:rgba(82,212,156,.05);border-color:rgba(82,212,156,.2)}
+.diag-card.partial{background:rgba(242,196,64,.05);border-color:rgba(242,196,64,.2)}
+.diag-card.wrong{background:rgba(238,104,104,.05);border-color:rgba(238,104,104,.2)}
+.diag-line{display:flex;align-items:flex-start;gap:7px;margin-bottom:4px}
+.diag-ico{flex-shrink:0;margin-top:1px}
+/* Answer type selector */
+.type-selector{display:flex;gap:4px;margin-bottom:8px;flex-wrap:wrap}
+.ts-chip{padding:3px 9px;border-radius:5px;font-family:var(--fm);font-size:8.5px;cursor:pointer;border:1px solid;transition:all .12s;opacity:.5}
+.ts-chip:hover{opacity:.75}.ts-chip.detected{opacity:1;box-shadow:0 0 8px rgba(200,255,71,.2)}
+@media(max-width:960px){.workspace{grid-template-columns:1fr 260px}.pdf-pane{display:none}}
+@media(max-width:640px){.workspace{grid-template-columns:1fr}.score-pane{display:none}}
+</style>
+<body data-page="solver">
+<div id="cur"></div><div id="cur-r"></div>
+<div class="toast-tray" id="toast-tray"></div>
+
+<!-- MARKSCHEME OVERLAY -->
+<div class="ms-overlay" id="ms-overlay">
+  <div class="ms-nav">
+    <div class="ms-title">📋 Markscheme / Model Solutions</div>
+    <button class="ms-close" onclick="closeMarkscheme()">Close ✕</button>
+  </div>
+  <div class="ms-canvas-area" id="ms-canvas-area">
+    <div style="font-family:var(--fb);font-size:15px;color:var(--t3);font-style:italic;text-align:center;padding:60px">No markscheme PDF loaded.<br><br>Upload it in the Admin panel.</div>
+  </div>
+</div>
+
+<!-- SUMMARY MODAL -->
+<div class="summary-ov" id="summary-ov">
+  <div class="summary-box">
+    <div class="sb-title" id="sb-title">Well done!</div>
+    <div class="sb-sub" id="sb-sub">Here's your result.</div>
+    <div class="sb-ring-wrap">
+      <svg viewBox="0 0 140 140"><circle class="sb-bg" cx="70" cy="70" r="60"/><circle class="sb-fill" id="sb-ring" cx="70" cy="70" r="60" stroke="var(--lime)" stroke-dasharray="377" stroke-dashoffset="377" transform="rotate(-90 70 70)"/></svg>
+      <div class="sb-inner"><div class="sb-pct" id="sb-pct">0%</div><div class="sb-pts-lbl" id="sb-pts-lbl">0 / 0 pts</div></div>
+    </div>
+    <div class="sb-parts" id="sb-parts"></div>
+    <div class="sb-stats" id="sb-stats"></div>
+    <div class="sb-actions">
+      <button class="sba sba-lime" onclick="closeSummary();reviewMode()">Review solutions</button>
+      <button class="sba sba-g" onclick="resetAttempt()">Try again</button>
+      <button class="sba sba-g" onclick="window.location.href='explorelimits-problems-v2.html'">All problems</button>
+    </div>
+  </div>
+</div>
+
+<div class="shell">
+
+  <div class="workspace" id="workspace">
+    <!-- PDF PANE -->
+    <div class="pdf-pane" id="pdf-pane">
+      <div class="drag-handle" id="drag-handle"></div>
+      <div class="pdf-toolbar">
+        <button class="ptb" onclick="pdfPage(-1)">‹</button>
+        <div class="ptb-pg">
+          <input class="ptb-pg-in" id="ptb-pg" value="1" onchange="pdfGoPage(parseInt(this.value))"/>
+          <span style="color:var(--t3)">/</span>
+          <span id="ptb-total" style="font-family:var(--fm);font-size:9px;color:var(--t2)">—</span>
+        </div>
+        <button class="ptb" onclick="pdfPage(1)">›</button>
+        <div class="ptb-sep"></div>
+        <button class="ptb" onclick="pdfZoom(-0.25)">−</button>
+        <span class="ptb-zoom" id="ptb-zoom">100%</span>
+        <button class="ptb" onclick="pdfZoom(0.25)">+</button>
+        <button class="ptb" onclick="pdfFit()" title="Fit width">⊡</button>
+        <button class="ptb" onclick="pdfJumpToCurrentProblem()" title="Jump to current problem">🎯</button>
+        <div class="pdf-view-tabs">
+          <button class="pvt on" id="pvt-q" onclick="switchPdfView('q')">Question</button>
+          <button class="pvt" id="pvt-m" onclick="switchPdfView('m')">Markscheme</button>
+        </div>
+      </div>
+      <!-- Problem strip -->
+      <div class="prob-strip" id="prob-strip"></div>
+      <!-- Canvas -->
+      <div class="pdf-canvas-area" id="pdf-canvas-area">
+        <div class="pdf-empty" id="pdf-empty">
+          <span class="pem-ico">📄</span>
+          <div class="pem-t">No PDF loaded</div>
+          <div class="pem-s">Load an olympiad paper PDF to view it alongside your solution editor</div>
+          <button class="pem-btn" onclick="document.getElementById('pdf-fi').click()">Load question paper →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- EDITOR PANE -->
+    <div class="editor-pane" id="editor-pane">
+      <div class="part-header">
+        <div class="ph-part-label" id="ph-label">—</div>
+        <div class="ph-desc" id="ph-desc">—</div>
+        <div class="ph-pts"><em id="ph-earned">—</em> <span id="ph-max">/ — pts</span></div>
+      </div>
+      <div class="editor-toolbar">
+        <span class="et-lbl">LaTeX</span>
+        <div style="display:flex;gap:1px;flex-shrink:0">
+          <button class="et" onclick="ins('$','$')" title="Inline math ($x$)">$…$</button>
+          <button class="et" onclick="ins('$$\n','\n$$')" title="Display math ($$x$$)">$$…$$</button>
+          <button class="et" onclick="ins('\\frac{}{}','\\frac{','}')" title="Fraction">a/b</button>
+          <button class="et" onclick="ins('\\sqrt{}')" title="Square root">√</button>
+          <button class="et" onclick="ins('_{}')" title="Subscript">x₂</button>
+          <button class="et" onclick="ins('^{}')" title="Superscript">x²</button>
+          <button class="et" onclick="ins('\\Delta')">Δ</button>
+          <button class="et" onclick="ins('\\pm')">±</button>
+          <button class="et" onclick="ins('\\degree')">°</button>
+        </div>
+        <div class="et-sep"></div>
+        <span class="et-lbl">Chem</span>
+        <div style="display:flex;gap:1px;flex-shrink:0">
+          <button class="et" onclick="ins('\\rightarrow')">→</button>
+          <button class="et" onclick="ins('\\rightleftharpoons')">⇌</button>
+          <button class="et" onclick="ins('\\text{(aq)}')">(aq)</button>
+          <button class="et" onclick="ins('\\text{(s)}')">(s)</button>
+          <button class="et" onclick="ins('\\text{(g)}')">(g)</button>
+          <button class="et" onclick="ins('\\uparrow')">↑</button>
+          <button class="et" onclick="ins('\\downarrow')">↓</button>
+          <button class="et" onclick="ins('\\cdot')">·</button>
+        </div>
+        <div class="et-sep"></div>
+        <span class="et-lbl">Templates</span>
+        <div style="display:flex;gap:1px;flex-shrink:0">
+          <button class="et" onclick="insTemplate('ice')">ICE</button>
+          <button class="et" onclick="insTemplate('gibbs')">ΔG</button>
+          <button class="et" onclick="insTemplate('nernst')">Nernst</button>
+          <button class="et" onclick="insTemplate('arrhenius')">Arrhenius</button>
+        </div>
+        <div class="et-mode-grp">
+          <button class="etm on" id="em-write" onclick="setMode('write')">Write</button>
+          <button class="etm" id="em-split" onclick="setMode('split')">Split</button>
+          <button class="etm" id="em-read" onclick="setMode('read')">Preview</button>
+        </div>
+      </div>
+      <div class="editor-body" id="editor-body">
+        <div class="work-area" id="work-area">
+          <div class="line-nums" id="line-nums"></div>
+          <textarea class="work-ta" id="work-ta"
+            placeholder="Write your full solution here — show all working.&#10;&#10;## Setting up&#10;Given: $T = 298\text{ K}$, $\Delta H^\circ = -57.2\text{ kJ/mol}$&#10;&#10;## Calculation&#10;$$\Delta G^\circ = \Delta H^\circ - T\Delta S^\circ$$&#10;$$= -57.2 - (298)(-0.1758) = -4.8\text{ kJ/mol}$$&#10;&#10;## Answer&#10;$\Delta G^\circ = -4.8\text{ kJ/mol}$ ← spontaneous (ΔG° < 0)"
+            oninput="onWorkInput()" onkeydown="handleKey(event)"
+            spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"></textarea>
+        </div>
+        <div class="preview-pane" id="preview-pane">
+          <div id="preview-content"></div>
+        </div>
+      </div>
+      <!-- Answer -->
+      <div class="answer-sec">
+        <div class="ans-hd">
+          <span class="ans-lbl">Final answer</span>
+          <span class="ans-type-badge" id="ans-type-badge">auto-detect</span>
+          <span class="ans-fmt-hint" id="ans-fmt-hint"></span>
+        </div>
+        <div class="ans-row">
+          <input class="ans-in" id="ans-in" type="text"
+            placeholder="Enter your final answer (e.g. -4.8 kJ/mol)"
+            onkeydown="if(event.key==='Enter')checkAnswer()"
+            oninput="onAnswerInput()"
+            autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"/>
+          <button class="check-btn" id="check-btn" onclick="checkAnswer()">
+            <div class="cb-spinner" id="cb-spinner"></div>
+            <span id="cb-text">Check ↵</span>
+          </button>
+        </div>
+      </div>
+      <!-- Result -->
+      <div class="check-result" id="check-result">
+        <div class="cr-hd">
+          <span class="cr-ico" id="cr-ico">—</span>
+          <span class="cr-score" id="cr-score">—</span>
+          <span class="cr-score-max" id="cr-score-max">pts</span>
+          <span class="cr-lbl" id="cr-lbl">—</span>
+        </div>
+        <div class="cr-body" id="cr-body"></div>
+      </div>
+      <!-- Solution -->
+      <div class="sol-reveal" id="sol-reveal">
+        <div class="sol-toggle" onclick="toggleSolution()">
+          <span style="font-size:12px">📖</span>
+          <span class="sol-lbl">Model solution</span>
+          <span class="sol-chev" id="sol-chev">▾</span>
+        </div>
+        <div class="sol-body" id="sol-body">
+          <div class="sol-content" id="sol-content"></div>
+        </div>
+      </div>
+      <!-- Footer -->
+      <div class="editor-footer">
+        <button class="ef-btn ef-prev" id="ef-prev" onclick="goPart(-1)">← Prev</button>
+        <button class="ef-btn ef-skip" onclick="skipPart()">Skip</button>
+        <div class="ef-progress">
+          <div class="ef-prog-track"><div class="ef-prog-fill" id="ef-prog" style="width:0%"></div></div>
+          <span class="ef-prog-text" id="ef-prog-text">0/0</span>
+        </div>
+        <div style="text-align:right;flex-shrink:0">
+          <div class="ef-total" id="ef-total">0</div>
+          <div class="ef-total-l">pts earned</div>
+        </div>
+        <button class="ef-btn ef-next" id="ef-next" onclick="goPart(1)">Next →</button>
+      </div>
+    </div>
+
+    <!-- SCORE PANE -->
+    <div class="score-pane">
+      <div class="score-inner">
+        <div class="sc-section">
+          <div class="sc-lbl">Score</div>
+          <div class="score-ring">
+            <svg viewBox="0 0 84 84"><circle class="sr-bg" cx="42" cy="42" r="36"/><circle class="sr-fill" id="score-ring" cx="42" cy="42" r="36" stroke="var(--lime)" stroke-dasharray="226.2" stroke-dashoffset="226.2" transform="rotate(-90 42 42)"/></svg>
+            <div class="sr-inner">
+              <div class="sr-pct" id="score-pct" style="color:var(--lime)">0%</div>
+              <div class="sr-sub" id="score-sub">0 / 0</div>
+            </div>
+          </div>
+          <div class="parts-list" id="parts-list"></div>
+        </div>
+        <div class="timer-sec">
+          <div class="sc-lbl">Time elapsed</div>
+          <div class="timer-disp" id="timer-disp" onclick="pauseTimer()">00:00</div>
+          <div class="timer-controls">
+            <button class="tc-btn" onclick="toggleTimerMode()">⇄ Mode</button>
+            <button class="tc-btn" onclick="resetTimer()">↺ Reset</button>
+          </div>
+        </div>
+        <div class="hints-sec" id="hints-sec">
+          <div class="hs-hd" onclick="toggleHintsPanel()">
+            <span style="font-size:13px">💡</span>
+            <span class="hs-title">Hints</span>
+            <span class="hs-ct" id="hs-ct">0/0</span>
+            <span style="font-size:10px;color:var(--t3)" id="hs-chev">▾</span>
+          </div>
+          <div class="hints-body" id="hints-body"></div>
+        </div>
+        <div class="srs-sec">
+          <div class="srs-t">SRS After Submission</div>
+          <div class="srs-info" id="srs-info">Score determines next review interval.</div>
+        </div>
+        <button class="submit-all-btn" onclick="openSummary()">Submit &amp; finish →</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+/* ══════════════════════════════════════════════════════════════════
+   ExploreLimits PDF Solver — Complete Solution Workspace
+   Architecture: PDF.js viewer + LaTeX editor + Server-side checker
+══════════════════════════════════════════════════════════════════ */
+
+const LS_AUTH  = 'explorelimits_user_v1';
+const LS_MAP   = 'explorelimits_v9';
+const LS_DRAFT = 'explorelimits_pdf_solver_v1';
+const SUPABASE_URL = 'YOUR_SUPABASE_URL';
+const SUPABASE_KEY = 'YOUR_SUPABASE_ANON_KEY';
+const EDGE_FN_URL  = SUPABASE_URL + '/functions/v1/check-answer';
+
+if (window.pdfjsLib) {
+  pdfjsLib.GlobalWorkerOptions.workerSrc =
+    'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+}
+
+/* ── ANSWER HINTS BY TYPE ── */
+const ANS_HINTS = {
+  numeric: 'e.g.  -4.8 kJ/mol  |  6.022e23  |  298 K',
+  formula: 'e.g.  H₂SO₄  |  [Cu(NH₃)₄]²⁺  |  Fe₂O₃',
+  equation: 'e.g.  2H₂ + O₂ → 2H₂O',
+  config: 'e.g.  [Ar] 3d⁵ 4s¹  |  1s² 2s² 2p⁶ ...',
+  text: 'Key concepts and explanation',
+  multi: 'Values separated by ;  e.g.  1.234; 6.84; 325',
+};
+
+/* ── INLINE CHECKER (offline/demo fallback) ── */
+const CC = (() => {
+  const UNITS={j:1,kj:1e3,mj:1e6,cal:4.184,kcal:4184,pa:1,kpa:1e3,mpa:1e6,atm:101325,bar:1e5,mmhg:133.322,torr:133.322,k:1,l:0.001,ml:1e-6,dm3:0.001,cm3:1e-6,mol:1,mmol:0.001,'mol/l':1,g:0.001,kg:1,mg:1e-6,v:1,mv:0.001};
+  const NOBLE={'[He]':'1s2','[Ne]':'1s2 2s2 2p6','[Ar]':'1s2 2s2 2p6 3s2 3p6','[Kr]':'1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6','[Xe]':'1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 5s2 5p6'};
+
+  function parseNum(s){
+    s=s.replace(/×10\^?([−\-]?\d+)/g,(_,e)=>`e${e.replace('−','-')}`).replace(/[−\u2212]/g,'-');
+    const m=s.match(/^(-?[\d,.]+(?:[eE][+-]?\d+)?)(?:\s*([a-zA-Z\/°·\^]+.*))?$/);
+    if(!m)return null;
+    const v=parseFloat(m[1].replace(/,/g,''));const u=(m[2]||'').trim().toLowerCase();
+    return isNaN(v)?null:{value:v,unit:u||null};
+  }
+  function toSI(v,u){
+    if(u==='celsius'||u==='°c'||u==='c')return v+273.15;
+    return UNITS[u]?v*UNITS[u]:null;
+  }
+  function parseEls(str){
+    str=str.replace(/\s/g,'').replace(/\((?:s|aq|g|l)\)/gi,'');
+    let p='';while(p!==str){p=str;str=str.replace(/\(([^()]+)\)(\d+)/g,(_,i,n)=>i.replace(/([A-Z][a-z]?)(\d*)/g,(_,el,c)=>el+(parseInt(c||1)*parseInt(n))));}
+    const m={};const re=/([A-Z][a-z]?)(\d*)/g;let match;
+    while((match=re.exec(str))!==null)m[match[1]]=(m[match[1]]||0)+parseInt(match[2]||1);
+    return m;
+  }
+  function parseConf(s){
+    let ex=s.trim();
+    for(const[k,v]of Object.entries(NOBLE))ex=ex.replace(new RegExp(k.replace(/[[\]]/g,'\\$&'),'g'),v);
+    const orbs={};let total=0;const re=/(\d)([spdf])(\d+)/g;let m;
+    while((m=re.exec(ex))!==null){orbs[m[1]+m[2]]=(orbs[m[1]+m[2]]||0)+parseInt(m[3]);total+=parseInt(m[3]);}
+    return{valid:Object.keys(orbs).length>0,orbs,total};
+  }
+  function lev(a,b){const m=a.length,n=b.length;const d=Array.from({length:m+1},(_,i)=>Array.from({length:n+1},(_,j)=>i===0?j:j===0?i:0));for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)d[i][j]=a[i-1]===b[j-1]?d[i-1][j-1]:1+Math.min(d[i-1][j],d[i][j-1],d[i-1][j-1]);return d[m][n];}
+  function norm(s){return s.toLowerCase().replace(/\s+/g,' ').trim().replace(/[^\w\s]/g,'');}
+  function fmt(n){return Math.abs(n)<0.001||Math.abs(n)>99999?n.toExponential(4):parseFloat(n.toPrecision(6)).toString();}
+  function makeR(score,correct,partial,feedback){return{score,correct,partial,feedback,scorePercent:Math.round(score*100)};}
+
+  return {
+    detectType(s,e){
+      if(s.includes(';'))return 'multi';
+      if(/\d[spdf]\d/.test(s)||/\[(?:he|ne|ar|kr|xe|rn)\]/i.test(s))return 'config';
+      if(/[→⇌=]/.test(s)&&/[A-Z][a-z]?\d*/.test(s))return 'equation';
+      if(/[→⇌=]/.test(e)&&/[A-Z][a-z]?\d*/.test(e))return 'equation';
+      if(/^-?[\d,.]+(?:[eE][+-]?\d+)?(?:\s*[a-zA-Z\/°·]+)?$/.test(s.trim()))return 'numeric';
+      if(/^[A-Z][a-z]?[\d+\-[\]()·]*[A-Z\d+\-[\]()]+/.test(s)&&!s.includes(' '))return 'formula';
+      return 'text';
+    },
+    check(student,expected,config={}){
+      const{tolerance=0.02,type=null,acceptedForms=[],keywords=[],partialCredit=true}=config;
+      const s=student?.trim()||'',e=expected?.trim()||'';
+      if(!s)return makeR(0,false,false,'No answer provided.');
+      if(acceptedForms.some(f=>norm(f)===norm(s)))return makeR(1,true,false,'✓ Correct! (alternative form)');
+      const t=type||this.detectType(s,e);
+      let r;
+      if(t==='numeric')r=this.num(s,e,tolerance,partialCredit);
+      else if(t==='formula')r=this.formula(s,e,partialCredit);
+      else if(t==='equation')r=this.eq(s,e,partialCredit);
+      else if(t==='config')r=this.conf(s,e,partialCredit);
+      else if(t==='multi')r=this.multi(s,e,tolerance,partialCredit);
+      else r=this.text(s,e,keywords,partialCredit);
+      r.type=t;r.scorePercent=Math.round(r.score*100);
+      return r;
+    },
+    num(s,e,tol,partial){
+      const sp=parseNum(s),ep=parseNum(e);
+      if(!sp)return makeR(0,false,false,`❌ Cannot parse "${s}" as a number.\n💡 Format: 1.234 kJ/mol or 6.022e23`);
+      if(!ep)return makeR(1,true,false,'✓ Noted.');
+      let sv=sp.value,ev=ep.value;
+      if(sp.unit&&ep.unit){const ss=toSI(sv,sp.unit),es=toSI(ev,ep.unit);if(ss!==null&&es!==null){sv=ss;ev=es;}}
+      if(Math.abs(ev)<1e-15){const ok=Math.abs(sv)<1e-10;return makeR(ok?1:0,ok,false,ok?'✓ Correct (zero).':'❌ Expected 0');}
+      const rel=Math.abs((sv-ev)/ev);
+      const fbs=[];
+      if(rel<=tol){return makeR(1,true,false,`✓ Correct! (within ±${(tol*100).toFixed(0)}% tolerance)`);}
+      if(partial&&rel<=tol*5){return makeR(0.5,false,true,`~ Close — off by ${(rel*100).toFixed(1)}%. Your: ${fmt(sv)}, Expected: ~${fmt(ev)}`);}
+      fbs.push(`❌ Incorrect. Your: ${fmt(sv)}, Expected: ${fmt(ev)} (off by ${(rel*100).toFixed(1)}%)`);
+      if(Math.abs(sv+ev)/Math.abs(ev)<0.02)fbs.push('💡 Sign error? Your answer = −expected.');
+      if(Math.abs(sv*1000-ev)/Math.abs(ev)<0.02)fbs.push('💡 Unit error? ×1000 ≈ expected (kJ↔J?)');
+      if(Math.abs(sv/1000-ev)/Math.abs(ev)<0.02)fbs.push('💡 Unit error? ÷1000 ≈ expected (J↔kJ?)');
+      if(Math.abs(sv-273.15-ev)/Math.abs(ev)<0.02)fbs.push('💡 Temperature? Subtract 273.15 (K→°C).');
+      if(Math.abs(sv+273.15-ev)/Math.abs(ev)<0.02)fbs.push('💡 Temperature? Add 273.15 (°C→K).');
+      if(Math.abs(sv*8.314-ev)/Math.abs(ev)<0.05)fbs.push('💡 Missing R = 8.314 J/mol·K?');
+      if(Math.abs(sv*96485-ev)/Math.abs(ev)<0.05)fbs.push('💡 Missing Faraday constant F?');
+      return makeR(0,false,false,fbs.join('\n'));
+    },
+    formula(s,e,partial){
+      const se=parseEls(s),ee=parseEls(e);
+      const all=new Set([...Object.keys(se),...Object.keys(ee)]);
+      const errs=[];let correct=0;
+      all.forEach(k=>{if((se[k]||0)===(ee[k]||0))correct++;else errs.push(`${k}: have ${se[k]||0}, need ${ee[k]||0}`);});
+      if(!errs.length)return makeR(1,true,false,'✓ Correct formula!');
+      const ps=partial?correct/all.size*0.65:0;
+      return makeR(ps,false,ps>0,`❌ Formula errors: ${errs.join(', ')}`);
+    },
+    eq(s,e,partial){
+      const norm2=f=>f.replace(/\s/g,'').replace(/\((?:s|aq|g|l)\)/gi,'').toLowerCase();
+      const parse=str=>{
+        str=str.replace(/[→⇌=>]+/g,'→');const parts=str.split('→');
+        if(parts.length!==2)return null;
+        const ps=side=>side.split('+').map(x=>x.trim()).filter(Boolean).map(x=>{const m=x.match(/^(\d+)?\s*(.+)$/);return{c:parseInt(m?.[1]||'1'),f:(m?.[2]||x).trim()};});
+        return{r:ps(parts[0]),p:ps(parts[1])};
+      };
+      const ps=parse(s),pe=parse(e);
+      if(!ps)return makeR(0,false,false,'❌ Cannot parse equation. Use → between reactants and products.');
+      if(!pe)return makeR(0.5,false,true,'~ Equation noted.');
+      const setEq=(a,b)=>a.length===b.length&&a.every(x=>b.includes(x));
+      const SR=ps.r.map(x=>norm2(x.f)).sort(),ER=pe.r.map(x=>norm2(x.f)).sort();
+      const SP=ps.p.map(x=>norm2(x.f)).sort(),EP=pe.p.map(x=>norm2(x.f)).sort();
+      const rm=setEq(SR,ER),pm=setEq(SP,EP);
+      const gc=sp=>sp.map(x=>`${x.c}${norm2(x.f)}`).sort().join(',');
+      const cm=gc(ps.r)+';'+gc(ps.p)===gc(pe.r)+';'+gc(pe.p);
+      const fbs=[`${rm?'✓':'❌'} Reactants`,`${pm?'✓':'❌'} Products`,`${cm?'✓':'~'} Coefficients`].join(' · ');
+      const score=(rm?.35:0)+(pm?.35:0)+(cm?.3:0);
+      return makeR(partial?score:score>=1?1:0,score>=0.99,score>0&&score<1,fbs);
+    },
+    conf(s,e,partial){
+      const ps=parseConf(s),pe=parseConf(e);
+      if(!ps.valid)return makeR(0,false,false,`❌ Cannot parse "${s}" as electron configuration.\n💡 Format: [Ar] 3d⁶ 4s² or 1s² 2s² 2p⁶...`);
+      if(ps.total!==pe.total){
+        const fbs=[`❌ Wrong electron count: have ${ps.total}, need ${pe.total}.`];
+        if(Math.abs(ps.total-pe.total)===1)fbs.push('💡 Off by 1 — check ion charge (Fe²⁺ vs Fe³⁺?).');
+        return makeR(0,false,false,fbs.join('\n'));
+      }
+      const all=new Set([...Object.keys(ps.orbs),...Object.keys(pe.orbs)]);
+      const errs=[];let correct=0;
+      all.forEach(k=>{if((ps.orbs[k]||0)===(pe.orbs[k]||0))correct++;else errs.push(`${k}: have ${ps.orbs[k]||0}, need ${pe.orbs[k]||0}`);});
+      if(!errs.length)return makeR(1,true,false,'✓ Electron configuration correct!');
+      const ps2=partial?correct/all.size*0.7:0;
+      return makeR(ps2,false,ps2>0,`❌ Config errors: ${errs.join(', ')}`);
+    },
+    multi(s,e,tol,partial){
+      const ss=s.split(';').map(x=>x.trim()).filter(Boolean);
+      const es=e.split(';').map(x=>x.trim()).filter(Boolean);
+      if(ss.length!==es.length)return makeR(0,false,false,`❌ Expected ${es.length} values (separated by ;), got ${ss.length}.`);
+      const results=ss.map((sv,i)=>this.num(sv,es[i],tol,partial));
+      const score=results.reduce((a,r)=>a+r.score,0)/results.length;
+      const fb=results.map((r,i)=>`Part ${i+1}: ${r.feedback}`).join('\n');
+      return makeR(score,results.every(r=>r.correct),!results.every(r=>r.correct)&&score>0,fb);
+    },
+    text(s,e,kws,partial){
+      const sl=s.toLowerCase(),el=e.toLowerCase();
+      if(sl===el)return makeR(1,true,false,'✓ Correct!');
+      if(!kws.length){
+        const sim=1-lev(sl,el)/Math.max(sl.length,el.length,1);
+        if(sim>0.9)return makeR(1,true,false,'✓ Correct (minor variation).');
+        if(sim>0.7)return makeR(0.6,false,true,'~ Close match.');
+        return makeR(0,false,false,'❌ Answer does not match expected.');
+      }
+      const matched=kws.filter(k=>sl.includes(k.toLowerCase()));
+      const score=partial?matched.length/kws.length:matched.length===kws.length?1:0;
+      const fb=kws.map(k=>`${sl.includes(k.toLowerCase())?'✓':'❌'} ${k}`).join('\n');
+      return makeR(score,matched.length===kws.length,matched.length>0&&matched.length<kws.length,fb);
+    },
+  };
+})();
+
+/* ── DEMO PAPER ── */
+const DEMO_PAPER = {
+  id:'demo_vsosh_2024',title:'VsOSh 2024 Chemistry — Regional Stage',
+  olympiad_type:'vsosh',year:2024,stage:'regional',total_points:40,duration_min:240,
+  problems:[
+    {id:'prob_1',number:1,title:'Electron Configuration & Magnetism',topic_id:1,page_start:1,page_end:2,max_points:12,
+     parts:[
+      {id:'p1a',label:'a',points:3,description:'Write the ground state electron configuration of Fe (Z=26).',
+       answer_type:'config',expected_answer:'1s2 2s2 2p6 3s2 3p6 3d6 4s2',accepted_forms:['[Ar] 3d6 4s2','[Ar]3d64s2'],tolerance_pct:0,keywords:[],
+       hints:[{text:'Iron has Z = 26.',penalty_pct:0},{text:'After [Ar] core (18 e⁻), fill 4s then 3d in Aufbau order.',penalty_pct:10}],
+       solution_text:'Fe (Z=26): $[\\text{Ar}]\\,3d^6\\,4s^2$\n\n$$1s^2\\,2s^2\\,2p^6\\,3s^2\\,3p^6\\,4s^2\\,3d^6$$\n\nTotal: 18 + 2 + 6 = 26 ✓'},
+      {id:'p1b',label:'b',points:4,description:'Write the electron configuration of Fe³⁺.',
+       answer_type:'config',expected_answer:'1s2 2s2 2p6 3s2 3p6 3d5',accepted_forms:['[Ar] 3d5','[Ar]3d5'],tolerance_pct:0,keywords:[],
+       hints:[{text:'Fe³⁺ has lost 3 electrons.',penalty_pct:0},{text:'Transition metal cations lose 4s electrons BEFORE 3d.',penalty_pct:10}],
+       solution_text:'**Key rule:** Remove 4s before 3d for cations.\n\n$$[\\text{Ar}]\\,3d^6\\,4s^2 \\xrightarrow{-2e^- (4s)} [\\text{Ar}]\\,3d^6 \\xrightarrow{-1e^- (3d)} \\boxed{[\\text{Ar}]\\,3d^5}$$\n\nFe³⁺ has a half-filled 3d subshell — extra stability.'},
+      {id:'p1c',label:'c',points:3,description:'How many unpaired electrons does Fe³⁺ have? Diamagnetic or paramagnetic?',
+       answer_type:'numeric',expected_answer:'5',accepted_forms:['5 unpaired','five'],tolerance_pct:0,keywords:[],
+       hints:[{text:"Apply Hund's rule: half-fill degenerate orbitals before pairing.",penalty_pct:0}],
+       solution_text:"Fe³⁺ has 3d⁵. Each of the 5 d-orbitals gets one electron (Hund's rule):\n\n**5 unpaired electrons** → **paramagnetic**"},
+      {id:'p1d',label:'d',points:2,description:'Calculate spin-only magnetic moment μ = √(n(n+2)) BM.',
+       answer_type:'numeric',expected_answer:'5.92',accepted_forms:['5.9 BM','√35'],tolerance_pct:2,keywords:[],
+       hints:[{text:'n = 5 unpaired electrons. Substitute.',penalty_pct:0}],
+       solution_text:'$$\\mu = \\sqrt{n(n+2)} = \\sqrt{5 \\times 7} = \\sqrt{35} \\approx \\boxed{5.92\\text{ BM}}$$'},
+     ]},
+    {id:'prob_2',number:2,title:'Gibbs Energy & Spontaneity',topic_id:7,page_start:3,page_end:5,max_points:20,
+     parts:[
+      {id:'p2a',label:'a',points:5,description:'Calculate ΔG° at 298 K for 2NO₂(g) ⇌ N₂O₄(g). ΔH° = −57.2 kJ/mol, ΔS° = −175.8 J/mol·K.',
+       answer_type:'numeric',expected_answer:'-4.8',accepted_forms:['-4.8 kJ/mol','-4800 J/mol'],tolerance_pct:2.5,keywords:[],
+       hints:[{text:'ΔG° = ΔH° − TΔS°. Watch units (kJ vs J).',penalty_pct:0},{text:'Convert ΔS: −175.8 J/mol·K = −0.1758 kJ/mol·K',penalty_pct:5}],
+       solution_text:'$$\\Delta G^\\circ = \\Delta H^\\circ - T\\Delta S^\\circ = -57.2 - (298)(-0.1758) = -57.2 + 52.4 = \\boxed{-4.8\\text{ kJ/mol}}$$'},
+      {id:'p2b',label:'b',points:5,description:'Calculate Kp at 298 K.',
+       answer_type:'numeric',expected_answer:'6.84',accepted_forms:['6.8','6.9'],tolerance_pct:3,keywords:[],
+       hints:[{text:'ΔG° = −RT ln Kp → Kp = e^(−ΔG°/RT)',penalty_pct:0},{text:'R = 8.314 J/mol·K, use ΔG° = −4800 J/mol',penalty_pct:5}],
+       solution_text:'$$K_p = e^{-\\Delta G^\\circ/RT} = e^{4800/(8.314 \\times 298)} = e^{1.938} \\approx \\boxed{6.84}$$'},
+      {id:'p2c',label:'c',points:5,description:'At what temperature does the reaction become non-spontaneous (crossover T)?',
+       answer_type:'numeric',expected_answer:'325',accepted_forms:['325 K','325.4 K'],tolerance_pct:2,keywords:[],
+       hints:[{text:'At crossover: ΔG° = 0. Set ΔH° = TΔS° and solve.',penalty_pct:0}],
+       solution_text:'$$T_{cross} = \\frac{\\Delta H^\\circ}{\\Delta S^\\circ} = \\frac{-57200}{-175.8} = \\boxed{325\\text{ K}}$$'},
+      {id:'p2d',label:'d',points:5,description:'P(NO₂) = 0.10 atm, P(N₂O₄) = 0.50 atm at 298 K. Calculate ΔG.',
+       answer_type:'numeric',expected_answer:'4.9',accepted_forms:['+4.9 kJ/mol','4.9','4893'],tolerance_pct:5,keywords:[],
+       hints:[{text:'ΔG = ΔG° + RT ln Q. Find Q first.',penalty_pct:0},{text:'Q = P(N₂O₄)/P(NO₂)² = 0.50/(0.10)² = 50',penalty_pct:5}],
+       solution_text:'$$Q = \\frac{0.50}{(0.10)^2} = 50$$\n\n$$\\Delta G = -4800 + (8.314)(298)\\ln(50) = -4800 + 9693 \\approx +\\boxed{4.9\\text{ kJ/mol}}$$\n\nQ > K → forward reaction non-spontaneous at these conditions.'},
+     ]},
+    {id:'prob_3',number:3,title:'Chemical Kinetics: Arrhenius',topic_id:9,page_start:6,page_end:7,max_points:8,
+     parts:[
+      {id:'p3a',label:'a',points:4,description:'k₁ = 2.0×10⁻⁵ s⁻¹ at 25°C, k₂ = 8.0×10⁻⁵ s⁻¹ at 45°C. Find Eₐ (kJ/mol).',
+       answer_type:'numeric',expected_answer:'52.9',accepted_forms:['52.9 kJ/mol','53 kJ/mol'],tolerance_pct:3,keywords:[],
+       hints:[{text:'ln(k₂/k₁) = −Eₐ/R × (1/T₂ − 1/T₁). Convert T to Kelvin.',penalty_pct:0}],
+       solution_text:'$$E_a = -R \\cdot \\frac{\\ln(k_2/k_1)}{1/T_2 - 1/T_1} = -8.314 \\cdot \\frac{\\ln(4)}{1/318 - 1/298} = \\boxed{52.9\\text{ kJ/mol}}$$'},
+      {id:'p3b',label:'b',points:4,description:'Using the same Eₐ, predict k at 60°C.',
+       answer_type:'numeric',expected_answer:'2.4e-4',accepted_forms:['2.4×10⁻⁴','0.00024'],tolerance_pct:5,keywords:[],
+       hints:[{text:'Use ln(k₃/k₁) = −Eₐ/R × (1/T₃ − 1/T₁) and solve for k₃.',penalty_pct:0}],
+       solution_text:'$$\\ln\\frac{k_3}{2.0\\times10^{-5}} = -\\frac{52900}{8.314}\\left(\\frac{1}{333} - \\frac{1}{298}\\right) = 2.48$$\n$$k_3 = 2.0\\times10^{-5} \\times e^{2.48} \\approx \\boxed{2.4\\times10^{-4}\\text{ s}^{-1}}$$'},
+     ]},
+  ],
+};
+
+/* ── STATE ── */
+let user=null, mapData=null, probData=null;
+let paper=null;
+let allParts=[];         // flat list of all {probIdx, partIdx, part}
+let currentPartFlat=0;  // index into allParts
+let partState={};       // partId → {work, answer, result, hintsUsed, attempts, timeSec, skipped}
+let editorMode='write';
+let timerMode='up';     // 'up' = stopwatch, 'down' = countdown
+let timerSec=0;
+let timerInterval=null;
+let timerPaused=false;
+let solOpen=false;
+let hintsOpen=false;
+let pdfDoc=null, pdfDocMs=null;
+let pdfView='q';        // 'q' = question, 'm' = markscheme
+let pdfZoomLevel=1.0;
+let pdfCurPage=1;
+let pdfRenderTask=null;
+let saveTimer=null;
+let isReviewMode=false;
+
+/* ── INIT ── */
+function init(){
+  try{user=JSON.parse(localStorage.getItem(LS_AUTH)||'null');}catch(e){}
+  if(!user?.loggedIn){window.location.href='explorelimits-auth.html';return;}
+  try{mapData=JSON.parse(localStorage.getItem(LS_MAP)||'{}');}catch(e){mapData={};}
+  try{probData=JSON.parse(localStorage.getItem(LS_PROBS)||'{}');}catch(e){probData={};}
+  // Load paper from URL params or use demo
+  const params=new URLSearchParams(location.search);
+  const paperId=params.get('paper');
+  if(paperId){
+    const stored=JSON.parse(localStorage.getItem('explorelimits_papers')||'[]');
+    paper=stored.find(p=>p.id===paperId)||DEMO_PAPER;
+  } else {
+    paper=DEMO_PAPER;
+  }
+  buildFlatPartList();
+  initPartState();
+  loadDraft();
+  renderNav();
+  renderProbStrip();
+  renderPart(currentPartFlat);
+  startTimer();
+  // Drag resize
+  setupDragResize();
+  // Line numbers
+  updateLineNums();
+}
+
+function buildFlatPartList(){
+  allParts=[];
+  paper.problems.forEach((prob,pi)=>{
+    (prob.parts||[]).forEach((part,pti)=>{
+      allParts.push({probIdx:pi,partIdx:pti,prob,part});
+    });
+  });
+}
+
+function initPartState(){
+  allParts.forEach(({part})=>{
+    if(!partState[part.id]){
+      partState[part.id]={work:'',answer:'',result:null,hintsUsed:[],attempts:0,timeSec:0,skipped:false};
+    }
+  });
+}
+
+/* ── NAV RENDER ── */
+function renderNav(){
+  document.getElementById('nav-prob-title').textContent=paper.title;
+  const pills=document.getElementById('part-pills');
+  pills.innerHTML=allParts.map(({part},i)=>{
+    const s=partState[part.id];
+    let cls='pp-blank';
+    if(i===currentPartFlat)cls='pp-active';
+    else if(s?.result?.correct)cls='pp-correct';
+    else if(s?.result?.partial)cls='pp-partial';
+    else if(s?.attempts>0&&!s?.result?.correct)cls='pp-wrong';
+    return `<div class="pp ${cls}" onclick="goPartDirect(${i})" title="${allParts[i].prob.title} (${part.label})">${part.label.toUpperCase()}</div>`;
+  }).join('');
+  updateTotalScore();
+}
+
+function updateTotalScore(){
+  let earned=0,max=0;
+  allParts.forEach(({part})=>{
+    max+=part.points;
+    const s=partState[part.id];
+    if(s?.result)earned+=s.result.score*part.points;
+  });
+  document.getElementById('ns-val').textContent=earned.toFixed(1);
+  document.getElementById('ns-max').textContent=`/ ${max} pts`;
+  // Update sidebar score ring
+  const pct=max>0?Math.round(earned/max*100):0;
+  const C=2*Math.PI*36;const offset=C-(pct/100*C);
+  const ring=document.getElementById('score-ring');
+  if(ring){ring.style.strokeDashoffset=offset;ring.style.stroke=pct>=80?'var(--sage)':pct>=50?'var(--gold)':'var(--lime)';}
+  document.getElementById('score-pct').textContent=pct+'%';
+  document.getElementById('score-sub').textContent=`${earned.toFixed(1)} / ${max}`;
+  document.getElementById('ef-total').textContent=earned.toFixed(1);
+  renderPartsList();
+  const done=allParts.filter(({part})=>partState[part.id]?.result||partState[part.id]?.skipped).length;
+  document.getElementById('ef-prog').style.width=(done/allParts.length*100)+'%';
+  document.getElementById('ef-prog-text').textContent=`${done}/${allParts.length}`;
+}
+
+function renderPartsList(){
+  const list=document.getElementById('parts-list');
+  list.innerHTML=allParts.map(({part,prob},i)=>{
+    const s=partState[part.id];
+    const pct=s?.result?Math.round(s.result.score*100):0;
+    const c=pct>=80?'var(--sage)':pct>=50?'var(--gold)':pct>0?'var(--rose)':'var(--t3)';
+    const ico=s?.result?.correct?'✓':s?.result?.partial?'~':s?.skipped?'→':'○';
+    const icoC=s?.result?.correct?'var(--sage)':s?.result?.partial?'var(--gold)':s?.skipped?'var(--t3)':'var(--t3)';
+    const cls=i===currentPartFlat?'pl-item active':s?.result?.correct?'pl-item correct':s?.result?.partial?'pl-item partial':'pl-item';
+    return `<div class="${cls}" onclick="goPartDirect(${i})">
+      <div class="pli-lbl">${part.label.toUpperCase()}</div>
+      <div class="pli-bar"><div class="pli-fill" style="width:${pct}%;background:${c}"></div></div>
+      <div class="pli-score" style="color:${c}">${s?.result?(s.result.score*part.points).toFixed(1):'—'}</div>
+      <div class="pli-ico" style="color:${icoC}">${ico}</div>
+    </div>`;
+  }).join('');
+}
+
+/* ── PROBLEM STRIP ── */
+function renderProbStrip(){
+  const strip=document.getElementById('prob-strip');
+  strip.innerHTML=paper.problems.map((prob,i)=>{
+    const isActive=allParts[currentPartFlat]?.probIdx===i;
+    return `<div class="prob-chip ${isActive?'pc-active':'pc-blank'}" onclick="jumpToProblem(${i})">${prob.number}. ${prob.title.slice(0,20)}${prob.title.length>20?'…':''}</div>`;
+  }).join('');
+}
+
+function jumpToProblem(probIdx){
+  const firstPart=allParts.findIndex(a=>a.probIdx===probIdx);
+  if(firstPart>=0){goPartDirect(firstPart);}
+  pdfJumpToCurrentProblem();
+}
+
+/* ── RENDER PART ── */
+function renderPart(flatIdx){
+  currentPartFlat=flatIdx;
+  const{part,prob}=allParts[flatIdx];
+  const s=partState[part.id];
+  solOpen=false;
+
+  // Part header
+  document.getElementById('ph-label').textContent=`Part (${part.label})`;
+  document.getElementById('ph-label').style.color=s?.result?.correct?'var(--sage)':s?.result?.partial?'var(--gold)':'var(--lime)';
+  document.getElementById('ph-desc').textContent=part.description||'';
+  const earned=s?.result?s.result.score*part.points:null;
+  document.getElementById('ph-earned').textContent=earned!==null?earned.toFixed(1):'—';
+  document.getElementById('ph-earned').style.color=s?.result?.correct?'var(--sage)':s?.result?.partial?'var(--gold)':earned>0?'var(--rose)':'var(--t3)';
+  document.getElementById('ph-max').textContent=`/ ${part.points} pts`;
+
+  // Answer type
+  const atype=part.answer_type||'numeric';
+  document.getElementById('ans-type-badge').textContent=atype;
+  document.getElementById('ans-fmt-hint').textContent=ANS_HINTS[atype]||'';
+
+  // Work textarea
+  const ta=document.getElementById('work-ta');
+  ta.value=s?.work||'';
+  ta.readOnly=isReviewMode;
+
+  // Answer input
+  const ai=document.getElementById('ans-in');
+  ai.value=s?.answer||'';
+  ai.className='ans-in';
+  if(s?.result?.correct)ai.classList.add('correct');
+  else if(s?.result?.partial)ai.classList.add('partial');
+  else if(s?.attempts>0&&!s?.result?.correct)ai.classList.add('wrong');
+  ai.disabled=isReviewMode||s?.result?.correct;
+
+  // Check button
+  const btn=document.getElementById('check-btn');
+  btn.disabled=isReviewMode||s?.result?.correct;
+  document.getElementById('cb-text').textContent=s?.result?.correct?'✓ Correct':'Check ↵';
+  btn.style.background=s?.result?.correct?'var(--sage)':'var(--lime)';
+  btn.style.color='#060509';
+
+  // Result
+  if(s?.result){showResult(s.result,part.points);}
+  else{document.getElementById('check-result').classList.remove('show');}
+
+  // Solution
+  const solEl=document.getElementById('sol-reveal');
+  if(s?.result||isReviewMode){
+    solEl.classList.add('show');
+    const solContent=document.getElementById('sol-content');
+    let solHtml=(part.solution_text||'No model solution available.')
+      .replace(/\n/g,'<br>').replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>');
+    solContent.innerHTML=solHtml;
+    setTimeout(renderKatex,80);
+    if(isReviewMode&&!solOpen)toggleSolution();
+  } else {solEl.classList.remove('show');}
+
+  // Hints
+  renderHints(part,s);
+
+  // PDF navigation
+  pdfJumpToCurrentProblem();
+
+  // Preview
+  if(editorMode!=='write')schedulePreview();
+
+  // Update UI
+  renderNav();
+  renderProbStrip();
+  document.getElementById('ef-prev').disabled=flatIdx===0;
+  document.getElementById('ef-next').textContent=flatIdx===allParts.length-1?'Finish →':'Next →';
+
+  // SRS info
+  const mapSRS=mapData?.srs?.[part.id];
+  const srsText=mapSRS?.nextReview?`Next review: ${mapSRS.nextReview} (interval: ${mapSRS.interval}d)`:'Will be scheduled after first submission.';
+  document.getElementById('srs-info').textContent=srsText;
+
+  // Auto-focus answer if not done
+  if(!s?.result&&!isReviewMode)setTimeout(()=>ai.focus(),100);
+}
+
+/* ── CHECK ANSWER ── */
+async function checkAnswer(){
+  const{part,prob}=allParts[currentPartFlat];
+  const s=partState[part.id];
+  if(s?.result?.correct&&!isReviewMode)return;
+  const answer=document.getElementById('ans-in').value.trim();
+  if(!answer){showToast('⚠','No answer','Enter your final answer first.',2000);return;}
+
+  const btn=document.getElementById('check-btn');
+  const spinner=document.getElementById('cb-spinner');
+  btn.classList.add('loading');
+  spinner.style.display='block';
+  document.getElementById('cb-text').textContent='Checking…';
+
+  // Hint penalty
+  const hintPenalty=(s?.hintsUsed||[]).reduce((sum,hi)=>sum+((part.hints||[])[hi]?.penalty_pct||0),0);
+  const attemptPenalty=Math.min(20,(s?.attempts||0)*5);
+  const totalPenalty=Math.min(60,hintPenalty+attemptPenalty);
+  const penaltyFactor=Math.max(0.4,1-totalPenalty/100);
+
+  let result;
+  const isOnline=SUPABASE_URL!=='YOUR_SUPABASE_URL';
+
+  // Use SupaChecker (from explorelimits-supabase.js) if available
+  if(isOnline && window.SupaChecker){
+    try{
+      const serverResult = await window.SupaChecker.check(
+        part.id, answer,
+        document.getElementById('work-ta').value,
+        s?.hintsUsed||[], timerSec
+      );
+      if(serverResult && !serverResult.serverError && !serverResult.error){
+        result=serverResult;
+        if(serverResult.solution_text&&!part.solution_text)part.solution_text=serverResult.solution_text;
+        if(serverResult.solution_available)document.getElementById('sol-reveal').classList.add('show');
+      } else {
+        throw new Error(serverResult?.error||'Server unavailable');
+      }
+    }catch(err){
+      console.warn('[SupaChecker] failed, using local CC:', err.message);
+      // Fall through to inline checker
+      isOnline = false;
+    }
+  }
+
+  if(!isOnline || !window.SupaChecker){
+    // Offline: use embedded ChemChecker v2 or v1
+    const checkerFn = window.ChemChecker || CC;
+    await new Promise(r=>setTimeout(r,200)); // brief visual delay
+    result=checkerFn.check(answer,part.expected_answer,{tolerance:(part.tolerance_pct||2)/100,type:part.answer_type,acceptedForms:part.accepted_forms||[],keywords:part.keywords||[],partialCredit:true});
+    result.score*=penaltyFactor;result.scorePercent=Math.round(result.score*100);
+    if(totalPenalty>0&&result.score>0)result.feedback+=`\n📉 Penalty: −${totalPenalty.toFixed(0)}%`;
+  }
+
+  // LEGACY path kept for compatibility
+  if(false && isOnline && window.SupaChecker){
+    // Server-side check via Edge Function
+    try{
+      // Get JWT from Supabase session (if available)
+      let jwt = '';
+      try {
+        const sessionData = JSON.parse(localStorage.getItem('sb-' + SUPABASE_URL.split('//')[1].split('.')[0] + '-auth-token') || 'null');
+        jwt = sessionData?.access_token || '';
+      } catch(e) {
+        // Fallback: use stored token
+        jwt = localStorage.getItem('supabase_access_token') || '';
+      }
+      const resp=await fetch(EDGE_FN_URL,{
+        method:'POST',
+        headers:{'Content-Type':'application/json','Authorization':`Bearer ${jwt}`,'apikey':SUPABASE_KEY},
+        body:JSON.stringify({
+          part_id:part.id,
+          student_answer:answer,
+          student_work:document.getElementById('work-ta').value,
+          hints_used:s?.hintsUsed||[],
+          time_spent_sec:timerSec,
+        })
+      });
+      const data=await resp.json();
+      if(!data.success)throw new Error(data.error||'Server error');
+      result={score:data.score,correct:data.correct,partial:data.partial,feedback:data.feedback,scorePercent:data.scorePercent};
+      if(data.solution_text&&!part.solution_text)part.solution_text=data.solution_text;
+    }catch(err){
+      console.warn('Edge Function failed, falling back to client-side check:',err);
+      result=CC.check(answer,part.expected_answer,{tolerance:(part.tolerance_pct||2)/100,type:part.answer_type,acceptedForms:part.accepted_forms||[],keywords:part.keywords||[],partialCredit:true});
+      result.score*=penaltyFactor;
+      result.scorePercent=Math.round(result.score*100);
+      if(totalPenalty>0&&result.score>0)result.feedback+=`\n📉 Penalty: −${totalPenalty.toFixed(0)}%`;
+    }
+  } else {
+    // Offline: client-side check with our embedded checker
+    await new Promise(r=>setTimeout(r,280));
+    result=CC.check(answer,part.expected_answer,{tolerance:(part.tolerance_pct||2)/100,type:part.answer_type,acceptedForms:part.accepted_forms||[],keywords:part.keywords||[],partialCredit:true});
+    result.score*=penaltyFactor;
+    result.scorePercent=Math.round(result.score*100);
+    if(totalPenalty>0&&result.score>0)result.feedback+=`\n📉 Penalty: −${totalPenalty.toFixed(0)}%`;
+  }
+
+  btn.classList.remove('loading');
+  spinner.style.display='none';
+
+  // Update state
+  partState[part.id].result=result;
+  partState[part.id].answer=answer;
+  partState[part.id].attempts=(s?.attempts||0)+1;
+  saveDraft();
+
+  // Show result
+  showResult(result,part.points);
+
+  // Answer input styling
+  const ai=document.getElementById('ans-in');
+  ai.className='ans-in';
+  if(result.correct){
+    ai.classList.add('correct');
+    btn.disabled=true;
+    document.getElementById('cb-text').textContent='✓ Correct';
+    btn.style.background='var(--sage)';
+    if(result.score>0.8)spawnConfetti();
+    showToast('✓','Correct!',`${(result.score*part.points).toFixed(1)} / ${part.points} pts`,3000);
+  } else if(result.partial){
+    ai.classList.add('partial');
+    showToast('~','Partial credit',`${(result.score*part.points).toFixed(1)} / ${part.points} pts`,3000);
+  } else {
+    ai.classList.add('wrong');
+    const attempts=partState[part.id].attempts;
+    showToast('✗','Incorrect',attempts>=3?'Model solution is now available.':'Review the hints and try again.',3000);
+  }
+
+  // Show solution after correct or 3 attempts
+  if(result.correct||partState[part.id].attempts>=3){
+    const solEl=document.getElementById('sol-reveal');
+    solEl.classList.add('show');
+    document.getElementById('sol-content').innerHTML=(part.solution_text||'Model solution not available.')
+      .replace(/\n/g,'<br>').replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>');
+    setTimeout(renderKatex,80);
+  }
+
+  updateTotalScore();
+  renderNav();
+
+  // Update SRS data
+  updateSRS(part.id,result.correct?5:result.partial?3:2);
+}
+
+function showResult(result,pts){
+  const cr=document.getElementById('check-result');
+  cr.classList.add('show');
+  const score=result.score*pts;
+  const state=result.correct?'correct':result.partial?'partial':'wrong';
+  const icons={correct:'✓',partial:'~',wrong:'✗'};
+  const colors={correct:'var(--sage)',partial:'var(--gold)',wrong:'var(--rose)'};
+  const labels={correct:'Correct!',partial:'Partial credit',wrong:'Incorrect'};
+  document.getElementById('cr-ico').textContent=icons[state];
+  document.getElementById('cr-score').textContent=score.toFixed(1);
+  document.getElementById('cr-score').style.color=colors[state];
+  document.getElementById('cr-score-max').textContent=`/ ${pts} pts`;
+  document.getElementById('cr-lbl').textContent=labels[state];
+  document.getElementById('cr-lbl').style.color=colors[state];
+  
+  // Build rich diagnostic display
+  const body=document.getElementById('cr-body');
+  const lines=(result.feedback||'').split('\n').filter(Boolean);
+  const mainLine=lines[0]||'';
+  const diagLines=lines.slice(1);
+  
+  // Show detected type
+  const typeLabel=result.type?`<span style="font-family:var(--fm);font-size:8px;color:var(--t3);background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:4px;padding:1px 6px;margin-left:6px">${result.type}</span>`:'';
+  
+  let html=`<div class="diag-card ${state}">`;
+  html+=`<div class="diag-line"><span class="diag-ico">${icons[state]}</span><span style="flex:1;font-weight:700;color:${colors[state]}">${mainLine}</span>${typeLabel}</div>`;
+  
+  if(result.scorePercent!==undefined&&!result.correct){
+    html+=`<div class="diag-line"><span class="diag-ico">📊</span><span>Score: <b>${result.scorePercent}%</b> (${score.toFixed(2)} / ${pts} pts)</span></div>`;
+  }
+  
+  diagLines.forEach(line=>{
+    const ico=line.startsWith('💡')?'':line.startsWith('📉')?'':line.startsWith('⚠')?'':'';
+    html+=`<div class="diag-line" style="color:var(--t2);margin-top:2px"><span>${line}</span></div>`;
+  });
+  
+  html+=`</div>`;
+  body.innerHTML=html;
+  body.style.cssText='';
+  
+  // Render KaTeX in feedback if any formulas
+  setTimeout(()=>{if(window.renderMathInElement)try{renderMathInElement(body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});}catch(e){}},80);
+}
+
+/* ── HINTS ── */
+function renderHints(part,s){
+  const hints=part.hints||[];
+  const used=s?.hintsUsed||[];
+  document.getElementById('hs-ct').textContent=`${used.length}/${hints.length}`;
+  const body=document.getElementById('hints-body');
+  body.innerHTML=hints.map((h,hi)=>{
+    const isUsed=used.includes(hi);
+    if(isUsed||isReviewMode){
+      const penText=h.penalty_pct===0?'Free':'-'+h.penalty_pct+'%';
+      return `<div class="hint-revealed">
+        <div class="hrev-num">Hint ${hi+1} <span class="hrev-pen" style="color:${h.penalty_pct>0?'var(--rose)':'var(--sage)'}">${penText}</span></div>
+        <div class="hrev-text">${h.text}</div>
+      </div>`;
+    }
+    return `<div class="hint-locked" onclick="unlockHint(${hi})">
+      <span class="hl-ico">🔒</span>
+      <span class="hl-t">Hint ${hi+1} — Click to reveal</span>
+      <span class="hl-pen">${h.penalty_pct===0?'Free':'-'+h.penalty_pct+'%'}</span>
+    </div>`;
+  }).join('')||'<div style="padding:10px 14px;font-family:var(--fm);font-size:11px;color:var(--t3)">No hints for this part.</div>';
+}
+
+function unlockHint(hi){
+  const{part}=allParts[currentPartFlat];const s=partState[part.id];
+  if((s.hintsUsed||[]).includes(hi))return;
+  s.hintsUsed=[...(s.hintsUsed||[]),hi];
+  const pen=(part.hints||[])[hi]?.penalty_pct||0;
+  if(pen>0)showToast('💡','Hint revealed',`-${pen}% score penalty applied.`,2500);
+  else showToast('💡','Hint revealed','Free hint!',1500);
+  saveDraft();
+  renderHints(part,s);
+}
+
+function toggleHintsPanel(){
+  hintsOpen=!hintsOpen;
+  document.getElementById('hints-body').classList.toggle('open',hintsOpen);
+  document.getElementById('hs-chev').textContent=hintsOpen?'▴':'▾';
+}
+
+/* ── NAVIGATION ── */
+function goPart(delta){
+  const newIdx=currentPartFlat+delta;
+  if(newIdx<0)return;
+  if(newIdx>=allParts.length){openSummary();return;}
+  partState[allParts[currentPartFlat].part.id].work=document.getElementById('work-ta').value;
+  saveDraft();
+  currentPartFlat=newIdx;
+  solOpen=false;
+  renderPart(newIdx);
+  document.getElementById('editor-pane').scrollTop=0;
+}
+
+function goPartDirect(idx){
+  if(idx<0||idx>=allParts.length)return;
+  partState[allParts[currentPartFlat].part.id].work=document.getElementById('work-ta').value;
+  saveDraft();
+  currentPartFlat=idx;
+  solOpen=false;
+  renderPart(idx);
+}
+
+function skipPart(){
+  partState[allParts[currentPartFlat].part.id].skipped=true;
+  saveDraft();
+  goPart(1);
+  showToast('→','Skipped','Come back to this part later.',1800);
+}
+
+/* ── EDITOR ── */
+function onWorkInput(){
+  partState[allParts[currentPartFlat].part.id].work=document.getElementById('work-ta').value;
+  updateLineNums();
+  if(editorMode!=='write')schedulePreview();
+  scheduleSave();
+}
+
+function onAnswerInput(){
+  const val=document.getElementById('ans-in').value.trim();
+  if(!val)return;
+  const checkerFn=window.ChemChecker||CC;
+  const t=checkerFn.detectType(val,allParts[currentPartFlat]?.part?.expected_answer||'');
+  const badge=document.getElementById('ans-type-badge');
+  if(badge){
+    badge.textContent=t;
+    // Color by type
+    const typeColors={numeric:'var(--lime)',formula:'var(--gold)',equation:'var(--sky)',
+      config:'var(--violet)',text:'var(--sage)',multi:'var(--amber)',
+      molar_mass:'var(--gold)',oxidation:'var(--rose)',percent:'var(--sky)',iupac:'var(--sage)'};
+    badge.style.color=typeColors[t]||'var(--t3)';
+    badge.style.background=(typeColors[t]||'var(--t3)')+  '14';
+    badge.style.borderColor=(typeColors[t]||'var(--t3)')+'30';
+  }
+}
+
+function setMode(m){
+  editorMode=m;
+  ['write','split','read'].forEach(mm=>document.getElementById('em-'+mm).classList.toggle('on',mm===m));
+  const eb=document.getElementById('editor-body');
+  const pp=document.getElementById('preview-pane');
+  const ta=document.getElementById('work-ta');
+  if(m==='write'){eb.classList.remove('split');pp.classList.remove('visible');ta.style.display='';}
+  else if(m==='split'){eb.classList.add('split');pp.classList.add('visible');ta.style.display='';updatePreview();}
+  else{eb.classList.remove('split');pp.classList.add('visible');ta.style.display='none';updatePreview();}
+}
+
+let previewTimer=null;
+function schedulePreview(){clearTimeout(previewTimer);previewTimer=setTimeout(updatePreview,400);}
+function updatePreview(){
+  const pane=document.getElementById('preview-content');
+  const text=document.getElementById('work-ta').value;
+  let html=text
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/^## (.+)$/gm,'<h2>$1</h2>')
+    .replace(/^# (.+)$/gm,'<h1>$1</h1>')
+    .replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')
+    .replace(/\*(.+?)\*/g,'<em>$1</em>')
+    .replace(/\n/g,'<br>');
+  pane.innerHTML=html;
+  renderKatex();
+}
+
+function ins(before,after=null){
+  const ta=document.getElementById('work-ta');ta.focus();
+  const s=ta.selectionStart,e=ta.selectionEnd,sel=ta.value.substring(s,e);
+  const insert=after?before+(sel||'expression')+after:before;
+  ta.value=ta.value.substring(0,s)+insert+ta.value.substring(e);
+  const newPos=s+(after?before.length:insert.length);
+  ta.setSelectionRange(newPos,newPos);
+  onWorkInput();
+}
+
+const TEMPLATES={
+  ice: '## ICE Table\n| | [A] | [B] | [C] |\n|---|---|---|---|\n| Initial | | | |\n| Change | −x | −x | +x |\n| Equilibrium | | | |\n\n$K_c = \\frac{[C]}{[A][B]}$',
+  gibbs: '## Gibbs Energy Calculation\n$$\\Delta G^\\circ = \\Delta H^\\circ - T\\Delta S^\\circ$$\n$$= \\text{ kJ/mol} - (\\text{ K})(\\text{ kJ/mol·K})$$\n$$= \\boxed{\\text{ kJ/mol}}$$',
+  nernst: '## Nernst Equation\n$$E = E^\\circ - \\frac{RT}{nF}\\ln Q$$\n$$= E^\\circ - \\frac{0.0257}{n}\\ln Q \\quad\\text{(at 298 K)}$$',
+  arrhenius: '## Arrhenius Equation\n$$\\ln\\frac{k_2}{k_1} = -\\frac{E_a}{R}\\left(\\frac{1}{T_2} - \\frac{1}{T_1}\\right)$$\n$$E_a = -R\\cdot\\frac{\\ln(k_2/k_1)}{1/T_2 - 1/T_1}$$',
+};
+
+function insTemplate(name){
+  const ta=document.getElementById('work-ta');ta.focus();
+  const t=TEMPLATES[name]||'';
+  const s=ta.selectionStart;
+  ta.value=ta.value.substring(0,s)+'\n\n'+t+'\n\n'+ta.value.substring(s);
+  onWorkInput();
+  showToast('📋','Template inserted','',1200);
+}
+
+function handleKey(e){
+  if(e.ctrlKey&&e.key==='Enter'){e.preventDefault();updatePreview();return;}
+  if(e.key==='Tab'){e.preventDefault();ins('  ');}
+}
+
+function updateLineNums(){
+  const ta=document.getElementById('work-ta');
+  const lines=ta.value.split('\n').length;
+  const curLine=ta.value.substring(0,ta.selectionStart).split('\n').length;
+  let html='';
+  for(let i=1;i<=Math.max(lines,1);i++){
+    html+=`<div class="ln${i===curLine?' active':''}">${i}</div>`;
+  }
+  document.getElementById('line-nums').innerHTML=html;
+}
+
+function renderKatex(){
+  if(!window.renderMathInElement)return;
+  ['preview-content','sol-content','cr-body'].forEach(id=>{
+    const el=document.getElementById(id);if(!el)return;
+    try{renderMathInElement(el,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});}catch(e){}
+  });
+}
+
+/* ── SOLUTION ── */
+function toggleSolution(){
+  solOpen=!solOpen;
+  document.getElementById('sol-body').classList.toggle('open',solOpen);
+  document.getElementById('sol-chev').classList.toggle('open',solOpen);
+  if(solOpen)setTimeout(renderKatex,120);
+}
+
+/* ── PDF VIEWER ── */
+async function loadPaper(file){
+  if(!file||file.type!=='application/pdf'){showToast('❌','Wrong type','PDF files only.',2000);return;}
+  const url=URL.createObjectURL(file);
+  try{
+    pdfDoc=await pdfjsLib.getDocument(url).promise;
+    document.getElementById('ptb-total').textContent=pdfDoc.numPages;
+    document.getElementById('pdf-empty').style.display='none';
+    await renderPdfPage(1);
+    showToast('✓','PDF loaded',`${pdfDoc.numPages} pages`,2500);
+  }catch(err){showToast('❌','PDF error',err.message,3000);}
+}
+
+async function loadMarkscheme(file){
+  if(!file)return;
+  const url=URL.createObjectURL(file);
+  try{pdfDocMs=await pdfjsLib.getDocument(url).promise;showToast('✓','Markscheme loaded',`${pdfDocMs.numPages} pages`,2500);}
+  catch(err){showToast('❌','PDF error',err.message,3000);}
+}
+
+async function renderPdfPage(pageNum,doc){
+  const d=doc||(pdfView==='m'?pdfDocMs:pdfDoc);
+  if(!d)return;
+  pageNum=Math.max(1,Math.min(d.numPages,pageNum));
+  pdfCurPage=pageNum;
+  const area=document.getElementById(pdfView==='m'?'ms-canvas-area':'pdf-canvas-area');
+  // Clear existing canvases
+  // Hide empty state, keep it in DOM for fallback
+  document.getElementById('pdf-empty').style.display='none';
+  area.querySelectorAll('.pdf-page-canvas,.pdf-page-label,.pdf-prob-marker').forEach(el=>el.remove());
+  const page=await d.getPage(pageNum);
+  // Use area directly
+  const availW=(document.getElementById('pdf-pane').offsetWidth-24)*pdfZoomLevel;
+  const viewport=page.getViewport({scale:pdfZoomLevel*(availW/page.getViewport({scale:1}).width)});
+  const canvas=document.createElement('canvas');
+  canvas.className='pdf-page-canvas';
+  canvas.width=viewport.width;canvas.height=viewport.height;
+  area.insertBefore(canvas,area.firstChild);
+  const lbl=document.createElement('div');
+  lbl.className='pdf-page-label';
+  lbl.textContent=`Page ${pageNum} / ${d.numPages}`;
+  area.insertBefore(lbl,area.firstChild);
+  if(pdfRenderTask){try{pdfRenderTask.cancel();}catch(e){/* render already complete */}}
+  pdfRenderTask=page.render({canvasContext:canvas.getContext('2d'),viewport});
+  try{await pdfRenderTask.promise;}catch(e){}
+  document.getElementById('ptb-pg').value=pageNum;
+  document.getElementById('ptb-zoom').textContent=Math.round(pdfZoomLevel*100)+'%';
+  document.getElementById('ptb-total').textContent=d.numPages;
+}
+
+// Render multiple pages (for continuous scroll)
+async function renderPdfPages(startPage,numPages=2){
+  const d=pdfView==='m'?pdfDocMs:pdfDoc;if(!d)return;
+  const area=document.getElementById('pdf-canvas-area');
+  area.querySelectorAll('.pdf-page-canvas,.pdf-page-label').forEach(el=>el.remove());
+  document.getElementById('pdf-empty').style.display='none';
+  for(let i=startPage;i<Math.min(startPage+numPages,d.numPages+1);i++){
+    const page=await d.getPage(i);
+    const vp=page.getViewport({scale:pdfZoomLevel});
+    const canvas=document.createElement('canvas');
+    canvas.className='pdf-page-canvas';canvas.width=vp.width;canvas.height=vp.height;
+    const lbl=document.createElement('div');lbl.className='pdf-page-label';lbl.textContent=`Page ${i}`;
+    area.appendChild(canvas);area.appendChild(lbl);
+    await page.render({canvasContext:canvas.getContext('2d'),viewport:vp}).promise;
+  }
+}
+
+function pdfPage(delta){
+  const d=pdfView==='m'?pdfDocMs:pdfDoc;if(!d)return;
+  renderPdfPages(Math.max(1,Math.min(d.numPages,pdfCurPage+delta)));
+  pdfCurPage=Math.max(1,Math.min(d.numPages,pdfCurPage+delta));
+}
+function pdfGoPage(n){const d=pdfView==='m'?pdfDocMs:pdfDoc;if(!d)return;pdfCurPage=Math.max(1,Math.min(d.numPages,n));renderPdfPages(pdfCurPage);}
+function pdfZoom(delta){pdfZoomLevel=Math.max(0.4,Math.min(3.0,pdfZoomLevel+delta));renderPdfPages(pdfCurPage);}
+function pdfFit(){const pane=document.getElementById('pdf-pane');pdfZoomLevel=Math.max(0.5,(pane.offsetWidth-30)/595);renderPdfPages(pdfCurPage);}
+
+function pdfJumpToCurrentProblem(){
+  const{prob}=allParts[currentPartFlat]||{};
+  if(!prob||!pdfDoc)return;
+  pdfCurPage=prob.page_start||1;
+  renderPdfPages(prob.page_start,prob.page_end-prob.page_start+1||1);
+  // Add problem marker
+  const area=document.getElementById('pdf-canvas-area');
+  const existing=area.querySelector('.pdf-prob-marker');if(existing)existing.remove();
+  const marker=document.createElement('div');
+  marker.className='pdf-prob-marker';
+  marker.textContent=`↑ Problem ${prob.number}: ${prob.title}`;
+  area.insertBefore(marker,area.firstChild);
+}
+
+function switchPdfView(view){
+  pdfView=view;
+  document.getElementById('pvt-q').classList.toggle('on',view==='q');
+  document.getElementById('pvt-m').classList.toggle('on',view==='m');
+  const d=view==='m'?pdfDocMs:pdfDoc;
+  if(d)renderPdfPages(1);
+  else{document.getElementById('pdf-empty').style.display='flex';}
+}
+
+function openMarkscheme(){
+  if(!pdfDocMs){showToast('⚠','No markscheme','Load a markscheme PDF first.',2000);return;}
+  document.getElementById('ms-overlay').classList.add('open');
+  renderPdfPage(1,pdfDocMs);
+}
+function closeMarkscheme(){document.getElementById('ms-overlay').classList.remove('open');}
+function toggleMarkscheme(){if(document.getElementById('ms-overlay').classList.contains('open'))closeMarkscheme();else openMarkscheme();}
+
+/* ── DRAG RESIZE ── */
+function setupDragResize(){
+  const handle=document.getElementById('drag-handle');
+  let dragging=false,startX=0,startW=0;
+  handle.addEventListener('mousedown',e=>{
+    dragging=true;startX=e.clientX;
+    startW=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--pdf-w'));
+    document.body.style.cursor='col-resize';document.body.style.userSelect='none';
+  });
+  document.addEventListener('mousemove',e=>{
+    if(!dragging)return;
+    const diff=e.clientX-startX;
+    const newW=Math.max(28,Math.min(62,startW+diff/window.innerWidth*100));
+    document.documentElement.style.setProperty('--pdf-w',newW+'%');
+  });
+  document.addEventListener('mouseup',()=>{dragging=false;document.body.style.cursor='';document.body.style.userSelect='';});
+}
+
+/* ── TIMER ── */
+function startTimer(){
+  if(timerInterval)clearInterval(timerInterval);
+  if(timerMode==='down')timerSec=paper.duration_min*60;
+  timerInterval=setInterval(()=>{
+    if(timerPaused)return;
+    if(timerMode==='up')timerSec++;
+    else{timerSec=Math.max(0,timerSec-1);if(timerSec===0){clearInterval(timerInterval);showToast('⏰','Time up!','Submitting…',3000);setTimeout(openSummary,2500);}}
+    const{m,s}=secToMS(timerSec);
+    const timeStr=`${m}:${s}`;
+    document.getElementById('nav-timer').textContent=timeStr;
+    document.getElementById('timer-disp').textContent=timeStr;
+    const warn=timerMode==='down'&&timerSec<300;
+    document.getElementById('nav-timer').classList.toggle('warn',warn);
+    document.getElementById('timer-disp').classList.toggle('warn',warn);
+    partState[allParts[currentPartFlat]?.part?.id]&&(partState[allParts[currentPartFlat].part.id].timeSec=(partState[allParts[currentPartFlat].part.id].timeSec||0)+1);
+  },1000);
+}
+function secToMS(s){return{m:String(Math.floor(s/60)).padStart(2,'0'),s:String(s%60).padStart(2,'0')};}
+function pauseTimer(){timerPaused=!timerPaused;document.getElementById('nav-timer').style.opacity=timerPaused?'.4':'1';document.getElementById('timer-disp').style.opacity=timerPaused?'.4':'1';}
+function resetTimer(){timerSec=timerMode==='down'?paper.duration_min*60:0;const{m,s}=secToMS(timerSec);document.getElementById('nav-timer').textContent=`${m}:${s}`;document.getElementById('timer-disp').textContent=`${m}:${s}`;}
+function toggleTimerMode(){timerMode=timerMode==='up'?'down':'up';resetTimer();showToast('⏱',timerMode==='down'?'Countdown mode':'Stopwatch mode','',1500);}
+
+/* ── SUMMARY ── */
+function openSummary(){
+  clearInterval(timerInterval);
+  partState[allParts[currentPartFlat]?.part?.id]&&(partState[allParts[currentPartFlat].part.id].work=document.getElementById('work-ta').value);
+  saveDraft();
+  const maxPts=allParts.reduce((s,{part})=>s+part.points,0);
+  const earned=allParts.reduce((s,{part})=>s+(partState[part.id]?.result?partState[part.id].result.score*part.points:0),0);
+  const pct=Math.round(earned/maxPts*100);
+  const grade=pct>=90?'Outstanding!':pct>=75?'Great work!':pct>=60?'Well done!':'Keep going!';
+  document.getElementById('sb-title').textContent=grade;
+  document.getElementById('sb-sub').textContent=`${paper.title} · ${paper.year}`;
+  document.getElementById('sb-pct').textContent=pct+'%';
+  document.getElementById('sb-pct').style.color=pct>=75?'var(--sage)':pct>=50?'var(--gold)':'var(--rose)';
+  document.getElementById('sb-pts-lbl').textContent=`${earned.toFixed(1)} / ${maxPts} pts`;
+  const R=60,C=2*Math.PI*R;const ring=document.getElementById('sb-ring');
+  ring.style.stroke=pct>=75?'var(--sage)':pct>=50?'var(--gold)':'var(--rose)';
+  setTimeout(()=>{ring.style.strokeDashoffset=C-(pct/100*C);},200);
+  document.getElementById('sb-parts').innerHTML=allParts.map(({part,prob})=>{
+    const s=partState[part.id];const pts=(s?.result?s.result.score*part.points:0);
+    const pct2=Math.round(pts/part.points*100);const c=pct2>=80?'var(--sage)':pct2>=50?'var(--gold)':pct2>0?'var(--rose)':'var(--t3)';
+    const ico=s?.result?.correct?'✓':s?.result?.partial?'~':s?.skipped?'→':'○';
+    return `<div class="sbp-row">
+      <span class="sbp-lbl">${prob.number}(${part.label})</span>
+      <div class="sbp-bar"><div class="sbp-fill" style="width:${pct2}%;background:${c}"></div></div>
+      <span class="sbp-score" style="color:${c}">${pts.toFixed(1)}</span>
+      <span class="sbp-ico">${ico}</span>
+    </div>`;
+  }).join('');
+  const hintsTotal=allParts.reduce((s,{part})=>s+(partState[part.id]?.hintsUsed||[]).length,0);
+  const elapsed=timerMode==='up'?timerSec:(paper.duration_min*60-timerSec);
+  const{m,s}=secToMS(elapsed);
+  document.getElementById('sb-stats').innerHTML=[
+    {n:pct+'%',l:'Score',c:pct>=75?'var(--sage)':pct>=50?'var(--gold)':'var(--rose)'},
+    {n:`${m}:${s}`,l:'Time spent',c:'var(--sky)'},
+    {n:hintsTotal,l:'Hints used',c:'var(--gold)'},
+    {n:allParts.filter(({part})=>partState[part.id]?.result?.correct).length+'/'+allParts.length,l:'Correct',c:'var(--lime)'},
+  ].map(s=>`<div class="sbs"><div class="sbs-n" style="color:${s.c}">${s.n}</div><div class="sbs-l">${s.l}</div></div>`).join('');
+  document.getElementById('summary-ov').classList.add('open');
+  if(pct>=75)spawnConfetti();
+}
+function closeSummary(){document.getElementById('summary-ov').classList.remove('open');}
+window.closeSummary=closeSummary;
+
+function reviewMode(){isReviewMode=true;goPartDirect(0);}
+window.reviewMode=reviewMode;
+
+function resetAttempt(){
+  if(!confirm('Reset all answers? This cannot be undone.'))return;
+  allParts.forEach(({part})=>{
+    partState[part.id]={work:'',answer:'',result:null,hintsUsed:[],attempts:0,timeSec:0,skipped:false};
+  });
+  isReviewMode=false;timerSec=0;timerPaused=false;
+  try{localStorage.removeItem(LS_DRAFT+'_'+(paper.id||'demo').replace(/[^a-z0-9_]/gi,'_'));}catch(e){}
+  closeSummary();
+  clearInterval(timerInterval);
+  goPartDirect(0);
+  startTimer();
+  showToast('↺','Reset complete','Starting fresh!',2000);
+}
+window.resetAttempt=resetAttempt;
+
+/* ── SRS UPDATE ── */
+function updateSRS(partId,quality){
+  try{
+    const srs=JSON.parse(localStorage.getItem(LS_MAP)||'{}');
+    if(!srs.srs)srs.srs={};
+    const d=srs.srs[partId]||{interval:1,ease:2.5,reps:0,lapses:0};
+    if(quality<3){d.interval=1;d.lapses++;d.reps=0;}
+    else{
+      d.reps===0?d.interval=1:d.reps===1?d.interval=3:(d.interval=Math.round(d.interval*d.ease));
+      d.ease=Math.max(1.3,d.ease+0.1-(5-quality)*(0.08+(5-quality)*0.02));d.reps++;
+    }
+    const next=new Date();next.setDate(next.getDate()+d.interval);
+    d.nextReview=next.toISOString().split('T')[0];
+    srs.srs[partId]=d;
+    localStorage.setItem(LS_MAP,JSON.stringify(srs));
+    document.getElementById('srs-info').textContent=`Next review: ${d.nextReview} (in ${d.interval} day${d.interval!==1?'s':''})`;
+  }catch(e){}
+}
+
+/* ── PERSISTENCE ── */
+function setSaveIndicator(status){
+  const el=document.getElementById('save-indicator');
+  const txt=document.getElementById('si-text');
+  if(!el||!txt)return;
+  el.className='save-indicator si-'+status;
+  txt.textContent={saved:'Saved',saving:'Saving…',error:'Save failed'}[status]||status;
+}
+
+function scheduleSave(){
+  setSaveIndicator('saving');
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(saveDraft,1200);
+}
+
+async function saveDraftToServer(userId, paperId, partId, work, answer, hintsUsed){
+  if(!window.SupaAttempts||window.SUPA_OFFLINE)return;
+  try{await window.SupaAttempts.saveDraft(userId,paperId,partId,work,answer,hintsUsed);}
+  catch(e){console.warn('Server draft save failed:',e.message);}
+}
+
+function saveDraft(){
+  try{
+    localStorage.setItem(LS_DRAFT+'_'+(paper.id||'demo').replace(/[^a-z0-9_]/gi,'_'),JSON.stringify({partState,currentPartFlat,timerSec}));
+    setSaveIndicator('saved');
+    // Also save current part's work to server
+    const {part}=allParts[currentPartFlat]||{};
+    if(part&&user?.id&&!window.SUPA_OFFLINE){
+      const s=partState[part.id];
+      saveDraftToServer(user.id,paper.id,part.id,s?.work||'',s?.answer||'',s?.hintsUsed||[]);
+    }
+  }catch(e){setSaveIndicator('error');}
+}
+function loadDraft(){try{const d=JSON.parse(localStorage.getItem(LS_DRAFT+'_'+paper.id)||'null');if(d){Object.assign(partState,d.partState||{});currentPartFlat=d.currentPartFlat||0;timerSec=d.timerSec||0;if(Object.keys(d.partState||{}).some(k=>d.partState[k].work||d.partState[k].result))showToast('💾','Draft restored','Your previous answers loaded.',3000);}}catch(e){}}
+
+/* ── CONFETTI ── */
+function spawnConfetti(){const cols=['#C8FF47','#52D49C','#F2C240','#5EB4F4','#9878EE','#EE6868'];for(let i=0;i<28;i++){const el=document.createElement('div');el.className='confetti-piece';el.style.cssText=`left:${20+Math.random()*60}%;top:${20+Math.random()*15}%;background:${cols[i%cols.length]};animation-delay:${Math.random()*.5}s;animation-duration:${.8+Math.random()*1}s;transform:rotate(${Math.random()*360}deg)`;document.body.appendChild(el);setTimeout(()=>el.remove(),2000);}}
+
+/* ── TOAST ── */
+function showToast(ico,t,m,ms=3000){const tray=document.getElementById('toast-tray');const el=document.createElement('div');el.className='toast';el.innerHTML=`<div class="t-ico">${ico}</div><div><div class="t-t">${t}</div><div class="t-m">${m}</div></div>`;tray.appendChild(el);setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),320);},ms);}
+
+/* ── CURSOR ── */
+
+/* ── FORMULA SHEET ── */
+const FORMULA_DATA = {
+  thermo: [
+    {label:'Gibbs Free Energy', latex:'\\Delta G = \\Delta H - T\\Delta S', insert:'\\Delta G = \\Delta H - T\\Delta S'},
+    {label:'Gibbs & Equilibrium', latex:'\\Delta G^\\circ = -RT\\ln K', insert:'\\Delta G^\\circ = -RT\\ln K'},
+    {label:'Van't Hoff', latex:'\\ln\\frac{K_2}{K_1} = -\\frac{\\Delta H^\\circ}{R}\\left(\\frac{1}{T_2}-\\frac{1}{T_1}\\right)', insert:'\\ln\\frac{K_2}{K_1} = -\\frac{\\Delta H^\\circ}{R}\\left(\\frac{1}{T_2}-\\frac{1}{T_1}\\right)'},
+    {label:'Hess's Law', latex:'\\Delta H_{rxn} = \\sum \\Delta H_f(\\text{prod}) - \\sum \\Delta H_f(\\text{react})', insert:'\\Delta H_{rxn} = \\sum \\Delta H_f(\\text{products}) - \\sum \\Delta H_f(\\text{reactants})'},
+    {label:'Entropy change', latex:'\\Delta S_{univ} = \\Delta S_{sys} + \\Delta S_{surr} \\geq 0', insert:'\\Delta S_{univ} = \\Delta S_{sys} + \\Delta S_{surr} \\geq 0'},
+  ],
+  kinetics: [
+    {label:'Arrhenius Equation', latex:'k = Ae^{-E_a/RT}', insert:'k = Ae^{-E_a/RT}'},
+    {label:'Arrhenius (two T)', latex:'\\ln\\frac{k_2}{k_1} = -\\frac{E_a}{R}\\left(\\frac{1}{T_2}-\\frac{1}{T_1}\\right)', insert:'\\ln\\frac{k_2}{k_1} = -\\frac{E_a}{R}\\left(\\frac{1}{T_2}-\\frac{1}{T_1}\\right)'},
+    {label:'1st order half-life', latex:'t_{1/2} = \\frac{\\ln 2}{k} = \\frac{0.693}{k}', insert:'t_{1/2} = \\frac{\\ln 2}{k}'},
+    {label:'1st order integrated', latex:'\\ln[A]_t = \\ln[A]_0 - kt', insert:'\\ln[A]_t = \\ln[A]_0 - kt'},
+    {label:'2nd order integrated', latex:'\\frac{1}{[A]_t} = \\frac{1}{[A]_0} + kt', insert:'\\frac{1}{[A]_t} = \\frac{1}{[A]_0} + kt'},
+  ],
+  equil: [
+    {label:'Equilibrium Constant', latex:'K_c = \\frac{[C]^c[D]^d}{[A]^a[B]^b}', insert:'K_c = \\frac{[C]^c[D]^d}{[A]^a[B]^b}'},
+    {label:'Kp from Kc', latex:'K_p = K_c(RT)^{\\Delta n_g}', insert:'K_p = K_c(RT)^{\\Delta n_g}'},
+    {label:'Henderson-Hasselbalch', latex:'\\text{pH} = \\text{p}K_a + \\log\\frac{[\\text{A}^-]}{[\\text{HA}]}', insert:'\\text{pH} = \\text{p}K_a + \\log\\frac{[\\text{A}^-]}{[\\text{HA}]}'},
+    {label:'Solubility product', latex:'K_{sp} = [M^{n+}]^x[A^{m-}]^y', insert:'K_{sp} = [M^{n+}]^x[A^{m-}]^y'},
+    {label:'Reaction quotient', latex:'Q = \\frac{[C]^c[D]^d}{[A]^a[B]^b}', insert:'Q = \\frac{[C]^c[D]^d}{[A]^a[B]^b}'},
+  ],
+  electro: [
+    {label:'Nernst Equation', latex:'E = E^\\circ - \\frac{RT}{nF}\\ln Q', insert:'E = E^\\circ - \\frac{RT}{nF}\\ln Q'},
+    {label:'Nernst at 25°C', latex:'E = E^\\circ - \\frac{0.0592}{n}\\log Q', insert:'E = E^\\circ - \\frac{0.0592}{n}\\log Q'},
+    {label:'ΔG & cell potential', latex:'\\Delta G = -nFE', insert:'\\Delta G = -nFE'},
+    {label:'Faraday's Law', latex:'m = \\frac{Q \\cdot M}{n \\cdot F}', insert:'m = \\frac{Q \\cdot M}{n \\cdot F}'},
+    {label:'E°cell', latex:'E^\\circ_{cell} = E^\\circ_{cathode} - E^\\circ_{anode}', insert:'E^\\circ_{cell} = E^\\circ_{cathode} - E^\\circ_{anode}'},
+  ],
+  constants: [
+    {label:'Gas constant', latex:'R = 8.314\\text{ J/mol·K}', insert:'R = 8.314\\text{ J/mol·K}'},
+    {label:'Faraday constant', latex:'F = 96485\\text{ C/mol}', insert:'F = 96485\\text{ C/mol}'},
+    {label:'Avogadro's number', latex:'N_A = 6.022 \\times 10^{23}\\text{ mol}^{-1}', insert:'N_A = 6.022 \\times 10^{23}\\text{ mol}^{-1}'},
+    {label:'Planck constant', latex:'h = 6.626 \\times 10^{-34}\\text{ J·s}', insert:'h = 6.626 \\times 10^{-34}\\text{ J·s}'},
+    {label:'Boltzmann constant', latex:'k_B = 1.381 \\times 10^{-23}\\text{ J/K}', insert:'k_B = 1.381 \\times 10^{-23}\\text{ J/K}'},
+    {label:'STP conditions', latex:'T = 273.15\\text{ K}, P = 101325\\text{ Pa}', insert:'T = 273.15\\text{ K}, P = 101325\\text{ Pa}'},
+    {label:'Molar volume at STP', latex:'V_m = 22.414\\text{ L/mol}', insert:'V_m = 22.414\\text{ L/mol}'},
+  ],
+};
+
+let _formulaTab = 'thermo';
+let _formulaSheetOpen = false;
+
+function toggleFormulaSheet(){
+  _formulaSheetOpen = !_formulaSheetOpen;
+  document.getElementById('formula-sheet').classList.toggle('open', _formulaSheetOpen);
+  if(_formulaSheetOpen) renderFormulaSheet();
+}
+
+function setFormulaTab(btn, tab){
+  _formulaTab = tab;
+  document.querySelectorAll('.fs-tab').forEach(b => b.classList.toggle('on', b === btn));
+  renderFormulaSheet();
+}
+
+function renderFormulaSheet(){
+  const data = FORMULA_DATA[_formulaTab] || [];
+  const content = document.getElementById('fs-content');
+  content.innerHTML = data.map(f => `
+    <div class="fs-formula" onclick="insertFormulaFromSheet('${f.insert.replace(/'/g,"\\'")}')">
+      <div class="fs-f-label">${f.label}</div>
+      <div class="fs-f-math" id="fsf-${Math.random().toString(36).slice(2)}">$${f.latex}$</div>
+    </div>`).join('');
+  setTimeout(()=>{
+    if(window.renderMathInElement)
+      try{renderMathInElement(content,{delimiters:[{left:'$',right:'$',display:false}],throwOnError:false});}catch(e){}
+  },80);
+}
+
+function insertFormulaFromSheet(latex){
+  const ta = document.getElementById('work-ta');
+  if(!ta) return;
+  ta.focus();
+  const s = ta.selectionStart;
+  const insert = '$$\n' + latex + '\n$$';
+  ta.value = ta.value.substring(0,s) + insert + ta.value.substring(s);
+  ta.setSelectionRange(s + insert.length, s + insert.length);
+  onWorkInput();
+  showToast('📋','Formula inserted','',1200);
+}
+
+/* ── KEYBOARD SHORTCUTS ENHANCEMENT ── */
+
+/* ── TOOLS PANEL ── */
+let toolsOpen = false;
+let lastMW = null;
+
+function toggleTools() {
+  toolsOpen = !toolsOpen;
+  document.getElementById('tools-panel').classList.toggle('open', toolsOpen);
+  const btn = document.getElementById('scratch-toggle');
+  btn.classList.toggle('open', toolsOpen);
+  btn.textContent = toolsOpen ? '⚗ Tools ▾' : '⚗ Tools ▴';
+}
+
+function setToolTab(tab) {
+  ['mw','uc','const'].forEach(t => {
+    document.getElementById('tt-'+t)?.classList.toggle('on', t===tab);
+    document.getElementById('tv-'+t)?.classList.toggle('on', t===tab);
+  });
+  if (tab === 'uc') convertUnit();
+}
+
+/* Molar Weight Calculator */
+function calcMW() {
+  const input = document.getElementById('mw-in')?.value?.trim();
+  if (!input) return;
+  const checker = window.ChemChecker;
+  if (!checker?.calculateMolarMass) return;
+  const mw = checker.calculateMolarMass(input);
+  const area = document.getElementById('mw-result-area');
+  const result = document.getElementById('mw-result');
+  const breakdown = document.getElementById('mw-breakdown');
+  if (!mw) {
+    if (result) result.textContent = '? Cannot parse formula';
+    if (result) result.style.color = 'var(--rose)';
+    area.style.display = 'block';
+    if (breakdown) breakdown.textContent = 'Check formula syntax: e.g. H₂SO₄, CuSO₄·5H₂O';
+    return;
+  }
+  lastMW = mw;
+  if (area) area.style.display = 'block';
+  if (result) { result.textContent = mw.toFixed(3) + ' g/mol'; result.style.color = 'var(--lime)'; }
+  // Build breakdown
+  const els = checker.parseFormula?.(input)?.elements || {};
+  const ELEM_MASS = checker.ELEMENTS || {};
+  const bd = Object.entries(els).map(([el, n]) => {
+    const m = ELEM_MASS[el];
+    return m ? `${el}: ${n}×${m.toFixed(3)} = ${(n*m).toFixed(3)}` : `${el}: ?`;
+  }).join(' + ');
+  if (breakdown) breakdown.textContent = bd ? bd + ` = ${mw.toFixed(3)} g/mol` : '';
+}
+
+function insertMWToAnswer() {
+  if (lastMW === null) return;
+  const ai = document.getElementById('ans-in');
+  if (ai) { ai.value = lastMW.toFixed(3); ai.dispatchEvent(new Event('input')); ai.focus(); }
+}
+
+/* Unit Converter */
+const UC_FACTORS = {
+  j:1,kj:1e3,cal:4.184,kcal:4184,ev:1.60218e-19,
+  pa:1,kpa:1e3,bar:1e5,atm:101325,mmhg:133.322,
+  'mol/l':1,'mmol/l':0.001,'g/l':1,
+};
+function convertUnit() {
+  const val = parseFloat(document.getElementById('uc-val')?.value);
+  if (isNaN(val)) return;
+  const from = document.getElementById('uc-from')?.value;
+  const to = document.getElementById('uc-to')?.value;
+  if (!from || !to) return;
+  let result;
+  // Handle temperature separately
+  if (from === 'celsius' && to === 'kelvin') result = val + 273.15;
+  else if (from === 'kelvin' && to === 'celsius') result = val - 273.15;
+  else if (from === to) result = val;
+  else {
+    const fSI = UC_FACTORS[from], tSI = UC_FACTORS[to];
+    if (!fSI || !tSI) { result = null; }
+    else result = val * fSI / tSI;
+  }
+  const box = document.getElementById('uc-result-box');
+  const rv = document.getElementById('uc-res-val');
+  const ru = document.getElementById('uc-res-unit');
+  if (box) box.style.display = 'block';
+  if (result !== null && !isNaN(result)) {
+    const formatted = Math.abs(result) > 9999 || Math.abs(result) < 0.001 ? result.toExponential(4) : parseFloat(result.toPrecision(6)).toString();
+    if (rv) rv.textContent = formatted;
+    if (ru) ru.textContent = `${val} ${from} = ${formatted} ${to}`;
+  } else {
+    if (rv) rv.textContent = '?';
+    if (ru) ru.textContent = 'Cannot convert between these unit types';
+  }
+}
+
+function insertConst(val) {
+  const ai = document.getElementById('ans-in');
+  if (ai) { ai.value = val; ai.dispatchEvent(new Event('input')); ai.focus(); }
+  showToast('📐', 'Constant inserted', val, 1500);
+}
+
+const cur=document.getElementById('cur'),curR=document.getElementById('cur-r');let mx=0,my=0,rx=0,ry=0;document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px';});(function t(){rx+=(mx-rx)*.1;ry+=(my-ry)*.1;curR.style.left=rx+'px';curR.style.top=ry+'px';requestAnimationFrame(t);})();
+
+/* ── KEYBOARD ── */
+document.addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.metaKey){
+    if(e.key==='Enter'){e.preventDefault();checkAnswer();return;}
+    if(e.key==='s'){e.preventDefault();saveDraft();showToast('💾','Saved','',1200);return;}
+    if(e.key==='ArrowRight'){e.preventDefault();goPart(1);return;}
+    if(e.key==='ArrowLeft'){e.preventDefault();goPart(-1);return;}
+    if(e.key==='h'){e.preventDefault();toggleHintsPanel();return;}
+    if(e.key==='f'){e.preventDefault();toggleFormulaSheet();return;}
+    if(e.key==='t'){e.preventDefault();toggleTools();return;}
+    if(e.key==='r'){e.preventDefault();toggleMarkscheme();return;}
+  }
+  if(e.key==='Escape'){
+    closeSummary();closeMarkscheme();
+    if(_formulaSheetOpen){toggleFormulaSheet();}
+  }
+});
+
+document.addEventListener('DOMContentLoaded', async () => {
+  init();
+  // Check Supabase connection
+  if(window.SupaStatus){
+    await window.SupaStatus.check();
+  }
+  // Load paper from Supabase if paperId given
+  const paperId = new URLSearchParams(location.search).get('paper');
+  if(paperId && paperId !== 'demo_vsosh_2024' && window.SupaPapers && !window.SUPA_OFFLINE){
+    try{
+      const {data,error} = await window.SupaPapers.getWithProblems(paperId);
+      if(data && !error){
+        // Convert Supabase format to solver format
+        paper = {
+          id: data.id,
+          title: data.title,
+          olympiad_type: data.olympiad_type,
+          year: data.year,
+          total_points: data.total_points,
+          duration_min: data.duration_min,
+          paper_pdf_url: data.paper_pdf_url,
+          markscheme_pdf_url: data.markscheme_pdf_url,
+          problems: (data.paper_problems||[]).sort((a,b)=>a.problem_number-b.problem_number).map(prob=>({
+            id: prob.id, number: prob.problem_number, title: prob.title,
+            topic_id: prob.topic_id, page_start: prob.page_start, page_end: prob.page_end,
+            max_points: prob.max_points,
+            parts: (prob.problem_parts_safe||[]).sort((a,b)=>a.part_order-b.part_order).map(p=>({
+              id: p.id, label: p.part_label, points: p.points_max,
+              description: p.description, answer_type: p.answer_type,
+              hints: p.hints||[], accepted_forms: p.accepted_forms||[],
+              keywords: p.keywords||[], tolerance_pct: p.tolerance_pct||2,
+              solution_text: p.solution_text||'',
+              // NOTE: expected_answer is NOT here (server-side only)
+              // Checking goes through Edge Function
+            }))
+          })),
+        };
+        buildFlatPartList();initPartState();
+        renderNav();renderProbStrip();renderPart(currentPartFlat);
+        // Load PDF from signed URL
+        if(data.paper_pdf_url){
+          pdfjsLib.getDocument(data.paper_pdf_url).promise
+            .then(doc=>{pdfDoc=doc;document.getElementById('ptb-total').textContent=doc.numPages;document.getElementById('pdf-empty').style.display='none';renderPdfPages(1);})
+            .catch(err=>showToast('⚠','PDF load failed',err.message,3000));
+        }
+        showToast('✓','Paper loaded',data.title,3000);
+        // Load server drafts
+        const {user} = await window.SupaAuth.getUser();
+        if(user){
+          const {data:drafts} = await window.SupaAttempts.loadDrafts(user.id,paperId);
+          drafts.forEach(d=>{
+            if(partState[d.part_id]){
+              partState[d.part_id].work = d.draft_content||'';
+              partState[d.part_id].answer = d.draft_answer||'';
+              partState[d.part_id].hintsUsed = d.hints_used||[];
+            }
+          });
+          if(drafts.length) showToast('💾','Drafts restored',`${drafts.length} saved answers loaded`,3000);
+        }
+      }
+    } catch(err){ console.warn('Failed to load paper from Supabase:', err); }
+  }
+});
+</script>
+<script src="explorelimits-nav.js" defer></script>
+</body></html>

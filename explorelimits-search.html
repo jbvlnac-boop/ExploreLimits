@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="manifest" href="explorelimits-manifest.json"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Search — ExploreLimits</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600;1,700&family=Syne:wght@400;600;700;800&family=Lora:ital,wght@0,400;0,500;1,400&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/katex.min.css"/>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/contrib/auto-render.min.js"></script>
+<script src="explorelimits-auth-guard.js" data-role="student"></script>
+<style>
+:root{--bg:#060509;--bg1:rgba(13,11,19,.97);--bg2:rgba(20,17,28,.95);--t1:#EDE8DC;--t2:#ADA89C;--t3:#6A6460;--lime:#C8FF47;--sage:#52D49C;--gold:#F2C240;--rose:#EE6868;--sky:#5EB4F4;--violet:#9878EE;--e:cubic-bezier(.16,1,.3,1);--fd:'Cormorant Garamond',Georgia,serif;--fu:'Syne',sans-serif;--fb:'Lora',Georgia,serif;--fm:'DM Mono',monospace}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;background:var(--bg);color:var(--t1);font-family:var(--fb)}
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.018;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");background-size:160px}
+#cur{position:fixed;width:7px;height:7px;background:var(--lime);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:width .15s,height .15s}
+#cur-r{position:fixed;width:26px;height:26px;border:1.5px solid rgba(200,255,71,.3);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:left .08s,top .08s}
+.toast-tray{position:fixed;top:64px;right:14px;z-index:9999;display:flex;flex-direction:column;gap:5px;pointer-events:none}
+.toast{background:rgba(13,11,19,.97);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:9px 13px;display:flex;align-items:center;gap:9px;box-shadow:0 8px 26px rgba(0,0,0,.65);max-width:290px;pointer-events:auto;animation:toastIn .3s var(--e)}
+.toast.out{animation:toastOut .28s ease forwards}
+.t-ico{font-size:14px;flex-shrink:0}.t-t{font-family:var(--fu);font-size:11.5px;font-weight:700;color:var(--t1);margin-bottom:1px}.t-m{font-family:var(--fm);font-size:9px;color:var(--t2)}
+@keyframes toastIn{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:translateX(0)}}
+@keyframes toastOut{from{opacity:1}to{opacity:0;transform:scale(.88) translateX(12px)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes scaleIn{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:scale(1)}}
+
+/* NAV */
+.nav{position:fixed;top:0;left:0;right:0;z-index:900;height:52px;display:flex;align-items:center;padding:0 20px;gap:14px;background:rgba(6,5,9,.88);backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.07)}
+.n-logo{display:flex;align-items:center;gap:8px;text-decoration:none;flex-shrink:0;margin-right:14px}
+.nl-mark{font-family:var(--fd);font-size:18px;font-weight:700;font-style:italic;color:var(--t1)}
+.nl-mark em{color:var(--lime);font-style:normal}
+.n-links{display:flex;gap:1px;margin-right:auto}
+.nl{font-family:var(--fu);font-size:12px;font-weight:600;color:var(--t3);text-decoration:none;padding:5px 10px;border-radius:6px;transition:all .13s;position:relative}
+.nl:hover,.nl.on{color:var(--t1);background:rgba(255,255,255,.05)}
+.n-ava{width:28px;height:28px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-weight:700;font-size:13px;font-style:italic;color:#060509;background:linear-gradient(135deg,#52D49C,#C8FF47);text-decoration:none;flex-shrink:0;cursor:pointer;transition:transform .15s}
+.n-ava:hover{transform:scale(1.08)}
+
+/* LAYOUT */
+.page{max-width:760px;margin:0 auto;padding:72px 20px 40px}
+.search-hero{text-align:center;padding:40px 0 32px;animation:fadeUp .6s var(--e) both}
+.sh-title{font-family:var(--fd);font-size:clamp(36px,5vw,52px);font-weight:700;font-style:italic;color:var(--t1);font-optical-sizing:auto;letter-spacing:-.02em;margin-bottom:8px}
+.sh-title em{color:var(--lime);font-style:normal}
+.sh-sub{font-family:var(--fb);font-size:15px;color:var(--t2);line-height:1.7}
+
+/* SEARCH BOX */
+.search-box{position:relative;margin:0 auto 28px;max-width:600px;animation:fadeUp .6s var(--e) .05s both}
+.sb-inner{display:flex;align-items:center;background:rgba(255,255,255,.05);border:1.5px solid rgba(255,255,255,.12);border-radius:14px;transition:all .2s;overflow:hidden}
+.sb-inner:focus-within{border-color:rgba(200,255,71,.4);background:rgba(255,255,255,.07);box-shadow:0 0 0 3px rgba(200,255,71,.06)}
+.sb-ico{padding:0 14px;font-size:16px;color:var(--t3);flex-shrink:0}
+.sb-input{flex:1;background:none;border:none;padding:14px 0;font-family:var(--fu);font-size:15px;color:var(--t1);outline:none;color-scheme:dark}
+.sb-input::placeholder{color:var(--t3)}
+.sb-clear{padding:0 14px;font-size:14px;color:var(--t3);cursor:pointer;background:none;border:none;display:none;transition:color .13s}
+.sb-clear:hover{color:var(--t1)}
+.sb-kbd{display:flex;align-items:center;gap:3px;padding:0 12px;flex-shrink:0}
+.sb-kbd kbd{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:4px;padding:2px 6px;font-family:var(--fm);font-size:10px;color:var(--t3)}
+
+/* TABS */
+.result-tabs{display:flex;gap:4px;margin-bottom:20px;animation:fadeUp .5s var(--e) .1s both}
+.rt{padding:7px 14px;border-radius:8px;font-family:var(--fu);font-size:12px;font-weight:600;color:var(--t3);background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);cursor:pointer;transition:all .13s;display:flex;align-items:center;gap:6px}
+.rt:hover{color:var(--t1);background:rgba(255,255,255,.07)}
+.rt.on{color:var(--lime);background:rgba(200,255,71,.08);border-color:rgba(200,255,71,.25)}
+.rt-count{font-family:var(--fm);font-size:9px;background:rgba(255,255,255,.1);border-radius:10px;padding:1px 6px;min-width:20px;text-align:center}
+.rt.on .rt-count{background:rgba(200,255,71,.2);color:var(--lime)}
+
+/* RESULTS */
+.results{animation:fadeUp .5s var(--e) .15s both}
+.result-card{background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:14px 16px;margin-bottom:8px;cursor:pointer;transition:all .18s;display:flex;align-items:flex-start;gap:12px}
+.result-card:hover{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.12);transform:translateX(3px)}
+.result-card.focused{border-color:rgba(200,255,71,.35);background:rgba(200,255,71,.04)}
+.rc-ico{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;background:rgba(255,255,255,.06)}
+.rc-body{flex:1;min-width:0}
+.rc-title{font-family:var(--fu);font-size:14px;font-weight:700;color:var(--t1);margin-bottom:3px;line-height:1.3}
+.rc-title mark{background:rgba(200,255,71,.25);color:var(--lime);border-radius:2px;padding:0 2px}
+.rc-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+.rc-tag{font-family:var(--fm);font-size:9px;padding:2px 7px;border-radius:4px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:var(--t3)}
+.rc-desc{font-family:var(--fb);font-size:12.5px;color:var(--t2);line-height:1.65;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.rc-arrow{color:var(--t3);font-size:13px;flex-shrink:0;align-self:center;transition:transform .13s}
+.result-card:hover .rc-arrow{transform:translateX(3px);color:var(--lime)}
+
+/* EMPTY STATE */
+.empty-state{text-align:center;padding:60px 0;animation:scaleIn .4s var(--e)}
+.es-ico{font-size:40px;margin-bottom:14px;opacity:.35}
+.es-title{font-family:var(--fd);font-size:22px;font-style:italic;color:var(--t2);margin-bottom:6px}
+.es-sub{font-family:var(--fb);font-size:13.5px;color:var(--t3)}
+
+/* SUGGESTION CHIPS */
+.suggestions{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:20px;animation:fadeUp .5s var(--e) .12s both}
+.sug-chip{padding:6px 13px;border-radius:20px;font-family:var(--fm);font-size:11px;color:var(--t3);background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);cursor:pointer;transition:all .13s}
+.sug-chip:hover{color:var(--t1);background:rgba(255,255,255,.08)}
+
+/* LOADING SKELETON */
+.skel{background:rgba(255,255,255,.04);border-radius:8px;animation:skelPulse 1.4s ease infinite}
+@keyframes skelPulse{0%,100%{opacity:.5}50%{opacity:1}}
+
+@media(max-width:640px){.n-links{display:none}.page{padding-top:62px}}
+</style>
+  <meta property="og:title" content="Search — ExploreLimits"/>
+  <meta property="og:description" content="Search ExploreLimits: find problems, forum discussions, and library resources by keyword."/>
+  <meta property="og:type" content="website"/>
+  <meta property="og:site_name" content="ExploreLimits"/>
+  <meta property="og:image" content="https://iplgyolprjffsmzlygpk.supabase.co/storage/v1/object/public/assets/og-image.png"/>
+  <meta name="twitter:card" content="summary"/>
+  <meta name="twitter:title" content="Search — ExploreLimits"/>
+  <meta name="twitter:description" content="Search ExploreLimits: find problems, forum discussions, and library resources by keyword."/>
+  <meta name="description" content="Search ExploreLimits: find problems, forum discussions, and library resources by keyword."/>
+<link rel="stylesheet" href="explorelimits-design.css"/>
+<link rel="stylesheet" href="explorelimits-mobile.css"/>
+</head>
+<body data-page="search" >
+<div id="cur"></div><div id="cur-r"></div>
+<div class="toast-tray" id="toast-tray"></div>
+
+
+<div class="page">
+  <div class="search-hero">
+    <h1 class="sh-title">Search <em>everything</em></h1>
+    <p class="sh-sub">Problems, forum posts, library books — all in one place.</p>
+  </div>
+
+  <div class="search-box">
+    <div class="sb-inner">
+      <span class="sb-ico">⌕</span>
+      <input class="sb-input" id="search-in" type="text" placeholder="Search problems, discussions, books…" autocomplete="off" spellcheck="false" aria-label="Search problems"/>
+      <button class="sb-clear" id="sb-clear" onclick="clearSearch()">✕</button>
+      <div class="sb-kbd"><kbd>/</kbd></div>
+    </div>
+  </div>
+
+  <div class="suggestions" id="suggestions">
+    <span class="sug-chip" onclick="setQuery('electron configuration')">electron configuration</span>
+    <span class="sug-chip" onclick="setQuery('thermodynamics')">thermodynamics</span>
+    <span class="sug-chip" onclick="setQuery('ICE table')">ICE table</span>
+    <span class="sug-chip" onclick="setQuery('Nernst equation')">Nernst equation</span>
+    <span class="sug-chip" onclick="setQuery('organic synthesis')">organic synthesis</span>
+    <span class="sug-chip" onclick="setQuery('buffer pH')">buffer pH</span>
+    <span class="sug-chip" onclick="setQuery('IChO 2023')">IChO 2023</span>
+    <span class="sug-chip" onclick="setQuery('Arrhenius')">Arrhenius</span>
+  </div>
+
+  <div class="result-tabs" id="result-tabs" style="display:none">
+    <button class="rt on" id="tab-all" onclick="setTab('all',this)">All <span class="rt-count" id="ct-all">0</span></button>
+    <button class="rt" id="tab-problems" onclick="setTab('problems',this)">⚡ Problems <span class="rt-count" id="ct-problems">0</span></button>
+    <button class="rt" id="tab-forum" onclick="setTab('forum',this)">💬 Forum <span class="rt-count" id="ct-forum">0</span></button>
+    <button class="rt" id="tab-library" onclick="setTab('library',this)">📚 Library <span class="rt-count" id="ct-library">0</span></button>
+  </div>
+
+  <div class="results" id="results">
+    <!-- Populated by JS -->
+  </div>
+</div>
+
+<script src="explorelimits-shared.js"></script>
+<script src="explorelimits-live.js"></script>
+<script src="explorelimits-nav.js" defer></script>
+<script src="explorelimits-shared-mobile.js"></script>
+<script>
+const SB  = 'https://iplgyolprjffsmzlygpk.supabase.co';
+const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlwbGd5b2xwcmpmZnNtemx5Z3BrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQwNzY5NDMsImV4cCI6MjA4OTY1Mjk0M30.8k4tzbfi-avSJILiDHU3Gu7XYNtD1PB_B56reEThEnM';
+const HDR = {'apikey':KEY,'Authorization':'Bearer '+KEY};
+
+let user = null;
+let query = '';
+let activeTab = 'all';
+let results = { problems:[], forum:[], library:[] };
+let focusIdx = -1;
+let searchTimer = null;
+
+/* LOCAL DATA */
+const LOCAL_PROBLEMS = [
+  {id:1,title:'Electron configuration of Fe³⁺',topic:'Atomic Structure',oly:'vsosh',diff:2,preview:'Determine the ground-state electron configuration and magnetic properties of Fe³⁺.'},
+  {id:2,title:'Anomalous electron configurations',topic:'Atomic Structure',oly:'vsosh',diff:3,preview:'Explain why Cr and Cu deviate from the Aufbau principle.'},
+  {id:3,title:'Ionisation energy discontinuities',topic:'Atomic Structure',oly:'vsosh',diff:3,preview:'Explain the jumps in successive ionisation energies of silicon.'},
+  {id:5,title:'MO theory: O₂ and NO',topic:'Chemical Bonding',oly:'icho',diff:4,preview:'Using MO theory determine bond orders and magnetic properties of O₂, N₂, and NO.'},
+  {id:7,title:'Gibbs energy and spontaneity',topic:'Thermodynamics',oly:'icho',diff:3,preview:'For 2NO₂ ⇌ N₂O₄ calculate ΔG°, Kp, and the crossover temperature.'},
+  {id:8,title:'ICE table: N₂O₄ equilibrium',topic:'Chemical Equilibrium',oly:'vsosh',diff:3,preview:'N₂O₄ ⇌ 2NO₂, Kp=0.14 atm. Find equilibrium pressures and degree of dissociation.'},
+  {id:9,title:'Henderson-Hasselbalch buffer',topic:'Acid-Base Chemistry',oly:'mendeleev',diff:3,preview:'Calculate the pH of an acetic acid/acetate buffer and the effect of dilution.'},
+  {id:10,title:'Nernst equation: Zn/Cu cell',topic:'Electrochemistry',oly:'icho',diff:4,preview:'Calculate cell potential for Zn|Zn²⁺(0.010M)||Cu²⁺(2.00M)|Cu using Nernst.'},
+  {id:12,title:'Arrhenius activation energy',topic:'Chemical Kinetics',oly:'mendeleev',diff:3,preview:'Find Ea from rate constants measured at 25°C and 45°C.'},
+  {id:14,title:'Electrolysis of CuSO₄',topic:'Electrochemistry',oly:'vsosh',diff:3,preview:'Electrolysis with Pt electrodes at 2.00 A for 30 min. Mass of Cu and volume of O₂.'},
+  {id:15,title:'Clausius-Clapeyron equation',topic:'Physical Chemistry',oly:'icho',diff:4,preview:'Use Clausius-Clapeyron to find vapor pressure at 35°C given data at 25°C.'},
+];
+
+const LOCAL_BOOKS = [
+  {id:1,title:'Краткий справочник по химии',author:'Марченко З.В.',cats:['foundation'],lang:'RU',desc:'Фундаментальный справочник химика: константы, уравнения, таблицы.'},
+  {id:4,title:'IChO Problems & Solutions',author:'IChO Committee',cats:['competition'],lang:'EN',desc:'Official IChO preparatory problems from 2010–2023 with complete solutions.'},
+  {id:6,title:'Задачи Всероссийской олимпиады',author:'Еремин В.В. и др.',cats:['competition'],lang:'RU',desc:'Сборник задач VsOSh с 2005 по 2022 с решениями.'},
+  {id:12,title:'Olimp Chemistry: Acid-Base Mastery',author:'ExploreLimits Contributors',cats:['analytical'],lang:'EN/RU',desc:'Comprehensive acid-base guide with 80 practice problems.'},
+  {id:2,title:'Physical Chemistry',author:'Atkins P., de Paula J.',cats:['physical'],lang:'EN',desc:'Gold standard physical chemistry. Thermodynamics, kinetics, quantum mechanics.'},
+  {id:3,title:'Органическая химия',author:'Нечаев А.П.',cats:['organic'],lang:'RU',desc:'Строение и свойства органических соединений. Механизмы реакций.'},
+];
+
+/* INIT */
+document.addEventListener('DOMContentLoaded', () => {
+  try { user=JSON.parse(localStorage.getItem('explorelimits_user_v1')||'null'); } catch(e){}
+  const ava=document.getElementById('nav-ava');
+  if(user&&ava){ava.textContent=(user.fname||'A').charAt(0).toUpperCase();ava.style.background=user.avatarGradient||'linear-gradient(135deg,#52D49C,#C8FF47)';}
+  
+  const inp=document.getElementById('search-in');
+  // Autofocus
+  setTimeout(()=>inp.focus(),200);
+  renderRecentSearches();
+  
+  // URL query param
+  const q=new URLSearchParams(location.search).get('q')||'';
+  if(q){inp.value=q;handleSearch(q);}
+  
+  inp.addEventListener('input',e=>{
+    clearTimeout(searchTimer);
+    const v=e.target.value.trim();
+    document.getElementById('sb-clear').style.display=v?'block':'none';
+    if(!v){clearResults();return;}
+    searchTimer=setTimeout(()=>handleSearch(v),280);
+  });
+  
+  inp.addEventListener('keydown',e=>{
+    if(e.key==='ArrowDown'){e.preventDefault();moveFocus(1);}
+    if(e.key==='ArrowUp'){e.preventDefault();moveFocus(-1);}
+    if(e.key==='Enter'){e.preventDefault();activateFocused();}
+    if(e.key==='Escape'){inp.value='';clearResults();}
+  });
+});
+
+// Global / shortcut
+document.addEventListener('keydown',e=>{
+  if(e.key==='/'&&document.activeElement!==document.getElementById('search-in')){
+    e.preventDefault();document.getElementById('search-in').focus();
+  }
+});
+
+function setQuery(q){document.getElementById('search-in').value=q;handleSearch(q);document.getElementById('sb-clear').style.display='block';}
+function clearSearch(){document.getElementById('search-in').value='';document.getElementById('sb-clear').style.display='none';clearResults();}
+window.setQuery=setQuery;window.clearSearch=clearSearch;
+
+/* SEARCH */
+async function handleSearch(q) {
+  if(!q||q.length<2){clearResults();return;}
+  query=q;
+  saveRecentSearch(q);
+  history.replaceState({},'',`?q=${encodeURIComponent(q)}`);
+  
+  showSkeleton();
+  
+  const ql=q.toLowerCase();
+  
+  // 1. Local problems
+  results.problems = LOCAL_PROBLEMS.filter(p=>
+    p.title.toLowerCase().includes(ql)||
+    p.topic.toLowerCase().includes(ql)||
+    p.preview.toLowerCase().includes(ql)||
+    p.oly.includes(ql)
+  );
+  
+  // 2. Local books
+  results.library = LOCAL_BOOKS.filter(b=>
+    b.title.toLowerCase().includes(ql)||
+    b.author.toLowerCase().includes(ql)||
+    b.desc.toLowerCase().includes(ql)||
+    b.cats.some(c=>c.includes(ql))
+  );
+  
+  // 3. Fetch Supabase problems
+  try{
+    const r=await fetch(`${SB}/rest/v1/problems?status=eq.published&or=(title.ilike.*${encodeURIComponent(q)}*,statement.ilike.*${encodeURIComponent(q)}*)&select=id,title,topic_id,difficulty,olympiad&limit=20`,{headers:HDR});
+    if(r.ok){
+      const rows=await r.json();
+      rows.forEach(row=>{
+        if(!results.problems.find(p=>p.title===row.title)){
+          results.problems.push({id:row.id,title:row.title,topic:'Topic '+row.topic_id,oly:row.olympiad||'vsosh',diff:row.difficulty||2,preview:'',cloud:true});
+        }
+      });
+    }
+  }catch(e){}
+  
+  // 4. Fetch Supabase forum posts
+  results.forum = [];
+  try{
+    const r=await fetch(`${SB}/rest/v1/forum_posts?or=(title.ilike.*${encodeURIComponent(q)}*,body.ilike.*${encodeURIComponent(q)}*)&select=id,title,category,votes,reply_count,author_name&limit=15&order=created_at.desc`,{headers:HDR});
+    if(r.ok) results.forum=await r.json();
+  }catch(e){}
+  
+  renderResults();
+}
+
+function showSkeleton(){
+  document.getElementById('suggestions').style.display='none';
+  document.getElementById('result-tabs').style.display='flex';
+  document.getElementById('results').innerHTML=Array(4).fill(0).map(()=>`
+    <div class="result-card" style="pointer-events:none">
+      <div class="rc-ico skel"></div>
+      <div class="rc-body">
+        <div class="skel" style="height:16px;width:60%;margin-bottom:8px;border-radius:4px"></div>
+        <div class="skel" style="height:11px;width:85%;border-radius:4px"></div>
+      </div>
+    </div>`).join('');
+}
+
+function highlight(text,q){
+  if(!q||!text)return text||'';
+  const re=new RegExp('('+q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi');
+  return text.replace(re,'<mark>$1</mark>');
+}
+
+function renderResults(){
+  focusIdx=-1;
+  const all=[...results.problems.map(p=>({...p,_type:'problem'})),...results.forum.map(f=>({...f,_type:'forum'})),...results.library.map(b=>({...b,_type:'library'}))];
+  const showing=activeTab==='all'?all:all.filter(r=>r._type===activeTab.replace('problems','problem').replace('forum','forum').replace('library','library'));
+  
+  // Update counts
+  document.getElementById('ct-all').textContent=all.length;
+  document.getElementById('ct-problems').textContent=results.problems.length;
+  document.getElementById('ct-forum').textContent=results.forum.length;
+  document.getElementById('ct-library').textContent=results.library.length;
+  
+  if(!showing.length){
+    document.getElementById('results').innerHTML=`
+      <div class="empty-state">
+        <div class="es-ico">⌕</div>
+        <div class="es-title">Nothing for "${query}"</div>
+        <div class="es-sub">Try different keywords, or check the spelling.</div>
+      </div>`;
+    return;
+  }
+  
+  document.getElementById('results').innerHTML=showing.map((r,i)=>{
+    if(r._type==='problem'){
+      const catColors={vsosh:'var(--lime)',mendeleev:'var(--gold)',icho:'var(--violet)'};
+      return `<div class="result-card" tabindex="0" data-idx="${i}" onclick="goToProblem(${JSON.stringify(r.id)})">
+        <div class="rc-ico" style="background:rgba(200,255,71,.08)">⚡</div>
+        <div class="rc-body">
+          <div class="rc-title">${highlight(r.title,query)}</div>
+          <div class="rc-meta">
+            <span class="rc-tag" style="color:${catColors[r.oly]||'var(--lime)'};">${{vsosh:'VsOSh',mendeleev:'Mendeleev',icho:'IChO'}[r.oly]||r.oly}</span>
+            <span class="rc-tag">${r.topic}</span>
+            <span class="rc-tag">D${r.diff}</span>
+          </div>
+          ${r.preview?`<div class="rc-desc">${highlight(r.preview,query)}</div>`:''}
+        </div>
+        <span class="rc-arrow">→</span>
+      </div>`;
+    }
+    if(r._type==='forum'){
+      return `<div class="result-card" tabindex="0" data-idx="${i}" onclick="goToForum('${r.id}')">
+        <div class="rc-ico" style="background:rgba(94,180,244,.08)">💬</div>
+        <div class="rc-body">
+          <div class="rc-title">${highlight(r.title,query)}</div>
+          <div class="rc-meta">
+            <span class="rc-tag">${r.category||'general'}</span>
+            ${r.votes?`<span class="rc-tag">▲ ${r.votes}</span>`:''}
+            ${r.reply_count?`<span class="rc-tag">💬 ${r.reply_count}</span>`:''}
+          </div>
+          ${r.author_name?`<div class="rc-desc">by ${r.author_name}</div>`:''}
+        </div>
+        <span class="rc-arrow">→</span>
+      </div>`;
+    }
+    if(r._type==='library'){
+      return `<div class="result-card" tabindex="0" data-idx="${i}" onclick="goToLibrary(${r.id})">
+        <div class="rc-ico" style="background:rgba(152,120,238,.08)">📚</div>
+        <div class="rc-body">
+          <div class="rc-title">${highlight(r.title,query)}</div>
+          <div class="rc-meta">
+            <span class="rc-tag">${r.lang||'EN'}</span>
+            ${r.cats?r.cats.map(c=>`<span class="rc-tag">${c}</span>`).join(''):''}
+          </div>
+          <div class="rc-desc">${r.author} — ${highlight(r.desc,query)}</div>
+        </div>
+        <span class="rc-arrow">→</span>
+      </div>`;
+    }
+    return '';
+  }).join('');
+}
+
+function clearResults(){
+  query='';
+  results={problems:[],forum:[],library:[]};
+  document.getElementById('result-tabs').style.display='none';
+  document.getElementById('suggestions').style.display='flex';
+  document.getElementById('results').innerHTML='';
+  history.replaceState({},'',location.pathname);
+  renderRecentSearches();
+}
+
+/* ── RECENT SEARCHES ── */
+const LS_RECENT='explorelimits_recent_searches';
+function saveRecentSearch(q){
+  if(!q||q.length<2)return;
+  try{
+    let recents=JSON.parse(localStorage.getItem(LS_RECENT)||'[]');
+    recents=recents.filter(r=>r!==q);
+    recents.unshift(q);
+    recents=recents.slice(0,8); // max 8
+    localStorage.setItem(LS_RECENT,JSON.stringify(recents));
+  }catch(e){}
+}
+function renderRecentSearches(){
+  const sug=document.getElementById('suggestions');
+  if(!sug)return;
+  try{
+    const recents=JSON.parse(localStorage.getItem(LS_RECENT)||'[]');
+    if(!recents.length)return;
+    const existingRecents=sug.querySelector('.recent-searches-wrap');
+    if(existingRecents)existingRecents.remove();
+    const wrap=document.createElement('div');
+    wrap.className='recent-searches-wrap';
+    wrap.style.cssText='width:100%;margin-bottom:10px';
+    wrap.innerHTML=`
+      <div style="font-family:var(--fm);font-size:9px;color:var(--t3);letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between">
+        <span>Recent</span>
+        <span style="cursor:pointer;color:var(--t3);transition:color .13s" onclick="clearRecentSearches()" onmouseover="this.style.color='var(--t1)'" onmouseout="this.style.color='var(--t3)'">Clear</span>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px">
+        ${recents.map(r=>`<span class="sug-chip" onclick="setQuery(${JSON.stringify(r)})" style="display:flex;align-items:center;gap:5px"><span style="font-size:10px;opacity:.5">🕐</span>${r}</span>`).join('')}
+      </div>`;
+    sug.insertBefore(wrap,sug.firstChild);
+  }catch(e){}
+}
+function clearRecentSearches(){
+  localStorage.removeItem(LS_RECENT);
+  document.querySelector('.recent-searches-wrap')?.remove();
+}
+window.clearRecentSearches=clearRecentSearches;
+
+function setTab(tab,btn){
+  activeTab=tab;
+  document.querySelectorAll('.rt').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  renderResults();
+}
+window.setTab=setTab;
+
+/* KEYBOARD NAV */
+function moveFocus(dir){
+  const cards=document.querySelectorAll('.result-card');
+  if(!cards.length)return;
+  cards.forEach(c=>c.classList.remove('focused'));
+  focusIdx=Math.max(0,Math.min(cards.length-1,focusIdx+dir));
+  cards[focusIdx].classList.add('focused');
+  cards[focusIdx].scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+function activateFocused(){
+  const cards=document.querySelectorAll('.result-card');
+  if(focusIdx>=0&&cards[focusIdx])cards[focusIdx].click();
+}
+
+/* NAVIGATION */
+function goToProblem(id){window.location.href='explorelimits-problems-v2.html';}
+function goToForum(id){window.location.href=id?`explorelimits-forum.html?post=${id}`:'explorelimits-forum.html';}
+function goToLibrary(id){window.location.href=`explorelimits-library.html`;}
+window.goToProblem=goToProblem;window.goToForum=goToForum;window.goToLibrary=goToLibrary;
+
+/* CURSOR */
+if(!window.matchMedia('(pointer:coarse)').matches){
+const cur=document.getElementById('cur'),curR=document.getElementById('cur-r');let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px'});
+(function t(){rx+=(mx-rx)*.12;ry+=(my-ry)*.12;curR.style.left=rx+'px';curR.style.top=ry+'px';requestAnimationFrame(t)})();
+}
+(function t(){rx+=(mx-rx)*.1;ry+=(my-ry)*.1;curR.style.left=rx+'px';curR.style.top=ry+'px';requestAnimationFrame(t)})();
+
+function showToast(ico,t,m,ms=3000){const tray=document.getElementById('toast-tray');const el=document.createElement('div');el.className='toast';el.innerHTML=`<div class="t-ico">${ico}</div><div><div class="t-t">${t}</div><div class="t-m">${m}</div></div>`;tray.appendChild(el);setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),320)},ms);}
+</script>
+</body>
+</html>

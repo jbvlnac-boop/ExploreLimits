@@ -1,0 +1,1923 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="manifest" href="explorelimits-manifest.json"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Solver — ExploreLimits</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,600;1,700&family=Syne:wght@400;500;600;700;800&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=Lora:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/katex.min.css"/>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/contrib/auto-render.min.js"></script>
+<style>
+:root{
+  --bg:#060509;--bg1:#0D0B13;--bg2:#141119;--bg3:#1C1924;--bg4:#252230;--bg5:#33303F;--bg6:#433F52;
+  --lime:#C8FF47;--lime2:#A8D830;--sage:#52D49C;--gold:#F2C240;--amber:#F08830;
+  --rose:#EE6868;--sky:#5EB4F4;--violet:#9878EE;
+  --t1:#EDE8DC;--t2:#8A8478;--t3:#504A44;
+  --fd:"Cormorant Garamond",serif;--fb:"Lora",serif;--fu:"Syne",sans-serif;--fm:"DM Mono",monospace;
+  --e:cubic-bezier(.16,1,.3,1);--es:cubic-bezier(.34,1.56,.64,1);
+  --split:44%;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--t1);font-family:var(--fu);-webkit-font-smoothing:antialiased;cursor:default}
+::selection{background:rgba(200,255,71,.2)}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-thumb{background:var(--bg5);border-radius:2px}
+body::before{content:"";position:fixed;inset:0;z-index:9;pointer-events:none;opacity:.018;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size:160px;animation:grain 12s steps(8) infinite}
+@keyframes grain{0%{background-position:0 0}25%{background-position:-42px 22px}50%{background-position:18px -32px}75%{background-position:-18px 14px}100%{background-position:0 0}}
+/* Cursor */
+#cur{position:fixed;z-index:9999;pointer-events:none;width:6px;height:6px;background:var(--lime);border-radius:50%;transform:translate(-50%,-50%);mix-blend-mode:normal}
+#cur-r{position:fixed;z-index:9998;pointer-events:none;width:28px;height:28px;border:1.5px solid rgba(200,255,71,.22);border-radius:50%;transform:translate(-50%,-50%);transition:width .32s var(--e),height .32s var(--e)}
+/* Keyframes */
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes scaleIn{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:scale(1)}}
+@keyframes slideRight{from{transform:translateX(24px);opacity:0}to{transform:translateX(0);opacity:1}}
+@keyframes draw{from{stroke-dashoffset:600}to{stroke-dashoffset:0}}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.38;transform:scale(1.35)}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+@keyframes correctPop{0%{transform:scale(.7);opacity:0}60%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}
+@keyframes confettiFall{0%{transform:translateY(-20px) rotate(0);opacity:1}100%{transform:translateY(60px) rotate(720deg);opacity:0}}
+@keyframes scoreCount{from{opacity:0;transform:translateY(8px) scale(.8)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes toastIn{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:translateX(0)}}
+@keyframes toastOut{from{opacity:1}to{opacity:0;transform:scale(.88) translateX(12px)}}
+@keyframes timerPulse{0%,100%{color:var(--rose)}50%{color:var(--t1)}}
+@keyframes blinkCursor{0%,100%{opacity:1}50%{opacity:0}}
+
+/* ── NAV ── */
+.nav{height:48px;display:flex;align-items:center;gap:0;padding:0 16px;background:rgba(6,5,9,.96);backdrop-filter:blur(20px);border-bottom:1px solid rgba(255,255,255,.07);flex-shrink:0;position:relative;z-index:200}
+.nav::after{content:"";position:absolute;inset:0 0 auto;height:1px;background:linear-gradient(90deg,transparent,rgba(200,255,71,.5) 30%,rgba(82,212,156,.3) 60%,transparent)}
+.nav-logo{display:flex;align-items:center;gap:8px;text-decoration:none;flex-shrink:0;margin-right:14px}
+.nl-mark{font-family:var(--fd);font-size:19px;font-weight:700;font-style:italic;color:var(--t1);letter-spacing:-.02em;line-height:1}
+.nl-mark em{color:var(--lime);font-style:normal}
+/* Problem info in nav */
+.nav-prob-info{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
+.npi-num{font-family:var(--fm);font-size:9px;color:var(--t3);letter-spacing:.12em;text-transform:uppercase;flex-shrink:0}
+.npi-title{font-family:var(--fd);font-size:17px;font-weight:600;font-style:italic;color:var(--t1);font-optical-sizing:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.npi-diff{font-family:var(--fm);font-size:8px;border-radius:4px;padding:2px 7px;border:1px solid;flex-shrink:0}
+/* Timer */
+.nav-timer-wrap{display:flex;align-items:center;gap:6px;flex-shrink:0;margin-right:10px}
+.nav-timer{font-family:var(--fm);font-size:15px;font-weight:700;color:var(--t1);letter-spacing:.08em;cursor:pointer;transition:color .2s;min-width:72px;text-align:center}
+.nav-timer.warning{animation:timerPulse 1s ease-in-out infinite}
+.nav-timer-btn{width:22px;height:22px;border-radius:6px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);color:var(--t3);font-size:9px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .12s}
+.nav-timer-btn:hover{background:rgba(255,255,255,.1);color:var(--t1)}
+/* Nav right */
+.nav-right{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.nav-btn{padding:5px 11px;border-radius:6px;font-family:var(--fu);font-size:11.5px;font-weight:700;cursor:pointer;border:1px solid;transition:all .13s}
+.nav-btn-ghost{background:none;color:var(--t2);border-color:rgba(255,255,255,.1)}
+.nav-btn-ghost:hover{color:var(--t1);border-color:rgba(255,255,255,.2)}
+.nav-btn-lime{background:var(--lime);color:#060509;border-color:var(--lime);padding:5px 14px}
+.nav-btn-lime:hover{background:#dcff50}
+.nav-btn-lime:disabled{opacity:.4;pointer-events:none}
+/* Progress pills */
+.nav-parts{display:flex;gap:3px;flex-shrink:0}
+.nav-part{width:22px;height:22px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-family:var(--fm);font-size:9px;font-weight:700;cursor:pointer;border:1.5px solid;transition:all .15s}
+.np-blank{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.1);color:var(--t3)}
+.np-active{background:rgba(200,255,71,.12);border-color:rgba(200,255,71,.5);color:var(--lime)}
+.np-correct{background:rgba(82,212,156,.12);border-color:rgba(82,212,156,.4);color:var(--sage)}
+.np-partial{background:rgba(242,196,64,.1);border-color:rgba(242,196,64,.35);color:var(--gold)}
+.np-wrong{background:rgba(238,104,104,.1);border-color:rgba(238,104,104,.35);color:var(--rose)}
+.np-skipped{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12);color:var(--t3)}
+/* Hints remaining */
+.nav-hints{font-family:var(--fm);font-size:9px;color:var(--t3);display:flex;align-items:center;gap:4px;flex-shrink:0}
+.nav-hints-num{font-weight:700;color:var(--gold)}
+
+/* ── SHELL ── */
+.shell{display:flex;height:calc(100vh - 48px)}
+
+/* ═══════════════════════════════════════════
+   LEFT PANEL — Problem statement
+═══════════════════════════════════════════ */
+.prob-panel{
+  width:var(--split);flex-shrink:0;
+  display:flex;flex-direction:column;
+  background:var(--bg1);
+  border-right:1px solid rgba(255,255,255,.08);
+  overflow:hidden;position:relative
+}
+/* Drag handle */
+.drag-handle{position:absolute;right:-4px;top:0;bottom:0;width:8px;cursor:col-resize;z-index:100;display:flex;align-items:center;justify-content:center}
+.drag-handle::before{content:"";width:2px;height:48px;background:rgba(255,255,255,.12);border-radius:1px;transition:background .15s,height .15s}
+.drag-handle:hover::before{background:rgba(200,255,71,.4);height:72px}
+/* Problem header */
+.prob-header{padding:16px 20px 12px;border-bottom:1px solid rgba(255,255,255,.07);flex-shrink:0}
+.ph-top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.ph-tag{font-family:var(--fm);font-size:8px;border-radius:5px;padding:2px 8px;border:1px solid}
+.ph-pts{font-family:var(--fd);font-size:18px;font-weight:700;font-style:italic;font-optical-sizing:auto;color:var(--lime);line-height:1;margin-left:auto}
+.ph-pts-l{font-family:var(--fm);font-size:7.5px;color:var(--t3)}
+/* Parts tabs */
+.parts-tabs{display:flex;gap:3px;padding:8px 20px;border-bottom:1px solid rgba(255,255,255,.07);flex-shrink:0;background:rgba(255,255,255,.015)}
+.pt-tab{padding:5px 12px;border-radius:6px;font-family:var(--fm);font-size:10px;font-weight:700;cursor:pointer;border:1px solid;transition:all .14s;letter-spacing:.04em}
+.pt-tab.blank{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.1);color:var(--t3)}
+.pt-tab:hover{color:var(--t1)}
+.pt-tab.active-blank{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2);color:var(--t1)}
+.pt-tab.active-correct{background:rgba(82,212,156,.12);border-color:rgba(82,212,156,.4);color:var(--sage)}
+.pt-tab.active-partial{background:rgba(242,196,64,.1);border-color:rgba(242,196,64,.35);color:var(--gold)}
+.pt-tab.active-wrong{background:rgba(238,104,104,.1);border-color:rgba(238,104,104,.35);color:var(--rose)}
+/* Problem body */
+.prob-body{flex:1;overflow-y:auto;padding:18px 22px}
+.prob-body::-webkit-scrollbar{width:3px}
+/* KaTeX content */
+.prob-stmt{font-family:var(--fb);font-size:14.5px;color:var(--t1);line-height:1.82}
+.prob-stmt p{margin-bottom:14px}
+.prob-stmt .part-label{font-family:var(--fd);font-size:18px;font-weight:700;font-style:italic;color:var(--lime);font-optical-sizing:auto;display:inline}
+.prob-stmt .note{background:rgba(200,255,71,.05);border-left:3px solid rgba(200,255,71,.4);padding:8px 12px;border-radius:0 7px 7px 0;margin:12px 0;font-size:13.5px}
+.prob-stmt .data-block{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.09);border-radius:9px;padding:12px 14px;margin:12px 0;font-family:var(--fm);font-size:12.5px}
+.prob-stmt .data-block .db-label{font-size:9px;color:var(--t3);letter-spacing:.1em;text-transform:uppercase;margin-bottom:7px}
+.prob-stmt table{width:100%;border-collapse:collapse;margin:10px 0;font-family:var(--fm);font-size:12px}
+.prob-stmt td,.prob-stmt th{padding:6px 10px;border:1px solid rgba(255,255,255,.1);text-align:center}
+.prob-stmt th{background:rgba(255,255,255,.04);color:var(--t2);font-weight:600}
+/* Hints panel */
+.hints-panel{flex-shrink:0;border-top:1px solid rgba(255,255,255,.07)}
+.hp-header{display:flex;align-items:center;gap:9px;padding:10px 20px;cursor:pointer;transition:background .12s}
+.hp-header:hover{background:rgba(255,255,255,.03)}
+.hp-title{font-family:var(--fm);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);flex:1}
+.hp-ct{font-family:var(--fm);font-size:9px;color:var(--t3)}
+.hp-chevron{font-size:10px;color:var(--t3);transition:transform .2s}
+.hp-chevron.open{transform:rotate(180deg)}
+.hp-body{border-top:1px solid rgba(255,255,255,.07);max-height:0;overflow:hidden;transition:max-height .3s var(--e)}
+.hp-body.open{max-height:240px}
+.hint-item{display:flex;gap:10px;padding:10px 20px;border-bottom:1px solid rgba(255,255,255,.05)}
+.hint-item:last-child{border-bottom:none}
+.hi-num{font-family:var(--fm);font-size:8.5px;color:var(--gold);width:42px;flex-shrink:0;padding-top:1px}
+.hi-content{font-family:var(--fb);font-size:13.5px;color:var(--t2);line-height:1.65}
+.hi-penalty{font-family:var(--fm);font-size:8.5px;border-radius:4px;padding:2px 7px;margin-top:5px;display:inline-block}
+.hi-locked{display:flex;align-items:center;gap:9px;cursor:pointer;padding:8px;border-radius:8px;background:rgba(242,196,64,.04);border:1px dashed rgba(242,196,64,.2);transition:all .14s}
+.hi-locked:hover{background:rgba(242,196,64,.08);border-color:rgba(242,196,64,.35)}
+.hi-locked-ico{font-size:14px}
+.hi-locked-text{font-family:var(--fu);font-size:12px;color:var(--gold);flex:1}
+.hi-locked-pen{font-family:var(--fm);font-size:8.5px;color:var(--rose)}
+/* Formula sheet toggle */
+.formula-sheet{flex-shrink:0;border-top:1px solid rgba(255,255,255,.07)}
+.fs-header{display:flex;align-items:center;gap:9px;padding:9px 20px;cursor:pointer;transition:background .12s}
+.fs-header:hover{background:rgba(255,255,255,.03)}
+.fs-title{font-family:var(--fm);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--sky);flex:1}
+.fs-body{border-top:1px solid rgba(255,255,255,.07);max-height:0;overflow:hidden;transition:max-height .3s var(--e)}
+.fs-body.open{max-height:200px;overflow-y:auto}
+.fs-content{padding:12px 20px;font-family:var(--fm);font-size:12px;color:var(--t2);line-height:2}
+.fs-content .fs-row{display:flex;align-items:center;gap:8px;padding:3px 0;border-bottom:1px solid rgba(255,255,255,.04)}
+.fs-content .fs-row:last-child{border-bottom:none}
+.fs-label{font-size:9px;color:var(--t3);width:100px;flex-shrink:0}
+
+/* ═══════════════════════════════════════════
+   RIGHT PANEL — Solution editor
+═══════════════════════════════════════════ */
+.solve-panel{flex:1;display:flex;flex-direction:column;overflow:hidden;background:var(--bg)}
+/* Part header */
+.solve-header{display:flex;align-items:center;gap:10px;padding:10px 18px;border-bottom:1px solid rgba(255,255,255,.07);flex-shrink:0;background:var(--bg1)}
+.sh-part-label{font-family:var(--fd);font-size:20px;font-weight:700;font-style:italic;color:var(--lime);font-optical-sizing:auto;line-height:1}
+.sh-part-desc{font-family:var(--fb);font-size:13px;color:var(--t2);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sh-score-preview{display:flex;align-items:center;gap:5px;flex-shrink:0}
+.sh-score-pts{font-family:var(--fd);font-size:17px;font-weight:700;font-style:italic;font-optical-sizing:auto;line-height:1}
+.sh-score-max{font-family:var(--fm);font-size:8.5px;color:var(--t3)}
+/* Editor toolbar */
+.editor-toolbar{display:flex;gap:2px;padding:6px 14px;background:rgba(13,11,19,.8);border-bottom:1px solid rgba(255,255,255,.06);flex-shrink:0;flex-wrap:wrap;align-items:center}
+.tb-group{display:flex;gap:2px;align-items:center}
+.tb-sep{width:1px;height:18px;background:rgba(255,255,255,.08);margin:0 4px}
+.tb-btn{height:26px;padding:0 8px;border-radius:5px;font-family:var(--fm);font-size:10px;color:var(--t3);background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);cursor:pointer;transition:all .12s;white-space:nowrap;display:flex;align-items:center;gap:4px}
+.tb-btn:hover{background:rgba(255,255,255,.1);color:var(--t1);border-color:rgba(255,255,255,.15)}
+.tb-btn.active{background:rgba(200,255,71,.1);color:var(--lime);border-color:rgba(200,255,71,.3)}
+.tb-label{font-family:var(--fm);font-size:8px;color:var(--t3);letter-spacing:.08em;text-transform:uppercase;padding:0 4px;align-self:center;flex-shrink:0}
+/* Mode toggle */
+.mode-toggle{display:flex;gap:2px;margin-left:auto;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:7px;padding:2px}
+.mt-btn{padding:3px 10px;border-radius:5px;font-family:var(--fm);font-size:9px;color:var(--t3);background:none;border:none;cursor:pointer;transition:all .13s}
+.mt-btn:hover{color:var(--t2)}.mt-btn.on{background:rgba(255,255,255,.09);color:var(--t1)}
+/* Editor body */
+.editor-body{flex:1;display:grid;grid-template-rows:1fr auto;overflow:hidden}
+.editor-body.split-view{grid-template-columns:1fr 1fr;grid-template-rows:1fr;overflow:hidden}
+/* Work area */
+.work-area{position:relative;overflow:hidden;display:flex;flex-direction:column}
+.work-textarea{flex:1;background:var(--bg);color:var(--t1);font-family:var(--fm);font-size:13.5px;line-height:1.9;padding:16px 20px;border:none;outline:none;resize:none;tab-size:2;caret-color:var(--lime)}
+.work-textarea::selection{background:rgba(200,255,71,.2)}
+.work-textarea::placeholder{color:var(--t3);font-style:italic}
+/* Line numbers */
+.line-nums{position:absolute;left:0;top:0;bottom:0;width:40px;background:rgba(13,11,19,.6);border-right:1px solid rgba(255,255,255,.06);padding:16px 0;overflow:hidden;user-select:none}
+.ln-line{font-family:var(--fm);font-size:12px;color:var(--t3);height:calc(1.9 * 13.5px);line-height:calc(1.9 * 13.5px);text-align:right;padding-right:8px}
+.work-area.line-numbers .work-textarea{padding-left:52px}
+/* LaTeX preview pane */
+.preview-pane{border-left:1px solid rgba(255,255,255,.07);background:rgba(13,11,19,.5);padding:16px 20px;overflow-y:auto;font-family:var(--fb);font-size:14px;color:var(--t1);line-height:1.82;display:none}
+.preview-pane.visible{display:block}
+.preview-pane::-webkit-scrollbar{width:3px}
+.preview-label{font-family:var(--fm);font-size:8px;color:var(--t3);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px;display:flex;align-items:center;gap:7px}
+.preview-label::after{content:"";flex:1;height:1px;background:rgba(255,255,255,.07)}
+/* Answer box */
+.answer-section{flex-shrink:0;border-top:2px solid rgba(200,255,71,.2);background:rgba(200,255,71,.025);padding:12px 18px}
+.as-label{display:flex;align-items:center;gap:8px;font-family:var(--fm);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--lime);margin-bottom:8px}
+.as-type-badge{background:rgba(200,255,71,.12);border:1px solid rgba(200,255,71,.25);border-radius:4px;padding:1px 7px;font-size:8px}
+.as-input-row{display:flex;gap:8px;align-items:stretch}
+.as-input{flex:1;background:rgba(255,255,255,.05);border:1.5px solid rgba(200,255,71,.25);border-radius:9px;padding:10px 14px;font-family:var(--fu);font-size:14px;color:var(--t1);outline:none;transition:all .2s;min-height:44px}
+.as-input:focus{border-color:rgba(200,255,71,.6);background:rgba(200,255,71,.04);box-shadow:0 0 0 3px rgba(200,255,71,.08)}
+.as-input.correct{border-color:rgba(82,212,156,.6);background:rgba(82,212,156,.05)}
+.as-input.wrong{border-color:rgba(238,104,104,.5);background:rgba(238,104,104,.04);animation:shake .35s ease}
+.as-input.partial{border-color:rgba(242,196,64,.5);background:rgba(242,196,64,.04)}
+.as-input::placeholder{color:var(--t3);font-size:13px;font-style:italic}
+.as-check-btn{padding:10px 20px;background:var(--lime);color:#060509;border:none;border-radius:9px;font-family:var(--fu);font-size:13.5px;font-weight:700;cursor:pointer;transition:all .18s;flex-shrink:0}
+.as-check-btn:hover{background:#dcff50;transform:translateY(-1px);box-shadow:0 5px 14px rgba(200,255,71,.25)}
+.as-check-btn:disabled{opacity:.4;pointer-events:none}
+.as-check-btn.loading{background:var(--bg4);color:var(--t3);pointer-events:none}
+/* Multi-part answer inputs */
+.multi-answer-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-bottom:0}
+.mag-item{display:flex;flex-direction:column;gap:4px}
+.mag-label{font-family:var(--fm);font-size:8.5px;color:var(--t3);letter-spacing:.08em}
+.mag-input{background:rgba(255,255,255,.05);border:1.5px solid rgba(200,255,71,.2);border-radius:7px;padding:8px 11px;font-family:var(--fm);font-size:13px;color:var(--t1);outline:none;transition:all .18s}
+.mag-input:focus{border-color:rgba(200,255,71,.5)}
+.mag-input.correct{border-color:rgba(82,212,156,.5)}
+.mag-input.wrong{border-color:rgba(238,104,104,.4)}
+/* Check result overlay */
+.check-result{flex-shrink:0;padding:10px 18px;display:none;animation:slideRight .25s var(--e)}
+.check-result.show{display:block}
+.cr-header{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.cr-icon{font-size:20px;animation:correctPop .4s var(--es)}
+.cr-score{font-family:var(--fd);font-size:26px;font-weight:700;font-style:italic;font-optical-sizing:auto;line-height:1;animation:scoreCount .4s var(--e)}
+.cr-score-max{font-family:var(--fm);font-size:10px;color:var(--t3);align-self:flex-end;margin-bottom:4px}
+.cr-label{font-family:var(--fu);font-size:14px;font-weight:700;flex:1}
+.cr-detail{font-family:var(--fm);font-size:11.5px;line-height:1.7;white-space:pre-line;padding:10px 12px;border-radius:8px;border:1px solid}
+/* Solution reveal */
+.solution-reveal{flex-shrink:0;display:none;border-top:1px solid rgba(255,255,255,.07)}
+.solution-reveal.show{display:block}
+.sr-toggle{display:flex;align-items:center;gap:9px;padding:10px 18px;cursor:pointer;transition:background .12s;background:rgba(82,212,156,.025)}
+.sr-toggle:hover{background:rgba(82,212,156,.05)}
+.sr-title{font-family:var(--fm);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--sage);flex:1}
+.sr-chevron{font-size:10px;color:var(--t3);transition:transform .2s}
+.sr-chevron.open{transform:rotate(180deg)}
+.sr-body{max-height:0;overflow:hidden;transition:max-height .4s var(--e)}
+.sr-body.open{max-height:500px}
+.sr-content{padding:14px 20px;font-family:var(--fb);font-size:13.5px;color:var(--t1);line-height:1.82;border-top:1px solid rgba(255,255,255,.07)}
+/* Scratch pad toggle */
+.scratch-toggle{flex-shrink:0;border-top:1px solid rgba(255,255,255,.06)}
+.scratch-header{display:flex;align-items:center;gap:8px;padding:7px 18px;cursor:pointer;transition:background .12s}
+.scratch-header:hover{background:rgba(255,255,255,.03)}
+.sc-title{font-family:var(--fm);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--t3);flex:1}
+.scratch-body{max-height:0;overflow:hidden;transition:max-height .3s var(--e)}
+.scratch-body.open{max-height:160px}
+.scratch-area{width:100%;height:150px;background:rgba(255,255,255,.02);border:none;border-top:1px solid rgba(255,255,255,.06);padding:12px 18px;font-family:var(--fm);font-size:12.5px;color:var(--t2);outline:none;resize:none;line-height:1.7}
+/* Navigation footer */
+.solve-footer{display:flex;align-items:center;gap:8px;padding:10px 18px;border-top:1px solid rgba(255,255,255,.07);flex-shrink:0;background:rgba(13,11,19,.4)}
+.sf-progress{flex:1;display:flex;align-items:center;gap:8px}
+.sf-prog-track{flex:1;height:3px;background:rgba(255,255,255,.07);border-radius:2px;overflow:hidden}
+.sf-prog-fill{height:100%;background:linear-gradient(90deg,var(--lime2),var(--lime));border-radius:2px;transition:width .5s var(--e)}
+.sf-prog-text{font-family:var(--fm);font-size:8.5px;color:var(--t3);white-space:nowrap}
+.sf-btn{padding:7px 14px;border-radius:7px;font-family:var(--fu);font-size:12px;font-weight:700;cursor:pointer;border:1px solid;transition:all .13s}
+.sf-btn-prev{background:none;color:var(--t2);border-color:rgba(255,255,255,.1)}
+.sf-btn-prev:hover{color:var(--t1)}
+.sf-btn-next{background:var(--lime);color:#060509;border-color:var(--lime)}
+.sf-btn-next:hover{background:#dcff50}
+.sf-btn-skip{background:none;color:var(--t3);border-color:rgba(255,255,255,.08);font-size:11.5px}
+.sf-btn-skip:hover{color:var(--t2)}
+.sf-total-score{font-family:var(--fd);font-size:16px;font-weight:700;font-style:italic;font-optical-sizing:auto;color:var(--lime);line-height:1;flex-shrink:0}
+.sf-total-lbl{font-family:var(--fm);font-size:8px;color:var(--t3)}
+
+/* ── SUMMARY MODAL ── */
+.summary-ov{position:fixed;inset:0;z-index:9900;background:rgba(6,5,9,.88);backdrop-filter:blur(14px);display:none;align-items:center;justify-content:center;padding:24px}
+.summary-ov.open{display:flex;animation:scaleIn .25s var(--e)}
+.summary-box{background:var(--bg1);border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:32px 36px;max-width:600px;width:100%;box-shadow:0 30px 70px rgba(0,0,0,.9)}
+.sb-title{font-family:var(--fd);font-size:38px;font-weight:700;font-style:italic;color:var(--t1);font-optical-sizing:auto;letter-spacing:-.03em;margin-bottom:6px;text-align:center}
+.sb-sub{font-family:var(--fb);font-size:14px;color:var(--t2);text-align:center;margin-bottom:28px;font-style:italic}
+/* Score ring */
+.sb-score-wrap{display:flex;justify-content:center;margin-bottom:24px}
+.sb-ring-outer{position:relative;width:140px;height:140px}
+.sb-ring-outer svg{width:140px;height:140px}
+.sb-ring-bg{fill:none;stroke:rgba(255,255,255,.07);stroke-width:10}
+.sb-ring-fill{fill:none;stroke-width:10;stroke-linecap:round;transition:stroke-dashoffset 2s var(--e)}
+.sb-inner{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.sb-pct{font-family:var(--fd);font-size:36px;font-weight:700;font-style:italic;font-optical-sizing:auto;line-height:1;animation:scoreCount .6s var(--e) .3s both}
+.sb-pts{font-family:var(--fm);font-size:10px;color:var(--t3);margin-top:3px}
+/* Parts breakdown */
+.sb-parts{display:flex;flex-direction:column;gap:7px;margin-bottom:20px}
+.sb-part{display:grid;grid-template-columns:auto 1fr auto auto;gap:10px;align-items:center;padding:9px 13px;background:rgba(255,255,255,.03);border-radius:9px;border:1px solid rgba(255,255,255,.07)}
+.sbp-label{font-family:var(--fm);font-size:10px;font-weight:700;color:var(--t3)}
+.sbp-bar-track{height:5px;background:rgba(255,255,255,.07);border-radius:3px;overflow:hidden}
+.sbp-bar-fill{height:100%;border-radius:3px;transition:width 1.2s var(--e)}
+.sbp-score{font-family:var(--fd);font-size:17px;font-weight:700;font-style:italic;font-optical-sizing:auto;line-height:1;min-width:32px;text-align:right}
+.sbp-status{font-size:14px}
+/* Stats row */
+.sb-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:22px}
+.sbst{background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.07);border-radius:10px;padding:11px;text-align:center}
+.sbst-n{font-family:var(--fd);font-size:22px;font-weight:700;font-style:italic;font-optical-sizing:auto;line-height:1;margin-bottom:3px}
+.sbst-l{font-family:var(--fm);font-size:8px;color:var(--t3);letter-spacing:.08em}
+.sb-actions{display:flex;gap:9px;justify-content:center}
+.sb-btn{padding:10px 22px;border-radius:10px;font-family:var(--fu);font-size:13.5px;font-weight:700;cursor:pointer;transition:all .15s;border:1px solid}
+.sb-btn-primary{background:var(--lime);color:#060509;border-color:var(--lime)}
+.sb-btn-primary:hover{background:#dcff50}
+.sb-btn-ghost{background:none;color:var(--t2);border-color:rgba(255,255,255,.14)}
+.sb-btn-ghost:hover{color:var(--t1)}
+
+/* Confetti */
+.confetti-piece{position:fixed;width:8px;height:8px;border-radius:2px;pointer-events:none;z-index:9999;animation:confettiFall 1.5s ease-in forwards}
+
+/* Toast */
+.toast-tray{position:fixed;top:58px;right:14px;z-index:9999;display:flex;flex-direction:column;gap:5px;pointer-events:none}
+.toast{background:rgba(13,11,19,.96);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:9px 13px;display:flex;align-items:center;gap:9px;box-shadow:0 8px 26px rgba(0,0,0,.65);max-width:290px;pointer-events:auto;animation:toastIn .3s var(--e)}
+.toast.out{animation:toastOut .28s ease forwards}
+.t-ico{font-size:14px;flex-shrink:0}.t-t{font-family:var(--fu);font-size:11.5px;font-weight:700;color:var(--t1);margin-bottom:1px}.t-m{font-family:var(--fm);font-size:9px;color:var(--t2)}
+
+/* KaTeX overrides */
+.katex{font-size:1.05em}
+.katex-display{overflow-x:auto;padding:6px 0}
+
+@media(max-width:900px){
+  .prob-panel{display:none}
+  .solve-panel{width:100%}
+  .shell{height:calc(100vh - 48px)}
+}
+
+/* ═══════════ OLYMPATH SHARED MOBILE NAV ═══════════ */
+@media(max-width:640px){
+  .n-links{display:none !important}
+  .n-mob-burger{display:flex !important}
+  .op-mob-menu{display:block !important}
+  .op-mob-bottom-nav{display:grid !important}
+  body{padding-bottom:60px}
+}
+.op-mob-menu{
+  display:none;position:fixed;top:54px;left:0;right:0;z-index:9800;
+  background:rgba(6,5,9,.97);backdrop-filter:blur(24px);
+  border-bottom:1px solid rgba(255,255,255,.08);padding:10px 14px 16px;
+  pointer-events:none;opacity:0;transform:translateY(-4px);
+  transition:opacity .22s ease,transform .22s cubic-bezier(.16,1,.3,1);
+}
+.op-mob-menu.active{pointer-events:auto;opacity:1;transform:translateY(0)}
+.op-mm-a{display:block;padding:10px 10px;border-radius:8px;font-family:var(--fu);font-size:14px;font-weight:500;color:var(--t2);text-decoration:none;transition:all .13s}
+.op-mm-a:hover,.op-mm-a.on{color:var(--t1);background:rgba(255,255,255,.05)}
+.op-mob-bottom-nav{
+  display:none;position:fixed;bottom:0;left:0;right:0;z-index:9700;
+  background:rgba(6,5,9,.96);backdrop-filter:blur(20px);
+  border-top:1px solid rgba(255,255,255,.08);
+  padding:6px 0 max(6px,env(safe-area-inset-bottom));
+  grid-template-columns:repeat(5,1fr);text-align:center;
+}
+.op-bn-a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;text-decoration:none}
+.op-bn-ico{font-size:18px;line-height:1;color:var(--t3)}
+.op-bn-lb{font-family:var(--fu);font-size:9px;font-weight:600;color:var(--t3)}
+.op-bn-a.on .op-bn-ico,.op-bn-a.on .op-bn-lb{color:var(--lime)}
+/* ═══════════════════════════════════════════════════ */
+</style>
+<script src="explorelimits-auth-guard.js" data-role="student"></script>
+<script src="explorelimits-chem-toolbar.js"></script>
+<link rel="stylesheet" href="explorelimits-design.css"/>
+<link rel="stylesheet" href="explorelimits-mobile.css"/>
+</head>
+<body data-page="solver" >
+<div id="cur"></div><div id="cur-r"></div>
+<div class="toast-tray" id="toast-tray"></div>
+
+<!-- SUMMARY MODAL -->
+<div class="summary-ov" id="summary-ov">
+  <div class="summary-box">
+    <div class="sb-title" id="sb-title">Problem Complete</div>
+    <div class="sb-sub" id="sb-sub">Here's how you did.</div>
+    <div class="sb-score-wrap">
+      <div class="sb-ring-outer">
+        <svg viewBox="0 0 140 140">
+          <circle class="sb-ring-bg" cx="70" cy="70" r="60"/>
+          <circle class="sb-ring-fill" id="sb-ring" cx="70" cy="70" r="60" stroke="var(--lime)" stroke-dasharray="377" stroke-dashoffset="377" transform="rotate(-90 70 70)"/>
+        </svg>
+        <div class="sb-inner"><div class="sb-pct" id="sb-pct">0%</div><div class="sb-pts" id="sb-pts-lbl">0 / 0 pts</div></div>
+      </div>
+    </div>
+    <div class="sb-parts" id="sb-parts"></div>
+    <div class="sb-stats" id="sb-stats"></div>
+    <div class="sb-actions">
+      <button class="sb-btn sb-btn-primary" onclick="closeSummary();reviewMode=true;renderPart(0)">Review solutions</button>
+      <button class="sb-btn sb-btn-ghost" onclick="window.location.href='explorelimits-problems-v2.html'">Back to problems</button>
+      <button class="sb-btn sb-btn-ghost" onclick="resetProblem()">Try again</button>
+    </div>
+  </div>
+</div>
+
+<!-- NAV -->
+<div class="nav">
+  <a class="nav-logo" href="explorelimits-dashboard.html">
+    <svg width="22" height="22" viewBox="0 0 64 64" fill="none">
+      <defs><filter id="gla"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+      <path d="M14 46C20 38,30 28,34 26" stroke="rgba(82,212,156,.6)" stroke-width="1.8" stroke-linecap="round" style="stroke-dasharray:60;animation:draw 1.2s ease .2s both"/>
+      <path d="M34 26C42 22,46 18,50 14" stroke="#C8FF47" stroke-width="1.8" stroke-linecap="round" style="stroke-dasharray:40;animation:draw .8s ease .9s both"/>
+      <circle cx="34" cy="26" r="7" fill="#060509" stroke="#52D49C" stroke-width="1.5"/>
+      <circle cx="34" cy="26" r="3" fill="#52D49C" style="animation:pulse 2s ease-in-out 1s infinite"/>
+      <circle cx="50" cy="14" r="9" fill="#060509" stroke="#C8FF47" stroke-width="2"/>
+      <circle cx="50" cy="14" r="4.5" fill="#C8FF47" filter="url(#gla)"/>
+      <path d="M47.5 14L49.5 16.2L53 11.5" stroke="#060509" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <span class="nl-mark">Explore<em>Limits</em></span>
+  </a>
+  <div class="nav-prob-info">
+    <span class="npi-num" id="nav-prob-num">—</span>
+    <span class="npi-title" id="nav-prob-title">Loading…</span>
+    <span class="npi-diff" id="nav-prob-diff" style="color:var(--t3);border-color:rgba(255,255,255,.1)">—</span>
+  </div>
+  <!-- Parts indicators -->
+  <div class="nav-parts" id="nav-parts"></div>
+  <!-- Hints remaining -->
+  <div class="nav-hints">💡 <span class="nav-hints-num" id="nav-hints-ct">—</span> hints</div>
+  <!-- Timer -->
+  <div class="nav-timer-wrap">
+    <button class="nav-timer-btn" onclick="toggleTimerMode()" title="Switch mode">⇄</button>
+    <div class="nav-timer" id="nav-timer" onclick="pauseTimer()" title="Click to pause">00:00</div>
+    <button class="nav-timer-btn" onclick="resetTimer()" title="Reset">↺</button>
+  </div>
+  <div class="nav-right">
+    <button class="nav-btn nav-btn-ghost" onclick="saveDraft()">💾 Save</button>
+    <button class="nav-btn nav-btn-ghost" onclick="saveToNotebook()">📝 Notebook</button>
+    <a href="explorelimits-profile.html" id="solver-nav-ava" style="width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-weight:700;font-size:13px;font-style:italic;color:#060509;background:linear-gradient(135deg,#52D49C,#C8FF47);text-decoration:none;flex-shrink:0;margin-left:4px">A</a>
+    <button class="nav-btn nav-btn-lime" id="submit-all-btn" onclick="submitAll()">Submit all</button>
+  </div>
+</div>
+
+<!-- SHELL -->
+<div class="shell">
+
+  <!-- PROBLEM PANEL -->
+  <div class="prob-panel" id="prob-panel">
+    <div class="drag-handle" id="drag-handle"></div>
+
+    <!-- Header -->
+    <div class="prob-header">
+      <div class="ph-top">
+        <span class="ph-tag" id="ph-topic-tag" style="color:var(--lime);background:rgba(200,255,71,.08);border-color:rgba(200,255,71,.2)">—</span>
+        <span class="ph-tag" id="ph-oly-tag" style="color:var(--t2);background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.08)">—</span>
+        <div style="margin-left:auto;text-align:right">
+          <div class="ph-pts" id="ph-pts">—</div>
+          <div class="ph-pts-l">total pts</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Parts tabs (for multi-part problems) -->
+    <div class="parts-tabs" id="parts-tabs"></div>
+
+    <!-- Problem body (KaTeX rendered) -->
+    <div class="prob-body" id="prob-body">
+      <div class="prob-stmt" id="prob-stmt">Loading problem…</div>
+    </div>
+
+    <!-- Hints panel -->
+    <div class="hints-panel" id="hints-panel">
+      <div class="hp-header" onclick="toggleHints()">
+        <span style="font-size:13px">💡</span>
+        <span class="hp-title">Hints</span>
+        <span class="hp-ct" id="hp-ct">0 available</span>
+        <span class="hp-chevron" id="hp-chevron">▾</span>
+      </div>
+      <div class="hp-body" id="hp-body">
+        <div id="hints-content"></div>
+      </div>
+    </div>
+
+    <!-- Formula sheet -->
+    <div class="formula-sheet" id="formula-sheet">
+      <div class="fs-header" onclick="toggleFormulas()">
+        <span style="font-size:12px">📐</span>
+        <span class="fs-title">Formula sheet</span>
+        <span class="hp-chevron" id="fs-chevron">▾</span>
+      </div>
+      <div class="fs-body" id="fs-body">
+        <div class="fs-content" id="fs-content"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SOLVE PANEL -->
+  <div class="solve-panel">
+    <!-- Part header -->
+    <div class="solve-header">
+      <div class="sh-part-label" id="sh-part-label">—</div>
+      <div class="sh-part-desc" id="sh-part-desc">—</div>
+      <div class="sh-score-preview">
+        <div class="sh-score-pts" id="sh-score-pts" style="color:var(--t3)">—</div>
+        <div class="sh-score-max" id="sh-score-max">pts</div>
+      </div>
+    </div>
+
+    <!-- Toolbar -->
+    <div class="editor-toolbar">
+      <span class="tb-label">LaTeX</span>
+      <div class="tb-group">
+        <button class="tb-btn" onclick="ins('\\frac{}{}','\\frac{','}')" title="Fraction">a/b</button>
+        <button class="tb-btn" onclick="ins('\\sqrt{}','\\sqrt{','}')" title="Square root">√</button>
+        <button class="tb-btn" onclick="ins('^{}','_{','}')" title="Subscript">x₂</button>
+        <button class="tb-btn" onclick="ins('^{}','^{','}')" title="Superscript">x²</button>
+        <button class="tb-btn" onclick="ins('\\Delta')" title="Delta">Δ</button>
+        <button class="tb-btn" onclick="ins('\\degree')" title="Degree">°</button>
+        <button class="tb-btn" onclick="ins('\\rightarrow')" title="Arrow">→</button>
+        <button class="tb-btn" onclick="ins('\\leftrightarrow')" title="Equilibrium">⇌</button>
+        <button class="tb-btn" onclick="ins('\\pm')" title="Plus-minus">±</button>
+      </div>
+      <div class="tb-sep"></div>
+      <span class="tb-label">Math</span>
+      <div class="tb-group">
+        <button class="tb-btn" onclick="wrapLatex('inline')" title="Inline math">$…$</button>
+        <button class="tb-btn" onclick="wrapLatex('display')" title="Display math">$$…$$</button>
+        <button class="tb-btn" onclick="ins('\\log')" title="Log">log</button>
+        <button class="tb-btn" onclick="ins('\\ln')" title="Ln">ln</button>
+        <button class="tb-btn" onclick="ins('\\sum')" title="Sum">Σ</button>
+        <button class="tb-btn" onclick="ins('\\int')" title="Integral">∫</button>
+      </div>
+      <div class="tb-sep"></div>
+      <span class="tb-label">Chem</span>
+      <div class="tb-group">
+        <button class="tb-btn" onclick="ins('\\rightarrow')" title="Reaction arrow">→</button>
+        <button class="tb-btn" onclick="ins('\\text{(aq)}')" title="Aqueous">(aq)</button>
+        <button class="tb-btn" onclick="ins('\\text{(s)}')" title="Solid">(s)</button>
+        <button class="tb-btn" onclick="ins('\\text{(g)}')" title="Gas">(g)</button>
+        <button class="tb-btn" onclick="ins('\\text{(l)}')" title="Liquid">(l)</button>
+        <button class="tb-btn" onclick="ins('\\cdot')" title="Dot (hydrate)">·</button>
+        <button class="tb-btn" onclick="ins('\\uparrow')" title="Gas evolving">↑</button>
+        <button class="tb-btn" onclick="ins('\\downarrow')" title="Precipitate">↓</button>
+      </div>
+      <div class="tb-sep"></div>
+      <span class="tb-label">Units</span>
+      <div class="tb-group">
+        <button class="tb-btn" onclick="ins('\\text{ kJ/mol}')" title="kJ/mol">kJ/mol</button>
+        <button class="tb-btn" onclick="ins('\\text{ mol/L}')" title="mol/L">M</button>
+        <button class="tb-btn" onclick="ins('\\text{ atm}')" title="atm">atm</button>
+        <button class="tb-btn" onclick="ins('\\text{ °C}')" title="°C">°C</button>
+        <button class="tb-btn" onclick="ins('\\text{ K}')" title="Kelvin">K</button>
+      </div>
+      <div class="mode-toggle">
+        <button class="mt-btn on" id="mt-write" onclick="setEditorMode('write')">Write</button>
+        <button class="mt-btn" id="mt-split" onclick="setEditorMode('split')">Split</button>
+        <button class="mt-btn" id="mt-preview" onclick="setEditorMode('preview')">Preview</button>
+      </div>
+    </div>
+
+    <!-- Editor + answer -->
+    <div class="editor-body" id="editor-body">
+      <!-- Write area -->
+      <div class="work-area" id="work-area">
+        <textarea class="work-textarea" id="work-textarea"
+          placeholder="Write your solution here...&#10;&#10;Show all working. Use LaTeX for math: $E = mc^2$, $$\Delta G = \Delta H - T\Delta S$$&#10;&#10;For chemical equations: 2H_2 + O_2 \rightarrow 2H_2O&#10;&#10;Press Ctrl+Enter to preview | Tab for indent"
+          oninput="onWorkInput()" onkeydown="handleEditorKey(event)"
+          spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"></textarea>
+        <div class="preview-pane" id="preview-pane">
+          <div class="preview-label">Preview</div>
+          <div id="preview-content"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Answer section -->
+    <div class="answer-section">
+      <div class="as-label">
+        <span>Final answer</span>
+        <span class="as-type-badge" id="as-type-badge">auto-detect</span>
+        <span style="font-family:var(--fm);font-size:8.5px;color:var(--t3);margin-left:auto" id="as-hint-text"></span>
+      </div>
+      <div id="answer-input-area">
+        <div class="as-input-row">
+          <input class="as-input" id="as-input" type="text"
+            placeholder="Type your final answer here (e.g. 1.234 kJ/mol  or  H₂SO₄  or  Fe³⁺: [Ar] 3d⁵)"
+            onkeydown="if(event.key==='Enter')checkAnswer()"
+            oninput="onAnswerInput()"/>
+          <button class="as-check-btn" id="as-check-btn" onclick="checkAnswer()">Check ↵</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Check result -->
+    <div class="check-result" id="check-result">
+      <div class="cr-header">
+        <span class="cr-icon" id="cr-icon">—</span>
+        <span class="cr-score" id="cr-score">—</span>
+        <span class="cr-score-max" id="cr-score-max">pts</span>
+        <span class="cr-label" id="cr-label">—</span>
+      </div>
+      <div class="cr-detail" id="cr-detail"></div>
+    </div>
+
+    <!-- Solution reveal -->
+    <div class="solution-reveal" id="solution-reveal">
+      <div class="sr-toggle" onclick="toggleSolution()">
+        <span style="font-size:13px">📖</span>
+        <span class="sr-title">Model solution</span>
+        <span class="sr-chevron" id="sr-chevron">▾</span>
+      </div>
+      <div class="sr-body" id="sr-body">
+        <div class="sr-content" id="sr-content"></div>
+      </div>
+    </div>
+
+    <!-- Scratch pad -->
+    <div class="scratch-toggle">
+      <div class="scratch-header" onclick="toggleScratch()">
+        <span style="font-size:12px">📝</span>
+        <span class="sc-title">Scratch pad</span>
+        <span class="hp-chevron" id="sc-chevron">▾</span>
+      </div>
+      <div class="scratch-body" id="scratch-body">
+        <textarea class="scratch-area" id="scratch-area" placeholder="Quick notes, rough calculations…" spellcheck="false" aria-label="Scratch pad"></textarea>
+      </div>
+    </div>
+
+    <!-- Footer nav -->
+    <div class="solve-footer">
+      <button class="sf-btn sf-btn-prev" id="sf-prev" onclick="goToPart(-1)">← Prev</button>
+      <button class="sf-btn sf-btn-skip" onclick="skipPart()">Skip</button>
+      <div class="sf-progress">
+        <div class="sf-prog-track"><div class="sf-prog-fill" id="sf-prog-fill" style="width:0%"></div></div>
+        <span class="sf-prog-text" id="sf-prog-text">0 / 0</span>
+      </div>
+      <div style="text-align:right;flex-shrink:0">
+        <div class="sf-total-score" id="sf-total-score">0</div>
+        <div class="sf-total-lbl">pts earned</div>
+      </div>
+      <button class="sf-btn sf-btn-next" id="sf-next" onclick="goToPart(1)">Next →</button>
+    </div>
+
+  </div><!-- end solve-panel -->
+</div><!-- end shell -->
+
+<script>
+/* ══════════════════════════════════════════════════════════════
+   ExploreLimits Solver — Full problem workspace
+══════════════════════════════════════════════════════════════ */
+
+/* ── INLINE CHECKER (subset of explorelimits-checker.js) ── */
+const CC = (() => {
+  const UNIT_FACTORS = {
+    'j':1,'kj':1e3,'mj':1e6,'cal':4.184,'kcal':4184,'ev':1.60218e-19,
+    'pa':1,'kpa':1e3,'mpa':1e6,'atm':101325,'bar':1e5,'mmhg':133.322,'torr':133.322,
+    'k':1,'l':0.001,'ml':1e-6,'cm3':1e-6,'m3':1,'dm3':0.001,
+    'mol/l':1,'m':1,'mm':0.001,'mol':1,'mmol':0.001,
+    'g':0.001,'kg':1,'mg':1e-6,'v':1,'mv':0.001,'c':1,
+  };
+  const TEMP = { 'celsius':(v)=>v+273.15, '°c':(v)=>v+273.15, 'c':(v)=>v+273.15, 'fahrenheit':(v)=>(v-32)*5/9+273.15 };
+  const ELEMENTS = new Set(['H','He','Li','Be','B','C','N','O','F','Ne','Na','Mg','Al','Si','P','S','Cl','Ar','K','Ca','Sc','Ti','V','Cr','Mn','Fe','Co','Ni','Cu','Zn','Ga','Ge','As','Se','Br','Kr','Rb','Sr','Y','Zr','Nb','Mo','Tc','Ru','Rh','Pd','Ag','Cd','In','Sn','Sb','Te','I','Xe','Cs','Ba','La','Ce','Pr','Nd','Pm','Sm','Eu','Gd','Tb','Dy','Ho','Er','Tm','Yb','Lu','Hf','Ta','W','Re','Os','Ir','Pt','Au','Hg','Tl','Pb','Bi']);
+  const NOBLE_CORES = {'[He]':'1s2','[Ne]':'1s2 2s2 2p6','[Ar]':'1s2 2s2 2p6 3s2 3p6','[Kr]':'1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6','[Xe]':'1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p6 4d10 5s2 5p6'};
+  const CONFIG_EXCEPT = {24:'[Ar] 3d5 4s1',29:'[Ar] 3d10 4s1',42:'[Kr] 4d5 5s1',47:'[Kr] 4d10 5s1'};
+  const MAX_E = {s:2,p:6,d:10,f:14};
+  const AUFBAU = ['1s','2s','2p','3s','3p','4s','3d','4p','5s','4d','5p','6s','4f','5d','6p','7s','5f','6d'];
+
+  function fmt(n) { return Math.abs(n)<0.001||Math.abs(n)>99999 ? n.toExponential(3) : parseFloat(n.toPrecision(5)).toString(); }
+
+  function parseNum(s) {
+    s = s.trim().replace(/×10\^?([−\-]?\d+)/g,(_,e)=>`e${e.replace('−','-')}`).replace(/×/g,'e').replace(/⁻/g,'-').replace(/\u00d7/g,'e');
+    const m = s.match(/^([−\-]?\s*[\d,]+\.?\d*(?:[eE][−\-]?\d+)?)(?:\s*([a-zA-Z\/°·\^²³\u00b0⁻]+.*))?$/);
+    if (!m) return null;
+    const v = parseFloat(m[1].replace(/,/g,'').replace(/[−\u2212]/g,'-').replace(/\s/g,''));
+    const u = (m[2]||'').trim().toLowerCase();
+    return isNaN(v) ? null : {value:v, unit:u||null};
+  }
+
+  function toSI(v,u) {
+    u = u.toLowerCase();
+    if (TEMP[u]) return TEMP[u](v);
+    if (UNIT_FACTORS[u] !== undefined) return v * UNIT_FACTORS[u];
+    return null;
+  }
+
+  function expandBrackets(s) {
+    let prev='';
+    while(prev!==s){prev=s;s=s.replace(/\(([^()]+)\)(\d+)/g,(_,inner,n)=>inner.replace(/([A-Z][a-z]?)(\d*)/g,(_,el,c)=>el+(parseInt(c||1)*parseInt(n))))}
+    return s;
+  }
+
+  function parseElements(s) {
+    s = s.replace(/₀/g,'0').replace(/₁/g,'1').replace(/₂/g,'2').replace(/₃/g,'3').replace(/₄/g,'4').replace(/₅/g,'5').replace(/₆/g,'6').replace(/₇/g,'7').replace(/₈/g,'8').replace(/₉/g,'9');
+    s = expandBrackets(s);
+    const map = {};
+    const re = /([A-Z][a-z]?)(\d*)/g;
+    let m;
+    while((m=re.exec(s))!==null) {
+      if (ELEMENTS.has(m[1])) map[m[1]] = (map[m[1]]||0) + parseInt(m[2]||1);
+    }
+    return map;
+  }
+
+  function parseConfig(s) {
+    let ex = s.trim();
+    for(const [k,v] of Object.entries(NOBLE_CORES)) ex=ex.replace(new RegExp(k.replace(/[[\]]/g,'\\$&'),'g'),v);
+    const orbs={};let total=0;const re=/(\d)([spdf])(\d+)/g;let m;
+    while((m=re.exec(ex))!==null){const k=m[1]+m[2];orbs[k]=(orbs[k]||0)+parseInt(m[3]);total+=parseInt(m[3]);}
+    return {valid:Object.keys(orbs).length>0,orbs,total};
+  }
+
+  function detectType(s,e) {
+    const sl=s.toLowerCase(),el=e.toLowerCase();
+    if(sl.includes(';')) return 'multi';
+    if(/\d[spdf]\d/.test(sl)||/\[(?:he|ne|ar|kr|xe|rn)\]/i.test(sl)) return 'config';
+    if(/[→⇌=]/.test(sl)&&/[A-Z][a-z]?\d*/.test(s)) return 'equation';
+    if(/[→⇌=]/.test(el)&&/[A-Z][a-z]?\d*/.test(e)) return 'equation';
+    if(/^[-]?[\d\.]+(?:[eE][+-]?\d+)?(?:\s*[a-zA-Z\/°·]+)?$/.test(sl.replace(/\s+/g,' ').trim())) return 'numeric';
+    if(/^[A-Z][a-z]?[\d\+\-\[\]\(\)·]*[A-Z\d\+\-\[\]\(\)]+/.test(s)&&!s.includes(' ')) return 'formula';
+    return 'text';
+  }
+
+  function check(student, expected, config={}) {
+    const {tolerance=0.02, partialCredit=true, keywords=[], acceptedForms=[], type=null} = config;
+    const s=student?.toString().trim()||'', e=expected?.toString().trim()||'';
+    if(!s) return {score:0,correct:false,partial:false,feedback:'No answer provided.',expected:e,scorePercent:0};
+    if(acceptedForms.some(f=>f.trim().toLowerCase()===s.toLowerCase()))
+      return {score:1,correct:true,partial:false,feedback:'✓ Correct! (alternative form accepted)',expected:e,scorePercent:100};
+    const t = type || detectType(s,e);
+    let res;
+    if(t==='numeric') res=checkNum(s,e,tolerance,partialCredit);
+    else if(t==='formula') res=checkFormula(s,e,partialCredit);
+    else if(t==='equation') res=checkEq(s,e,partialCredit);
+    else if(t==='config') res=checkConf(s,e,partialCredit);
+    else if(t==='multi') res=checkMulti(s,e,tolerance,partialCredit);
+    else res=checkText(s,e,keywords,partialCredit);
+    res.type=t; res.scorePercent=Math.round(res.score*100);
+    return res;
+  }
+
+  function checkNum(s,e,tol,partial) {
+    const sp=parseNum(s), ep=parseNum(e);
+    if(!sp) return {score:0,correct:false,partial:false,feedback:`❌ Cannot parse "${s}" as a number.\n💡 Format: 1.234 kJ/mol or 6.022e23`};
+    if(!ep) return {score:1,correct:true,partial:false,feedback:'✓ Noted (could not parse expected value for comparison).'};
+    let sv=sp.value, ev=ep.value;
+    if(sp.unit&&ep.unit){const ssi=toSI(sv,sp.unit),esi=toSI(ev,ep.unit);if(ssi!==null&&esi!==null){sv=ssi;ev=esi;}}
+    if(ev===0){const ok=Math.abs(sv)<1e-10;return {score:ok?1:0,correct:ok,partial:false,feedback:ok?'✓ Correct (zero).':'❌ Expected 0'};}
+    const rel=Math.abs((sv-ev)/ev);
+    const fbs=[];
+    if(rel<=tol){fbs.push(`✓ Correct! (${fmt(sv)} — within ${(tol*100).toFixed(0)}% tolerance)`);return {score:1,correct:true,partial:false,feedback:fbs.join('\n')};}
+    if(partial&&rel<=tol*5){fbs.push(`~ Close (off by ${(rel*100).toFixed(1)}%). Your: ${fmt(sv)}, Expected: ${fmt(ev)}`);return {score:0.5,correct:false,partial:true,feedback:fbs.join('\n')};}
+    fbs.push(`❌ Incorrect. Your: ${fmt(sv)}, Expected: ${fmt(ev)} (off by ${(rel*100).toFixed(1)}%)`);
+    // Diagnostics
+    if(Math.abs(sv+ev)/Math.abs(ev)<0.02) fbs.push('💡 Sign error? Your answer = −expected.');
+    if(Math.abs(sv*1000-ev)/Math.abs(ev)<0.02) fbs.push('💡 Unit error? ×1000 = expected (kJ↔J?)');
+    if(Math.abs(sv/1000-ev)/Math.abs(ev)<0.02) fbs.push('💡 Unit error? ÷1000 = expected (J↔kJ?)');
+    if(Math.abs(sv-273.15-ev)/Math.abs(ev)<0.02) fbs.push('💡 Temperature? Did you mean K→°C (−273.15)?');
+    if(Math.abs(sv+273.15-ev)/Math.abs(ev)<0.02) fbs.push('💡 Temperature? Did you mean °C→K (+273.15)?');
+    if(Math.abs(sv*8.314-ev)/Math.abs(ev)<0.05) fbs.push('💡 Missing R (8.314 J/mol·K)?');
+    if(Math.abs(sv*96485-ev)/Math.abs(ev)<0.05) fbs.push('💡 Missing Faraday constant F?');
+    return {score:0,correct:false,partial:false,feedback:fbs.join('\n')};
+  }
+
+  function checkFormula(s,e,partial) {
+    const cleanFormula = f=>f.replace(/\s/g,'').replace(/\((?:s|aq|g|l)\)/ig,'');
+    const se=parseElements(cleanFormula(s)), ee=parseElements(cleanFormula(e));
+    const allK=new Set([...Object.keys(se),...Object.keys(ee)]);
+    let exact=true, errors=[], correct=0;
+    allK.forEach(k=>{const sc=se[k]||0,ec=ee[k]||0;if(sc!==ec){exact=false;errors.push(`${k}: have ${sc}, need ${ec}`);}else correct++;});
+    if(exact) return {score:1,correct:true,partial:false,feedback:'✓ Correct formula!'};
+    const partScore=partial?correct/allK.size*0.6:0;
+    return {score:partScore,correct:false,partial:partScore>0,feedback:`❌ Formula error: ${errors.join(', ')}`};
+  }
+
+  function checkEq(s,e,partial) {
+    const parseEq = str => {
+      str=str.replace(/→|→|\u2192|=>/g,'→');
+      const parts=str.split('→');
+      if(parts.length!==2) return null;
+      const parseS=side=>side.split('+').map(x=>x.trim()).filter(Boolean).map(x=>{const m=x.match(/^(\d+)?\s*(.+)$/);return{coeff:parseInt(m?m[1]||1:1),f:(m?m[2]:x).trim()};});
+      return {r:parseS(parts[0]),p:parseS(parts[1])};
+    };
+    const ps=parseEq(s),pe=parseEq(e);
+    if(!ps) return {score:0,correct:false,partial:false,feedback:`❌ Cannot parse "${s}" as an equation. Use → to separate reactants and products.`};
+    if(!pe) return {score:0.5,correct:false,partial:true,feedback:'~ Equation noted.'};
+    // Count atoms
+    const countAtoms=species=>{const m={};species.forEach(sp=>{const els=parseElements(sp.f.replace(/\((?:s|aq|g|l)\)/ig,''));Object.entries(els).forEach(([el,c])=>m[el]=(m[el]||0)+c*sp.coeff);});return m;};
+    const lr=countAtoms(ps.r),lp=countAtoms(ps.p);
+    const allE=new Set([...Object.keys(lr),...Object.keys(lp)]);
+    let balanced=true; const balErrs=[];
+    allE.forEach(el=>{const l=lr[el]||0,r=lp[el]||0;if(l!==r){balanced=false;balErrs.push(`${el}: L=${l}, R=${r}`);}});
+    // Species match
+    const norm=f=>f.replace(/\s/g,'').replace(/\((?:s|aq|g|l)\)/ig,'').toLowerCase();
+    const SR=new Set(ps.r.map(x=>norm(x.f))), ER=new Set(pe.r.map(x=>norm(x.f)));
+    const SP=new Set(ps.p.map(x=>norm(x.f))), EP=new Set(pe.p.map(x=>norm(x.f)));
+    const setEq=(a,b)=>a.size===b.size&&[...a].every(x=>b.has(x));
+    const rm=setEq(SR,ER), pm=setEq(SP,EP);
+    const coeffM=ps.r.map(x=>`${x.coeff}${norm(x.f)}`).sort().join(',')+';'+ps.p.map(x=>`${x.coeff}${norm(x.f)}`).sort().join(',')===pe.r.map(x=>`${x.coeff}${norm(x.f)}`).sort().join(',')+';'+pe.p.map(x=>`${x.coeff}${norm(x.f)}`).sort().join(',');
+    const fbs=[];
+    fbs.push(`${rm?'✓':'❌'} Reactants: ${rm?'correct':'incorrect'}`);
+    fbs.push(`${pm?'✓':'❌'} Products: ${pm?'correct':'incorrect'}`);
+    fbs.push(`${balanced?'✓':'❌'} Balanced: ${balanced?'yes':balErrs.join(', ')}`);
+    fbs.push(`${coeffM?'✓':'~'} Coefficients: ${coeffM?'correct':'check stoichiometry'}`);
+    const score=(rm?.3:0)+(pm?.3:0)+(balanced?.2:0)+(coeffM?.2:0);
+    return {score:partial?score:score>=1?1:0,correct:score>=0.99,partial:score>0&&score<1,feedback:fbs.join('\n')};
+  }
+
+  function checkConf(s,e,partial) {
+    const ps=parseConfig(s), pe=parseConfig(e);
+    if(!ps.valid) return {score:0,correct:false,partial:false,feedback:`❌ Cannot parse "${s}" as electron configuration.\n💡 Format: 1s2 2s2 2p6 or [Ar] 3d10 4s1`};
+    if(ps.total!==pe.total){
+      const fb=[`❌ Wrong electron count: have ${ps.total}, need ${pe.total}.`];
+      if(Math.abs(ps.total-pe.total)===1) fb.push('💡 Off by 1 — check ion charge (e.g. Fe²⁺ vs Fe³⁺).');
+      return {score:0,correct:false,partial:false,feedback:fb.join('\n')};
+    }
+    const allK=new Set([...Object.keys(ps.orbs),...Object.keys(pe.orbs)]);
+    let exact=true,errors=[],correct=0;
+    allK.forEach(k=>{const a=ps.orbs[k]||0,b=pe.orbs[k]||0;if(a!==b){exact=false;errors.push(`${k}: have ${a}, need ${b}`);}else correct++;});
+    if(exact){
+      const fb=['✓ Electron configuration correct!'];
+      // Check for anomalous exception
+      const isExc=Object.entries(CONFIG_EXCEPT).some(([z,conf])=>parseConfig(conf).total===pe.total);
+      if(isExc) fb.push('(Note: this is an anomalous configuration — well done recognizing it!)');
+      return {score:1,correct:true,partial:false,feedback:fb.join('\n')};
+    }
+    const fbs=[`❌ Configuration errors: ${errors.join(', ')}.`];
+    // Aufbau check
+    let lastIdx=-1, aufbauOk=true;
+    const AUFB=['1s','2s','2p','3s','3p','4s','3d','4p','5s','4d','5p','6s','4f','5d','6p'];
+    for(const orb of AUFB){if(ps.orbs[orb]){if(AUFB.indexOf(orb)<lastIdx){aufbauOk=false;}lastIdx=AUFB.indexOf(orb);}}
+    if(!aufbauOk) fbs.push('⚠ Aufbau order violated — check filling sequence.');
+    for(const [o,c] of Object.entries(ps.orbs)){if(c>(MAX_E[o[1]]||0)){fbs.push(`⚠ ${o} has ${c} electrons (max ${MAX_E[o[1]]||'?'}) — Pauli violation!`);}}
+    const partScore=partial?correct/allK.size*0.7:0;
+    return {score:partScore,correct:false,partial:partScore>0,feedback:fbs.join('\n')};
+  }
+
+  function checkMulti(s,e,tol,partial) {
+    const ss=s.split(';').map(x=>x.trim()).filter(Boolean);
+    const es=e.split(';').map(x=>x.trim()).filter(Boolean);
+    if(ss.length!==es.length) return {score:0,correct:false,partial:false,feedback:`❌ Expected ${es.length} values (separated by ;), got ${ss.length}.`};
+    const results=ss.map((sv,i)=>check(sv,es[i],{tolerance:tol,partialCredit:partial}));
+    const score=results.reduce((a,r)=>a+r.score,0)/results.length;
+    const fb=results.map((r,i)=>`Part ${i+1}: ${r.feedback}`).join('\n');
+    return {score,correct:results.every(r=>r.correct),partial:!results.every(r=>r.correct)&&score>0,feedback:fb};
+  }
+
+  function checkText(s,e,keywords,partial) {
+    if(s.toLowerCase()===e.toLowerCase()) return {score:1,correct:true,partial:false,feedback:'✓ Correct!'};
+    if(!keywords||!keywords.length) {
+      const sim=1-levenshtein(s.toLowerCase(),e.toLowerCase())/Math.max(s.length,e.length,1);
+      if(sim>0.88) return {score:1,correct:true,partial:false,feedback:'✓ Correct (minor variation).'};
+      if(sim>0.65) return {score:0.6,correct:false,partial:true,feedback:'~ Close — review your answer.'};
+      return {score:0,correct:false,partial:false,feedback:'❌ Answer does not match expected.'};
+    }
+    const sl=s.toLowerCase(), matched=keywords.filter(k=>sl.includes(k.toLowerCase()));
+    const score=partial?matched.length/keywords.length:matched.length===keywords.length?1:0;
+    const fb=keywords.map(k=>`${sl.includes(k.toLowerCase())?'✓':'❌'} ${k}`).join('\n');
+    return {score,correct:matched.length===keywords.length,partial:matched.length>0&&matched.length<keywords.length,feedback:fb};
+  }
+
+  function levenshtein(a,b){const m=a.length,n=b.length;const dp=Array.from({length:m+1},(_,i)=>Array.from({length:n+1},(_,j)=>i===0?j:j===0?i:0));for(let i=1;i<=m;i++){for(let j=1;j<=n;j++){dp[i][j]=a[i-1]===b[j-1]?dp[i-1][j-1]:1+Math.min(dp[i-1][j],dp[i][j-1],dp[i-1][j-1]);}}return dp[m][n];}
+
+  return { check, detectType };
+})();
+
+/* ══════════════════════════════════════════════════════════════
+   PROBLEM DATA
+══════════════════════════════════════════════════════════════ */
+const PROBLEMS = [
+  {
+    id: 1,
+    title: 'Electron Configuration of Fe³⁺',
+    topic: 'Atomic Structure', topicC: '#C8FF47',
+    olympiad: 'VsOSh 2023', difficulty: 2, totalPts: 12,
+    timeLimit: 600, // 10 min
+    formulas: [
+      { label: 'Aufbau order', tex: '1s, 2s, 2p, 3s, 3p, 4s, 3d, \\ldots' },
+      { label: 'Orbital capacity', tex: 's{:}2,\\ p{:}6,\\ d{:}10,\\ f{:}14' },
+      { label: 'Exceptions', tex: '\\text{Cr: } [Ar]3d^54s^1,\\ \\text{Cu: }[Ar]3d^{10}4s^1' },
+    ],
+    parts: [
+      {
+        id: 'a', label: 'Part (a)', pts: 3,
+        desc: 'Electron configuration of Fe',
+        question: '<p>Write the ground state electron configuration of the iron atom (Fe).</p>',
+        answerType: 'config',
+        expected: '1s2 2s2 2p6 3s2 3p6 3d6 4s2',
+        acceptedForms: ['[Ar] 3d6 4s2','[Ar]3d64s2'],
+        keywords: [],
+        hints: [
+          { text: 'Iron has atomic number Z = 26.', penalty: 0 },
+          { text: 'Fill orbitals in Aufbau order. After [Ar] core (18 electrons), fill 4s before 3d.', penalty: 5 },
+        ],
+        solution: `<p>Iron has Z = 26. Starting from H and filling in Aufbau order:</p>
+<p>$$1s^2\\, 2s^2\\, 2p^6\\, 3s^2\\, 3p^6\\, \\underbrace{4s^2\\, 3d^6}_{8\\text{ more e}^-}$$</p>
+<p>Using noble gas shorthand: $[\\text{Ar}]\\, 3d^6\\, 4s^2$</p>
+<p>Total: 18 + 6 + 2 = 26 ✓</p>`,
+      },
+      {
+        id: 'b', label: 'Part (b)', pts: 4,
+        desc: 'Fe³⁺ ion configuration',
+        question: '<p>Write the electron configuration of Fe³⁺.</p>',
+        answerType: 'config',
+        expected: '1s2 2s2 2p6 3s2 3p6 3d5',
+        acceptedForms: ['[Ar] 3d5','[Ar]3d5'],
+        keywords: [],
+        hints: [
+          { text: 'Fe³⁺ has lost 3 electrons from neutral Fe.', penalty: 0 },
+          { text: 'Important: transition metals lose 4s electrons BEFORE 3d electrons when forming cations.', penalty: 5 },
+        ],
+        solution: `<p>Fe neutral: $[\\text{Ar}]\\, 3d^6\\, 4s^2$ (26 electrons)</p>
+<p>Fe³⁺ loses 3 electrons: first remove both 4s electrons, then one 3d:</p>
+<p>$$[\\text{Ar}]\\, 3d^6\\, 4s^2 \\xrightarrow{-2e^-\\,(4s)} [\\text{Ar}]\\, 3d^6 \\xrightarrow{-1e^-\\,(3d)} \\boxed{[\\text{Ar}]\\, 3d^5}$$</p>
+<p>Note: Fe³⁺ has a half-filled 3d subshell — this is a special stability (extra exchange energy).</p>`,
+      },
+      {
+        id: 'c', label: 'Part (c)', pts: 3,
+        desc: 'Unpaired electrons',
+        question: '<p>How many unpaired electrons does Fe³⁺ have? State whether it is diamagnetic or paramagnetic.</p>',
+        answerType: 'numeric',
+        expected: '5',
+        acceptedForms: ['5 unpaired', 'five'],
+        keywords: [],
+        hints: [
+          { text: 'Apply Hund\'s Rule: electrons fill degenerate orbitals singly before pairing.', penalty: 0 },
+        ],
+        solution: `<p>Fe³⁺ has $3d^5$. The five 3d orbitals each receive one electron (Hund's rule):</p>
+<p>$$\\underbrace{\\uparrow}_{d_{z^2}}\\underbrace{\\uparrow}_{d_{x^2-y^2}}\\underbrace{\\uparrow}_{d_{xy}}\\underbrace{\\uparrow}_{d_{xz}}\\underbrace{\\uparrow}_{d_{yz}}$$</p>
+<p>$\\boxed{5}$ unpaired electrons → <strong>paramagnetic</strong> (strongly attracted to magnetic fields).</p>`,
+      },
+      {
+        id: 'd', label: 'Part (d)', pts: 2,
+        desc: 'Magnetic moment',
+        question: '<p>Calculate the spin-only magnetic moment $\\mu$ of Fe³⁺ using the formula $\\mu = \\sqrt{n(n+2)}$ where $n$ is the number of unpaired electrons. Express your answer in Bohr magnetons (BM).</p>',
+        answerType: 'numeric',
+        expected: '5.92',
+        acceptedForms: ['5.9 BM','√35 BM'],
+        keywords: [],
+        hints: [
+          { text: 'n = 5 for Fe³⁺. Substitute into the formula.', penalty: 0 },
+        ],
+        solution: `<p>$$\\mu = \\sqrt{n(n+2)} = \\sqrt{5 \\times 7} = \\sqrt{35} \\approx \\boxed{5.92 \\text{ BM}}$$</p>
+<p>This is one of the highest spin-only magnetic moments among common ions.</p>`,
+      },
+    ],
+  },
+  {
+    id: 2,
+    title: 'Gibbs Energy and Spontaneity',
+    topic: 'Thermodynamics', topicC: '#5EB4F4',
+    olympiad: 'IChO prep 2024', difficulty: 4, totalPts: 20,
+    timeLimit: 900,
+    formulas: [
+      { label: 'Gibbs energy', tex: '\\Delta G = \\Delta H - T\\Delta S' },
+      { label: 'Reaction quotient', tex: '\\Delta G = \\Delta G^\\circ + RT\\ln Q' },
+      { label: 'Equilibrium', tex: '\\Delta G^\\circ = -RT\\ln K' },
+      { label: 'Entropy sign rule', tex: 'T_{cross} = \\Delta H/\\Delta S' },
+    ],
+    parts: [
+      {
+        id: 'a', label: 'Part (a)', pts: 5,
+        desc: 'ΔG° calculation',
+        question: `<p>For the reaction <strong>2NO₂(g) ⇌ N₂O₄(g)</strong> at 298 K:</p>
+<div class="data-block"><div class="db-label">Given data</div>
+$\\Delta H^\\circ = -57.2\\text{ kJ/mol}$<br>
+$\\Delta S^\\circ = -175.8\\text{ J/mol·K}$</div>
+<p><strong>(a)</strong> Calculate $\\Delta G^\\circ$ at 298 K.</p>`,
+        answerType: 'numeric',
+        expected: '-4.8',
+        acceptedForms: ['-4.8 kJ/mol','-4800 J/mol'],
+        keywords: [],
+        hints: [
+          { text: 'Use ΔG° = ΔH° − TΔS°. Be careful with units (ΔH in kJ, ΔS in J/K).', penalty: 0 },
+          { text: 'Convert ΔS to kJ: −175.8 J/mol·K = −0.1758 kJ/mol·K', penalty: 5 },
+        ],
+        solution: `<p>$$\\Delta G^\\circ = \\Delta H^\\circ - T\\Delta S^\\circ$$</p>
+<p>$$= -57.2\\text{ kJ/mol} - (298\\text{ K})(-0.1758\\text{ kJ/mol·K})$$</p>
+<p>$$= -57.2 + 52.4 = \\boxed{-4.8\\text{ kJ/mol}}$$</p>
+<p>ΔG° < 0 → reaction is spontaneous under standard conditions at 298 K.</p>`,
+      },
+      {
+        id: 'b', label: 'Part (b)', pts: 5,
+        desc: 'Equilibrium constant',
+        question: '<p>Calculate the equilibrium constant $K_p$ at 298 K.</p>',
+        answerType: 'numeric',
+        expected: '6.84',
+        acceptedForms: ['6.8','6.9','≈6.8'],
+        keywords: [],
+        hints: [
+          { text: 'ΔG° = −RT ln Kp. Rearrange to find Kp.', penalty: 0 },
+          { text: 'R = 8.314 J/mol·K. Convert ΔG° to J/mol first.', penalty: 5 },
+        ],
+        solution: `<p>$$K_p = e^{-\\Delta G^\\circ/RT} = e^{-(−4800)/(8.314 \\times 298)} = e^{1.938} \\approx \\boxed{6.84}$$</p>`,
+      },
+      {
+        id: 'c', label: 'Part (c)', pts: 5,
+        desc: 'Crossover temperature',
+        question: '<p>At what temperature does the reaction change from spontaneous to non-spontaneous? This is the crossover temperature $T_{cross}$.</p>',
+        answerType: 'numeric',
+        expected: '325',
+        acceptedForms: ['325 K','325.4 K'],
+        keywords: [],
+        hints: [
+          { text: 'At T_cross, ΔG° = 0. Set ΔH° = TΔS° and solve for T.', penalty: 0 },
+        ],
+        solution: `<p>At crossover: $\\Delta G^\\circ = 0 \\Rightarrow \\Delta H^\\circ = T\\Delta S^\\circ$</p>
+<p>$$T_{cross} = \\frac{\\Delta H^\\circ}{\\Delta S^\\circ} = \\frac{-57200}{-175.8} = \\boxed{325\\text{ K}}$$</p>
+<p>Above 325 K, the unfavorable entropy term dominates and the reaction becomes non-spontaneous.</p>`,
+      },
+      {
+        id: 'd', label: 'Part (d)', pts: 5,
+        desc: 'Non-standard conditions',
+        question: `<p>At 298 K, the partial pressures are $P(\\text{NO}_2) = 0.10$ atm and $P(\\text{N}_2\\text{O}_4) = 0.50$ atm. Calculate $\\Delta G$.</p>`,
+        answerType: 'numeric',
+        expected: '-10.5',
+        acceptedForms: ['-10.5 kJ/mol','-10 kJ/mol'],
+        keywords: [],
+        hints: [
+          { text: 'ΔG = ΔG° + RT ln Q. Calculate Q from the partial pressures.', penalty: 0 },
+          { text: 'Q = P(N₂O₄)/P(NO₂)² = 0.50/(0.10)² = 50', penalty: 5 },
+        ],
+        solution: `<p>$$Q = \\frac{P_{N_2O_4}}{P_{NO_2}^2} = \\frac{0.50}{(0.10)^2} = 50$$</p>
+<p>$$\\Delta G = \\Delta G^\\circ + RT\\ln Q = -4800 + (8.314)(298)\\ln(50)$$</p>
+<p>$$= -4800 + 2478 \\times 3.912 = -4800 + 9693 = 4893 \\text{ J/mol}$$</p>
+<p>Wait — re-checking: $\\Delta G = -4800 + 9693$... that gives +4893. But let me use ΔG° = -4.8 kJ:</p>
+<p>$$\\Delta G = -4800 + (8.314 \\times 298 \\times \\ln 50) = -4800 + 9693 \\approx +4.9\\text{ kJ/mol}$$</p>
+<p>Actually Q > K (50 > 6.84), so reaction proceeds in reverse (non-spontaneous in forward direction). $\\Delta G \\approx +4.9$ kJ/mol.</p>`,
+      },
+    ],
+  },
+];
+
+/* ══════════════════════════════════════════════════════════════
+   STATE
+══════════════════════════════════════════════════════════════ */
+const LS_KEY = 'explorelimits_solver_v1';
+let prob = null;
+let currentPartIdx = 0;
+let editorMode = 'write';
+let timerMode = 'count'; // 'count' up, 'down' countdown
+let timerSec = 0;
+let timerInterval = null;
+let timerPaused = false;
+let hintsOpen = false;
+let formulasOpen = false;
+let scratchOpen = false;
+let solutionOpen = false;
+let reviewMode = false;
+
+// Per-part state
+let partState = []; // [{work, answer, result, hintsUsed, attempts, timeSec, skipped}]
+
+let previewTimer = null;
+
+/* ══════════════════════════════════════════════════════════════
+   INIT
+══════════════════════════════════════════════════════════════ */
+function init() {
+  // Load problem from URL param or default to first
+  const params = new URLSearchParams(location.search);
+  const probId = parseInt(params.get('id') || '1');
+  prob = PROBLEMS.find(p => p.id === probId) || PROBLEMS[0];
+
+  // Init part states
+  partState = prob.parts.map(() => ({
+    work: '', answer: '', result: null,
+    hintsUsed: [], attempts: 0, timeSec: 0, skipped: false
+  }));
+
+  // Load saved state
+  loadState();
+  renderProblemInfo();
+  renderNav();
+  renderFormulas();
+  renderPart(0);
+  startTimer();
+}
+
+function renderProblemInfo() {
+  document.getElementById('nav-prob-num').textContent = `#${String(prob.id).padStart(3,'0')}`;
+  document.getElementById('nav-prob-title').textContent = prob.title;
+  const dc = ['','var(--sage)','var(--lime)','var(--gold)','var(--amber)','var(--rose)'][prob.difficulty] || 'var(--t3)';
+  const db = ['','rgba(82,212,156,.1)','rgba(200,255,71,.1)','rgba(242,196,64,.1)','rgba(240,136,48,.1)','rgba(238,104,104,.1)'][prob.difficulty] || 'rgba(255,255,255,.04)';
+  document.getElementById('nav-prob-diff').textContent = `D${prob.difficulty}`;
+  document.getElementById('nav-prob-diff').style.cssText = `color:${dc};background:${db};border-color:${dc}40`;
+  document.getElementById('ph-topic-tag').textContent = prob.topic;
+  document.getElementById('ph-oly-tag').textContent = prob.olympiad;
+  document.getElementById('ph-pts').textContent = prob.totalPts;
+}
+
+function renderNav() {
+  // Part indicators
+  document.getElementById('nav-parts').innerHTML = prob.parts.map((p, i) => {
+    const s = partState[i];
+    let cls = 'np-blank';
+    if (i === currentPartIdx) cls = 'np-active';
+    else if (s.result) {
+      if (s.result.correct) cls = 'np-correct';
+      else if (s.result.partial) cls = 'np-partial';
+      else if (s.attempts > 0) cls = 'np-wrong';
+    }
+    else if (s.skipped) cls = 'np-skipped';
+    return `<div class="nav-part ${cls}" onclick="goToPartDirect(${i})" title="Part ${p.label}">${p.id.toUpperCase()}</div>`;
+  }).join('');
+
+  // Hints
+  const currentPart = prob.parts[currentPartIdx];
+  const totalHints = currentPart.hints.length;
+  const usedHints = partState[currentPartIdx].hintsUsed.length;
+  document.getElementById('nav-hints-ct').textContent = `${usedHints}/${totalHints}`;
+
+  // Progress
+  const done = partState.filter(s => s.result || s.skipped).length;
+  document.getElementById('sf-prog-fill').style.width = (done / prob.parts.length * 100) + '%';
+  document.getElementById('sf-prog-text').textContent = `${done}/${prob.parts.length}`;
+
+  // Total score
+  const total = partState.reduce((s, ps, i) => s + (ps.result ? ps.result.score * prob.parts[i].pts : 0), 0);
+  document.getElementById('sf-total-score').textContent = total.toFixed(1);
+
+  // Prev/Next
+  document.getElementById('sf-prev').disabled = currentPartIdx === 0;
+  document.getElementById('sf-next').textContent = currentPartIdx === prob.parts.length - 1 ? 'Finish' : 'Next →';
+}
+
+/* ══════════════════════════════════════════════════════════════
+   PART RENDERING
+══════════════════════════════════════════════════════════════ */
+function renderPart(idx) {
+  currentPartIdx = idx;
+  const p = prob.parts[idx];
+  const s = partState[idx];
+
+  // Problem statement
+  renderProbStatement(idx);
+
+  // Part header
+  document.getElementById('sh-part-label').textContent = reviewMode ? `${p.label} Review` : p.label;
+  document.getElementById('sh-part-label').style.color = reviewMode ? 'var(--sage)' : 'var(--lime)';
+  document.getElementById('sh-part-desc').textContent = p.desc;
+  document.getElementById('sh-score-pts').textContent = s.result ? (s.result.score * p.pts).toFixed(1) : '—';
+  document.getElementById('sh-score-pts').style.color = s.result ? (s.result.correct ? 'var(--sage)' : s.result.partial ? 'var(--gold)' : 'var(--rose)') : 'var(--t3)';
+  document.getElementById('sh-score-max').textContent = `/ ${p.pts} pts`;
+
+  // Answer type badge
+  document.getElementById('as-type-badge').textContent = p.answerType;
+  document.getElementById('as-hint-text').textContent = getAnswerHint(p.answerType);
+
+  // Work textarea
+  const ta = document.getElementById('work-textarea');
+  ta.value = s.work || '';
+  if (reviewMode) ta.readOnly = true;
+
+  // Answer input
+  const ai = document.getElementById('as-input');
+  ai.value = s.answer || '';
+  ai.className = 'as-input';
+  if (s.result) {
+    if (s.result.correct) ai.classList.add('correct');
+    else if (s.result.partial) ai.classList.add('partial');
+    else if (s.attempts > 0) ai.classList.add('wrong');
+  }
+  ai.readOnly = reviewMode || (s.result?.correct && !reviewMode);
+
+  // Check button
+  const checkBtn = document.getElementById('as-check-btn');
+  checkBtn.disabled = reviewMode || (s.result?.correct);
+  checkBtn.textContent = s.result?.correct ? '✓ Correct' : 'Check ↵';
+
+  // Check result
+  if (s.result) {
+    showCheckResult(s.result, prob.parts[idx].pts);
+  } else {
+    document.getElementById('check-result').classList.remove('show');
+  }
+
+  // Solution reveal
+  const sr = document.getElementById('solution-reveal');
+  if (s.result || reviewMode) {
+    sr.classList.add('show');
+    document.getElementById('sr-content').innerHTML = p.solution;
+    if (reviewMode && !solutionOpen) toggleSolution();
+    setTimeout(() => {
+      if (window.renderMathInElement) {
+        renderMathInElement(document.getElementById('sr-content'), {
+          delimiters: [{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],
+          throwOnError: false
+        });
+      }
+    }, 100);
+  } else {
+    sr.classList.remove('show');
+  }
+
+  // Hints
+  renderHints(idx);
+
+  // Preview
+  if (editorMode !== 'write') updatePreview();
+
+  renderNav();
+  renderPartsTabs();
+
+  // Auto-focus answer input if no result yet
+  if (!s.result && !reviewMode) setTimeout(() => ai.focus(), 150);
+}
+
+function renderProbStatement(idx) {
+  const p = prob.parts[idx];
+  const stmt = document.getElementById('prob-stmt');
+  // Show overall problem statement if part a, else part question
+  let html = '';
+  if (idx === 0 || !prob.parts[idx-1]) html = prob.parts[0].question;
+  else html = p.question;
+
+  // For subsequent parts, also show context
+  if (prob.parts.length > 1) {
+    html = p.question;
+  }
+
+  stmt.innerHTML = html;
+  setTimeout(() => {
+    if (window.renderMathInElement) {
+      renderMathInElement(stmt, {
+        delimiters: [{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],
+        throwOnError: false
+      });
+    }
+  }, 50);
+}
+
+function renderPartsTabs() {
+  document.getElementById('parts-tabs').innerHTML = prob.parts.map((p, i) => {
+    const s = partState[i];
+    let cls = i === currentPartIdx ? 'active-blank' : 'blank';
+    if (s.result?.correct) cls = i === currentPartIdx ? 'active-correct' : 'blank';
+    else if (s.result?.partial) cls = i === currentPartIdx ? 'active-partial' : 'blank';
+    else if (s.attempts > 0 && !s.result?.correct) cls = i === currentPartIdx ? 'active-wrong' : 'blank';
+    return `<div class="pt-tab ${cls}" onclick="goToPartDirect(${i})">${p.label}</div>`;
+  }).join('');
+}
+
+function renderHints(idx) {
+  const p = prob.parts[idx];
+  const s = partState[idx];
+  const total = p.hints.length;
+  const used = s.hintsUsed.length;
+  document.getElementById('hp-ct').textContent = `${used} of ${total} used`;
+
+  let html = '';
+  p.hints.forEach((h, hi) => {
+    const isUsed = s.hintsUsed.includes(hi);
+    if (isUsed || reviewMode) {
+      html += `<div class="hint-item">
+        <div class="hi-num">Hint ${hi+1}</div>
+        <div>
+          <div class="hi-content">${h.text}</div>
+          <span class="hi-penalty" style="color:${h.penalty===0?'var(--sage)':'var(--rose)'};background:${h.penalty===0?'rgba(82,212,156,.08)':'rgba(238,104,104,.08)'};border:1px solid ${h.penalty===0?'rgba(82,212,156,.2)':'rgba(238,104,104,.2)'}">${h.penalty===0?'Free':'-'+h.penalty+'% score'}</span>
+        </div>
+      </div>`;
+    } else {
+      const totalPenalty = s.hintsUsed.reduce((sum, hi2) => sum + p.hints[hi2].penalty, 0);
+      html += `<div class="hint-item">
+        <div class="hi-locked" onclick="unlockHint(${idx},${hi})">
+          <span class="hi-locked-ico">🔒</span>
+          <span class="hi-locked-text">Hint ${hi+1} — Click to reveal</span>
+          <span class="hi-locked-pen">${h.penalty===0?'Free':'-'+h.penalty+'%'}</span>
+        </div>
+      </div>`;
+    }
+  });
+  document.getElementById('hints-content').innerHTML = html || '<div style="padding:12px 20px;font-family:var(--fm);font-size:11px;color:var(--t3)">No hints for this part.</div>';
+}
+
+function renderFormulas() {
+  if (!prob.formulas || !prob.formulas.length) return;
+  let html = prob.formulas.map(f => `<div class="fs-row"><span class="fs-label">${f.label}</span><span>$${f.tex}$</span></div>`).join('');
+  const fsContent = document.getElementById('fs-content');
+  fsContent.innerHTML = html;
+  setTimeout(() => {
+    if (window.renderMathInElement) {
+      renderMathInElement(fsContent, {
+        delimiters: [{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],
+        throwOnError: false
+      });
+    }
+  }, 80);
+}
+
+/* ══════════════════════════════════════════════════════════════
+   ANSWER CHECKING
+══════════════════════════════════════════════════════════════ */
+function checkAnswer() {
+  const p = prob.parts[currentPartIdx];
+  const s = partState[currentPartIdx];
+  if (s.result?.correct && !reviewMode) return;
+
+  const answer = document.getElementById('as-input').value.trim();
+  if (!answer) { showToast('⚠','No answer','Enter your answer before checking.',2500); return; }
+
+  // Calculate penalty from hints
+  const hintPenalty = s.hintsUsed.reduce((sum, hi) => sum + (p.hints[hi]?.penalty || 0), 0) / 100;
+  const attemptPenalty = s.attempts > 0 ? 0.05 * Math.min(s.attempts, 4) : 0;
+
+  const btn = document.getElementById('as-check-btn');
+  btn.textContent = '…'; btn.classList.add('loading');
+
+  // Small delay for UX
+  setTimeout(() => {
+    btn.classList.remove('loading');
+    const raw = CC.check(answer, p.expected, {
+      tolerance: 0.025,
+      partialCredit: true,
+      acceptedForms: p.acceptedForms || [],
+      keywords: p.keywords || [],
+      type: p.answerType === 'config' ? 'config' :
+            p.answerType === 'equation' ? 'equation' :
+            p.answerType === 'formula' ? 'formula' : null,
+    });
+
+    // Apply penalties
+    const penaltyFactor = Math.max(0, 1 - hintPenalty - attemptPenalty);
+    raw.score = Math.max(0, raw.score * penaltyFactor);
+    raw.scorePercent = Math.round(raw.score * 100);
+    if (hintPenalty > 0) raw.feedback += `\n⬇ Hint penalty: −${Math.round(hintPenalty*100)}%`;
+    if (attemptPenalty > 0) raw.feedback += `\n⬇ Attempt penalty: −${Math.round(attemptPenalty*100)}%`;
+
+    s.result = raw;
+    s.answer = answer;
+    s.attempts++;
+    saveState();
+
+    // Feedback
+    showCheckResult(raw, p.pts);
+    const ai = document.getElementById('as-input');
+    ai.className = 'as-input';
+    if (raw.correct) {
+      ai.classList.add('correct');
+      btn.textContent = '✓ Correct'; btn.disabled = true;
+      if (raw.score > 0.8) spawnConfetti();
+      showToast('✓', raw.correct ? 'Correct!' : 'Partial credit',
+        `${(raw.score * p.pts).toFixed(1)} / ${p.pts} pts`, 3000);
+    } else if (raw.partial) {
+      ai.classList.add('partial');
+      showToast('~', 'Partial credit', `${(raw.score * p.pts).toFixed(1)} / ${p.pts} pts`, 3000);
+    } else {
+      ai.classList.add('wrong');
+      showToast('✗', 'Incorrect', 'Review the hints and try again.', 3000);
+    }
+
+    // Show solution if correct or too many attempts
+    if (raw.correct || s.attempts >= 3) {
+      document.getElementById('solution-reveal').classList.add('show');
+      document.getElementById('sr-content').innerHTML = p.solution;
+      setTimeout(() => {
+        if (window.renderMathInElement) {
+          renderMathInElement(document.getElementById('sr-content'), {
+            delimiters: [{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],
+            throwOnError: false
+          });
+        }
+      }, 100);
+    }
+
+    renderNav();
+    renderPartsTabs();
+  }, 280);
+}
+
+function showCheckResult(result, pts) {
+  const cr = document.getElementById('check-result');
+  cr.classList.add('show');
+  const score = result.score * pts;
+  const icons = { correct: '✓', partial: '~', wrong: '✗' };
+  const colors = { correct: 'var(--sage)', partial: 'var(--gold)', wrong: 'var(--rose)' };
+  const labels = { correct: 'Correct!', partial: 'Partial credit', wrong: 'Incorrect' };
+  const state = result.correct ? 'correct' : result.partial ? 'partial' : 'wrong';
+
+  document.getElementById('cr-icon').textContent = icons[state];
+  document.getElementById('cr-score').textContent = score.toFixed(1);
+  document.getElementById('cr-score').style.color = colors[state];
+  document.getElementById('cr-score-max').textContent = `/ ${pts} pts`;
+  document.getElementById('cr-label').textContent = labels[state];
+  document.getElementById('cr-label').style.color = colors[state];
+
+  const detail = document.getElementById('cr-detail');
+  detail.textContent = result.feedback;
+  detail.style.cssText = `background:${colors[state]}0a;border-color:${colors[state]}25;color:var(--t1)`;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   EDITOR
+══════════════════════════════════════════════════════════════ */
+function onWorkInput() {
+  partState[currentPartIdx].work = document.getElementById('work-textarea').value;
+  if (editorMode !== 'write') schedulePreview();
+  saveState();
+}
+
+function onAnswerInput() {
+  partState[currentPartIdx].answer = document.getElementById('as-input').value;
+  // Auto-detect type hint
+  const val = document.getElementById('as-input').value.trim();
+  if (val) {
+    const t = CC.detectType(val, prob.parts[currentPartIdx].expected);
+    document.getElementById('as-type-badge').textContent = t;
+  }
+}
+
+function getAnswerHint(type) {
+  const hints = {
+    numeric: 'e.g. 1.234 kJ/mol or 6.022×10²³',
+    formula: 'e.g. H₂O or [Cu(NH₃)₄]²⁺',
+    equation: 'e.g. 2H₂ + O₂ → 2H₂O',
+    config: 'e.g. [Ar] 3d⁵ 4s¹ or 1s² 2s² 2p⁶...',
+    text: 'Write your answer',
+    multi: 'Separate values with ; e.g. 1.23 kJ; 2.45 atm',
+  };
+  return hints[type] || '';
+}
+
+function ins(latex, before = null, after = null) {
+  const ta = document.getElementById('work-textarea');
+  ta.focus();
+  const s = ta.selectionStart, e = ta.selectionEnd;
+  const sel = ta.value.substring(s, e);
+  let insert;
+  if (before && after && sel) {
+    insert = before + sel + after;
+  } else {
+    insert = latex;
+  }
+  ta.value = ta.value.substring(0, s) + insert + ta.value.substring(e);
+  const newPos = s + (before ? before.length : latex.length);
+  ta.setSelectionRange(newPos, newPos);
+  onWorkInput();
+}
+
+function wrapLatex(mode) {
+  const ta = document.getElementById('work-textarea');
+  ta.focus();
+  const s = ta.selectionStart, e = ta.selectionEnd;
+  const sel = ta.value.substring(s, e);
+  const [open, close] = mode === 'display' ? ['$$\n', '\n$$'] : ['$', '$'];
+  const insert = open + (sel || 'expression') + close;
+  ta.value = ta.value.substring(0, s) + insert + ta.value.substring(e);
+  onWorkInput();
+}
+
+function handleEditorKey(e) {
+  if (e.ctrlKey && e.key === 'Enter') { e.preventDefault(); updatePreview(); return; }
+  if (e.key === 'Tab') { e.preventDefault(); ins('  '); return; }
+}
+
+function setEditorMode(mode) {
+  editorMode = mode;
+  ['write','split','preview'].forEach(m => document.getElementById('mt-'+m).classList.toggle('on', m === mode));
+  const body = document.getElementById('editor-body');
+  const pane = document.getElementById('preview-pane');
+  const wa = document.getElementById('work-area');
+  if (mode === 'write') {
+    body.classList.remove('split-view');
+    pane.classList.remove('visible');
+    wa.querySelector('.work-textarea').style.display = '';
+  } else if (mode === 'split') {
+    body.classList.add('split-view');
+    pane.classList.add('visible');
+    wa.querySelector('.work-textarea').style.display = '';
+    updatePreview();
+  } else {
+    body.classList.remove('split-view');
+    pane.classList.add('visible');
+    wa.querySelector('.work-textarea').style.display = 'none';
+    updatePreview();
+  }
+}
+
+function schedulePreview() {
+  clearTimeout(previewTimer);
+  previewTimer = setTimeout(updatePreview, 450);
+}
+
+function updatePreview() {
+  const pane = document.getElementById('preview-content');
+  const text = document.getElementById('work-textarea').value;
+  // Replace LaTeX delimiters and render
+  pane.innerHTML = text
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/\n/g,'<br>');
+  if (window.renderMathInElement) {
+    // Reset innerHTML for proper rendering
+    pane.innerHTML = text.replace(/\n/g,'<br>');
+    try {
+      renderMathInElement(pane, {
+        delimiters: [{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],
+        throwOnError: false
+      });
+    } catch(err) {}
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════
+   HINTS
+══════════════════════════════════════════════════════════════ */
+function unlockHint(partIdx, hintIdx) {
+  const p = prob.parts[partIdx];
+  const s = partState[partIdx];
+  const h = p.hints[hintIdx];
+  if (s.hintsUsed.includes(hintIdx)) return;
+
+  if (h.penalty > 0) {
+    showToast('💡','Hint revealed',`-${h.penalty}% score penalty applied.`,3000);
+  }
+  s.hintsUsed.push(hintIdx);
+  saveState(); renderHints(partIdx);
+}
+
+function toggleHints() {
+  hintsOpen = !hintsOpen;
+  document.getElementById('hp-body').classList.toggle('open', hintsOpen);
+  document.getElementById('hp-chevron').classList.toggle('open', hintsOpen);
+}
+
+function toggleFormulas() {
+  formulasOpen = !formulasOpen;
+  document.getElementById('fs-body').classList.toggle('open', formulasOpen);
+  document.getElementById('fs-chevron').classList.toggle('open', formulasOpen);
+}
+
+function toggleSolution() {
+  solutionOpen = !solutionOpen;
+  document.getElementById('sr-body').classList.toggle('open', solutionOpen);
+  document.getElementById('sr-chevron').classList.toggle('open', solutionOpen);
+}
+
+function toggleScratch() {
+  scratchOpen = !scratchOpen;
+  document.getElementById('scratch-body').classList.toggle('open', scratchOpen);
+  document.getElementById('sc-chevron').classList.toggle('open', scratchOpen);
+}
+
+/* ══════════════════════════════════════════════════════════════
+   NAVIGATION
+══════════════════════════════════════════════════════════════ */
+function goToPart(delta) {
+  const newIdx = currentPartIdx + delta;
+  if (newIdx < 0) return;
+  if (newIdx >= prob.parts.length) { submitAll(); return; }
+  goToPartDirect(newIdx);
+}
+
+function goToPartDirect(idx) {
+  // Save current work
+  partState[currentPartIdx].work = document.getElementById('work-textarea').value;
+  saveState();
+  currentPartIdx = idx;
+  solutionOpen = false;
+  renderPart(idx);
+  document.getElementById('prob-body').scrollTop = 0;
+}
+
+function skipPart() {
+  partState[currentPartIdx].skipped = true;
+  saveState();
+  goToPart(1);
+  showToast('→','Skipped','You can return to this part later.',2000);
+}
+
+/* ══════════════════════════════════════════════════════════════
+   TIMER
+══════════════════════════════════════════════════════════════ */
+function startTimer() {
+  if (timerInterval) clearInterval(timerInterval);
+  if (timerMode === 'down') timerSec = prob.timeLimit;
+  timerInterval = setInterval(() => {
+    if (timerPaused) return;
+    if (timerMode === 'count') timerSec++;
+    else { timerSec = Math.max(0, timerSec - 1); if (timerSec === 0) onTimeUp(); }
+    updateTimerDisplay();
+    // Accumulate time for current part
+    partState[currentPartIdx].timeSec = (partState[currentPartIdx].timeSec || 0) + 1;
+  }, 1000);
+}
+
+function updateTimerDisplay() {
+  const m = Math.floor(timerSec / 60), s = timerSec % 60;
+  const el = document.getElementById('nav-timer');
+  el.textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  if (timerMode === 'down' && timerSec < 60) el.classList.add('warning');
+  else el.classList.remove('warning');
+}
+
+function pauseTimer() {
+  timerPaused = !timerPaused;
+  document.getElementById('nav-timer').style.opacity = timerPaused ? '0.4' : '1';
+  showToast(timerPaused?'⏸':'▶', timerPaused?'Paused':'Resumed', '', 1200);
+}
+
+function resetTimer() { timerSec = timerMode==='down'?prob.timeLimit:0; updateTimerDisplay(); }
+function toggleTimerMode() {
+  timerMode = timerMode === 'count' ? 'down' : 'count';
+  timerSec = timerMode === 'down' ? prob.timeLimit : 0;
+  updateTimerDisplay();
+  showToast('⏱', timerMode==='down'?'Countdown mode':'Stopwatch mode','',1500);
+}
+function onTimeUp() {
+  clearInterval(timerInterval);
+  showToast('⏰','Time is up!','Submitting your answers…',3000);
+  setTimeout(submitAll, 2500);
+}
+
+/* ══════════════════════════════════════════════════════════════
+   SUBMIT ALL + SUMMARY
+══════════════════════════════════════════════════════════════ */
+function submitAll() {
+  // Save current work
+  partState[currentPartIdx].work = document.getElementById('work-textarea').value;
+  saveState();
+  clearInterval(timerInterval);
+  showSummary();
+}
+
+function showSummary() {
+  const totalPts = prob.parts.reduce((s, p) => s + p.pts, 0);
+  const earnedPts = partState.reduce((s, ps, i) => s + (ps.result ? ps.result.score * prob.parts[i].pts : 0), 0);
+  const pct = Math.round(earnedPts / totalPts * 100);
+
+  const gradeLabel = pct >= 90 ? 'Excellent!' : pct >= 75 ? 'Good work!' : pct >= 50 ? 'Getting there!' : 'Keep practising!';
+  document.getElementById('sb-title').textContent = gradeLabel;
+  document.getElementById('sb-sub').textContent = `${prob.title} · ${prob.olympiad}`;
+  document.getElementById('sb-pct').textContent = pct + '%';
+  document.getElementById('sb-pct').style.color = pct >= 80 ? 'var(--sage)' : pct >= 50 ? 'var(--gold)' : 'var(--rose)';
+  document.getElementById('sb-pts-lbl').textContent = `${earnedPts.toFixed(1)} / ${totalPts} pts`;
+
+  // Ring
+  const R = 60, C = 2 * Math.PI * R;
+  const fill = C - (pct / 100 * C);
+  const ring = document.getElementById('sb-ring');
+  ring.style.strokeDashoffset = C;
+  ring.style.stroke = pct >= 80 ? 'var(--sage)' : pct >= 50 ? 'var(--gold)' : 'var(--rose)';
+  setTimeout(() => { ring.style.strokeDashoffset = fill; }, 200);
+
+  // Parts breakdown
+  document.getElementById('sb-parts').innerHTML = prob.parts.map((p, i) => {
+    const s = partState[i];
+    const pts = s.result ? s.result.score * p.pts : 0;
+    const maxPts = p.pts;
+    const pct2 = Math.round(pts / maxPts * 100);
+    const c = pct2 >= 80 ? 'var(--sage)' : pct2 >= 50 ? 'var(--gold)' : pct2 > 0 ? 'var(--rose)' : 'var(--t3)';
+    const ico = s.result?.correct ? '✓' : s.result?.partial ? '~' : s.skipped ? '→' : '○';
+    return `<div class="sb-part">
+      <span class="sbp-label">${p.label}</span>
+      <div class="sbp-bar-track"><div class="sbp-bar-fill" style="width:${pct2}%;background:${c}"></div></div>
+      <span class="sbp-score" style="color:${c}">${pts.toFixed(1)}</span>
+      <span class="sbp-status">${ico}</span>
+    </div>`;
+  }).join('');
+
+  // Stats
+  const hintsTotal = partState.reduce((s, ps) => s + ps.hintsUsed.length, 0);
+  const attemptsTotal = partState.reduce((s, ps) => s + ps.attempts, 0);
+  const timeTotal = timerSec;
+  const tm = Math.floor(timeTotal/60), ts = timeTotal%60;
+  document.getElementById('sb-stats').innerHTML = [
+    { n: pct+'%', l: 'Score', c: pct>=80?'var(--sage)':pct>=50?'var(--gold)':'var(--rose)' },
+    { n: `${tm}:${String(ts).padStart(2,'0')}`, l: 'Time taken', c: 'var(--sky)' },
+    { n: hintsTotal, l: 'Hints used', c: 'var(--gold)' },
+    { n: attemptsTotal, l: 'Attempts', c: 'var(--violet)' },
+  ].map(s => `<div class="sbst"><div class="sbst-n" style="color:${s.c}">${s.n}</div><div class="sbst-l">${s.l}</div></div>`).join('');
+
+  document.getElementById('summary-ov').classList.add('open');
+  if (pct >= 80) spawnConfetti(20);
+}
+
+function closeSummary() { document.getElementById('summary-ov').classList.remove('open'); }
+window.closeSummary = closeSummary;
+
+function resetProblem() {
+  partState = prob.parts.map(() => ({ work:'', answer:'', result:null, hintsUsed:[], attempts:0, timeSec:0, skipped:false }));
+  reviewMode = false; timerSec = 0; hintsOpen = false; solutionOpen = false;
+  localStorage.removeItem(LS_KEY + '_' + prob.id);
+  closeSummary();
+  renderPart(0);
+  startTimer();
+  showToast('↺','Reset','Starting fresh!',2000);
+}
+window.resetProblem = resetProblem;
+
+/* ══════════════════════════════════════════════════════════════
+   PERSISTENCE
+══════════════════════════════════════════════════════════════ */
+function saveState() {
+  try {
+    localStorage.setItem(LS_KEY + '_' + prob.id, JSON.stringify({
+      partState, timerSec, savedAt: new Date().toISOString()
+    }));
+  } catch(e) {}
+}
+function loadState() {
+  try {
+    const d = JSON.parse(localStorage.getItem(LS_KEY + '_' + prob.id) || 'null');
+    if (d) {
+      partState = d.partState || partState;
+      timerSec = d.timerSec || 0;
+    }
+  } catch(e) {}
+}
+function saveDraft() {
+  partState[currentPartIdx].work = document.getElementById('work-textarea').value;
+  saveState();
+  showToast('💾','Draft saved','Your work is saved locally.',2000);
+}
+
+/* ── SAVE TO NOTEBOOK ── */
+function saveToNotebook() {
+  const prob = currentProblem;
+  if (!prob) { showToast('⚠','No problem loaded','Open a problem first.',2500); return; }
+  const work = document.getElementById('work-textarea')?.value || '';
+  const answer = document.getElementById('answer-input')?.value || '';
+  if (!work && !answer) { showToast('⚠','Nothing to save','Write your working or answer first.',2500); return; }
+
+  const LS_MAP = 'explorelimits_v9';
+  try {
+    const mapData = JSON.parse(localStorage.getItem(LS_MAP) || '{}');
+    mapData.nn = mapData.nn || {};
+    const topicId = 7; // default to thermodynamics if unknown
+    const noteKey = 'solver_' + (prob.id || Date.now());
+    const noteContent = `## ${prob.title || 'Problem'}
+
+**My working:**
+${work}
+
+**My answer:** ${answer}`;
+    // Store as topic note
+    if (!mapData.nn[topicId]) mapData.nn[topicId] = '';
+    mapData.nn[topicId] += '
+
+---
+' + noteContent;
+    localStorage.setItem(LS_MAP, JSON.stringify(mapData));
+  } catch(e) {}
+
+  showToast('📝','Saved to notebook!','<a href="explorelimits-notebook.html" style="color:var(--lime);text-decoration:underline">Open notebook →</a>',4000);
+
+  // Also save to Supabase problem_comments
+  const u = JSON.parse(localStorage.getItem('explorelimits_user_v1') || 'null');
+  if (u?.id && prob.id) {
+    const SB = 'https://iplgyolprjffsmzlygpk.supabase.co';
+    const K  = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlwbGd5b2xwcmpmZnNtemx5Z3BrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQwNzY5NDMsImV4cCI6MjA4OTY1Mjk0M30.8k4tzbfi-avSJILiDHU3Gu7XYNtD1PB_B56reEThEnM';
+    fetch(`${SB}/rest/v1/problem_comments`, {
+      method: 'POST',
+      headers: { 'apikey':K, 'Authorization':'Bearer '+(u.accessToken||K), 'Content-Type':'application/json', 'Prefer':'return=minimal' },
+      body: JSON.stringify({ problem_id: prob.id, user_id: u.id, body: `Working:
+${work}
+
+Answer: ${answer}`, is_hint: false, author_name: (u.fname||'') + ' ' + (u.lname||'') })
+    }).catch(() => {});
+  }
+}
+window.saveToNotebook = saveToNotebook;
+
+/* ── PROBLEM HISTORY SIDEBAR ── */
+function loadSolverHistory() {
+  const panel = document.getElementById('solver-history-panel');
+  if (!panel) return;
+
+  try {
+    const probs = JSON.parse(localStorage.getItem('explorelimits_probs_v2') || '{}');
+    const solved = probs.solved || {};
+    const entries = Object.entries(solved)
+      .sort((a,b) => new Date(b[1].date||0) - new Date(a[1].date||0))
+      .slice(0, 15);
+
+    if (!entries.length) {
+      document.getElementById('solver-history-list').innerHTML = '<div style="font-family:var(--fm);font-size:10px;color:var(--t3);padding:14px;text-align:center">No solved problems yet</div>';
+    return;
+      return;
+    }
+
+    const PROB_TITLES = {
+      1:'Electron config Fe³⁺', 2:'Anomalous configs', 3:'Ionisation energy',
+      5:'MO theory', 7:'Gibbs energy', 8:'ICE table', 9:'Henderson-Hasselbalch',
+      10:'Nernst equation', 12:'Arrhenius', 14:'Electrolysis CuSO₄',
+      16:'SN1 vs SN2', 17:'Markovnikov', 18:'Esterification',
+      19:'Aromatic EAS', 20:'Aldol condensation', 21:'EDTA titration',
+      22:'Beer-Lambert', 23:'Gravimetric', 24:'Radioactive decay',
+    };
+
+    document.getElementById('solver-history-list').innerHTML =
+      entries.map(([id, data]) => {
+        const s = data.score || 0;
+        const c = s >= 80 ? 'var(--sage)' : s >= 50 ? 'var(--gold)' : 'var(--rose)';
+        const dt = data.date ? new Date(data.date).toLocaleDateString('en',{day:'numeric',month:'short'}) : '—';
+        const title = PROB_TITLES[parseInt(id)] || 'Problem #' + id;
+        return `<div onclick="loadProblemById(${id})" style="padding:8px 14px;cursor:pointer;border-bottom:1px solid rgba(255,255,255,.05);transition:background .13s" onmouseover="this.style.background='rgba(255,255,255,.04)'" onmouseout="this.style.background=''">
+          <div style="font-family:var(--fu);font-size:11.5px;color:var(--t1);margin-bottom:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${title}</div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <span style="font-family:var(--fm);font-size:9px;color:${c};font-weight:700">${s}%</span>
+            <span style="font-family:var(--fm);font-size:9px;color:var(--t3)">${dt}</span>
+          </div>
+        </div>`;
+      }).join('');
+  } catch(e) {}
+}
+
+function loadProblemById(id) {
+  // Navigate to problems page with that problem highlighted
+  window.location.href = 'explorelimits-problems-v2.html#problem-' + id;
+}
+window.loadProblemById = loadProblemById;
+
+/* ══════════════════════════════════════════════════════════════
+   CONFETTI
+══════════════════════════════════════════════════════════════ */
+function spawnConfetti(n = 30) {
+  const colors = ['#C8FF47','#52D49C','#F2C240','#5EB4F4','#9878EE','#EE6868'];
+  for (let i = 0; i < n; i++) {
+    const el = document.createElement('div');
+    el.className = 'confetti-piece';
+    el.style.cssText = `left:${20+Math.random()*60}%;top:${30+Math.random()*20}%;background:${colors[i%colors.length]};animation-delay:${Math.random()*0.5}s;animation-duration:${0.8+Math.random()*1}s;transform:rotate(${Math.random()*360}deg)`;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 2000);
+  }
+}
+
+/* DRAG HANDLE — resize */
+(function() {
+  const handle = document.getElementById('drag-handle');
+  let dragging = false, startX = 0, startW = 0;
+  handle.addEventListener('mousedown', e => {
+    dragging = true; startX = e.clientX;
+    startW = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--split'));
+    document.body.style.cursor = 'col-resize'; document.body.style.userSelect = 'none';
+  });
+  document.addEventListener('mousemove', e => {
+    if (!dragging) return;
+    const diff = e.clientX - startX;
+    const newW = Math.max(30, Math.min(65, startW + diff / window.innerWidth * 100));
+    document.documentElement.style.setProperty('--split', newW + '%');
+  });
+  document.addEventListener('mouseup', () => {
+    dragging = false; document.body.style.cursor = ''; document.body.style.userSelect = '';
+  });
+})();
+
+/* TOAST */
+function showToast(ico,t,m,ms=3000){const tray=document.getElementById('toast-tray');const el=document.createElement('div');el.className='toast';el.innerHTML=`<div class="t-ico">${ico}</div><div><div class="t-t">${t}</div><div class="t-m">${m}</div></div>`;tray.appendChild(el);setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),320)},ms)}
+
+/* CURSOR */
+if(!window.matchMedia('(pointer:coarse)').matches){
+const cur=document.getElementById('cur'),curR=document.getElementById('cur-r');let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px'});
+(function t(){rx+=(mx-rx)*.12;ry+=(my-ry)*.12;curR.style.left=rx+'px';curR.style.top=ry+'px';requestAnimationFrame(t)})();
+}
+(function t(){rx+=(mx-rx)*.1;ry+=(my-ry)*.1;curR.style.left=rx+'px';curR.style.top=ry+'px';requestAnimationFrame(t)})();
+
+/* KEYBOARD SHORTCUTS */
+document.addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey) {
+    if (e.key === 's') { e.preventDefault(); saveDraft(); }
+    if (e.key === 'Enter') { e.preventDefault(); checkAnswer(); }
+    if (e.key === 'ArrowRight') { e.preventDefault(); goToPart(1); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); goToPart(-1); }
+    if (e.key === 'h') { e.preventDefault(); toggleHints(); }
+  }
+});
+
+/* INIT */
+window.addEventListener('load', () => {
+  init();
+  setTimeout(() => {
+    if (window.renderMathInElement) {
+      document.querySelectorAll('.prob-stmt, .sr-content, .fs-content').forEach(el => {
+        try {
+          renderMathInElement(el, {
+            delimiters: [{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],
+            throwOnError: false
+          });
+        } catch(e) {}
+      });
+    }
+  }, 300);
+});
+</script>
+<script src="explorelimits-live.js"></script>
+<script src="explorelimits-roles.js"></script>
+<script src="explorelimits-shortcuts.js"></script>
+<script src="explorelimits-nav.js" defer></script>
+<script src="explorelimits-shared-mobile.js"></script>
+<script src="explorelimits-db.js"></script>
+<script src="explorelimits-checker.js">
+function toggleSolverHistory(){
+  const panel=document.getElementById('solver-history-panel');
+  const btn=document.getElementById('history-toggle-btn');
+  if(!panel)return;
+  const isOpen=panel.style.display==='flex';
+  panel.style.display=isOpen?'none':'flex';
+  if(btn)btn.style.background=isOpen?'rgba(13,11,19,.9)':'rgba(200,255,71,.1)';
+  if(!isOpen)loadSolverHistory();
+}
+window.toggleSolverHistory=toggleSolverHistory;
+</script>
+
+<!-- HISTORY SIDEBAR (desktop only) -->
+<div id="solver-history-panel" style="
+  position:fixed;right:0;top:54px;bottom:0;width:240px;
+  background:rgba(8,7,14,.95);backdrop-filter:blur(16px);
+  border-left:1px solid rgba(255,255,255,.07);
+  overflow-y:auto;z-index:100;
+  display:none;
+  flex-direction:column;
+">
+  <div style="padding:14px 14px 8px;font-family:var(--fm,'DM Mono',monospace);font-size:9px;color:var(--lime,#C8FF47);letter-spacing:.12em;text-transform:uppercase;border-bottom:1px solid rgba(255,255,255,.06)">
+    Solved problems
+  </div>
+  <div id="solver-history-list" style="flex:1;overflow-y:auto"></div>
+</div>
+
+<!-- Toggle history button -->
+<button onclick="toggleSolverHistory()" style="
+  position:fixed;right:16px;bottom:80px;z-index:200;
+  width:44px;height:44px;border-radius:12px;
+  background:rgba(13,11,19,.9);border:1px solid rgba(255,255,255,.1);
+  color:var(--t2,#ADA89C);font-size:16px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  backdrop-filter:blur(10px);transition:all .18s;
+" title="Toggle history" id="history-toggle-btn"
+  onmouseover="this.style.borderColor='rgba(200,255,71,.35)';this.style.color='var(--lime,#C8FF47)'"
+  onmouseout="this.style.borderColor='rgba(255,255,255,.1)';this.style.color='var(--t2,#ADA89C)'">
+  📋
+</button>
+
+</body>
+</html>

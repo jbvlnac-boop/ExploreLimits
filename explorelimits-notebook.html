@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="manifest" href="explorelimits-manifest.json"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Notebook — ExploreLimits</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,600;1,700&family=Syne:wght@400;500;600;700;800&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=Lora:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/katex.min.css"/>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/contrib/auto-render.min.js"></script>
+<style>
+:root{
+  --bg:#060509;--bg1:#0D0B13;--bg2:#141119;--bg3:#1C1924;--bg4:#252230;--bg5:#33303F;
+  --lime:#C8FF47;--lime2:#A8D830;--sage:#52D49C;--gold:#F2C240;--amber:#F08830;
+  --rose:#EE6868;--sky:#5EB4F4;--violet:#9878EE;
+  --t1:#EDE8DC;--t2:#8A8478;--t3:#504A44;
+  --fd:"Cormorant Garamond",serif;--fb:"Lora",serif;--fu:"Syne",sans-serif;--fm:"DM Mono",monospace;
+  --e:cubic-bezier(.16,1,.3,1);--es:cubic-bezier(.34,1.56,.64,1);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--t1);font-family:var(--fu);-webkit-font-smoothing:antialiased;cursor:default}
+::selection{background:rgba(200,255,71,.18)}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-thumb{background:var(--bg5);border-radius:2px}
+body::before{content:"";position:fixed;inset:0;z-index:9;pointer-events:none;opacity:.018;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");background-size:160px;animation:grain 12s steps(8) infinite}
+@keyframes grain{0%{background-position:0 0}25%{background-position:-42px 22px}50%{background-position:18px -32px}75%{background-position:-18px 14px}100%{background-position:0 0}}
+#cur{position:fixed;z-index:9999;pointer-events:none;width:6px;height:6px;background:var(--lime);border-radius:50%;transform:translate(-50%,-50%);mix-blend-mode:normal}
+#cur-r{position:fixed;z-index:9998;pointer-events:none;width:28px;height:28px;border:1.5px solid rgba(200,255,71,.22);border-radius:50%;transform:translate(-50%,-50%);transition:width .32s var(--e),height .32s var(--e)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes scaleIn{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:scale(1)}}
+@keyframes draw{from{stroke-dashoffset:600}to{stroke-dashoffset:0}}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.38;transform:scale(1.35)}}
+@keyframes toastIn{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:translateX(0)}}
+@keyframes toastOut{from{opacity:1}to{opacity:0;transform:scale(.88) translateX(12px)}}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+
+/* NAV */
+.nb-nav{height:48px;display:flex;align-items:center;gap:0;padding:0 0 0 16px;background:rgba(6,5,9,.96);backdrop-filter:blur(20px);border-bottom:1px solid rgba(255,255,255,.07);flex-shrink:0;position:relative;z-index:200}
+.nb-nav::after{content:"";position:absolute;inset:0 0 auto;height:1px;background:linear-gradient(90deg,transparent,rgba(200,255,71,.5) 30%,rgba(82,212,156,.3) 60%,transparent)}
+.nb-logo{display:flex;align-items:center;gap:8px;text-decoration:none;flex-shrink:0;margin-right:12px}
+.nl-mark{font-family:var(--fd);font-size:19px;font-weight:700;font-style:italic;color:var(--t1);letter-spacing:-.02em;line-height:1}
+.nl-mark em{color:var(--lime);font-style:normal}
+/* Note title in nav */
+.nb-note-title{flex:1;min-width:0;margin:0 16px;position:relative}
+.nb-note-title input{width:100%;background:none;border:none;outline:none;font-family:var(--fd);font-size:19px;font-weight:600;font-style:italic;color:var(--t1);font-optical-sizing:auto;letter-spacing:-.01em;padding:4px 0}
+.nb-note-title input::placeholder{color:var(--t3)}
+.nb-note-title::after{content:"";position:absolute;bottom:0;left:0;right:0;height:1px;background:rgba(255,255,255,.07);transition:background .2s}
+.nb-note-title:focus-within::after{background:rgba(200,255,71,.35)}
+/* Nav right */
+.nb-nav-right{display:flex;align-items:center;gap:5px;padding:0 14px;flex-shrink:0}
+.nb-icon-btn{width:30px;height:30px;border-radius:7px;background:none;border:1px solid transparent;color:var(--t3);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:13px;transition:all .13s}
+.nb-icon-btn:hover{background:rgba(255,255,255,.07);color:var(--t1);border-color:rgba(255,255,255,.1)}
+.nb-icon-btn.active{background:rgba(200,255,71,.1);color:var(--lime);border-color:rgba(200,255,71,.3)}
+.nb-save-status{font-family:var(--fm);font-size:9px;color:var(--t3);letter-spacing:.06em;display:flex;align-items:center;gap:4px;padding:0 8px;white-space:nowrap}
+.nb-save-status.saved{color:var(--sage)}
+.nb-save-status.saving{color:var(--gold)}
+
+/* SHELL */
+.nb-shell{display:grid;grid-template-columns:240px 1fr;height:calc(100vh - 48px);overflow:hidden}
+
+/* ─── SIDEBAR ─── */
+.nb-sidebar{background:rgba(13,11,19,.98);border-right:1px solid rgba(255,255,255,.08);display:flex;flex-direction:column;overflow:hidden}
+.nbs-header{padding:12px 14px 8px;flex-shrink:0;display:flex;align-items:center;gap:8px}
+.nbs-title{font-family:var(--fm);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--t3);flex:1}
+.nbs-new-btn{width:22px;height:22px;border-radius:6px;background:rgba(200,255,71,.1);border:1px solid rgba(200,255,71,.25);color:var(--lime);font-size:14px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .13s;flex-shrink:0}
+.nbs-new-btn:hover{background:rgba(200,255,71,.18)}
+/* Search */
+.nbs-search{padding:0 12px 10px;flex-shrink:0}
+.nbs-search-in{width:100%;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);border-radius:7px;padding:6px 10px;font-family:var(--fu);font-size:12px;color:var(--t1);outline:none;transition:all .2s}
+.nbs-search-in:focus{border-color:rgba(200,255,71,.3)}
+.nbs-search-in::placeholder{color:var(--t3)}
+/* Tag filter */
+.nbs-tags{display:flex;gap:4px;padding:0 12px 10px;flex-wrap:wrap;flex-shrink:0}
+.nbs-tag{padding:3px 8px;border-radius:5px;font-family:var(--fm);font-size:8px;letter-spacing:.04em;cursor:pointer;border:1px solid;transition:all .12s}
+.nbs-tag:hover{opacity:.8}.nbs-tag.on{font-weight:700}
+/* Notes list */
+.nbs-list{flex:1;overflow-y:auto;padding:4px 8px}
+.nbs-list::-webkit-scrollbar{width:2px}
+.nbs-note-item{padding:9px 10px;border-radius:8px;cursor:pointer;transition:all .13s;margin-bottom:2px;border:1px solid transparent;position:relative}
+.nbs-note-item:hover{background:rgba(255,255,255,.05)}
+.nbs-note-item.active{background:rgba(200,255,71,.07);border-color:rgba(200,255,71,.2)}
+.nbs-note-item.active .nni-title{color:var(--lime)}
+.nni-title{font-family:var(--fu);font-size:12.5px;font-weight:600;color:var(--t1);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-bottom:3px}
+.nni-preview{font-family:var(--fb);font-size:11.5px;color:var(--t3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-style:italic;margin-bottom:4px}
+.nni-meta{display:flex;align-items:center;gap:5px}
+.nni-topic{font-family:var(--fm);font-size:7.5px;border-radius:3px;padding:1px 5px;border:1px solid}
+.nni-date{font-family:var(--fm);font-size:7.5px;color:var(--t3);margin-left:auto}
+.nni-pin{position:absolute;top:9px;right:10px;font-size:10px}
+/* Note item context menu */
+.note-ctx{position:absolute;right:8px;top:30px;background:var(--bg2);border:1px solid rgba(255,255,255,.1);border-radius:9px;padding:4px;z-index:100;display:none;min-width:140px;box-shadow:0 8px 20px rgba(0,0,0,.7)}
+.note-ctx.open{display:block;animation:scaleIn .15s var(--e)}
+.nc-item{padding:6px 10px;border-radius:6px;font-family:var(--fu);font-size:12px;color:var(--t2);cursor:pointer;transition:all .1s;display:flex;align-items:center;gap:8px}
+.nc-item:hover{background:rgba(255,255,255,.06);color:var(--t1)}
+.nc-item.danger:hover{background:rgba(238,104,104,.08);color:var(--rose)}
+/* Sidebar stats */
+.nbs-stats{padding:10px 14px;border-top:1px solid rgba(255,255,255,.07);flex-shrink:0;display:flex;justify-content:space-between}
+.nbss{text-align:center}
+.nbss-n{font-family:var(--fd);font-size:18px;font-weight:700;font-style:italic;color:var(--lime);font-optical-sizing:auto;line-height:1}
+.nbss-l{font-family:var(--fm);font-size:7.5px;color:var(--t3);letter-spacing:.08em}
+
+/* ─── MAIN EDITOR ─── */
+.nb-main{display:flex;flex-direction:column;overflow:hidden;background:var(--bg)}
+
+/* Toolbar */
+.nb-toolbar{display:flex;gap:2px;padding:6px 14px;background:rgba(13,11,19,.85);border-bottom:1px solid rgba(255,255,255,.06);flex-shrink:0;flex-wrap:wrap;align-items:center;overflow-x:auto}
+.nb-toolbar::-webkit-scrollbar{display:none}
+.tb-group{display:flex;gap:1px;align-items:center;flex-shrink:0}
+.tb-sep{width:1px;height:18px;background:rgba(255,255,255,.08);margin:0 5px;flex-shrink:0}
+.tb-btn{height:26px;padding:0 7px;border-radius:5px;font-family:var(--fm);font-size:10px;color:var(--t3);background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);cursor:pointer;transition:all .12s;white-space:nowrap;display:flex;align-items:center;gap:3px;flex-shrink:0}
+.tb-btn:hover{background:rgba(255,255,255,.1);color:var(--t1);border-color:rgba(255,255,255,.15)}
+.tb-btn.active{background:rgba(200,255,71,.1);color:var(--lime);border-color:rgba(200,255,71,.3)}
+.tb-mode-group{display:flex;gap:2px;margin-left:auto;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:7px;padding:2px;flex-shrink:0}
+.tb-mode-btn{padding:3px 9px;border-radius:5px;font-family:var(--fm);font-size:9px;color:var(--t3);background:none;border:none;cursor:pointer;transition:all .13s;white-space:nowrap}
+.tb-mode-btn:hover{color:var(--t2)}.tb-mode-btn.on{background:rgba(255,255,255,.09);color:var(--t1)}
+/* Note meta bar */
+.nb-meta-bar{display:flex;align-items:center;gap:10px;padding:8px 20px;border-bottom:1px solid rgba(255,255,255,.06);flex-shrink:0;background:rgba(255,255,255,.015)}
+.nb-tag-select{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);border-radius:6px;padding:3px 8px;font-family:var(--fm);font-size:9.5px;color:var(--t2);outline:none;cursor:pointer;color-scheme:dark}
+.nb-tag-display{display:flex;gap:4px;flex:1;flex-wrap:wrap}
+.nb-tag-chip{font-family:var(--fm);font-size:8px;border-radius:4px;padding:2px 7px;border:1px solid;cursor:pointer;transition:opacity .12s;display:flex;align-items:center;gap:3px}
+.nb-tag-chip:hover{opacity:.7}
+.nb-word-ct{font-family:var(--fm);font-size:8.5px;color:var(--t3);margin-left:auto;white-space:nowrap}
+
+/* Editor body */
+.nb-editor-body{flex:1;display:flex;overflow:hidden}
+/* Write pane */
+.nb-write-pane{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.nb-textarea{flex:1;background:var(--bg);color:var(--t1);font-family:var(--fb);font-size:15px;line-height:1.88;padding:24px 32px;border:none;outline:none;resize:none;tab-size:2;caret-color:var(--lime);overflow-y:auto}
+.nb-textarea::placeholder{color:var(--t3);font-style:italic}
+.nb-textarea::-webkit-scrollbar{width:3px}
+/* Preview pane */
+.nb-preview-pane{flex:1;overflow-y:auto;padding:24px 32px;font-family:var(--fb);font-size:15px;line-height:1.88;color:var(--t1);border-left:1px solid rgba(255,255,255,.07);background:rgba(13,11,19,.5)}
+.nb-preview-pane::-webkit-scrollbar{width:3px}
+.nb-preview-pane h1{font-family:var(--fd);font-size:28px;font-weight:700;font-style:italic;color:var(--t1);font-optical-sizing:auto;margin-bottom:12px;letter-spacing:-.02em;border-bottom:1px solid rgba(255,255,255,.1);padding-bottom:8px}
+.nb-preview-pane h2{font-family:var(--fd);font-size:22px;font-weight:600;font-style:italic;color:var(--t1);font-optical-sizing:auto;margin:20px 0 10px;letter-spacing:-.01em}
+.nb-preview-pane h3{font-family:var(--fd);font-size:17px;font-weight:600;font-style:italic;color:var(--t2);font-optical-sizing:auto;margin:16px 0 8px}
+.nb-preview-pane p{margin-bottom:12px}
+.nb-preview-pane ul,.nb-preview-pane ol{margin:8px 0 12px 24px}
+.nb-preview-pane li{margin-bottom:4px}
+.nb-preview-pane code{font-family:var(--fm);font-size:13px;background:rgba(255,255,255,.07);border-radius:4px;padding:1px 6px;color:var(--lime)}
+.nb-preview-pane pre{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);border-radius:9px;padding:12px 14px;margin:10px 0;overflow-x:auto}
+.nb-preview-pane pre code{background:none;padding:0}
+.nb-preview-pane blockquote{border-left:3px solid rgba(200,255,71,.4);padding:8px 14px;margin:12px 0;background:rgba(200,255,71,.04);border-radius:0 7px 7px 0;font-style:italic;color:var(--t2)}
+.nb-preview-pane table{width:100%;border-collapse:collapse;margin:12px 0;font-size:14px}
+.nb-preview-pane td,.nb-preview-pane th{padding:7px 11px;border:1px solid rgba(255,255,255,.1)}
+.nb-preview-pane th{background:rgba(255,255,255,.04);color:var(--t2);font-weight:600}
+.nb-preview-pane hr{border:none;border-top:1px solid rgba(255,255,255,.1);margin:18px 0}
+.nb-preview-pane .highlight-box{background:rgba(200,255,71,.05);border-left:3px solid var(--lime);padding:10px 14px;margin:12px 0;border-radius:0 8px 8px 0}
+.nb-preview-pane .important{background:rgba(238,104,104,.05);border-left:3px solid var(--rose);padding:10px 14px;margin:12px 0;border-radius:0 8px 8px 0}
+
+/* Empty state */
+.nb-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:14px;color:var(--t3)}
+.nb-empty-ico{font-size:42px;opacity:.15}
+.nb-empty-title{font-family:var(--fd);font-size:24px;font-style:italic;color:var(--t2)}
+.nb-empty-sub{font-family:var(--fb);font-size:13.5px;text-align:center;max-width:300px;line-height:1.65}
+.nb-empty-btn{padding:10px 22px;background:var(--lime);color:#060509;border:none;border-radius:9px;font-family:var(--fu);font-size:13.5px;font-weight:700;cursor:pointer;transition:all .15s;margin-top:6px}
+.nb-empty-btn:hover{background:#dcff50}
+
+/* KaTeX overrides */
+.katex{font-size:1.05em}
+.katex-display{overflow-x:auto;padding:6px 0}
+
+/* Toast */
+.toast-tray{position:fixed;top:58px;right:14px;z-index:9999;display:flex;flex-direction:column;gap:5px;pointer-events:none}
+.toast{background:rgba(13,11,19,.96);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:9px 13px;display:flex;align-items:center;gap:9px;box-shadow:0 8px 26px rgba(0,0,0,.65);max-width:290px;pointer-events:auto;animation:toastIn .3s var(--e)}
+.toast.out{animation:toastOut .28s ease forwards}
+.t-ico{font-size:14px;flex-shrink:0}.t-t{font-family:var(--fu);font-size:11.5px;font-weight:700;color:var(--t1);margin-bottom:1px}.t-m{font-family:var(--fm);font-size:9px;color:var(--t2)}
+
+/* ═══════════ OLYMPATH SHARED MOBILE NAV ═══════════ */
+@media(max-width:640px){
+  .n-links{display:none !important}
+  .n-mob-burger{display:flex !important}
+  .op-mob-menu{display:block !important}
+  .op-mob-bottom-nav{display:grid !important}
+  body{padding-bottom:60px}
+}
+.op-mob-menu{
+  display:none;position:fixed;top:54px;left:0;right:0;z-index:9800;
+  background:rgba(6,5,9,.97);backdrop-filter:blur(24px);
+  border-bottom:1px solid rgba(255,255,255,.08);padding:10px 14px 16px;
+  pointer-events:none;opacity:0;transform:translateY(-4px);
+  transition:opacity .22s ease,transform .22s cubic-bezier(.16,1,.3,1);
+}
+.op-mob-menu.active{pointer-events:auto;opacity:1;transform:translateY(0)}
+.op-mm-a{display:block;padding:10px 10px;border-radius:8px;font-family:var(--fu);font-size:14px;font-weight:500;color:var(--t2);text-decoration:none;transition:all .13s}
+.op-mm-a:hover,.op-mm-a.on{color:var(--t1);background:rgba(255,255,255,.05)}
+.op-mob-bottom-nav{
+  display:none;position:fixed;bottom:0;left:0;right:0;z-index:9700;
+  background:rgba(6,5,9,.96);backdrop-filter:blur(20px);
+  border-top:1px solid rgba(255,255,255,.08);
+  padding:6px 0 max(6px,env(safe-area-inset-bottom));
+  grid-template-columns:repeat(5,1fr);text-align:center;
+}
+.op-bn-a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;text-decoration:none}
+.op-bn-ico{font-size:18px;line-height:1;color:var(--t3)}
+.op-bn-lb{font-family:var(--fu);font-size:9px;font-weight:600;color:var(--t3)}
+.op-bn-a.on .op-bn-ico,.op-bn-a.on .op-bn-lb{color:var(--lime)}
+/* ═══════════════════════════════════════════════════ */
+</style>
+<script src="explorelimits-auth-guard.js" data-role="student"></script>
+<script src="explorelimits-chem-toolbar.js"></script>
+<script src="explorelimits-shared.js"></script>
+<link rel="stylesheet" href="explorelimits-design.css"/>
+<link rel="stylesheet" href="explorelimits-mobile.css"/>
+</head>
+<body data-page="notebook">
+<div id="cur"></div><div id="cur-r"></div>
+<div class="toast-tray" id="toast-tray"></div>
+
+<div class="nb-nav">
+  <a class="nb-logo" href="explorelimits-dashboard.html">
+    <svg width="22" height="22" viewBox="0 0 64 64" fill="none">
+      <defs><filter id="gla"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+      <path d="M14 46C20 38,30 28,34 26" stroke="rgba(82,212,156,.6)" stroke-width="1.8" stroke-linecap="round" style="stroke-dasharray:60;animation:draw 1.2s ease .2s both"/>
+      <path d="M34 26C42 22,46 18,50 14" stroke="#C8FF47" stroke-width="1.8" stroke-linecap="round" style="stroke-dasharray:40;animation:draw .8s ease .9s both"/>
+      <circle cx="34" cy="26" r="7" fill="#060509" stroke="#52D49C" stroke-width="1.5"/>
+      <circle cx="34" cy="26" r="3" fill="#52D49C" style="animation:pulse 2s ease-in-out 1s infinite"/>
+      <circle cx="50" cy="14" r="9" fill="#060509" stroke="#C8FF47" stroke-width="2"/>
+      <circle cx="50" cy="14" r="4.5" fill="#C8FF47" filter="url(#gla)"/>
+      <path d="M47.5 14L49.5 16.2L53 11.5" stroke="#060509" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <span class="nl-mark">Explore<em>Limits</em></span>
+  </a>
+  <div class="nb-note-title">
+    <input type="text" id="note-title-input" placeholder="Untitled note…" oninput="onTitleChange()" aria-label="Note title"/>
+  </div>
+  <div class="nb-nav-right">
+    <div class="nb-save-status" id="save-status">
+      <span id="save-icon">○</span><span id="save-text">Unsaved</span>
+    </div>
+    <div style="display:flex;gap:1px;margin-right:6px" class="nb-links-desktop">
+      <a href="explorelimits-dashboard.html" style="padding:4px 9px;border-radius:5px;font-family:var(--fu,sans-serif);font-size:11.5px;color:var(--t3);text-decoration:none;transition:all .13s" onmouseover="this.style.color='var(--t1)';this.style.background='rgba(255,255,255,.05)'" onmouseout="this.style.color='var(--t3)';this.style.background=''">Home</a>
+      <a href="explorelimits-map-v8.html" style="padding:4px 9px;border-radius:5px;font-family:var(--fu,sans-serif);font-size:11.5px;color:var(--t3);text-decoration:none;transition:all .13s" onmouseover="this.style.color='var(--t1)';this.style.background='rgba(255,255,255,.05)'" onmouseout="this.style.color='var(--t3)';this.style.background=''">Map</a>
+      <a href="explorelimits-problems-v2.html" style="padding:4px 9px;border-radius:5px;font-family:var(--fu,sans-serif);font-size:11.5px;color:var(--t3);text-decoration:none;transition:all .13s" onmouseover="this.style.color='var(--t1)';this.style.background='rgba(255,255,255,.05)'" onmouseout="this.style.color='var(--t3)';this.style.background=''">Problems</a>
+    </div>
+    <button class="nb-icon-btn" onclick="saveNote()" title="Save (Ctrl+S)">💾</button>
+    <button class="nb-icon-btn" onclick="exportNote()" title="Export">⬇</button>
+    <a href="explorelimits-profile.html" id="nb-ava" style="width:26px;height:26px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-weight:700;font-size:12px;font-style:italic;color:#060509;background:linear-gradient(135deg,#52D49C,#C8FF47);text-decoration:none;flex-shrink:0">A</a>
+  </div>
+</div>
+
+<div class="nb-shell">
+  <!-- SIDEBAR -->
+  <div class="nb-sidebar">
+    <div class="nbs-header">
+      <span class="nbs-title">My Notebook</span>
+      <button class="nbs-new-btn" onclick="newNote()" title="New note">+</button>
+    </div>
+    <div class="nbs-search">
+      <input class="nbs-search-in" type="text" placeholder="Search notes…" id="nb-search" oninput="renderNoteList()" aria-label="Search notes"/>
+    </div>
+    <div class="nbs-tags" id="nbs-tags"></div>
+    <div class="nbs-list" id="nbs-list"></div>
+    <div class="nbs-stats">
+      <div class="nbss"><div class="nbss-n" id="nbss-total">0</div><div class="nbss-l">Notes</div></div>
+      <div class="nbss"><div class="nbss-n" id="nbss-words" style="color:var(--sky)">0</div><div class="nbss-l">Words</div></div>
+      <div class="nbss"><div class="nbss-n" id="nbss-topics" style="color:var(--violet)">0</div><div class="nbss-l">Topics</div></div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="nb-main">
+    <!-- Toolbar -->
+    <div class="nb-toolbar">
+      <div class="tb-group">
+        <button class="tb-btn" onclick="fmt('bold')" title="Bold (Ctrl+B)"><b>B</b></button>
+        <button class="tb-btn" onclick="fmt('italic')" title="Italic (Ctrl+I)"><i>I</i></button>
+        <button class="tb-btn" onclick="insertHeading(1)">H1</button>
+        <button class="tb-btn" onclick="insertHeading(2)">H2</button>
+        <button class="tb-btn" onclick="insertHeading(3)">H3</button>
+      </div>
+      <div class="tb-sep"></div>
+      <div class="tb-group">
+        <button class="tb-btn" onclick="insertBlock('list')" title="Bullet list">• List</button>
+        <button class="tb-btn" onclick="insertBlock('numlist')" title="Numbered list">1. List</button>
+        <button class="tb-btn" onclick="insertBlock('table')" title="Table">⊞ Table</button>
+        <button class="tb-btn" onclick="insertBlock('hr')" title="Divider">—</button>
+        <button class="tb-btn" onclick="insertBlock('blockquote')" title="Quote">❝</button>
+        <button class="tb-btn" onclick="insertBlock('highlight')" title="Highlight box">📌</button>
+        <button class="tb-btn" onclick="insertBlock('important')" title="Important box">⚠</button>
+      </div>
+      <div class="tb-sep"></div>
+      <span style="font-family:var(--fm);font-size:8px;color:var(--t3);letter-spacing:.1em;text-transform:uppercase;flex-shrink:0">LaTeX</span>
+      <div class="tb-group">
+        <button class="tb-btn" onclick="insLatex('inline')">$…$</button>
+        <button class="tb-btn" onclick="insLatex('display')">$$…$$</button>
+        <button class="tb-btn" onclick="insLatex('frac')">a/b</button>
+        <button class="tb-btn" onclick="insLatex('sqrt')">√</button>
+        <button class="tb-btn" onclick="insLatex('sub')">x₂</button>
+        <button class="tb-btn" onclick="insLatex('sup')">x²</button>
+        <button class="tb-btn" onclick="insLatex('arrow')">→</button>
+        <button class="tb-btn" onclick="insLatex('eq')">⇌</button>
+        <button class="tb-btn" onclick="insLatex('delta')">Δ</button>
+        <button class="tb-btn" onclick="insLatex('sum')">Σ</button>
+      </div>
+      <div class="tb-sep"></div>
+      <span style="font-family:var(--fm);font-size:8px;color:var(--t3);letter-spacing:.1em;text-transform:uppercase;flex-shrink:0">Chem</span>
+      <div class="tb-group">
+        <button class="tb-btn" onclick="insLatex('aq')">(aq)</button>
+        <button class="tb-btn" onclick="insLatex('solid')">(s)</button>
+        <button class="tb-btn" onclick="insLatex('gas')">(g)</button>
+        <button class="tb-btn" onclick="insLatex('up')">↑</button>
+        <button class="tb-btn" onclick="insLatex('down')">↓</button>
+        <button class="tb-btn" onclick="insLatex('dot')">·</button>
+      </div>
+      <div class="tb-mode-group">
+        <button class="tb-mode-btn on" id="mode-write" onclick="setMode('write')">Write</button>
+        <button class="tb-mode-btn" id="mode-split" onclick="setMode('split')">Split</button>
+        <button class="tb-mode-btn" id="mode-preview" onclick="setMode('preview')">Read</button>
+      </div>
+    </div>
+
+    <!-- Meta bar -->
+    <div class="nb-meta-bar">
+      <select class="nb-tag-select" id="topic-select" onchange="addTag(this.value);this.value=''" aria-label="Select topic">
+        <option value="">+ Add topic tag</option>
+        <option value="Atomic Structure">Atomic Structure</option>
+        <option value="Chemical Bonding">Chemical Bonding</option>
+        <option value="Stoichiometry">Stoichiometry</option>
+        <option value="States of Matter">States of Matter</option>
+        <option value="Thermodynamics">Thermodynamics</option>
+        <option value="Kinetics">Kinetics</option>
+        <option value="Equilibrium">Equilibrium</option>
+        <option value="Acid-Base">Acid-Base</option>
+        <option value="Electrochemistry">Electrochemistry</option>
+        <option value="Organic I">Organic I</option>
+        <option value="Organic II">Organic II</option>
+        <option value="Analytical">Analytical</option>
+        <option value="Nuclear">Nuclear</option>
+        <option value="Custom">Custom…</option>
+      </select>
+      <div class="nb-tag-display" id="tag-display"></div>
+      <span class="nb-word-ct" id="word-ct">0 words</span>
+    </div>
+
+    <!-- Editor -->
+    <div class="nb-editor-body" id="editor-body">
+      <div class="nb-write-pane" id="write-pane">
+        <textarea class="nb-textarea" id="nb-textarea"
+          placeholder="# Note title&#10;&#10;Start writing your chemistry notes here...&#10;&#10;## Equations&#10;Use $...$ for inline math: $\Delta G = \Delta H - T\Delta S$&#10;&#10;Use $$...$$ for display equations:&#10;$$K_p = e^{-\Delta G^\circ / RT}$$&#10;&#10;## Key reactions&#10;Write chemical equations here.&#10;&#10;## Summary&#10;Key points to remember."
+          oninput="onEditorInput()" onkeydown="handleKey(event)"
+          spellcheck="false" autocomplete="off"></textarea>
+      </div>
+      <div class="nb-preview-pane" id="preview-pane" style="display:none">
+        <div id="preview-content"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ══════════════════════════════════════════════════════════════
+   ExploreLimits Notebook — Full LaTeX Chemistry Notebook
+══════════════════════════════════════════════════════════════ */
+
+const LS_AUTH='explorelimits_user_v1', LS_NB='explorelimits_notebook_v1';
+
+let user=null;
+let notes=[];
+let currentNoteId=null;
+let editorMode='write';
+let saveTimeout=null;
+let activeTagFilter='all';
+
+/* Topic colors */
+const TOPIC_COLORS={'Atomic Structure':'#C8FF47','Chemical Bonding':'#C8FF47','Stoichiometry':'#C8FF47','States of Matter':'#5EB4F4','Thermodynamics':'#5EB4F4','Kinetics':'#5EB4F4','Equilibrium':'#5EB4F4','Acid-Base':'#52D49C','Electrochemistry':'#5EB4F4','Organic I':'#F2C240','Organic II':'#F2C240','Analytical':'#52D49C','Nuclear':'#F09040'};
+const DEMO_NOTES=[
+  {id:'n1',title:'Thermodynamics Key Formulas',tags:['Thermodynamics'],
+   content:`# Thermodynamics Key Formulas
+
+## Gibbs Free Energy
+$$\\Delta G = \\Delta H - T\\Delta S$$
+
+Where:
+- $\\Delta G$ = Gibbs free energy change (kJ/mol)
+- $\\Delta H$ = enthalpy change (kJ/mol)
+- $T$ = temperature (K)
+- $\\Delta S$ = entropy change (J/mol·K)
+
+## Spontaneity Rules
+| $\\Delta H$ | $\\Delta S$ | Spontaneous? |
+|---|---|---|
+| − | + | Always (all T) |
+| − | − | Low T only |
+| + | + | High T only |
+| + | − | Never |
+
+## Equilibrium Connection
+$$\\Delta G^\\circ = -RT\\ln K$$
+
+$$K = e^{-\\Delta G^\\circ/RT}$$
+
+## Van't Hoff
+$$\\ln\\frac{K_2}{K_1} = -\\frac{\\Delta H^\\circ}{R}\\left(\\frac{1}{T_2}-\\frac{1}{T_1}\\right)$$
+
+> **Remember:** The sign of ΔG tells us spontaneity, not rate!
+
+## Common Constants
+- $R = 8.314\\text{ J/mol·K}$
+- $F = 96485\\text{ C/mol}$
+- $N_A = 6.022 \\times 10^{23}\\text{ mol}^{-1}$`,
+   createdAt:'2025-03-15T10:00:00Z',updatedAt:'2025-03-15T10:00:00Z',wordCount:120,pinned:true},
+  {id:'n2',title:'Electron Configuration Rules',tags:['Atomic Structure'],
+   content:`# Electron Configuration Rules
+
+## Aufbau Principle
+Fill orbitals from lowest to highest energy:
+$$1s < 2s < 2p < 3s < 3p < 4s < 3d < 4p < 5s < 4d \\ldots$$
+
+## Pauli Exclusion Principle
+Each orbital holds **maximum 2 electrons** with opposite spins.
+
+## Hund's Rule
+Within a subshell, electrons occupy separate orbitals **singly** before pairing.
+
+## Exceptions (important!)
+- **Cr**: $[\\text{Ar}]\\, 3d^5\\, 4s^1$ (not 3d⁴ 4s²)
+- **Cu**: $[\\text{Ar}]\\, 3d^{10}\\, 4s^1$ (not 3d⁹ 4s²)
+
+> Reason: half-filled (d⁵) and fully-filled (d¹⁰) subshells have extra **exchange energy** stability.
+
+## For Cations
+Remove electrons from **highest n** first, then highest l:
+- Fe: $[\\text{Ar}]\\, 3d^6\\, 4s^2$
+- Fe²⁺: $[\\text{Ar}]\\, 3d^6$ (removed 4s first!)
+- Fe³⁺: $[\\text{Ar}]\\, 3d^5$`,
+   createdAt:'2025-03-14T09:00:00Z',updatedAt:'2025-03-14T09:00:00Z',wordCount:95,pinned:false},
+  {id:'n3',title:'Henderson-Hasselbalch & Buffers',tags:['Acid-Base'],
+   content:`# Henderson-Hasselbalch Equation
+
+$$\\text{pH} = \\text{p}K_a + \\log\\frac{[\\text{A}^-]}{[\\text{HA}]}$$
+
+## Buffer Capacity
+A buffer works best when:
+$$\\text{pH} \\approx \\text{p}K_a \\pm 1$$
+
+## Example: Acetate Buffer
+Mix CH₃COOH + NaOH in 2:1 ratio.
+- n(acid) = 0.2 mol, n(salt) = 0.1 mol
+- $\\text{pH} = 4.74 + \\log\\frac{0.1}{0.2} = 4.74 - 0.30 = 4.44$
+
+## Important
+📌 Henderson-Hasselbalch assumes:
+1. Buffer approximation holds ([HA] >> Ka)
+2. No large dilution effects
+3. Temperature = 25°C`,
+   createdAt:'2025-03-12T14:00:00Z',updatedAt:'2025-03-12T14:00:00Z',wordCount:80,pinned:false},
+];
+
+/* ══ INIT ══ */
+function init(){
+  try{user=JSON.parse(localStorage.getItem(LS_AUTH)||'null')}catch(e){}
+  if(!user?.loggedIn){window.location.href='explorelimits-auth.html';return}
+  loadNotes();
+  buildTagFilter();
+  renderNoteList();
+  if(notes.length) openNote(notes[0].id);
+  updateStats();
+}
+
+function loadNotes(){
+  try{const d=JSON.parse(localStorage.getItem(LS_NB)||'null');notes=d||DEMO_NOTES;}catch(e){notes=[...DEMO_NOTES];}
+}
+
+function saveNotes(){
+  try{localStorage.setItem(LS_NB,JSON.stringify(notes));}catch(e){}
+  // Debounced cloud sync
+  clearTimeout(saveNotes._t);
+  saveNotes._t=setTimeout(syncNotesToCloud, 2000);
+}
+
+async function syncNotesToCloud(){
+  const u=JSON.parse(localStorage.getItem('explorelimits_user_v1')||'null');
+  if(!u?.id) return;
+  const SB='https://iplgyolprjffsmzlygpk.supabase.co';
+  const K='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlwbGd5b2xwcmpmZnNtemx5Z3BrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQwNzY5NDMsImV4cCI6MjA4OTY1Mjk0M30.8k4tzbfi-avSJILiDHU3Gu7XYNtD1PB_B56reEThEnM';
+  // Store all notes as a single JSON blob per user (simple approach)
+  try{
+    await fetch(`${SB}/rest/v1/profiles?id=eq.${u.id}`,{
+      method:'PATCH',
+      headers:{'apikey':K,'Authorization':'Bearer '+(u.accessToken||K),'Content-Type':'application/json','Prefer':'return=minimal'},
+      body:JSON.stringify({notebook_json:JSON.stringify(notes.slice(0,50))}) // max 50 notes
+    });
+  }catch(e){}
+}
+
+/* ══ SIDEBAR ══ */
+function buildTagFilter(){
+  const allTags=new Set(notes.flatMap(n=>n.tags||[]));
+  const tags=['all',...allTags];
+  document.getElementById('nbs-tags').innerHTML=tags.map(t=>{
+    const c=t==='all'?'var(--lime)':TOPIC_COLORS[t]||'var(--t2)';
+    return `<div class="nbs-tag${t===activeTagFilter?' on':''}" style="color:${c};background:${t===activeTagFilter?c+'18':'rgba(255,255,255,.04)'};border-color:${t===activeTagFilter?c+'35':'rgba(255,255,255,.09)'}" onclick="setTagFilter('${t}')">${t==='all'?'All':t}</div>`;
+  }).join('');
+}
+
+function setTagFilter(t){activeTagFilter=t;buildTagFilter();renderNoteList();}
+
+function renderNoteList(){
+  const q=document.getElementById('nb-search').value.toLowerCase().trim();
+  let filtered=notes;
+  if(activeTagFilter!=='all')filtered=filtered.filter(n=>n.tags?.includes(activeTagFilter));
+  if(q)filtered=filtered.filter(n=>n.title.toLowerCase().includes(q)||(n.content||'').toLowerCase().includes(q));
+  // Sort: pinned first, then by date
+  filtered.sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0)||new Date(b.updatedAt)-new Date(a.updatedAt));
+  const list=document.getElementById('nbs-list');
+  if(!filtered.length){list.innerHTML=`<div style="padding:20px;text-align:center;font-family:var(--fb);font-size:13px;color:var(--t3);font-style:italic">No notes found.<br><button onclick="newNote()" style="margin-top:8px;padding:6px 14px;background:var(--lime);color:#060509;border:none;border-radius:7px;font-family:var(--fu);font-size:12px;font-weight:700;cursor:pointer">Create one →</button></div>`;return;}
+  list.innerHTML=filtered.map(n=>{
+    const preview=(n.content||'').replace(/#{1,3}\s/g,'').replace(/\$\$[\s\S]*?\$\$/g,'[formula]').replace(/\$[^$]+\$/g,'[math]').replace(/[*_`]/g,'').trim().slice(0,60);
+    const mainTag=n.tags?.[0];const tagC=mainTag?TOPIC_COLORS[mainTag]||'var(--t2)':'var(--t3)';
+    const date=new Date(n.updatedAt).toLocaleDateString('en',{month:'short',day:'numeric'});
+    return `<div class="nbs-note-item${n.id===currentNoteId?' active':''}" onclick="openNote('${n.id}')" oncontextmenu="openCtx(event,'${n.id}')">
+      ${n.pinned?'<div class="nni-pin">📌</div>':''}
+      <div class="nni-title">${n.title||'Untitled'}</div>
+      <div class="nni-preview">${preview||'Empty note…'}</div>
+      <div class="nni-meta">
+        ${mainTag?`<span class="nni-topic" style="color:${tagC};background:${tagC}14;border-color:${tagC}30">${mainTag}</span>`:''}
+        <span class="nni-date">${date}</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function updateStats(){
+  const totalWords=notes.reduce((s,n)=>s+(n.wordCount||0),0);
+  const allTopics=new Set(notes.flatMap(n=>n.tags||[]));
+  document.getElementById('nbss-total').textContent=notes.length;
+  document.getElementById('nbss-words').textContent=totalWords>999?Math.round(totalWords/1000)+'k':totalWords;
+  document.getElementById('nbss-topics').textContent=allTopics.size;
+}
+
+/* ══ NOTE OPERATIONS ══ */
+function newNote(){
+  const id='n'+Date.now();
+  const note={id,title:'Untitled',tags:[],content:'',createdAt:new Date().toISOString(),updatedAt:new Date().toISOString(),wordCount:0,pinned:false};
+  notes.unshift(note);saveNotes();buildTagFilter();renderNoteList();openNote(id);
+  setTimeout(()=>document.getElementById('note-title-input').focus(),100);
+  showToast('📝','New note created','',1500);
+}
+
+function openNote(id){
+  currentNoteId=id;
+  const note=notes.find(n=>n.id===id);if(!note)return;
+  document.getElementById('note-title-input').value=note.title||'';
+  document.getElementById('nb-textarea').value=note.content||'';
+  renderTagDisplay(note.tags||[]);
+  updateWordCount();
+  setSaveStatus('saved','✓ Saved');
+  renderNoteList();
+  if(editorMode!=='write')updatePreview();
+}
+
+function getCurrentNote(){return notes.find(n=>n.id===currentNoteId);}
+
+function onTitleChange(){
+  const note=getCurrentNote();if(!note)return;
+  note.title=document.getElementById('note-title-input').value;
+  scheduleSave();
+}
+
+function onEditorInput(){
+  updateWordCount();
+  scheduleSave();
+  if(editorMode!=='write')schedulePreview();
+}
+
+function scheduleSave(){
+  setSaveStatus('saving','… Saving');
+  clearTimeout(saveTimeout);
+  saveTimeout=setTimeout(saveNote,1200);
+}
+
+function saveNote(){
+  const note=getCurrentNote();if(!note)return;
+  note.content=document.getElementById('nb-textarea').value;
+  note.title=document.getElementById('note-title-input').value||'Untitled';
+  note.updatedAt=new Date().toISOString();
+  note.wordCount=countWords(note.content);
+  saveNotes();buildTagFilter();renderNoteList();updateStats();
+  setSaveStatus('saved','✓ Saved');
+}
+
+function deleteNote(id){
+  if(notes.length<=1){showToast('⚠','Cannot delete','Keep at least one note.',2500);return}
+  notes=notes.filter(n=>n.id!==id);saveNotes();
+  if(currentNoteId===id)openNote(notes[0]?.id);
+  renderNoteList();updateStats();
+  showToast('🗑','Note deleted','',2000);
+}
+
+function pinNote(id){
+  const note=notes.find(n=>n.id===id);if(!note)return;
+  note.pinned=!note.pinned;saveNotes();renderNoteList();
+  showToast(note.pinned?'📌':'☆',note.pinned?'Pinned':'Unpinned','',1500);
+}
+
+function duplicateNote(id){
+  const src=notes.find(n=>n.id===id);if(!src)return;
+  const clone={...src,id:'n'+Date.now(),title:src.title+' (copy)',createdAt:new Date().toISOString(),updatedAt:new Date().toISOString(),pinned:false};
+  notes.unshift(clone);saveNotes();renderNoteList();openNote(clone.id);
+  showToast('📑','Duplicated','',1500);
+}
+
+/* Context menu */
+let ctxTarget=null;
+function openCtx(e,id){
+  e.preventDefault();ctxTarget=id;
+  // Close any open
+  document.querySelectorAll('.note-ctx').forEach(c=>c.classList.remove('open'));
+  const ctx=document.getElementById('ctx-'+id);if(!ctx){buildCtx(id);return;}
+  ctx.classList.add('open');
+}
+function buildCtx(id){
+  const item=document.querySelector(`[onclick="openNote('${id}')"]`);if(!item)return;
+  const note=notes.find(n=>n.id===id);
+  const ctx=document.createElement('div');ctx.className='note-ctx open';ctx.id='ctx-'+id;
+  ctx.innerHTML=`<div class="nc-item" onclick="pinNote('${id}');closeCtx()">📌 ${note?.pinned?'Unpin':'Pin'}</div>
+  <div class="nc-item" onclick="duplicateNote('${id}');closeCtx()">📑 Duplicate</div>
+  <div class="nc-item" onclick="exportNoteById('${id}');closeCtx()">⬇ Export</div>
+  <div class="nc-item danger" onclick="deleteNote('${id}');closeCtx()">🗑 Delete</div>`;
+  item.appendChild(ctx);
+}
+function closeCtx(){document.querySelectorAll('.note-ctx').forEach(c=>c.classList.remove('open'));}
+document.addEventListener('click',e=>{if(!e.target.closest('.note-ctx'))closeCtx();});
+
+/* Tags */
+function addTag(tag){
+  if(!tag||tag==='Custom')return;
+  const note=getCurrentNote();if(!note)return;
+  if(!note.tags.includes(tag)){note.tags.push(tag);renderTagDisplay(note.tags);scheduleSave();}
+}
+function removeTag(tag){
+  const note=getCurrentNote();if(!note)return;
+  note.tags=note.tags.filter(t=>t!==tag);renderTagDisplay(note.tags);scheduleSave();
+}
+function renderTagDisplay(tags){
+  document.getElementById('tag-display').innerHTML=tags.map(t=>{const c=TOPIC_COLORS[t]||'var(--t2)';return `<div class="nb-tag-chip" style="color:${c};background:${c}14;border-color:${c}30" onclick="removeTag('${t}')">${t} ✕</div>`;}).join('');
+}
+
+/* ══ EDITOR ══ */
+function setMode(mode){
+  editorMode=mode;
+  ['write','split','preview'].forEach(m=>document.getElementById('mode-'+m).classList.toggle('on',m===mode));
+  const ta=document.getElementById('nb-textarea');const pp=document.getElementById('preview-pane');
+  const body=document.getElementById('editor-body');
+  if(mode==='write'){ta.style.display='';pp.style.display='none';body.style.gridTemplateColumns='1fr';}
+  else if(mode==='split'){ta.style.display='';pp.style.display='';body.style.gridTemplateColumns='1fr 1fr';}
+  else{ta.style.display='none';pp.style.display='';body.style.gridTemplateColumns='1fr';}
+  if(mode!=='write')updatePreview();
+}
+
+let previewTimer=null;
+function schedulePreview(){clearTimeout(previewTimer);previewTimer=setTimeout(updatePreview,350);}
+function updatePreview(){
+  const pane=document.getElementById('preview-content');
+  const text=document.getElementById('nb-textarea').value;
+  // Convert Markdown-like to HTML
+  let html=text
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/^### (.+)$/gm,'<h3>$1</h3>')
+    .replace(/^## (.+)$/gm,'<h2>$1</h2>')
+    .replace(/^# (.+)$/gm,'<h1>$1</h1>')
+    .replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')
+    .replace(/\*(.+?)\*/g,'<em>$1</em>')
+    .replace(/`(.+?)`/g,'<code>$1</code>')
+    .replace(/^---$/gm,'<hr>')
+    .replace(/^&gt; (.+)$/gm,'<blockquote>$1</blockquote>')
+    .replace(/^📌 (.+)$/gm,'<div class="highlight-box">📌 $1</div>')
+    .replace(/^⚠ (.+)$/gm,'<div class="important">⚠ $1</div>')
+    .replace(/^\* (.+)$/gm,'<li>$1</li>')
+    .replace(/^(\d+)\. (.+)$/gm,'<li>$1. $2</li>')
+    // Tables
+    .replace(/\|(.+)\|\n\|[-| :]+\|\n((?:\|.+\|\n?)+)/g,(m)=>{
+      const rows=m.trim().split('\n').filter(r=>!r.match(/\|[-| :]+\|/));
+      const headers=rows[0].split('|').filter(Boolean).map(h=>`<th>${h.trim()}</th>`).join('');
+      const body=rows.slice(1).map(r=>`<tr>${r.split('|').filter(Boolean).map(c=>`<td>${c.trim()}</td>`).join('')}</tr>`).join('');
+      return `<table><thead><tr>${headers}</tr></thead><tbody>${body}</tbody></table>`;
+    })
+    .replace(/\n/g,'<br>');
+  // Wrap consecutive <li> in <ul>
+  html=html.replace(/(<li>.*?<\/li>(<br>)*)+/g,m=>`<ul>${m.replace(/<br>/g,'')}</ul>`);
+  pane.innerHTML=html;
+  // Render KaTeX
+  if(window.renderMathInElement){
+    try{renderMathInElement(pane,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});}catch(e){}
+  }
+}
+
+/* Toolbar actions */
+function fmt(type){
+  const ta=document.getElementById('nb-textarea');ta.focus();
+  const s=ta.selectionStart,e=ta.selectionEnd,sel=ta.value.substring(s,e)||'text';
+  const wrap=type==='bold'?'**':type==='italic'?'*':'';
+  const ins=wrap+sel+wrap;ta.value=ta.value.substring(0,s)+ins+ta.value.substring(e);
+  ta.setSelectionRange(s+wrap.length,s+wrap.length+sel.length);onEditorInput();
+}
+
+function insertHeading(n){
+  const ta=document.getElementById('nb-textarea');ta.focus();
+  const s=ta.selectionStart,t=ta.value;
+  const line=t.lastIndexOf('\n',s-1)+1;const ins='#'.repeat(n)+' ';
+  ta.value=t.substring(0,line)+ins+t.substring(line);onEditorInput();
+}
+
+function insertBlock(type){
+  const ta=document.getElementById('nb-textarea');ta.focus();
+  const s=ta.selectionStart,t=ta.value;
+  const blocks={
+    list:'\n* Item 1\n* Item 2\n* Item 3\n',
+    numlist:'\n1. First\n2. Second\n3. Third\n',
+    table:'\n| Column 1 | Column 2 | Column 3 |\n|---|---|---|\n| Data | Data | Data |\n',
+    hr:'\n---\n',
+    blockquote:'\n> Important note here.\n',
+    highlight:'\n📌 Highlighted key point.\n',
+    important:'\n⚠ Important warning.\n',
+  };
+  ta.value=t.substring(0,s)+(blocks[type]||'')+t.substring(s);onEditorInput();
+}
+
+const LATEX_SNIPPETS={
+  inline:{ins:'$expression$',pre:'$',post:'$'},
+  display:{ins:'\n$$\n\\frac{a}{b}\n$$\n',pre:'$$\n',post:'\n$$'},
+  frac:{ins:'\\frac{}{}',at:7},
+  sqrt:{ins:'\\sqrt{}',at:6},
+  sub:{ins:'_{}',at:2},
+  sup:{ins:'^{}',at:2},
+  arrow:{ins:'\\rightarrow'},
+  eq:{ins:'\\rightleftharpoons'},
+  delta:{ins:'\\Delta'},
+  sum:{ins:'\\sum'},
+  aq:{ins:'\\text{(aq)}'},
+  solid:{ins:'\\text{(s)}'},
+  gas:{ins:'\\text{(g)}'},
+  up:{ins:'\\uparrow'},
+  down:{ins:'\\downarrow'},
+  dot:{ins:'\\cdot'},
+};
+
+function insLatex(type){
+  const ta=document.getElementById('nb-textarea');ta.focus();
+  const s=ta.selectionStart,e=ta.selectionEnd,t=ta.value;const sel=t.substring(s,e);
+  const sn=LATEX_SNIPPETS[type];if(!sn)return;
+  let ins=sn.ins;
+  if(sn.pre&&sel)ins=sn.pre+sel+sn.post;
+  ta.value=t.substring(0,s)+ins+t.substring(e);
+  const newPos=s+(sn.at||ins.length);
+  ta.setSelectionRange(newPos,newPos);onEditorInput();
+}
+
+function handleKey(e){
+  if(e.ctrlKey||e.metaKey){
+    if(e.key==='s'){e.preventDefault();saveNote();return;}
+    if(e.key==='b'){e.preventDefault();fmt('bold');return;}
+    if(e.key==='i'){e.preventDefault();fmt('italic');return;}
+  }
+  if(e.key==='Tab'){e.preventDefault();const ta=e.target;const s=ta.selectionStart;ta.value=ta.value.substring(0,s)+'  '+ta.value.substring(s);ta.setSelectionRange(s+2,s+2);}
+}
+
+function updateWordCount(){
+  const text=document.getElementById('nb-textarea').value;
+  const words=text.trim().split(/\s+/).filter(Boolean).length;
+  document.getElementById('word-ct').textContent=words+' words';
+  const note=getCurrentNote();if(note)note.wordCount=words;
+}
+
+function setSaveStatus(type,text){
+  const el=document.getElementById('save-status');
+  document.getElementById('save-icon').textContent=type==='saved'?'●':type==='saving'?'○':'●';
+  document.getElementById('save-text').textContent=text;
+  el.className='nb-save-status'+' '+type;
+}
+
+function countWords(text){return text.trim().split(/\s+/).filter(Boolean).length;}
+
+/* Export */
+function exportNote(){exportNoteById(currentNoteId);}
+function exportNoteById(id){
+  const note=notes.find(n=>n.id===id);if(!note)return;
+  // Clean markdown export preserving LaTeX
+  const dateStr=note.updatedAt?new Date(note.updatedAt).toLocaleDateString('en',{day:'numeric',month:'long',year:'numeric'}):'';
+  const content=`---
+title: ${note.title}
+tags: ${(note.tags||[]).join(', ')||'none'}
+date: ${dateStr}
+updated: ${note.updatedAt||''}
+words: ${note.wordCount||0}
+platform: ExploreLimits
+---
+
+# ${note.title}
+
+${note.content}`;
+  const blob=new Blob([content],{type:'text/plain'});const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download=(note.title||'note').replace(/[^a-z0-9]/gi,'-').toLowerCase()+'.md';a.click();
+  showToast('⬇','Exported as .md',note.title,3000);
+}
+
+function showToast(ico,t,m,ms=3000){const tray=document.getElementById('toast-tray');const el=document.createElement('div');el.className='toast';el.innerHTML=`<div class="t-ico">${ico}</div><div><div class="t-t">${t}</div><div class="t-m">${m}</div></div>`;tray.appendChild(el);setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),320)},ms)}
+const cur=document.getElementById('cur'),curR=document.getElementById('cur-r');let mx=0,my=0,rx=0,ry=0;document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px'});(function t(){rx+=(mx-rx)*.1;ry+=(my-ry)*.1;curR.style.left=rx+'px';curR.style.top=ry+'px';requestAnimationFrame(t)})();
+
+setTimeout(()=>{if(window.ChemToolbar){ChemToolbar.attachInline('nb-editor',{mode:'latex'});}},500);
+document.addEventListener('DOMContentLoaded',init);
+
+// Autosave every 30 seconds
+setInterval(function(){
+  const ta=document.getElementById('nb-textarea');
+  if(ta&&ta.value){
+    const note=notes.find(n=>n.id===currentNoteId);
+    if(note&&note.content!==ta.value){
+      note.content=ta.value;
+      note.updatedAt=new Date().toISOString();
+      saveNotes();
+      setSaveStatus('saved','✓ Auto-saved');
+    }
+  }
+},30000);
+</script>
+<script src="explorelimits-live.js"></script>
+<script src="explorelimits-roles.js"></script>
+<script src="explorelimits-shortcuts.js"></script>
+<script src="explorelimits-nav.js" defer></script>
+<script src="explorelimits-shared-mobile.js"></script>
+<script src="explorelimits-db.js"></script>
+</body>
+</html>

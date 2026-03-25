@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en" data-page="about">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>About — ExploreLimits</title>
+<meta name="description" content="ExploreLimits is a free chemistry olympiad platform built for students who are serious about winning. About the project, philosophy, and team."/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400;1,600;1,700&family=Syne:wght@400;600;700;800&family=Lora:ital,wght@0,400;0,500;1,400&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="explorelimits-design.css"/>
+<link rel="stylesheet" href="explorelimits-mobile.css"/>
+<style>
+:root {
+  --bg:#060509; --bg1:#0A0813; --bg2:#100E1A;
+  --t1:#EDE8DC; --t2:#ADA89C; --t3:#6A6460; --t4:#3A3632;
+  --lime:#C8FF47; --sage:#52D49C; --gold:#F2C240;
+  --violet:#9878EE; --sky:#5EB4F4; --rose:#EE6868;
+  --e:cubic-bezier(.16,1,.3,1);
+  --fd:'Cormorant Garamond',Georgia,serif;
+  --fu:'Syne',sans-serif; --fb:'Lora',Georgia,serif; --fm:'DM Mono',monospace;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg); color: var(--t1);
+  font-family: var(--fb);
+  -webkit-font-smoothing: antialiased;
+  cursor: default;
+}
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 160px; opacity: .02;
+}
+::selection { background: rgba(200,255,71,.18); color: var(--t1); }
+
+/* NAV */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 900;
+  height: 56px; display: flex; align-items: center;
+  padding: 0 40px; gap: 16px;
+  background: rgba(6,5,9,.85);
+  backdrop-filter: blur(24px) saturate(1.6);
+  -webkit-backdrop-filter: blur(24px) saturate(1.6);
+  border-bottom: 1px solid rgba(255,255,255,.06);
+  box-shadow: 0 4px 16px rgba(0,0,0,.3);
+}
+nav::before {
+  content:""; position:absolute; top:0; left:0; right:0; height:1px;
+  background:linear-gradient(90deg,transparent,rgba(200,255,71,.5) 30%,rgba(82,212,156,.3) 70%,transparent);
+  opacity:.8;
+}
+.n-logo { display:flex; align-items:center; gap:9px; text-decoration:none; margin-right:auto; }
+.n-mark { font-family:var(--fd); font-size:19px; font-weight:700; font-style:italic; color:var(--t1); }
+.n-mark em { color:var(--lime); font-style:normal; }
+.n-link { font-family:var(--fu); font-size:12px; font-weight:600; color:var(--t3); text-decoration:none; padding:5px 11px; border-radius:7px; transition:all .15s; }
+.n-link:hover, .n-link.on { color:var(--t1); background:rgba(255,255,255,.05); }
+.n-link.on { color:var(--lime); }
+.n-cta { padding:8px 18px; background:var(--lime); color:#060509; font-family:var(--fu); font-size:12px; font-weight:700; border-radius:8px; text-decoration:none; transition:all .18s; }
+.n-cta:hover { background:#dcff50; transform:translateY(-1px); }
+
+/* LAYOUT */
+.page { max-width: 800px; margin: 0 auto; padding: 100px 40px 80px; position: relative; z-index: 1; }
+
+/* ── HERO TEXT ── */
+.hero-lbl {
+  font-family: var(--fm); font-size: 9px; letter-spacing: .24em;
+  text-transform: uppercase; color: var(--lime);
+  margin-bottom: 20px; display: flex; align-items: center; gap: 10px;
+  animation: fadeUp .6s var(--e) both;
+}
+.hero-lbl::before { content:""; width:24px; height:1px; background:var(--lime); opacity:.6; }
+
+.hero-h1 {
+  font-family: var(--fd);
+  font-size: clamp(52px, 7vw, 88px);
+  font-weight: 300;
+  font-style: italic;
+  font-optical-sizing: auto;
+  letter-spacing: -.03em;
+  line-height: .95;
+  color: var(--t1);
+  margin-bottom: 40px;
+  animation: fadeUp .7s var(--e) .08s both;
+}
+.hero-h1 strong {
+  font-weight: 700;
+  background: linear-gradient(135deg, var(--lime) 0%, var(--sage) 100%);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* ── MANIFESTO ── */
+.manifesto {
+  border-left: 2px solid rgba(200,255,71,.3);
+  padding-left: 32px;
+  margin: 56px 0;
+  animation: fadeUp .7s var(--e) .2s both;
+  position: relative;
+}
+.manifesto::before {
+  content:""; position:absolute; left:-2px; top:0; width:2px; height:40px;
+  background:linear-gradient(180deg, var(--lime), rgba(200,255,71,.3));
+  border-radius:2px;
+}
+.manifesto p {
+  font-family: var(--fd);
+  font-size: clamp(22px, 3vw, 32px);
+  font-style: italic;
+  font-weight: 300;
+  font-optical-sizing: auto;
+  color: var(--t1);
+  line-height: 1.5;
+  letter-spacing: -.01em;
+}
+.manifesto p + p { margin-top: 24px; }
+.manifesto em { color: var(--lime); font-style: normal; font-weight: 700; }
+
+/* ── BODY TEXT ── */
+.body-section {
+  margin: 56px 0;
+  animation: fadeUp .7s var(--e) .3s both;
+}
+.body-section h2 {
+  font-family: var(--fd); font-size: clamp(28px, 3.5vw, 38px);
+  font-weight: 700; font-style: italic; font-optical-sizing: auto;
+  color: var(--t1); letter-spacing: -.02em; line-height: 1.15;
+  margin-bottom: 18px;
+}
+.body-section p {
+  font-family: var(--fb); font-size: 16px; color: var(--t2);
+  line-height: 1.82; margin-bottom: 16px;
+}
+.body-section p:last-child { margin-bottom: 0; }
+.body-section p strong { color: var(--t1); font-weight: 600; }
+
+/* ── DIVIDER ── */
+.sep {
+  display: flex; align-items: center; gap: 16px;
+  margin: 56px 0;
+  color: var(--t4);
+  font-family: var(--fm); font-size: 9px; letter-spacing: .12em;
+}
+.sep::before, .sep::after {
+  content: ""; flex: 1; height: 1px;
+  background: rgba(255,255,255,.07);
+}
+
+/* ── PRINCIPLES ── */
+.principles { margin: 56px 0; }
+.principle {
+  display: flex; align-items: flex-start; gap: 24px;
+  padding: 24px 0;
+  border-bottom: 1px solid rgba(255,255,255,.06);
+  animation: fadeUp .6s var(--e) both;
+}
+.principle:last-child { border-bottom: none; }
+.prin-num {
+  font-family: var(--fd); font-size: 40px; font-weight: 700;
+  font-style: italic; font-optical-sizing: auto;
+  color: rgba(200,255,71,.15); line-height: 1;
+  flex-shrink: 0; width: 60px; text-align: right;
+}
+.prin-body h3 {
+  font-family: var(--fu); font-size: 15px; font-weight: 700;
+  color: var(--t1); margin-bottom: 8px; letter-spacing: .01em;
+}
+.prin-body p {
+  font-family: var(--fb); font-size: 14.5px;
+  color: var(--t2); line-height: 1.75;
+}
+
+/* ── STATS ROW ── */
+.stats-row {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  gap: 1px; margin: 56px 0;
+  background: rgba(255,255,255,.06);
+  border-radius: 16px; overflow: hidden;
+  animation: fadeUp .7s var(--e) .35s both;
+}
+.sr-item {
+  background: rgba(6,5,9,.9);
+  padding: 24px 20px; text-align: center;
+}
+.sr-n {
+  font-family: var(--fd); font-size: clamp(32px, 4vw, 48px);
+  font-weight: 700; font-style: italic;
+  letter-spacing: -.03em; line-height: 1;
+  background: linear-gradient(135deg, var(--lime), var(--sage));
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin-bottom: 6px;
+}
+.sr-l {
+  font-family: var(--fm); font-size: 9px;
+  color: var(--t3); letter-spacing: .12em; text-transform: uppercase;
+}
+
+/* ── QUOTE ── */
+.blockquote {
+  position: relative; margin: 56px 0; padding: 32px 36px;
+  background: rgba(255,255,255,.022);
+  border: 1px solid rgba(255,255,255,.07);
+  border-left: 3px solid var(--lime);
+  border-radius: 16px;
+  animation: fadeUp .7s var(--e) .4s both;
+}
+.bq-text {
+  font-family: var(--fd); font-size: clamp(22px, 2.8vw, 30px);
+  font-style: italic; font-weight: 400; font-optical-sizing: auto;
+  color: var(--t1); line-height: 1.6; letter-spacing: -.01em;
+}
+.bq-author {
+  margin-top: 16px; font-family: var(--fm); font-size: 10px;
+  color: var(--t3); letter-spacing: .1em; text-transform: uppercase;
+}
+
+/* ── OPEN SOURCE ── */
+.open-source {
+  margin: 56px 0; padding: 32px;
+  background: rgba(200,255,71,.03);
+  border: 1px solid rgba(200,255,71,.12);
+  border-radius: 18px;
+  animation: fadeUp .7s var(--e) .45s both;
+}
+.os-head {
+  display: flex; align-items: center; gap: 14px; margin-bottom: 14px;
+}
+.os-icon {
+  width: 44px; height: 44px; border-radius: 12px;
+  background: rgba(200,255,71,.1); border: 1px solid rgba(200,255,71,.2);
+  display: flex; align-items: center; justify-content: center; font-size: 20px;
+  flex-shrink: 0;
+}
+.os-title {
+  font-family: var(--fd); font-size: 24px; font-weight: 700;
+  font-style: italic; color: var(--t1); font-optical-sizing: auto;
+}
+.os-sub { font-family: var(--fb); font-size: 14.5px; color: var(--t2); line-height: 1.75; margin-bottom: 20px; }
+.os-links { display: flex; gap: 10px; flex-wrap: wrap; }
+.os-link {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 16px; border-radius: 9px;
+  font-family: var(--fu); font-size: 12.5px; font-weight: 700;
+  text-decoration: none; transition: all .18s var(--e);
+}
+.os-link-lime { background: var(--lime); color: #060509; box-shadow: 0 4px 14px rgba(200,255,71,.25); }
+.os-link-lime:hover { background: #dcff50; transform: translateY(-2px); box-shadow: 0 6px 20px rgba(200,255,71,.4); }
+.os-link-ghost { background: rgba(255,255,255,.06); color: var(--t2); border: 1px solid rgba(255,255,255,.1); }
+.os-link-ghost:hover { background: rgba(255,255,255,.1); color: var(--t1); }
+
+/* ── TIMELINE ── */
+.timeline { margin: 56px 0; position: relative; }
+.timeline::before {
+  content: ""; position: absolute; left: 15px; top: 8px; bottom: 8px;
+  width: 1px; background: linear-gradient(180deg, var(--lime), rgba(200,255,71,.1));
+}
+.tl-item {
+  display: flex; align-items: flex-start; gap: 24px;
+  padding-bottom: 32px;
+  animation: fadeUp .6s var(--e) both;
+}
+.tl-dot {
+  width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0;
+  background: var(--bg1); border: 2px solid rgba(200,255,71,.4);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; position: relative; z-index: 1;
+}
+.tl-dot.done { background: rgba(200,255,71,.1); border-color: var(--lime); }
+.tl-content {}
+.tl-date { font-family: var(--fm); font-size: 9px; color: var(--lime); letter-spacing: .1em; margin-bottom: 4px; }
+.tl-title { font-family: var(--fu); font-size: 15px; font-weight: 700; color: var(--t1); margin-bottom: 4px; }
+.tl-desc { font-family: var(--fb); font-size: 13.5px; color: var(--t2); line-height: 1.65; }
+
+/* ── CTA ── */
+.about-cta {
+  text-align: center; margin-top: 80px; padding: 60px 40px;
+  background: rgba(255,255,255,.02);
+  border: 1px solid rgba(255,255,255,.06);
+  border-radius: 24px; position: relative; overflow: hidden;
+  animation: fadeUp .7s var(--e) .5s both;
+}
+.about-cta::before {
+  content: ""; position: absolute; top: -60px; left: 50%; transform: translateX(-50%);
+  width: 400px; height: 300px; border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(200,255,71,.07) 0%, transparent 70%);
+  pointer-events: none; filter: blur(30px);
+}
+.cta-h {
+  font-family: var(--fd); font-size: clamp(40px, 5vw, 62px);
+  font-weight: 700; font-style: italic; font-optical-sizing: auto;
+  letter-spacing: -.03em; line-height: 1.05;
+  color: var(--t1); margin-bottom: 12px; position: relative;
+}
+.cta-sub { font-family: var(--fb); font-size: 16px; color: var(--t2); line-height: 1.7; margin-bottom: 28px; position: relative; }
+.cta-btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; position: relative; }
+.btn-cta-p { padding: 13px 28px; background: var(--lime); color: #060509; font-family: var(--fu); font-size: 14px; font-weight: 700; border-radius: 11px; text-decoration: none; transition: all .2s var(--e); box-shadow: 0 4px 18px rgba(200,255,71,.3); }
+.btn-cta-p:hover { background: #dcff50; transform: translateY(-2px); box-shadow: 0 8px 28px rgba(200,255,71,.45); }
+.btn-cta-g { padding: 13px 24px; background: rgba(255,255,255,.06); color: var(--t2); font-family: var(--fu); font-size: 14px; font-weight: 600; border-radius: 11px; text-decoration: none; border: 1px solid rgba(255,255,255,.1); transition: all .18s; }
+.btn-cta-g:hover { background: rgba(255,255,255,.1); color: var(--t1); }
+
+/* FOOTER */
+footer {
+  border-top: 1px solid rgba(255,255,255,.06);
+  padding: 32px 40px; max-width: 800px; margin: 0 auto;
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 12px; position: relative; z-index: 1;
+}
+.f-logo { font-family: var(--fd); font-size: 17px; font-weight: 700; font-style: italic; color: var(--t4); }
+.f-logo em { color: var(--lime); font-style: normal; }
+.f-links { display: flex; gap: 18px; flex-wrap: wrap; }
+.f-link { font-family: var(--fm); font-size: 10px; color: var(--t3); text-decoration: none; letter-spacing: .06em; transition: color .13s; }
+.f-link:hover { color: var(--t1); }
+
+@keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+@media (max-width: 640px) {
+  .page { padding: 80px 20px 60px; }
+  .stats-row { grid-template-columns: repeat(2, 1fr); }
+  nav { padding: 0 20px; }
+  .manifesto { padding-left: 18px; }
+  footer { padding: 24px 20px; }
+  .about-cta { padding: 40px 24px; }
+  .principle { gap: 16px; }
+  .prin-num { font-size: 30px; width: 44px; }
+}
+</style>
+</head>
+<body data-page="about">
+
+
+<div class="page">
+
+  <!-- HERO -->
+  <div class="hero-lbl">About the project</div>
+  <h1 class="hero-h1">
+    Chemistry is hard.<br>
+    Good preparation<br>
+    <strong>doesn't have to cost anything.</strong>
+  </h1>
+
+  <!-- MANIFESTO -->
+  <div class="manifesto">
+    <p>Every year, thousands of students prepare for chemistry olympiads — VsOSh, Mendeleev, IChO — alone, with whatever resources they can find. Some buy expensive tutors. Most don't.</p>
+    <p>We believe that <em>the quality of your preparation should not depend on your postal code or your parents' income</em>. Chemistry mastery is achievable by anyone willing to work for it.</p>
+    <p>ExploreLimits is our answer to that problem.</p>
+  </div>
+
+  <div class="sep">◆</div>
+
+  <!-- PRINCIPLES -->
+  <div class="body-section">
+    <h2>What we believe</h2>
+  </div>
+  <div class="principles">
+    <div class="principle" style="animation-delay:.1s">
+      <div class="prin-num">01</div>
+      <div class="prin-body">
+        <h3>Free means genuinely free</h3>
+        <p>No paywalls. No "premium" tier that locks away the good stuff. No ads. No selling your data. Everything on ExploreLimits — all 35+ problems, the knowledge map, the flashcards, the analytics — is free forever. We're funded by the belief that knowledge should be accessible, not monetised.</p>
+      </div>
+    </div>
+    <div class="principle" style="animation-delay:.15s">
+      <div class="prin-num">02</div>
+      <div class="prin-body">
+        <h3>Olympiad quality, not textbook quality</h3>
+        <p>Most chemistry resources are written for exams, not olympiads. The problems on ExploreLimits are different. They're the kind that appear in actual VsOSh, Mendeleev, and IChO rounds — multi-step, mechanistic, requiring real understanding rather than memorised procedures.</p>
+      </div>
+    </div>
+    <div class="principle" style="animation-delay:.2s">
+      <div class="prin-num">03</div>
+      <div class="prin-body">
+        <h3>Progress you can see</h3>
+        <p>Abstract studying is the enemy of real progress. ExploreLimits gives you a concrete map of what you know, what you've mastered, and what's holding you back. Every session leaves a visible trace — a topic marked done, an XP milestone crossed, a streak maintained.</p>
+      </div>
+    </div>
+    <div class="principle" style="animation-delay:.25s">
+      <div class="prin-num">04</div>
+      <div class="prin-body">
+        <h3>Built by students, for students</h3>
+        <p>ExploreLimits was started by students who were themselves preparing for chemistry olympiads. We know the feeling of staring at a thermodynamics problem at midnight with no one to ask. That's why we built the forum. That's why every problem comes with hints and a full solution. That's why the platform is open source.</p>
+      </div>
+    </div>
+    <div class="principle" style="animation-delay:.3s">
+      <div class="prin-num">05</div>
+      <div class="prin-body">
+        <h3>The CIS region deserves better</h3>
+        <p>Russian, Kazakh, and Ukrainian students consistently place at the top of international chemistry olympiads — and yet the quality of freely available prep material in Russian lags far behind what's available in English. ExploreLimits is built with the CIS student first in mind, even while remaining accessible to the world.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="sep">◆</div>
+
+  <!-- BLOCKQUOTE -->
+  <div class="blockquote">
+    <div class="bq-text">"The periodic table does not know your family's income. The activation energy of a reaction does not care which city you live in. Chemistry is the most democratic of sciences — its secrets open to anyone willing to learn the language."</div>
+    <div class="bq-author">— ExploreLimits founding principle</div>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats-row">
+    <div class="sr-item">
+      <div class="sr-n" id="about-students">500+</div>
+      <div class="sr-l">Students</div>
+    </div>
+    <div class="sr-item">
+      <div class="sr-n">35+</div>
+      <div class="sr-l">Problems</div>
+    </div>
+    <div class="sr-item">
+      <div class="sr-n">18</div>
+      <div class="sr-l">Topics</div>
+    </div>
+    <div class="sr-item">
+      <div class="sr-n">3</div>
+      <div class="sr-l">Olympiads</div>
+    </div>
+  </div>
+
+  <div class="sep">◆</div>
+
+  <!-- WHAT WE BUILT -->
+  <div class="body-section">
+    <h2>What we built</h2>
+    <p>ExploreLimits is a <strong>full-stack chemistry olympiad preparation platform</strong>. It is not a blog with some practice problems. It is not a YouTube channel with lectures. It is a serious tool built to accompany a student from their first encounter with stoichiometry all the way to IChO.</p>
+    <p>The <strong>knowledge map</strong> shows you the full terrain of chemistry olympiad preparation — all 18 topics, their dependencies, and your position within them. You can pan across it, zoom in, mark topics active, track study time, take notes. It is the compass for your preparation.</p>
+    <p>The <strong>problem bank</strong> contains 35+ problems across all topics and difficulty levels — from D1 VsOSh to D5 IChO — each with KaTeX-rendered statements, a three-tier hint system with configurable score penalties, auto-checked numeric answers (±5% tolerance), and complete worked solutions.</p>
+    <p>The <strong>flashcard system</strong> implements the SM-2 spaced repetition algorithm — the same algorithm behind Anki — to make your review sessions maximally efficient. Cards sync across devices. You can import pre-made formula cards for each topic, or build your own.</p>
+    <p>The <strong>analytics dashboard</strong> shows you your real performance: XP earned over time, accuracy broken down by topic and difficulty, community percentile, streak history. No simulation. No fake data. Just the truth.</p>
+  </div>
+
+  <div class="sep">◆</div>
+
+  <!-- ROADMAP -->
+  <div class="body-section" style="margin-bottom:28px">
+    <h2>Where we're going</h2>
+  </div>
+  <div class="timeline">
+    <div class="tl-item done" style="animation-delay:.05s">
+      <div class="tl-dot done">✓</div>
+      <div class="tl-content">
+        <div class="tl-date">Launched — 2025</div>
+        <div class="tl-title">Core platform</div>
+        <div class="tl-desc">Knowledge map, 35 problems, flashcards, forum, analytics, leaderboard, admin panel.</div>
+      </div>
+    </div>
+    <div class="tl-item done" style="animation-delay:.1s">
+      <div class="tl-dot done">✓</div>
+      <div class="tl-content">
+        <div class="tl-date">2025</div>
+        <div class="tl-title">Open contributor system</div>
+        <div class="tl-desc">Students can submit problems for moderator review. Community-built problem bank.</div>
+      </div>
+    </div>
+    <div class="tl-item" style="animation-delay:.15s">
+      <div class="tl-dot">→</div>
+      <div class="tl-content">
+        <div class="tl-date" style="color:var(--sky)">In progress — 2026</div>
+        <div class="tl-title">100 problems</div>
+        <div class="tl-desc">Expanding the problem bank to 100+ with community contributions and moderation.</div>
+      </div>
+    </div>
+    <div class="tl-item" style="animation-delay:.2s">
+      <div class="tl-dot">○</div>
+      <div class="tl-content">
+        <div class="tl-date" style="color:var(--t3)">Planned — 2026</div>
+        <div class="tl-title">Russian/Kazakh UI</div>
+        <div class="tl-desc">Full localisation of the interface into Russian and Kazakh languages.</div>
+      </div>
+    </div>
+    <div class="tl-item" style="animation-delay:.25s">
+      <div class="tl-dot">○</div>
+      <div class="tl-content">
+        <div class="tl-date" style="color:var(--t3)">Planned — 2026</div>
+        <div class="tl-title">Live tutoring sessions</div>
+        <div class="tl-desc">Volunteer tutors can host live problem-solving sessions via the platform.</div>
+      </div>
+    </div>
+    <div class="tl-item" style="animation-delay:.3s">
+      <div class="tl-dot">○</div>
+      <div class="tl-content">
+        <div class="tl-date" style="color:var(--t3)">Planned — 2027</div>
+        <div class="tl-title">Physics &amp; Biology olympiad tracks</div>
+        <div class="tl-desc">Expanding the ExploreLimits model to other natural science olympiads.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sep">◆</div>
+
+  <!-- OPEN SOURCE -->
+  <div class="open-source">
+    <div class="os-head">
+      <div class="os-icon">⚗️</div>
+      <div class="os-title">100% open source</div>
+    </div>
+    <div class="os-sub">ExploreLimits is released under the MIT License. Every line of code — the knowledge map engine, the SM-2 flashcard algorithm, the problem checker, the analytics — is available for anyone to read, fork, and improve. If you're a developer who cares about education, we'd love your contributions. If you're an educator who wants to adapt this for your school or country, please do.</div>
+    <div class="os-links">
+      <a class="os-link os-link-lime" href="explorelimits-auth.html">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7h10M8 3l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Start using ExploreLimits
+      </a>
+      <a class="os-link os-link-ghost" href="explorelimits-map-v8.html">Explore the map →</a>
+      <a class="os-link os-link-ghost" href="explorelimits-forum.html">Join the community →</a>
+    </div>
+  </div>
+
+  <!-- FINAL CTA -->
+  <div class="about-cta">
+    <div class="cta-h">Ready to<br>start climbing?</div>
+    <div class="cta-sub">Create a free account. Set your target olympiad. Open the map. Begin.</div>
+    <div class="cta-btns">
+      <a class="btn-cta-p" href="explorelimits-auth.html">Create free account →</a>
+      <a class="btn-cta-g" href="explorelimits-onboarding.html">Take the diagnostic</a>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="f-logo">Explore<em>Limits</em></div>
+  <div class="f-links">
+    <a class="f-link" href="explorelimits-v4r.html">Home</a>
+    <a class="f-link" href="explorelimits-about.html">About</a>
+    <a class="f-link" href="explorelimits-problems-v2.html">Problems</a>
+    <a class="f-link" href="explorelimits-forum.html">Forum</a>
+    <a class="f-link" href="explorelimits-library.html">Library</a>
+    <a class="f-link" href="explorelimits-auth.html">Sign in</a>
+  </div>
+</footer>
+
+<script>
+// Load real student count
+const SB='https://iplgyolprjffsmzlygpk.supabase.co';
+const K='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlwbGd5b2xwcmpmZnNtemx5Z3BrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQwNzY5NDMsImV4cCI6MjA4OTY1Mjk0M30.8k4tzbfi-avSJILiDHU3Gu7XYNtD1PB_B56reEThEnM';
+fetch(`${SB}/rest/v1/profiles?select=id`,{headers:{'apikey':K,'Authorization':'Bearer '+K,'Prefer':'count=exact','Range':'0-0'}})
+  .then(r=>{
+    const ct=r.headers.get('Content-Range');
+    const n=ct?parseInt(ct.split('/')[1])||0:0;
+    const el=document.getElementById('about-students');
+    if(el&&n>0)el.textContent=n.toLocaleString()+'+';
+  }).catch(()=>{});
+
+// Intersection observer for staggered reveals
+const io=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      e.target.style.animation='fadeUp .65s cubic-bezier(.16,1,.3,1) both';
+      e.target.style.opacity='1';
+      io.unobserve(e.target);
+    }
+  });
+},{threshold:.1,rootMargin:'0px 0px -30px 0px'});
+document.querySelectorAll('.principle, .tl-item, .body-section').forEach(el=>{
+  el.style.opacity='0';
+  io.observe(el);
+});
+</script>
+<script src="explorelimits-nav.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,1604 @@
+<!DOCTYPE html>
+<html lang="ru" data-page="blog">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Константа растворимости Ksp: полный разбор — ExploreLimits</title>
+  <meta name="description" content="Полное руководство по константе растворимости (Ksp) для химической олимпиады. Формулы, примеры, практические задачи."/>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400;1,600;1,700&family=Syne:wght@400;600;700;800&family=Lora:ital,wght@0,400;0,500;1,400&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet"/>
+
+  <!-- Design System -->
+  <link rel="stylesheet" href="explorelimits-design.css"/>
+
+  <!-- KaTeX CSS -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" integrity="sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV" crossorigin="anonymous"/>
+
+  <style>
+    :root {
+      --bg: #060509;
+      --bg1: #0D0B13;
+      --bg2: #141018;
+      --bg3: #1C1824;
+      --bg4: #252032;
+      --t1: #EDE8DC;
+      --t2: #ADA89C;
+      --t3: #847E79;
+      --t4: #5C5752;
+      --lime: #C8FF47;
+      --sage: #52D49C;
+      --gold: #F2C240;
+      --rose: #EE6868;
+      --sky: #5EB4F4;
+      --violet: #9878EE;
+      --fd: 'Cormorant Garamond', Georgia, serif;
+      --fu: 'Syne', sans-serif;
+      --fb: 'Lora', Georgia, serif;
+      --fm: 'DM Mono', monospace;
+      --e: cubic-bezier(.16,1,.3,1);
+      --e3: cubic-bezier(.87,0,.13,1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--t1);
+      font-family: var(--fb);
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.6;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      background-size: 160px;
+      opacity: 0.02;
+    }
+
+    ::selection {
+      background: rgba(200, 255, 71, 0.18);
+      color: var(--t1);
+    }
+
+    /* PROGRESS BAR */
+    .reading-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 1.5px;
+      background: linear-gradient(90deg, #C8FF47 0%, #52D49C 100%);
+      z-index: 999;
+      transition: width 0.1s linear;
+      width: 0%;
+    }
+
+    /* NAV - injected by JS */
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 900;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      padding: 0 40px;
+      gap: 16px;
+      background: rgba(6, 5, 9, 0.85);
+      backdrop-filter: blur(24px) saturate(1.6);
+      -webkit-backdrop-filter: blur(24px) saturate(1.6);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+    }
+
+    /* MAIN LAYOUT */
+    main {
+      position: relative;
+      z-index: 1;
+      padding-top: 56px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    /* ARTICLE CONTAINER */
+    .article-container {
+      display: grid;
+      grid-template-columns: 1fr minmax(280px, 320px);
+      gap: 48px;
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 32px;
+    }
+
+    /* ARTICLE WRAPPER */
+    .article-wrapper {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    /* FLOATING ACTION BAR */
+    .action-bar {
+      position: fixed;
+      left: 32px;
+      top: 200px;
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s var(--e3);
+    }
+
+    .action-bar.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .action-button {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(24px);
+      color: var(--t2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s var(--e);
+      font-size: 18px;
+      position: relative;
+    }
+
+    .action-button:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--lime);
+      transform: translateY(-2px);
+    }
+
+    .action-button.liked {
+      color: var(--rose);
+    }
+
+    .action-button-count {
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      font-size: 11px;
+      font-family: var(--fm);
+      background: rgba(200, 255, 71, 0.15);
+      color: var(--lime);
+      padding: 2px 5px;
+      border-radius: 4px;
+      min-width: 20px;
+      text-align: center;
+    }
+
+    /* ARTICLE HEADER */
+    .article-header {
+      padding: 48px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      margin-bottom: 48px;
+    }
+
+    .breadcrumb {
+      font-size: 13px;
+      color: var(--t3);
+      font-family: var(--fu);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      margin-bottom: 24px;
+    }
+
+    .breadcrumb a {
+      color: var(--t3);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .breadcrumb a:hover {
+      color: var(--lime);
+    }
+
+    .breadcrumb > *:not(:last-child)::after {
+      content: " > ";
+      margin: 0 8px;
+      color: var(--t4);
+    }
+
+    .category-badge {
+      display: inline-block;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-family: var(--fu);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 20px;
+      background: rgba(82, 212, 156, 0.15);
+      color: var(--sage);
+      border: 1px solid rgba(82, 212, 156, 0.3);
+    }
+
+    .article-header h1 {
+      font-family: var(--fd);
+      font-size: 36px;
+      font-weight: 400;
+      font-style: italic;
+      color: var(--t1);
+      margin-bottom: 32px;
+      line-height: 1.2;
+    }
+
+    .article-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 28px;
+      margin-bottom: 28px;
+      font-size: 14px;
+      color: var(--t2);
+      font-family: var(--fu);
+    }
+
+    .meta-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .author-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #9878EE 0%, #5EB4F4 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 600;
+      font-size: 13px;
+    }
+
+    .role-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      background: rgba(200, 255, 71, 0.1);
+      color: var(--lime);
+      border-radius: 4px;
+      font-size: 11px;
+      font-family: var(--fm);
+      text-transform: uppercase;
+    }
+
+    .tags-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 24px;
+      padding-top: 24px;
+      border-top: 1px solid rgba(255, 255, 255, 0.04);
+    }
+
+    .tag {
+      padding: 4px 12px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      font-size: 12px;
+      color: var(--t2);
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+
+    .tag:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--lime);
+      border-color: rgba(200, 255, 71, 0.3);
+    }
+
+    /* COVER IMAGE */
+    .cover-image {
+      width: 100%;
+      height: 300px;
+      border-radius: 16px;
+      margin-bottom: 48px;
+      background: linear-gradient(135deg, #9878EE 0%, #5EB4F4 50%, #52D49C 100%);
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+    }
+
+    .cover-image::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 30% 50%, rgba(200, 255, 71, 0.1) 0%, transparent 50%);
+      pointer-events: none;
+    }
+
+    /* ARTICLE BODY */
+    #article-body {
+      font-size: 17px;
+      line-height: 1.8;
+      color: var(--t1);
+      word-spacing: 0.05em;
+      letter-spacing: 0.3px;
+    }
+
+    #article-body p {
+      margin-bottom: 28px;
+    }
+
+    #article-body h2 {
+      font-family: var(--fd);
+      font-size: 28px;
+      font-weight: 400;
+      font-style: italic;
+      color: var(--t1);
+      margin-top: 48px;
+      margin-bottom: 24px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid var(--lime);
+      line-height: 1.3;
+    }
+
+    #article-body h3 {
+      font-family: var(--fu);
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--t1);
+      margin-top: 36px;
+      margin-bottom: 16px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    #article-body a {
+      color: var(--lime);
+      text-decoration: none;
+      border-bottom: 1px solid rgba(200, 255, 71, 0.3);
+      transition: all 0.2s;
+    }
+
+    #article-body a:hover {
+      border-bottom-color: var(--lime);
+      text-shadow: 0 0 12px rgba(200, 255, 71, 0.3);
+    }
+
+    /* CODE BLOCKS */
+    #article-body pre {
+      background: var(--bg3);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 20px;
+      margin: 32px 0;
+      overflow-x: auto;
+      line-height: 1.6;
+    }
+
+    #article-body code {
+      font-family: var(--fm);
+      font-size: 14px;
+      color: var(--lime);
+    }
+
+    #article-body pre code {
+      color: var(--t1);
+    }
+
+    #article-body p code {
+      background: var(--bg3);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.95em;
+      color: var(--sage);
+    }
+
+    /* BLOCKQUOTES */
+    #article-body blockquote {
+      border-left: 4px solid var(--lime);
+      background: var(--bg2);
+      padding: 20px 24px;
+      margin: 32px 0;
+      border-radius: 0 12px 12px 0;
+      font-style: italic;
+      color: var(--t2);
+      line-height: 1.8;
+    }
+
+    /* IMAGES */
+    #article-body img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 12px;
+      margin: 32px 0;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+      display: block;
+    }
+
+    /* TABLES */
+    #article-body table {
+      width: 100%;
+      margin: 32px 0;
+      border-collapse: collapse;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    }
+
+    #article-body th,
+    #article-body td {
+      padding: 14px 16px;
+      text-align: left;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    #article-body th {
+      background: var(--bg3);
+      color: var(--lime);
+      font-family: var(--fu);
+      font-weight: 600;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    #article-body td {
+      background: rgba(255, 255, 255, 0.01);
+      font-size: 15px;
+    }
+
+    #article-body tr:last-child td {
+      border-bottom: none;
+    }
+
+    #article-body tr:hover td {
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    /* LISTS */
+    #article-body ul,
+    #article-body ol {
+      margin: 24px 0;
+      padding-left: 28px;
+    }
+
+    #article-body li {
+      margin-bottom: 12px;
+      line-height: 1.8;
+    }
+
+    #article-body ul > li::marker {
+      color: var(--lime);
+      font-weight: 700;
+    }
+
+    #article-body ol > li::marker {
+      color: var(--sage);
+      font-weight: 600;
+    }
+
+    /* KATEX */
+    .katex-display {
+      margin: 32px 0;
+      padding: 16px 0;
+      overflow-x: auto;
+    }
+
+    .katex {
+      font-size: 1.1em;
+    }
+
+    /* ARTICLE FOOTER */
+    .article-footer {
+      margin-top: 64px;
+      padding-top: 48px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .author-bio {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.04) 0%, rgba(255, 255, 255, 0.02) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 16px;
+      padding: 32px;
+      margin-bottom: 48px;
+      backdrop-filter: blur(24px);
+    }
+
+    .author-bio-header {
+      display: flex;
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+
+    .author-bio-avatar {
+      width: 64px;
+      height: 64px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #9878EE 0%, #5EB4F4 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 700;
+      font-size: 24px;
+      flex-shrink: 0;
+    }
+
+    .author-bio-info h4 {
+      font-family: var(--fu);
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--t1);
+      margin-bottom: 4px;
+    }
+
+    .author-bio-role {
+      font-size: 13px;
+      color: var(--t3);
+      margin-bottom: 8px;
+      font-family: var(--fm);
+    }
+
+    .author-bio-articles {
+      font-size: 12px;
+      color: var(--t4);
+      font-family: var(--fu);
+    }
+
+    .author-bio-articles strong {
+      color: var(--lime);
+    }
+
+    .author-bio-text {
+      color: var(--t2);
+      line-height: 1.7;
+      margin-bottom: 20px;
+      font-size: 15px;
+    }
+
+    .author-bio-button {
+      display: inline-block;
+      padding: 10px 24px;
+      background: var(--lime);
+      color: var(--bg);
+      border: none;
+      border-radius: 8px;
+      font-family: var(--fu);
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s var(--e);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .author-bio-button:hover {
+      background: #DCFF50;
+      transform: translateY(-1px);
+    }
+
+    /* RELATED ARTICLES */
+    .related-section {
+      margin-bottom: 48px;
+    }
+
+    .related-title {
+      font-family: var(--fu);
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--t1);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 24px;
+      color: var(--lime);
+    }
+
+    .related-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+    }
+
+    .article-card {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.02) 0%, rgba(255, 255, 255, 0.04) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 20px;
+      cursor: pointer;
+      transition: all 0.3s var(--e);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .article-card:hover {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.08) 100%);
+      border-color: rgba(200, 255, 71, 0.3);
+      transform: translateY(-4px);
+    }
+
+    .article-card-badge {
+      display: inline-block;
+      width: fit-content;
+      padding: 4px 10px;
+      background: rgba(82, 212, 156, 0.15);
+      color: var(--sage);
+      border-radius: 4px;
+      font-size: 11px;
+      font-family: var(--fm);
+      margin-bottom: 12px;
+      text-transform: uppercase;
+    }
+
+    .article-card-title {
+      font-family: var(--fd);
+      font-size: 16px;
+      font-weight: 400;
+      color: var(--t1);
+      margin-bottom: 12px;
+      line-height: 1.4;
+      flex-grow: 1;
+    }
+
+    .article-card-meta {
+      font-size: 12px;
+      color: var(--t3);
+      font-family: var(--fu);
+    }
+
+    /* COMMENTS */
+    .comments-section {
+      margin-top: 64px;
+      padding-top: 48px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .comments-header {
+      font-family: var(--fu);
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--t1);
+      margin-bottom: 28px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .comment-count {
+      color: var(--lime);
+      font-weight: 800;
+    }
+
+    .comment-form {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.02) 0%, rgba(255, 255, 255, 0.04) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 40px;
+      backdrop-filter: blur(24px);
+    }
+
+    .comment-form textarea {
+      width: 100%;
+      min-height: 120px;
+      background: rgba(0, 0, 0, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+      padding: 12px 16px;
+      color: var(--t1);
+      font-family: var(--fb);
+      font-size: 14px;
+      resize: vertical;
+      margin-bottom: 12px;
+      transition: all 0.2s;
+    }
+
+    .comment-form textarea:focus {
+      outline: none;
+      border-color: rgba(200, 255, 71, 0.3);
+      background: rgba(0, 0, 0, 0.3);
+    }
+
+    .comment-hint {
+      font-size: 12px;
+      color: var(--t3);
+      margin-bottom: 16px;
+      font-family: var(--fu);
+    }
+
+    .comment-submit {
+      padding: 10px 24px;
+      background: var(--lime);
+      color: var(--bg);
+      border: none;
+      border-radius: 8px;
+      font-family: var(--fu);
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s var(--e);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .comment-submit:hover {
+      background: #DCFF50;
+      transform: translateY(-1px);
+    }
+
+    .comment-list {
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    .comment {
+      background: rgba(255, 255, 255, 0.01);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 12px;
+      padding: 20px;
+      transition: all 0.2s;
+    }
+
+    .comment:hover {
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .comment-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .comment-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 6px;
+      background: linear-gradient(135deg, #52D49C 0%, #9878EE 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 600;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+
+    .comment-meta {
+      font-size: 13px;
+      color: var(--t2);
+      font-family: var(--fu);
+    }
+
+    .comment-meta strong {
+      color: var(--t1);
+    }
+
+    .comment-date {
+      color: var(--t3);
+    }
+
+    .comment-body {
+      color: var(--t1);
+      line-height: 1.7;
+      margin-bottom: 12px;
+      font-size: 15px;
+    }
+
+    .comment-actions {
+      display: flex;
+      gap: 16px;
+      font-size: 12px;
+    }
+
+    .comment-action {
+      color: var(--t3);
+      cursor: pointer;
+      transition: color 0.2s;
+      font-family: var(--fu);
+      font-weight: 600;
+    }
+
+    .comment-action:hover {
+      color: var(--lime);
+    }
+
+    .comment-reply {
+      margin-left: 44px;
+      margin-top: 24px;
+      padding-left: 20px;
+      border-left: 2px solid rgba(200, 255, 71, 0.2);
+    }
+
+    /* TABLE OF CONTENTS SIDEBAR */
+    .toc-sidebar {
+      position: sticky;
+      top: 80px;
+      max-height: calc(100vh - 100px);
+      overflow-y: auto;
+    }
+
+    .toc-title {
+      font-family: var(--fu);
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--lime);
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(200, 255, 71, 0.2);
+    }
+
+    .toc-list {
+      list-style: none;
+      font-size: 14px;
+      line-height: 1.8;
+      color: var(--t2);
+      font-family: var(--fu);
+    }
+
+    .toc-list a {
+      color: inherit;
+      text-decoration: none;
+      display: block;
+      padding: 6px 0;
+      transition: all 0.2s;
+      border-left: 2px solid transparent;
+      padding-left: 12px;
+    }
+
+    .toc-list a:hover {
+      color: var(--lime);
+      border-left-color: var(--lime);
+    }
+
+    .toc-list a.active {
+      color: var(--lime);
+      border-left-color: var(--lime);
+      font-weight: 600;
+    }
+
+    .toc-list li.toc-h3 a {
+      padding-left: 28px;
+      font-size: 13px;
+    }
+
+    /* SCROLLBAR */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: rgba(200, 255, 71, 0.2);
+      border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(200, 255, 71, 0.4);
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 1280px) {
+      .article-container {
+        grid-template-columns: 1fr;
+        gap: 32px;
+      }
+
+      .toc-sidebar {
+        position: static;
+        top: auto;
+        max-height: none;
+        margin-bottom: 48px;
+        padding: 24px;
+        background: linear-gradient(135deg, rgba(255, 255, 255, 0.02) 0%, rgba(255, 255, 255, 0.04) 100%);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 12px;
+        backdrop-filter: blur(24px);
+      }
+
+      .action-bar {
+        display: none;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .article-container {
+        padding: 0 20px;
+      }
+
+      .article-header h1 {
+        font-size: 28px;
+      }
+
+      .article-meta {
+        flex-direction: column;
+        gap: 16px;
+        font-size: 13px;
+      }
+
+      #article-body {
+        font-size: 16px;
+      }
+
+      #article-body h2 {
+        font-size: 24px;
+      }
+
+      .related-grid {
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      }
+
+      .toc-sidebar {
+        margin-top: 32px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .article-container {
+        padding: 0 16px;
+      }
+
+      .article-header {
+        padding: 32px 0;
+      }
+
+      .article-header h1 {
+        font-size: 24px;
+      }
+
+      .article-meta {
+        font-size: 12px;
+        gap: 12px;
+      }
+
+      .breadcrumb {
+        font-size: 11px;
+      }
+
+      #article-body {
+        font-size: 15px;
+        line-height: 1.7;
+      }
+
+      #article-body h2 {
+        font-size: 20px;
+        margin-top: 32px;
+      }
+
+      #article-body h3 {
+        font-size: 16px;
+      }
+
+      #article-body pre {
+        padding: 16px;
+        font-size: 12px;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      .author-bio {
+        padding: 20px;
+      }
+
+      .author-bio-header {
+        flex-direction: column;
+        gap: 16px;
+      }
+
+      .related-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<!-- PROGRESS BAR -->
+<div class="reading-progress"></div>
+
+<!-- NAV (injected by explorelimits-nav.js) -->
+
+<!-- MAIN CONTENT -->
+<main>
+  <div class="article-container">
+    <!-- ARTICLE MAIN -->
+    <div class="article-wrapper">
+      <!-- ARTICLE HEADER -->
+      <header class="article-header">
+        <div class="breadcrumb">
+          <span><a href="#">Учёба</a></span>
+          <span><a href="#">Разборы задач</a></span>
+          <span>Константа растворимости Ksp</span>
+        </div>
+
+        <div class="category-badge">Химия · ВПР</div>
+
+        <h1>Константа растворимости $K_{sp}$: полный разбор</h1>
+
+        <div class="article-meta">
+          <div class="meta-item">
+            <div class="author-avatar">АК</div>
+            <div>
+              <strong>Анна Кулакова</strong>
+              <div class="role-badge">Эксперт</div>
+            </div>
+          </div>
+          <div class="meta-item">📅 25 марта 2026</div>
+          <div class="meta-item">⏱️ 8 минут чтения</div>
+          <div class="meta-item">👁️ 2.4k просмотров</div>
+        </div>
+
+        <div class="tags-row">
+          <a href="#" class="tag">#термодинамика</a>
+          <a href="#" class="tag">#растворимость</a>
+          <a href="#" class="tag">#равновесие</a>
+          <a href="#" class="tag">#олимпиада</a>
+          <a href="#" class="tag">#задачи</a>
+        </div>
+      </header>
+
+      <!-- COVER -->
+      <div class="cover-image"></div>
+
+      <!-- ARTICLE BODY -->
+      <article id="article-body">
+        <h2>Что такое константа растворимости?</h2>
+
+        <p>Константа растворимости $(K_{sp})$ — это произведение концентраций ионов вещества в его насыщенном растворе при условии, что активность каждого иона равна его концентрации. Это одна из самых важных констант в химии растворов, которая позволяет предсказать, будет ли осадок образовываться в растворе при заданных условиях.</p>
+
+        <p>Для многих студентов-олимпийцев $K_{sp}$ — это ключ к решению целого класса задач, начиная от простых расчётов растворимости и заканчивая сложными анализами осаждения в многокомпонентных системах.</p>
+
+        <h3>Историческое развитие концепции</h3>
+
+        <p>Понятие произведения растворимости впервые было введено в химию в конце XIX века при изучении равновесия в растворах электролитов. Оно естественным образом вытекает из закона действующих масс и предположения о том, что для слаборастворимых соединений концентрация твёрдой фазы остаётся постоянной и не влияет на положение равновесия.</p>
+
+        <h2>Определение и математическая формулировка</h2>
+
+        <p>Для слаборастворимого соединения типа $AB_n$, которое диссоциирует в воде по схеме:</p>
+
+        $$AB_n(s) \rightleftharpoons A^{n+}(aq) + nB^{-}(aq)$$
+
+        <p>Константа равновесия может быть записана как:</p>
+
+        $$K_c = \frac{[A^{n+}][B^-]^n}{[AB_n]}$$
+
+        <p>Поскольку концентрация твёрдого вещества остаётся постоянной, её можно объединить с константой равновесия, получив произведение растворимости:</p>
+
+        $$K_{sp} = [A^{n+}][B^-]^n$$
+
+        <p>Этот фундаментальный переход от $K_c$ к $K_{sp}$ — один из наиболее элегантных моментов в химии растворов. Он показывает, как сложная система упрощается благодаря наличию твёрдой фазы.</p>
+
+        <h3>Примеры выражений для $K_{sp}$</h3>
+
+        <p>Давайте рассмотрим несколько конкретных примеров. Для хлорида серебра:</p>
+
+        $$AgCl(s) \rightleftharpoons Ag^+(aq) + Cl^-(aq)$$
+        $$K_{sp} = [Ag^+][Cl^-]$$
+
+        <p>Для хроматов серебра (более сложный случай):</p>
+
+        $$Ag_2CrO_4(s) \rightleftharpoons 2Ag^+(aq) + CrO_4^{2-}(aq)$$
+        $$K_{sp} = [Ag^+]^2[CrO_4^{2-}]$$
+
+        <p>И для ещё более сложного примера — гидроксида железа(III):</p>
+
+        $$Fe(OH)_3(s) \rightleftharpoons Fe^{3+}(aq) + 3OH^-(aq)$$
+        $$K_{sp} = [Fe^{3+}][OH^-]^3$$
+
+        <p>Обратите внимание на показатели степени: они соответствуют стехиометрическим коэффициентам в уравнении диссоциации!</p>
+
+        <h2>Вычисление растворимости из $K_{sp}$</h2>
+
+        <p>Если известно значение $K_{sp}$, можно вычислить растворимость соединения в чистой воде. Это один из самых распространённых типов задач.</p>
+
+        <h3>Случай 1: простое бинарное соединение (тип $AB$)</h3>
+
+        <p>Возьмём $AgCl$ с $K_{sp} = 1.8 \times 10^{-10}$ при 25°C. Обозначим растворимость как $s$ (в молях на литр).</p>
+
+        <p>При диссоциации: $[Ag^+] = s$ и $[Cl^-] = s$</p>
+
+        $$K_{sp} = [Ag^+][Cl^-] = s \cdot s = s^2$$
+        $$s^2 = 1.8 \times 10^{-10}$$
+        $$s = \sqrt{1.8 \times 10^{-10}} = 1.34 \times 10^{-5} \text{ M}$$
+
+        <p>Это означает, что в насыщенном растворе $AgCl$ концентрация как серебра, так и хлорид-ионов составляет приблизительно $1.34 \times 10^{-5}$ М.</p>
+
+        <h3>Случай 2: соединение типа $AB_2$</h3>
+
+        <p>Рассмотрим $CaF_2$ с $K_{sp} = 3.9 \times 10^{-11}$. Обозначим его растворимость как $s$.</p>
+
+        <p>При диссоциации: $[Ca^{2+}] = s$ и $[F^-] = 2s$</p>
+
+        $$K_{sp} = [Ca^{2+}][F^-]^2 = s(2s)^2 = 4s^3$$
+        $$4s^3 = 3.9 \times 10^{-11}$$
+        $$s^3 = 9.75 \times 10^{-12}$$
+        $$s = 2.14 \times 10^{-4} \text{ M}$$
+
+        <p>Тогда $[Ca^{2+}] = 2.14 \times 10^{-4}$ М, а $[F^-] = 4.28 \times 10^{-4}$ М.</p>
+
+        <blockquote>
+          <strong>Совет для олимпиады:</strong> Всегда внимательно следите за стехиометрией! Неправильное определение соотношения ионов — самая частая ошибка в задачах на $K_{sp}$.
+        </blockquote>
+
+        <h2>Прогнозирование осаждения</h2>
+
+        <p>Одно из наиболее практических применений $K_{sp}$ — определение, будет ли образовываться осадок в растворе при смешивании двух растворов.</p>
+
+        <p>Когда два раствора смешиваются, сначала считается, что диссоциация ещё не произошла — вычисляется произведение ионных концентраций $Q$ (реакционное частное):</p>
+
+        $$Q = [A^{n+}][B^-]^n$$
+
+        <p>Затем это произведение $Q$ сравнивается с $K_{sp}$:</p>
+
+        <ul>
+          <li>Если $Q < K_{sp}$ — раствор ненасыщен, осадка не будет</li>
+          <li>Если $Q = K_{sp}$ — раствор насыщен, система в равновесии</li>
+          <li>Если $Q > K_{sp}$ — раствор пересыщен, будет образовываться осадок</li>
+        </ul>
+
+        <h3>Практический пример: осаждение хлорида серебра</h3>
+
+        <p>К 100 мл раствора нитрата серебра с концентрацией 0.01 М добавляют 100 мл раствора хлорида натрия с концентрацией 0.01 М. Будет ли образовываться осадок?</p>
+
+        <p>После смешивания объём увеличивается до 200 мл, поэтому концентрации уменьшаются в 2 раза:</p>
+
+        $$[Ag^+] = \frac{0.01 \times 100}{200} = 0.005 \text{ M}$$
+        $$[Cl^-] = \frac{0.01 \times 100}{200} = 0.005 \text{ M}$$
+
+        <p>Вычислим реакционное частное:</p>
+
+        $$Q = [Ag^+][Cl^-] = 0.005 \times 0.005 = 2.5 \times 10^{-5}$$
+
+        <p>Сравним с $K_{sp}(AgCl) = 1.8 \times 10^{-10}$:</p>
+
+        <p>Поскольку $Q = 2.5 \times 10^{-5} >> K_{sp} = 1.8 \times 10^{-10}$, будет образовываться массивный осадок хлорида серебра.</p>
+
+        <h2>Таблица распространённых значений $K_{sp}$</h2>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Соединение</th>
+              <th>Формула</th>
+              <th>$K_{sp}$ при 25°C</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Хлорид серебра</td>
+              <td>AgCl</td>
+              <td>$1.8 \times 10^{-10}$</td>
+            </tr>
+            <tr>
+              <td>Бромид серебра</td>
+              <td>AgBr</td>
+              <td>$5.0 \times 10^{-13}$</td>
+            </tr>
+            <tr>
+              <td>Иодид серебра</td>
+              <td>AgI</td>
+              <td>$1.5 \times 10^{-16}$</td>
+            </tr>
+            <tr>
+              <td>Хромат серебра</td>
+              <td>$Ag_2CrO_4$</td>
+              <td>$1.1 \times 10^{-12}$</td>
+            </tr>
+            <tr>
+              <td>Фторид кальция</td>
+              <td>$CaF_2$</td>
+              <td>$3.9 \times 10^{-11}$</td>
+            </tr>
+            <tr>
+              <td>Сульфат бария</td>
+              <td>$BaSO_4$</td>
+              <td>$1.1 \times 10^{-10}$</td>
+            </tr>
+            <tr>
+              <td>Гидроксид магния</td>
+              <td>$Mg(OH)_2$</td>
+              <td>$1.8 \times 10^{-11}$</td>
+            </tr>
+            <tr>
+              <td>Гидроксид алюминия</td>
+              <td>$Al(OH)_3$</td>
+              <td>$1.3 \times 10^{-33}$</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h2>Решение задач повышенной сложности</h2>
+
+        <h3>Влияние общего иона</h3>
+
+        <p>Часто в олимпиадных задачах встречается вопрос об изменении растворимости в присутствии общего иона. Рассмотрим решение такой задачи.</p>
+
+        <p><strong>Задача:</strong> Вычислите растворимость $AgCl$ в 0.1 М растворе $NaCl$.</p>
+
+        <p>В этом случае начальная концентрация хлорид-ионов $[Cl^-]_0 = 0.1$ М. Если растворимость $AgCl$ составляет $s$ молей на литр, то:</p>
+
+        $$[Ag^+] = s$$
+        $$[Cl^-] = 0.1 + s \approx 0.1 \text{ (поскольку } s \ll 0.1 \text{)}$$
+
+        $$K_{sp} = [Ag^+][Cl^-] = s \times 0.1 = 1.8 \times 10^{-10}$$
+        $$s = \frac{1.8 \times 10^{-10}}{0.1} = 1.8 \times 10^{-9} \text{ M}$$
+
+        <p>Сравните это со значением $1.34 \times 10^{-5}$ М в чистой воде! Растворимость уменьшилась в $10^4$ раз! Это явление называется <em>эффектом общего иона</em>.</p>
+
+        <h3>Конкурирующие реакции осаждения</h3>
+
+        <p>Рассмотрим более сложный сценарий. К смеси $Ag^+$ и двум источникам анионов ($Cl^-$ и $CrO_4^{2-}$) применяют принцип селективного осаждения.</p>
+
+        <p><strong>Задача:</strong> В растворе содержится 0.1 М $Ag^+$, а также 0.01 М $Cl^-$ и неизвестная концентрация $CrO_4^{2-}$. При каком значении $[CrO_4^{2-}]$ начнёт осаждаться $Ag_2CrO_4$, если $[Cl^-]$ остаётся постоянной?</p>
+
+        <p>Из условия, что осадок $AgCl$ уже образовался в равновесии:</p>
+
+        $$K_{sp}(AgCl) = [Ag^+][Cl^-]$$
+        $$[Ag^+] = \frac{K_{sp}(AgCl)}{[Cl^-]} = \frac{1.8 \times 10^{-10}}{0.01} = 1.8 \times 10^{-8} \text{ M}$$
+
+        <p>Теперь, при какой концентрации хромата начнёт осаждаться $Ag_2CrO_4$?</p>
+
+        $$K_{sp}(Ag_2CrO_4) = [Ag^+]^2[CrO_4^{2-}] = 1.1 \times 10^{-12}$$
+        $$[CrO_4^{2-}] = \frac{K_{sp}(Ag_2CrO_4)}{[Ag^+]^2} = \frac{1.1 \times 10^{-12}}{(1.8 \times 10^{-8})^2} = \frac{1.1 \times 10^{-12}}{3.24 \times 10^{-16}} = 3.4 \times 10^{3} \text{ M}$$
+
+        <blockquote>
+          <strong>Вывод:</strong> Это показывает, что при низких концентрациях серебра хромат практически не осаждается, и его можно использовать как индикатор в аргентометрическом титровании (метод Мора).
+        </blockquote>
+
+        <h2>Практические советы для решения олимпиадных задач</h2>
+
+        <ol>
+          <li><strong>Всегда начинайте с уравнения диссоциации.</strong> Правильное определение стехиометрии — половина успеха.</li>
+          <li><strong>Определите, является ли приближение $s \ll c$ справедливым.</strong> Если нет, решайте полное квадратное уравнение.</li>
+          <li><strong>Помните о различии между растворимостью и $K_{sp}$.</strong> $K_{sp}$ — это произведение концентраций в молях на литр в степенях, соответствующих стехиометрии.</li>
+          <li><strong>Следите за единицами.</strong> $K_{sp}$ имеет разные единицы для разных соединений в зависимости от их формулы.</li>
+          <li><strong>Проверяйте разумность ответа.</strong> Если кажется, что растворимость больше исходной концентрации, проверьте расчёты.</li>
+          <li><strong>В присутствии других реагентов используйте метод избытка.</strong> Определите, что находится в избытке, а что — в дефиците.</li>
+        </ol>
+
+        <h2>Математические инструменты: пример на Python</h2>
+
+        <p>Для быстрого расчёта можно использовать простой скрипт:</p>
+
+        <pre><code>import math
+
+# Константа растворимости AgCl
+Ksp_AgCl = 1.8e-10
+
+# Вычисление растворимости в чистой воде
+s_pure = math.sqrt(Ksp_AgCl)
+print(f"Растворимость AgCl в чистой воде: {s_pure:.2e} M")
+
+# Вычисление растворимости в 0.1 M NaCl
+Cl_conc = 0.1
+s_with_Cl = Ksp_AgCl / Cl_conc
+print(f"Растворимость AgCl в 0.1 M NaCl: {s_with_Cl:.2e} M")
+
+# Эффект общего иона
+ratio = s_pure / s_with_Cl
+print(f"Снижение растворимости в {ratio:.0f} раз")</code></pre>
+
+        <p>Этот скрипт демонстрирует, как можно быстро проверить расчёты при работе со сложными задачами.</p>
+
+        <h2>Заключение</h2>
+
+        <p>Константа растворимости $K_{sp}$ — это мощный инструмент для понимания поведения слаборастворимых соединений в водных растворах. Она связывает термодинамику равновесия с практическими расчётами, позволяя прогнозировать, будет ли осадок образовываться в тех или иных условиях.</p>
+
+        <p>Владение этим концептом критически важно для успеха на химических олимпиадах. Понимание не только формул, но и физического смысла, стоящего за ними, делает вас конкурентоспособным решателем задач высокого уровня.</p>
+
+        <p>Помните, что практика — это ключ. Решайте задачи разной сложности, начиная с простых вычислений растворимости и переходя к системам с несколькими осаждающимися веществами. Со временем интуиция подскажет вам правильный путь решения даже в самых неожиданных ситуациях.</p>
+      </article>
+
+      <!-- ARTICLE FOOTER -->
+      <footer class="article-footer">
+        <!-- AUTHOR BIO -->
+        <div class="author-bio">
+          <div class="author-bio-header">
+            <div class="author-bio-avatar">АК</div>
+            <div>
+              <h4>Анна Кулакова</h4>
+              <div class="author-bio-role">Химик-органик, преподаватель</div>
+              <div class="author-bio-articles"><strong>24</strong> статей на ExploreLimits</div>
+            </div>
+          </div>
+          <p class="author-bio-text">
+            Анна — выпускница химического факультета МГУ с 8-летним опытом подготовки студентов к олимпиадам. Специализируется на термодинамике, кинетике и равновесных процессах. В свободное время занимается научными публикациями в области синтеза нанокристаллических материалов.
+          </p>
+          <button class="author-bio-button">Следить за автором</button>
+        </div>
+
+        <!-- RELATED ARTICLES -->
+        <div class="related-section">
+          <h3 class="related-title">Рекомендуем также</h3>
+          <div class="related-grid">
+            <div class="article-card">
+              <div class="article-card-badge">Химия</div>
+              <div class="article-card-title">Равновесие в водных растворах: от Ка к pH</div>
+              <div class="article-card-meta">Анна Кулакова · 12 минут</div>
+            </div>
+            <div class="article-card">
+              <div class="article-card-badge">Химия</div>
+              <div class="article-card-title">Титрометрический анализ: практический разбор</div>
+              <div class="article-card-meta">Дмитрий Сергеев · 10 минут</div>
+            </div>
+            <div class="article-card">
+              <div class="article-card-badge">Химия</div>
+              <div class="article-card-title">Эффект буферной ёмкости и практические применения</div>
+              <div class="article-card-meta">Мария Волкова · 9 минут</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- COMMENTS SECTION -->
+        <section class="comments-section">
+          <h3 class="comments-header">Комментарии <span class="comment-count">(8)</span></h3>
+
+          <form class="comment-form">
+            <textarea placeholder="Ваш комментарий... Вы можете использовать LaTeX: $E = mc^2$"></textarea>
+            <div class="comment-hint">💡 LaTeX поддерживается. Используйте $x^2$ для формул в строке и $$x^2$$ для отдельных строк.</div>
+            <button type="button" class="comment-submit">Отправить комментарий</button>
+          </form>
+
+          <div class="comment-list">
+            <div class="comment">
+              <div class="comment-header">
+                <div class="comment-avatar">ИМ</div>
+                <div class="comment-meta">
+                  <strong>Иван Марков</strong>
+                  <span class="comment-date"> · 2 дня назад</span>
+                </div>
+              </div>
+              <div class="comment-body">
+                Отличное объяснение! Особенно помогла таблица с $K_{sp}$ значениями. Я как раз готовлюсь к городской олимпиаде по химии, и этот материал очень кстати.
+              </div>
+              <div class="comment-actions">
+                <span class="comment-action">👍 Нравится (3)</span>
+                <span class="comment-action">↩️ Ответить</span>
+              </div>
+
+              <div class="comment comment-reply">
+                <div class="comment-header">
+                  <div class="comment-avatar">АК</div>
+                  <div class="comment-meta">
+                    <strong>Анна Кулакова</strong> <span class="comment-date">· 1 день назад</span>
+                  </div>
+                </div>
+                <div class="comment-body">
+                  Спасибо! Удачи на олимпиаде! Если будут вопросы по $K_{sp}$ или расчётам равновесия, всегда рад помочь.
+                </div>
+                <div class="comment-actions">
+                  <span class="comment-action">👍 Нравится (1)</span>
+                  <span class="comment-action">↩️ Ответить</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="comment">
+              <div class="comment-header">
+                <div class="comment-avatar">МС</div>
+                <div class="comment-meta">
+                  <strong>Мария Смирнова</strong>
+                  <span class="comment-date"> · 1 день назад</span>
+                </div>
+              </div>
+              <div class="comment-body">
+                Очень полезна информация об эффекте общего иона! Мне давно было непонятно, почему растворимость так сильно падает. Теперь всё ясно — спасибо за подробный разбор с расчётами.
+              </div>
+              <div class="comment-actions">
+                <span class="comment-action">👍 Нравится (5)</span>
+                <span class="comment-action">↩️ Ответить</span>
+              </div>
+            </div>
+
+            <div class="comment">
+              <div class="comment-header">
+                <div class="comment-avatar">АН</div>
+                <div class="comment-meta">
+                  <strong>Александр Нечаев</strong>
+                  <span class="comment-date"> · 18 часов назад</span>
+                </div>
+              </div>
+              <div class="comment-body">
+                А можно ли использовать эту информацию для расчёта pH буферных растворов? Я понимаю, что буферы — это немного другое, но есть ли связь с $K_{sp}$?
+              </div>
+              <div class="comment-actions">
+                <span class="comment-action">👍 Нравится (2)</span>
+                <span class="comment-action">↩️ Ответить</span>
+              </div>
+            </div>
+          </div>
+        </section>
+      </footer>
+    </div>
+
+    <!-- TABLE OF CONTENTS SIDEBAR -->
+    <aside class="toc-sidebar">
+      <div class="toc-title">Содержание</div>
+      <nav class="toc-list">
+        <li><a href="#section-1">Что такое константа растворимости?</a>
+          <ul class="toc-list">
+            <li class="toc-h3"><a href="#section-1-1">Историческое развитие</a></li>
+          </ul>
+        </li>
+        <li><a href="#section-2">Определение и формулировка</a>
+          <ul class="toc-list">
+            <li class="toc-h3"><a href="#section-2-1">Примеры выражений</a></li>
+          </ul>
+        </li>
+        <li><a href="#section-3">Вычисление растворимости</a>
+          <ul class="toc-list">
+            <li class="toc-h3"><a href="#section-3-1">Случай 1: тип AB</a></li>
+            <li class="toc-h3"><a href="#section-3-2">Случай 2: тип AB₂</a></li>
+          </ul>
+        </li>
+        <li><a href="#section-4">Прогнозирование осаждения</a>
+          <ul class="toc-list">
+            <li class="toc-h3"><a href="#section-4-1">Пример: AgCl</a></li>
+          </ul>
+        </li>
+        <li><a href="#section-5">Таблица значений $K_{sp}$</a></li>
+        <li><a href="#section-6">Задачи повышенной сложности</a>
+          <ul class="toc-list">
+            <li class="toc-h3"><a href="#section-6-1">Эффект общего иона</a></li>
+            <li class="toc-h3"><a href="#section-6-2">Конкурирующие реакции</a></li>
+          </ul>
+        </li>
+        <li><a href="#section-7">Практические советы</a></li>
+        <li><a href="#section-8">Инструменты: Python</a></li>
+        <li><a href="#section-9">Заключение</a></li>
+      </nav>
+    </aside>
+  </div>
+</main>
+
+<!-- SCRIPTS -->
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" integrity="sha384-+VLH+GQalstro2LOstM+g+BlCNXvIIA6zzuP3QHrIsom5QCA3+VEL98NPqRn5Z+N" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" integrity="sha384-mll67QQFJfxn0IYznZYonOWZ644AWYC+Pt2xTskPEa88DFfyWk97MzEfxJdArT9HS" crossorigin="anonymous"></script>
+
+<script src="explorelimits-db.js"></script>
+<script src="explorelimits-auth-guard.js"></script>
+<script src="explorelimits-nav.js"></script>
+<script src="explorelimits-roles.js"></script>
+
+<script>
+  // READING PROGRESS BAR
+  const progressBar = document.querySelector('.reading-progress');
+
+  window.addEventListener('scroll', () => {
+    const windowHeight = document.documentElement.scrollHeight - window.innerHeight;
+    const scrolled = window.scrollY;
+    const scrollPercent = (scrolled / windowHeight) * 100;
+    progressBar.style.width = scrollPercent + '%';
+  });
+
+  // ACTION BAR VISIBILITY
+  const actionBar = document.querySelector('.action-bar') || createActionBar();
+  const articleHeader = document.querySelector('.article-header');
+
+  function createActionBar() {
+    const bar = document.createElement('div');
+    bar.className = 'action-bar';
+    bar.innerHTML = `
+      <button class="action-button" title="Нравится" data-action="like">
+        ♡
+        <span class="action-button-count">42</span>
+      </button>
+      <button class="action-button" title="В закладки" data-action="bookmark">
+        🔖
+      </button>
+      <button class="action-button" title="Поделиться" data-action="share">
+        ↗
+      </button>
+      <button class="action-button" title="Наверх" data-action="top">
+        ↑
+      </button>
+    `;
+    document.body.appendChild(bar);
+    return bar;
+  }
+
+  window.addEventListener('scroll', () => {
+    const headerBottom = articleHeader.offsetTop + articleHeader.offsetHeight;
+    if (window.scrollY > headerBottom) {
+      actionBar.classList.add('visible');
+    } else {
+      actionBar.classList.remove('visible');
+    }
+  });
+
+  // ACTION BAR INTERACTIONS
+  document.addEventListener('click', (e) => {
+    const button = e.target.closest('.action-button');
+    if (!button) return;
+
+    const action = button.dataset.action;
+    if (action === 'like') {
+      button.classList.toggle('liked');
+    } else if (action === 'bookmark') {
+      button.style.opacity = '0.6';
+      setTimeout(() => { button.style.opacity = '1'; }, 200);
+    } else if (action === 'share') {
+      if (navigator.share) {
+        navigator.share({
+          title: 'Константа растворимости Ksp: полный разбор',
+          text: 'Полное руководство по константе растворимости (Ksp) для химической олимпиады.',
+          url: window.location.href
+        });
+      }
+    } else if (action === 'top') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  });
+
+  // TABLE OF CONTENTS ACTIVE LINK
+  const tocLinks = document.querySelectorAll('.toc-list a');
+
+  window.addEventListener('scroll', () => {
+    let currentSection = '';
+
+    // Find the section that is currently in view
+    document.querySelectorAll('#article-body h2, #article-body h3').forEach((heading) => {
+      if (heading.offsetTop <= window.scrollY + 100) {
+        currentSection = heading.textContent;
+      }
+    });
+
+    tocLinks.forEach(link => {
+      link.classList.remove('active');
+      if (link.textContent.trim() === currentSection) {
+        link.classList.add('active');
+      }
+    });
+  });
+
+  // TOC SMOOTH SCROLL
+  tocLinks.forEach(link => {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      const heading = Array.from(document.querySelectorAll('#article-body h2, #article-body h3')).find(
+        h => h.textContent.trim() === link.textContent.trim()
+      );
+      if (heading) {
+        heading.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  });
+
+  // KATEX AUTO-RENDER
+  document.addEventListener('DOMContentLoaded', () => {
+    renderMathInElement(document.body, {
+      delimiters: [
+        { left: '$$', right: '$$', display: true },
+        { left: '$', right: '$', display: false }
+      ],
+      throwOnError: false
+    });
+  });
+</script>
+
+</body>
+</html>

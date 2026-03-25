@@ -1,0 +1,1355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="manifest" href="explorelimits-manifest.json"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Profile — ExploreLimits</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,600;1,700&family=Syne:wght@400;500;600;700;800&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=Lora:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#060509;--bg1:#0D0B13;--bg2:#141119;--bg3:#1C1924;--bg4:#252230;--bg5:#33303F;--bg6:#433F52;
+  --lime:#C8FF47;--lime2:#A8D830;--sage:#52D49C;--gold:#F2C240;--amber:#F08830;
+  --rose:#EE6868;--sky:#5EB4F4;--violet:#9878EE;
+  --t1:#EDE8DC;--t2:#8A8478;--t3:#504A44;--t4:#302A26;
+  --fd:"Cormorant Garamond",serif;--fb:"Lora",serif;--fu:"Syne",sans-serif;--fm:"DM Mono",monospace;
+  --e:cubic-bezier(.16,1,.3,1);--es:cubic-bezier(.34,1.56,.64,1);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--t1);font-family:var(--fu);-webkit-font-smoothing:antialiased;min-height:100vh;cursor:default}
+::selection{background:rgba(200,255,71,.18)}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-thumb{background:var(--bg5);border-radius:2px}
+body::before{content:"";position:fixed;inset:0;z-index:9;pointer-events:none;opacity:.022;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size:160px;animation:grain 12s steps(8) infinite}
+@keyframes grain{0%{background-position:0 0}25%{background-position:-42px 22px}50%{background-position:18px -32px}75%{background-position:-18px 14px}100%{background-position:0 0}}
+.mesh{position:fixed;inset:0;z-index:0;pointer-events:none}
+.mesh::before{content:"";position:absolute;width:200%;height:200%;top:-50%;left:-50%;
+  background:radial-gradient(ellipse 55% 42% at 28% 36%,rgba(200,255,71,.022) 0%,transparent 55%),
+    radial-gradient(ellipse 44% 52% at 74% 64%,rgba(82,212,156,.016) 0%,transparent 55%),
+    radial-gradient(ellipse 34% 46% at 14% 82%,rgba(152,120,238,.012) 0%,transparent 55%);
+  animation:meshMove 22s ease-in-out infinite alternate}
+@keyframes meshMove{0%{transform:translate(0,0) scale(1)}100%{transform:translate(-2%,3%) scale(1.04)}}
+
+/* Keyframes */
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes scaleIn{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:scale(1)}}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.38;transform:scale(1.35)}}
+@keyframes draw{from{stroke-dashoffset:600}to{stroke-dashoffset:0}}
+@keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
+@keyframes toastIn{from{opacity:0;transform:translateX(28px) scale(.9)}to{opacity:1;transform:translateX(0) scale(1)}}
+@keyframes toastOut{from{opacity:1}to{opacity:0;transform:scale(.88) translateX(12px)}}
+@keyframes ringFill{from{stroke-dashoffset:283}to{stroke-dashoffset:var(--target)}}
+@keyframes numCount{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes heatCell{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
+
+/* Cursor */
+#cur{position:fixed;z-index:9999;pointer-events:none;width:6px;height:6px;background:var(--lime);border-radius:50%;transform:translate(-50%,-50%);mix-blend-mode:normal}
+#cur-r{position:fixed;z-index:9998;pointer-events:none;width:28px;height:28px;border:1.5px solid rgba(200,255,71,.22);border-radius:50%;transform:translate(-50%,-50%);transition:width .32s var(--e),height .32s var(--e)}
+
+/* NAV */
+nav{position:sticky;top:0;z-index:500;height:56px;display:flex;align-items:center;padding:0 24px;background:rgba(6,5,9,.93);backdrop-filter:blur(24px) saturate(1.6);-webkit-backdrop-filter:blur(24px) saturate(1.6);border-bottom:1px solid rgba(255,255,255,.07);box-shadow:0 4px 16px rgba(0,0,0,.3)}
+nav::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(200,255,71,.5) 30%,rgba(82,212,156,.3) 70%,transparent);opacity:.8}
+nav::after{content:"";position:absolute;inset:0 0 auto;height:1px;background:linear-gradient(90deg,transparent 0%,rgba(200,255,71,.55) 30%,rgba(82,212,156,.32) 60%,transparent 100%)}
+.n-logo{display:flex;align-items:center;gap:9px;text-decoration:none;flex-shrink:0;margin-right:20px}
+.n-mark{font-family:var(--fd);font-size:22px;font-weight:700;font-style:italic;color:var(--t1);letter-spacing:-.02em;line-height:1;display:block}
+.n-mark em{color:var(--lime);font-style:normal}
+.n-sub{font-family:var(--fm);font-size:7px;color:var(--t3);letter-spacing:.22em;text-transform:uppercase;display:block;margin-top:-1px}
+.n-links{display:flex;gap:1px;margin-right:auto}
+.nl{padding:5px 12px;border-radius:6px;font-size:12px;font-weight:600;color:var(--t2);background:none;border:none;cursor:pointer;transition:all .14s;text-decoration:none;display:inline-flex;align-items:center}
+.nl:hover{color:var(--t1);background:rgba(255,255,255,.05)}
+.nl.on{color:var(--t1);position:relative}
+.nl.on::after{content:"";position:absolute;bottom:2px;left:12px;right:12px;height:1.5px;background:var(--lime);border-radius:1px}
+.n-right{display:flex;align-items:center;gap:8px}
+.n-btn-sm{font-family:var(--fm);font-size:8.5px;color:var(--t3);background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:5px;padding:3px 9px;cursor:pointer;transition:all .14s;display:flex;align-items:center;gap:4px}
+.n-btn-sm:hover{color:var(--t2);border-color:rgba(255,255,255,.14)}
+.n-ava-sm{width:26px;height:26px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-weight:700;font-size:13px;font-style:italic;color:#060509;cursor:pointer;transition:transform .14s}
+.n-ava-sm:hover{transform:scale(1.1)}
+
+/* PAGE LAYOUT */
+.page{max-width:1100px;margin:0 auto;padding:0 24px 80px;position:relative;z-index:1}
+
+/* PROFILE HERO */
+.prof-hero{display:grid;grid-template-columns:auto 1fr auto;gap:28px;align-items:center;padding:40px 0 36px;border-bottom:1px solid rgba(255,255,255,.07);margin-bottom:32px;animation:fadeUp .6s var(--e) both;position:relative}
+.prof-hero::after{content:"";position:absolute;bottom:-1px;left:0;width:100%;height:1px;background:linear-gradient(90deg,transparent,rgba(200,255,71,.12) 30%,rgba(82,212,156,.08) 70%,transparent)}
+/* Avatar */
+.prof-ava-wrap{position:relative;flex-shrink:0}
+.prof-ava{width:96px;height:96px;border-radius:22px;display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-size:38px;font-weight:700;font-style:italic;color:#060509;position:relative;overflow:hidden;cursor:pointer;transition:transform .18s;box-shadow:0 0 0 3px rgba(255,255,255,.08),0 8px 24px rgba(0,0,0,.5)}
+.prof-ava:hover{transform:scale(1.04)}
+.prof-ava-edit{position:absolute;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;font-family:var(--fm);font-size:8.5px;color:#fff;letter-spacing:.1em;text-transform:uppercase;opacity:0;transition:opacity .18s}
+.prof-ava:hover .prof-ava-edit{opacity:1}
+.prof-ava-img{position:absolute;inset:0;background-size:cover;background-position:center;border-radius:22px}
+/* Level badge */
+.prof-lvl-badge{position:absolute;bottom:-8px;right:-8px;background:var(--lime);color:#060509;font-family:var(--fd);font-size:11px;font-weight:700;font-style:italic;padding:3px 7px;border-radius:7px;font-optical-sizing:auto;white-space:nowrap;box-shadow:0 2px 8px rgba(200,255,71,.3)}
+/* Profile info */
+.prof-info{min-width:0}
+.prof-name{font-family:var(--fd);font-size:clamp(26px,3vw,38px);font-weight:700;font-style:italic;color:var(--t1);font-optical-sizing:auto;letter-spacing:-.02em;line-height:1.1;margin-bottom:5px}
+.prof-username{font-family:var(--fm);font-size:10px;color:var(--t3);letter-spacing:.1em;margin-bottom:8px}
+.prof-badges-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.prof-badge{font-family:var(--fm);font-size:8px;border-radius:5px;padding:2px 8px;border:1px solid;letter-spacing:.04em}
+.pb-oly{color:var(--lime);background:rgba(200,255,71,.08);border-color:rgba(200,255,71,.2)}
+.pb-school{color:var(--sky);background:rgba(94,180,244,.08);border-color:rgba(94,180,244,.2)}
+.pb-city{color:var(--t2);background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.1)}
+.pb-joined{color:var(--t3);background:rgba(255,255,255,.03);border-color:rgba(255,255,255,.07)}
+.prof-meta{font-family:var(--fb);font-size:13px;color:var(--t2);line-height:1.6;font-style:italic}
+/* Profile right actions */
+.prof-actions{display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+.pa-btn{padding:9px 18px;border-radius:9px;font-family:var(--fu);font-size:12.5px;font-weight:700;cursor:pointer;transition:all .15s;white-space:nowrap;border:1px solid}
+.pa-btn-primary{background:var(--lime);color:#060509;border-color:var(--lime)}
+.pa-btn-primary:hover{background:#dcff50;box-shadow:0 4px 14px rgba(200,255,71,.25)}
+.pa-btn-sec{background:none;color:var(--t2);border-color:rgba(255,255,255,.12)}
+.pa-btn-sec:hover{color:var(--t1);border-color:rgba(255,255,255,.22);background:rgba(255,255,255,.04)}
+.pa-btn-danger{background:none;color:var(--rose);border-color:rgba(238,104,104,.2)}
+.pa-btn-danger:hover{background:rgba(238,104,104,.07)}
+
+/* XP + LEVEL section */
+.xp-section{background:rgba(200,255,71,.04);border:1px solid rgba(200,255,71,.14);border-radius:14px;padding:18px 22px;margin-bottom:24px;animation:fadeUp .6s var(--e) .08s both}
+.xp-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.xp-level-info{display:flex;align-items:center;gap:12px}
+.xp-level-num{font-family:var(--fd);font-size:42px;font-weight:700;font-style:italic;color:var(--lime);font-optical-sizing:auto;line-height:1}
+.xp-level-detail{display:flex;flex-direction:column}
+.xp-level-name{font-family:var(--fu);font-size:16px;font-weight:700;color:var(--t1)}
+.xp-level-sub{font-family:var(--fm);font-size:9px;color:var(--t3);margin-top:2px}
+.xp-pts{font-family:var(--fd);font-size:26px;font-weight:700;font-style:italic;color:var(--lime);font-optical-sizing:auto;text-align:right;line-height:1}
+.xp-pts-lbl{font-family:var(--fm);font-size:8px;color:var(--t3);text-align:right;margin-top:2px}
+.xp-bar-wrap{position:relative;margin-bottom:5px}
+.xp-bar-track{height:8px;background:rgba(255,255,255,.07);border-radius:4px;overflow:hidden}
+.xp-bar-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--lime2),var(--lime));box-shadow:0 0 8px rgba(200,255,71,.35);transition:width 1.4s var(--e);width:0}
+.xp-bar-labels{display:flex;justify-content:space-between;margin-top:4px}
+.xp-bar-lbl{font-family:var(--fm);font-size:8.5px;color:var(--t3)}
+/* Level milestones */
+.level-milestones{display:flex;gap:8px;margin-top:12px;overflow-x:auto;padding-bottom:4px}
+.level-milestones::-webkit-scrollbar{height:2px}
+.lm{flex-shrink:0;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:default}
+.lm-dot{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-size:12px;font-style:italic;border:1.5px solid;transition:all .2s}
+.lm-dot.reached{background:rgba(200,255,71,.12);border-color:rgba(200,255,71,.4);color:var(--lime)}
+.lm-dot.current{background:var(--lime);border-color:var(--lime);color:#060509;box-shadow:0 0 12px rgba(200,255,71,.4)}
+.lm-dot.locked{background:rgba(255,255,255,.03);border-color:rgba(255,255,255,.1);color:var(--t3)}
+.lm-name{font-family:var(--fm);font-size:7.5px;color:var(--t3);text-align:center;max-width:56px;line-height:1.3}
+
+/* STATS GRID */
+.stats-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:24px;animation:fadeUp .6s var(--e) .12s both}
+.sg{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:14px 16px;transition:all .16s;cursor:default}
+.sg:hover{background:rgba(255,255,255,.055);border-color:rgba(255,255,255,.12);transform:translateY(-2px)}
+.sg-n{font-family:var(--fd);font-size:32px;font-weight:700;font-style:italic;font-optical-sizing:auto;line-height:1;margin-bottom:4px;animation:numCount .6s var(--e) both}
+.sg-l{font-family:var(--fm);font-size:8.5px;color:var(--t3);letter-spacing:.1em;text-transform:uppercase}
+.sg-sub{font-family:var(--fm);font-size:8.5px;color:var(--t3);margin-top:3px}
+/* Streak fire */
+.streak-fire{display:inline-flex;align-items:center;gap:4px}
+
+/* 2 COL LAYOUT */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:24px}
+.three-col{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;margin-bottom:24px}
+
+/* SECTION HEADER */
+.sec-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.sec-title{font-family:var(--fd);font-size:20px;font-weight:600;font-style:italic;color:var(--t1);font-optical-sizing:auto;letter-spacing:-.01em}
+.sec-action{font-family:var(--fm);font-size:9px;color:var(--lime);letter-spacing:.08em;text-decoration:none;border-bottom:1px solid rgba(200,255,71,.3);padding-bottom:1px;cursor:pointer;background:none;border-top:none;border-left:none;border-right:none;transition:opacity .13s}
+.sec-action:hover{opacity:.7}
+
+/* CARD BASE */
+.card{background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:18px 20px}
+.card:hover{border-color:rgba(255,255,255,.1)}
+
+/* KNOWLEDGE MAP CARD */
+.map-card{animation:fadeUp .6s var(--e) .16s both}
+.topic-progress-list{display:flex;flex-direction:column;gap:6px}
+.tp-item{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.04);transition:padding-left .14s;cursor:pointer}
+.tp-item:hover{padding-left:4px}
+.tp-item:last-child{border-bottom:none}
+.tp-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.tp-name{font-family:var(--fu);font-size:12.5px;font-weight:600;color:var(--t1);flex:1}
+.tp-bar{width:80px;height:3px;background:rgba(255,255,255,.07);border-radius:2px;overflow:hidden;flex-shrink:0}
+.tp-fill{height:100%;border-radius:2px;transition:width 1s var(--e)}
+.tp-pct{font-family:var(--fm);font-size:9px;color:var(--t3);width:28px;text-align:right;flex-shrink:0}
+.tp-status{font-size:10px;flex-shrink:0;width:16px}
+/* Olympiad readiness */
+.readiness-card{animation:fadeUp .6s var(--e) .2s both}
+.oly-readiness-list{display:flex;flex-direction:column;gap:10px}
+.or-item{}
+.or-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:5px}
+.or-name{font-family:var(--fu);font-size:12px;font-weight:600;color:var(--t1)}
+.or-pct{font-family:var(--fd);font-size:18px;font-weight:700;font-style:italic;font-optical-sizing:auto;line-height:1}
+.or-bar{height:5px;background:rgba(255,255,255,.07);border-radius:3px;overflow:hidden;margin-bottom:3px}
+.or-fill{height:100%;border-radius:3px;transition:width 1.2s var(--e)}
+.or-sub{font-family:var(--fm);font-size:8.5px;color:var(--t3)}
+
+/* ACTIVITY HEATMAP */
+.heatmap-card{animation:fadeUp .6s var(--e) .24s both}
+.hm-months{display:flex;gap:0;margin-bottom:5px;overflow:hidden}
+.hm-month-lbl{font-family:var(--fm);font-size:7.5px;color:var(--t3);width:52px;text-align:left;flex-shrink:0}
+.hm-grid{display:flex;gap:3px;flex-wrap:nowrap;overflow:hidden}
+.hm-col{display:flex;flex-direction:column;gap:3px;flex-shrink:0}
+.hm-cell{width:12px;height:12px;border-radius:3px;cursor:pointer;transition:transform .1s}
+.hm-cell:hover{transform:scale(1.5)}
+.hm-0{background:rgba(255,255,255,.05)}
+.hm-1{background:rgba(200,255,71,.28)}
+.hm-2{background:rgba(200,255,71,.55)}
+.hm-3{background:rgba(200,255,71,.82)}
+.hm-legend{display:flex;align-items:center;gap:5px;margin-top:8px;justify-content:flex-end}
+.hm-l{font-family:var(--fm);font-size:8px;color:var(--t3)}
+.hm-sq{width:10px;height:10px;border-radius:2px}
+
+/* ACHIEVEMENTS */
+.ach-card{animation:fadeUp .6s var(--e) .28s both}
+.ach-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:8px}
+.ach-item{display:flex;flex-direction:column;align-items:center;gap:5px;cursor:default;transition:transform .14s}
+.ach-item:hover{transform:scale(1.08)}
+.ach-ico-wrap{width:48px;height:48px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:20px;border:1.5px solid;transition:all .2s}
+.ach-ico-wrap.earned{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12)}
+.ach-ico-wrap.locked{background:rgba(255,255,255,.025);border-color:rgba(255,255,255,.07);filter:grayscale(1);opacity:.4}
+.ach-lbl{font-family:var(--fm);font-size:8px;color:var(--t3);text-align:center;line-height:1.3;max-width:52px}
+.ach-item.earned .ach-lbl{color:var(--t2)}
+
+/* RECENT PROBLEMS */
+.recent-card{animation:fadeUp .6s var(--e) .32s both}
+.rp-item{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.04);cursor:pointer;transition:all .13s}
+.rp-item:hover{padding-left:4px}
+.rp-item:last-child{border-bottom:none}
+.rp-status{width:22px;height:22px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:10px;flex-shrink:0}
+.rp-title{font-family:var(--fu);font-size:12px;font-weight:600;color:var(--t1);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rp-score{font-family:var(--fm);font-size:9px;flex-shrink:0}
+.rp-time{font-family:var(--fm);font-size:8.5px;color:var(--t3);flex-shrink:0}
+
+/* NOTES */
+.notes-card{animation:fadeUp .6s var(--e) .36s both}
+.note-item{padding:10px 12px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:8px;margin-bottom:6px;cursor:pointer;transition:all .13s}
+.note-item:hover{background:rgba(255,255,255,.06)}
+.note-item:last-child{margin-bottom:0}
+.note-topic{font-family:var(--fm);font-size:8.5px;color:var(--t3);letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}
+.note-text{font-family:var(--fb);font-size:13px;color:var(--t2);line-height:1.6;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-style:italic}
+.note-date{font-family:var(--fm);font-size:8px;color:var(--t3);margin-top:4px}
+
+/* SETTINGS SECTION */
+.settings-card{animation:fadeUp .6s var(--e) .4s both}
+.setting-row{display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.05)}
+.setting-row:last-child{border-bottom:none}
+.setting-icon{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.setting-info{flex:1;min-width:0}
+.setting-label{font-family:var(--fu);font-size:12.5px;font-weight:600;color:var(--t1);margin-bottom:2px}
+.setting-sub{font-family:var(--fm);font-size:9px;color:var(--t3)}
+.setting-ctrl{flex-shrink:0}
+/* Toggle */
+.toggle{width:40px;height:22px;background:rgba(255,255,255,.1);border-radius:11px;cursor:pointer;position:relative;transition:background .2s;border:none}
+.toggle::after{content:"";position:absolute;width:16px;height:16px;border-radius:50%;background:var(--t2);top:3px;left:3px;transition:transform .2s,background .2s}
+.toggle.on{background:var(--lime)}
+.toggle.on::after{transform:translateX(18px);background:#060509}
+/* Select */
+.setting-select{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:7px;padding:5px 9px;font-family:var(--fm);font-size:10px;color:var(--t1);outline:none;cursor:pointer;color-scheme:dark}
+/* Edit inline */
+.edit-field{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);border-radius:7px;padding:5px 10px;font-family:var(--fu);font-size:12.5px;color:var(--t1);outline:none;transition:border-color .2s;width:200px}
+.edit-field:focus{border-color:rgba(200,255,71,.4)}
+.save-inline-btn{padding:5px 12px;background:var(--lime);color:#060509;border:none;border-radius:6px;font-family:var(--fu);font-size:11.5px;font-weight:700;cursor:pointer;transition:all .13s;margin-left:6px}
+.save-inline-btn:hover{background:#dcff50}
+
+/* DANGER ZONE */
+.danger-card{border-color:rgba(238,104,104,.2)!important;background:rgba(238,104,104,.02)!important}
+.danger-title{font-family:var(--fd);font-size:17px;font-weight:600;font-style:italic;color:var(--rose);font-optical-sizing:auto;margin-bottom:12px}
+
+/* TABS */
+.profile-tabs{display:flex;gap:2px;margin-bottom:28px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:11px;padding:4px;animation:fadeUp .6s var(--e) .06s both}
+.ptab{flex:1;padding:9px 0;border-radius:8px;font-family:var(--fu);font-size:12.5px;font-weight:600;color:var(--t2);background:none;border:none;cursor:pointer;transition:all .18s;text-align:center}
+.ptab:hover{color:var(--t1)}.ptab.on{color:var(--t1);background:rgba(255,255,255,.09)}
+.tab-pane{display:none}.tab-pane.on{display:block}
+
+/* SRS REVIEW CARD */
+.srs-card{animation:fadeUp .6s var(--e) .2s both}
+.srs-due-list{display:flex;flex-direction:column;gap:6px}
+.srs-item{display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:9px;background:rgba(238,104,104,.06);border:1px solid rgba(238,104,104,.15);cursor:pointer;transition:all .13s}
+.srs-item:hover{background:rgba(238,104,104,.1)}
+.srs-item-name{font-family:var(--fu);font-size:12px;font-weight:600;color:var(--t1);flex:1}
+.srs-item-due{font-family:var(--fm);font-size:9px;color:var(--rose)}
+.srs-scheduled-item{background:rgba(255,255,255,.03)!important;border-color:rgba(255,255,255,.07)!important}
+.srs-scheduled-item .srs-item-due{color:var(--t3)!important}
+
+/* Toast */
+.toast-tray{position:fixed;top:64px;right:14px;z-index:9999;display:flex;flex-direction:column;gap:5px;pointer-events:none}
+.toast{background:rgba(13,11,19,.96);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:9px 13px;display:flex;align-items:center;gap:9px;box-shadow:0 8px 26px rgba(0,0,0,.65);max-width:290px;pointer-events:auto;animation:toastIn .3s var(--e)}
+.toast.out{animation:toastOut .28s ease forwards}
+.t-ico{font-size:14px;flex-shrink:0}
+.t-t{font-family:var(--fu);font-size:11.5px;font-weight:700;color:var(--t1);margin-bottom:1px}
+.t-m{font-family:var(--fm);font-size:9px;color:var(--t2)}
+
+/* Confirm dialog */
+.confirm-ov{position:fixed;inset:0;z-index:9900;background:rgba(6,5,9,.8);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center}
+.confirm-ov.open{display:flex}
+.confirm-box{background:var(--bg1);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:28px 32px;max-width:360px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.9)}
+.confirm-title{font-family:var(--fd);font-size:22px;font-weight:700;font-style:italic;color:var(--t1);font-optical-sizing:auto;margin-bottom:8px}
+.confirm-sub{font-family:var(--fb);font-size:13px;color:var(--t2);line-height:1.65;margin-bottom:20px}
+.confirm-btns{display:flex;gap:10px;justify-content:center}
+.cb-danger{padding:10px 24px;background:var(--rose);color:#fff;border:none;border-radius:9px;font-family:var(--fu);font-size:13.5px;font-weight:700;cursor:pointer;transition:all .13s}
+.cb-danger:hover{background:#f54444}
+.cb-cancel{padding:10px 18px;background:none;color:var(--t2);border:1px solid rgba(255,255,255,.1);border-radius:9px;font-family:var(--fu);font-size:13.5px;cursor:pointer;transition:all .13s}
+.cb-cancel:hover{color:var(--t1)}
+
+@media(max-width:900px){.stats-grid{grid-template-columns:repeat(3,1fr)}.two-col{grid-template-columns:1fr}.three-col{grid-template-columns:1fr}.prof-hero{grid-template-columns:auto 1fr}}
+/* Profile mobile */
+.prof-mob-nav{display:none;position:fixed;bottom:0;left:0;right:0;z-index:200;background:rgba(6,5,9,.96);backdrop-filter:blur(20px);border-top:1px solid rgba(255,255,255,.08);padding:8px 0 max(8px,env(safe-area-inset-bottom));grid-template-columns:repeat(5,1fr);text-align:center}
+.pmn-item{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;text-decoration:none}
+.pmn-ico{font-size:17px;color:var(--t3);line-height:1}
+.pmn-lbl{font-family:var(--fu);font-size:9px;font-weight:600;color:var(--t3)}
+.pmn-item.on .pmn-ico,.pmn-item.on .pmn-lbl{color:var(--lime)}
+.n-burger-prof{display:none;flex-direction:column;justify-content:center;gap:4px;width:32px;height:32px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:7px;cursor:pointer;padding:6px;flex-shrink:0}
+.n-burger-prof span{display:block;height:1.5px;background:var(--t2);border-radius:1px}
+.prof-mob-menu{display:none;position:fixed;top:54px;left:0;right:0;z-index:400;background:rgba(6,5,9,.97);backdrop-filter:blur(20px);border-bottom:1px solid rgba(255,255,255,.08);padding:10px 14px 16px}
+.prof-mob-menu.open{display:block}
+.prof-mm-lnk{display:block;padding:10px;border-radius:8px;font-family:var(--fu);font-size:14px;font-weight:500;color:var(--t2);text-decoration:none;transition:all .13s}
+.prof-mm-lnk:hover,.prof-mm-lnk.on{color:var(--t1);background:rgba(255,255,255,.05)}
+@media(max-width:640px){
+  .n-links{display:none !important}
+  .n-burger-prof{display:flex !important}
+  .prof-mob-nav{display:grid}
+  .page{padding:20px 12px 80px !important}
+  .stats-grid{grid-template-columns:1fr 1fr !important}
+  .prof-hero{flex-direction:column;text-align:center}
+  .prof-hero .ph-meta{justify-content:center}
+}
+
+/* ═══════════ OLYMPATH SHARED MOBILE NAV ═══════════ */
+@media(max-width:640px){
+  .n-links{display:none !important}
+  .n-mob-burger{display:flex !important}
+  .op-mob-menu{display:block !important}
+  .op-mob-bottom-nav{display:grid !important}
+  body{padding-bottom:60px}
+}
+.op-mob-menu{
+  display:none;position:fixed;top:54px;left:0;right:0;z-index:9800;
+  background:rgba(6,5,9,.97);backdrop-filter:blur(24px);
+  border-bottom:1px solid rgba(255,255,255,.08);padding:10px 14px 16px;
+  pointer-events:none;opacity:0;transform:translateY(-4px);
+  transition:opacity .22s ease,transform .22s cubic-bezier(.16,1,.3,1);
+}
+.op-mob-menu.active{pointer-events:auto;opacity:1;transform:translateY(0)}
+.op-mm-a{display:block;padding:10px 10px;border-radius:8px;font-family:var(--fu);font-size:14px;font-weight:500;color:var(--t2);text-decoration:none;transition:all .13s}
+.op-mm-a:hover,.op-mm-a.on{color:var(--t1);background:rgba(255,255,255,.05)}
+.op-mob-bottom-nav{
+  display:none;position:fixed;bottom:0;left:0;right:0;z-index:9700;
+  background:rgba(6,5,9,.96);backdrop-filter:blur(20px);
+  border-top:1px solid rgba(255,255,255,.08);
+  padding:6px 0 max(6px,env(safe-area-inset-bottom));
+  grid-template-columns:repeat(5,1fr);text-align:center;
+}
+.op-bn-a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;text-decoration:none}
+.op-bn-ico{font-size:18px;line-height:1;color:var(--t3)}
+.op-bn-lb{font-family:var(--fu);font-size:9px;font-weight:600;color:var(--t3)}
+.op-bn-a.on .op-bn-ico,.op-bn-a.on .op-bn-lb{color:var(--lime)}
+/* ═══════════════════════════════════════════════════ */
+</style>
+<script src="explorelimits-auth-guard.js" data-role="student"></script>
+<script src="explorelimits-utils.js"></script>
+<script src="explorelimits-shared.js"></script>
+  <meta property="og:title" content="My Profile — ExploreLimits"/>
+  <meta property="og:description" content="Your ExploreLimits profile. Edit account, social links, olympiad results, and export your data."/>
+  <meta property="og:type" content="website"/>
+  <meta property="og:site_name" content="ExploreLimits"/>
+  <meta property="og:image" content="https://iplgyolprjffsmzlygpk.supabase.co/storage/v1/object/public/assets/og-image.png"/>
+  <meta name="twitter:card" content="summary"/>
+  <meta name="twitter:title" content="My Profile — ExploreLimits"/>
+  <meta name="twitter:description" content="Your ExploreLimits profile. Edit account, social links, olympiad results, and export your data."/>
+  <meta name="description" content="Your ExploreLimits profile. Edit account, social links, olympiad results, and export your data."/>
+<link rel="stylesheet" href="explorelimits-design.css"/>
+<link rel="stylesheet" href="explorelimits-mobile.css"/>
+</head>
+<body data-page="profile" >
+<div class="mesh"></div>
+<div id="cur"></div><div id="cur-r"></div>
+<div class="toast-tray" id="toast-tray"></div>
+
+<!-- CONFIRM DIALOG -->
+<div class="confirm-ov" id="confirm-ov">
+  <div class="confirm-box">
+    <div class="confirm-title" id="confirm-title">Are you sure?</div>
+    <div class="confirm-sub" id="confirm-sub">This action cannot be undone.</div>
+    <div class="confirm-btns">
+      <button class="cb-danger" id="confirm-yes">Confirm</button>
+      <button class="cb-cancel" onclick="closeConfirm()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+
+<div class="page">
+
+  <!-- PROFILE HERO -->
+  <div class="prof-hero" id="prof-hero">
+    <div class="prof-ava-wrap">
+      <div class="prof-ava" id="prof-ava" onclick="document.getElementById('ava-upload').click()">
+        <span id="prof-ava-letter">A</span>
+        <div class="prof-ava-img" id="prof-ava-img" style="display:none"></div>
+        <div class="prof-ava-edit" onclick="openAvatarPicker()">Change</div>
+        <input type="file" id="ava-upload" accept="image/*" style="display:none" onchange="handleAvaUpload(this)" aria-label="Upload avatar"/>
+      </div>
+      <div class="prof-lvl-badge" id="prof-lvl-badge">Lvl 1</div>
+    </div>
+    <div class="prof-info">
+      <div class="prof-name" id="prof-name">Loading…</div>
+      <div class="prof-username" id="prof-username">@user</div>
+      <div class="prof-badges-row" id="prof-badges-row"></div>
+      <div class="prof-meta" id="prof-meta">Welcome to ExploreLimits</div>
+    </div>
+    <div class="prof-actions">
+      <button class="pa-btn pa-btn-primary" onclick="window.location.href='explorelimits-map-v8.html'">→ Open Map</button>
+      <button class="pa-btn pa-btn-sec" onclick="switchTab2('settings')">⚙ Settings</button>
+      <button class="pa-btn pa-btn-danger" onclick="confirmLogout()">Sign out</button>
+    </div>
+  </div>
+
+  <!-- XP & LEVEL -->
+  <div class="xp-section" id="xp-section">
+    <div class="xp-top">
+      <div class="xp-level-info">
+        <div class="xp-level-num" id="xp-level-num">1</div>
+        <div class="xp-level-detail">
+          <div class="xp-level-name" id="xp-level-name">Apprentice</div>
+          <div class="xp-level-sub" id="xp-level-sub">300 XP to next level</div>
+        </div>
+      </div>
+      <div>
+        <div class="xp-pts" id="xp-pts">0</div>
+        <div class="xp-pts-lbl">total XP</div>
+      </div>
+    </div>
+    <div class="xp-bar-wrap">
+      <div class="xp-bar-track"><div class="xp-bar-fill" id="xp-bar-fill"></div></div>
+    </div>
+    <div class="xp-bar-labels"><span class="xp-bar-lbl" id="xp-cur-lbl">0 XP</span><span class="xp-bar-lbl" id="xp-next-lbl">300 XP</span></div>
+    <!-- Level milestones -->
+    <div class="level-milestones" id="level-milestones"></div>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats-grid" id="stats-grid">
+    <div class="sg"><div class="sg-n" style="color:var(--sage)" id="sg-solved">0</div><div class="sg-l">Problems solved</div><div class="sg-sub" id="sg-solved-sub">0% of total</div></div>
+    <div class="sg"><div class="sg-n" style="color:var(--lime)" id="sg-xp">0</div><div class="sg-l">XP earned</div><div class="sg-sub" id="sg-xp-sub">Level 1</div></div>
+    <div class="sg"><div class="sg-n" style="color:var(--gold)"><span class="streak-fire">🔥</span><span id="sg-streak">0</span></div><div class="sg-l">Day streak</div><div class="sg-sub" id="sg-streak-sub">Best: 0 days</div></div>
+    <div class="sg"><div class="sg-n" style="color:var(--violet)" id="sg-topics">0/18</div><div class="sg-l">Topics done</div><div class="sg-sub" id="sg-topics-sub">0% mastery</div></div>
+    <div class="sg"><div class="sg-n" style="color:var(--sky)" id="sg-acc">—</div><div class="sg-l">Accuracy</div><div class="sg-sub" id="sg-acc-sub">All time</div></div>
+  </div>
+
+  <!-- TABS -->
+  <div class="profile-tabs">
+    <button class="ptab on" onclick="switchTab2('overview')">Overview</button>
+    <button class="ptab" onclick="switchTab2('progress')">Progress</button>
+    <button class="ptab" onclick="switchTab2('activity')">Activity</button>
+    <button class="ptab" onclick="switchTab2('srs')">Reviews</button>
+    <button class="ptab" onclick="switchTab2('notes')">Notes</button>
+    <button class="ptab" onclick="switchTab2('settings')">Settings</button>
+  </div>
+
+  <!-- OVERVIEW TAB -->
+  <div class="tab-pane on" id="tab-overview">
+    <div class="two-col">
+      <!-- Olympiad readiness -->
+      <div class="card readiness-card">
+        <div class="sec-hd"><div class="sec-title">Olympiad readiness</div><a class="sec-action" href="explorelimits-map-v8.html">Open map →</a></div>
+        <div class="oly-readiness-list" id="oly-readiness-list"></div>
+      </div>
+      <!-- Recent problems -->
+      <div class="card recent-card">
+        <div class="sec-hd"><div class="sec-title">Recent problems</div><a class="sec-action" href="explorelimits-problems-v2.html">All problems →</a></div>
+        <div id="recent-problems-list"></div>
+      </div>
+    </div>
+    <!-- Knowledge map progress -->
+    <div class="card map-card">
+      <div class="sec-hd"><div class="sec-title">Knowledge map progress</div><a class="sec-action" href="explorelimits-map-v8.html">Continue →</a></div>
+      <div class="topic-progress-list" id="topic-progress-list"></div>
+    </div>
+  </div>
+
+  <!-- PROGRESS TAB -->
+  <div class="tab-pane" id="tab-progress">
+    <div class="card heatmap-card">
+      <div class="sec-hd"><div class="sec-title">Study activity</div></div>
+      <div id="heatmap-wrap"></div>
+    </div>
+    <div style="margin-top:18px">
+      <div class="card ach-card">
+        <div class="sec-hd"><div class="sec-title">Achievements</div><span class="sec-action" id="ach-count-lbl">0 / 18 earned</span></div>
+        <div class="ach-grid" id="ach-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ACTIVITY TAB -->
+  <div class="tab-pane" id="tab-activity">
+    <div class="card">
+      <div class="sec-hd"><div class="sec-title">All solved problems</div></div>
+      <div id="all-solved-list"><div style="font-family:var(--fb);font-size:13.5px;color:var(--t3);font-style:italic;padding:24px 0;text-align:center">No problems solved yet.<br>Go to <a href="explorelimits-problems-v2.html" style="color:var(--lime);text-decoration:none">Problems →</a></div></div>
+    </div>
+  </div>
+
+  <!-- SRS TAB -->
+  <div class="tab-pane" id="tab-srs">
+    <div class="two-col">
+      <div class="card srs-card">
+        <div class="sec-hd"><div class="sec-title">Due for review</div></div>
+        <div class="srs-due-list" id="srs-due-list"></div>
+      </div>
+      <div class="card srs-card">
+        <div class="sec-hd"><div class="sec-title">Upcoming reviews</div></div>
+        <div class="srs-due-list" id="srs-upcoming-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- NOTES TAB -->
+  <div class="tab-pane" id="tab-notes">
+    <div class="card notes-card">
+      <div class="sec-hd"><div class="sec-title">Study notes</div><span class="sec-action" onclick="exportNotes()">Export notes →</span></div>
+      <div id="notes-list"></div>
+    </div>
+  </div>
+
+  <!-- SETTINGS TAB -->
+  <div class="tab-pane" id="tab-settings">
+    <div class="two-col">
+      <div class="card settings-card">
+        <div class="sec-hd">
+          <div class="sec-title">Account</div>
+          <div style="display:flex;gap:8px">
+            <button onclick="goToPublicProfile()" style="padding:5px 11px;background:rgba(200,255,71,.08);border:1px solid rgba(200,255,71,.2);border-radius:6px;font-family:var(--fu);font-size:10.5px;font-weight:700;color:var(--lime);cursor:pointer;transition:all .14s">View public profile ↗</button>
+            <button onclick="copyPublicLink()" style="padding:5px 11px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:6px;font-family:var(--fu);font-size:10.5px;font-weight:600;color:var(--t2);cursor:pointer;transition:all .14s">Copy link</button>
+          </div>
+        </div>
+        <div class="setting-row">
+          <div class="setting-icon" style="background:rgba(200,255,71,.1)">👤</div>
+          <div class="setting-info"><div class="setting-label">Display name</div><div class="setting-sub" id="set-name-sub">—</div></div>
+          <div class="setting-ctrl"><input class="edit-field" id="edit-name" type="text" placeholder="First Last" aria-label="Display name"/><button class="save-inline-btn" onclick="saveName()">Save</button></div>
+        </div>
+        <div class="setting-row">
+          <div class="setting-icon" style="background:rgba(94,180,244,.1)">🔖</div>
+          <div class="setting-info"><div class="setting-label">Username</div><div class="setting-sub" id="set-username-sub">Not set</div></div>
+          <div class="setting-ctrl"><input class="edit-field" id="edit-username" type="text" placeholder="@username" oninput="this.value=this.value.replace(/[^a-z0-9_]/gi,'').toLowerCase()" aria-label="Username"/><button class="save-inline-btn" onclick="saveUsername()">Save</button></div>
+        </div>
+        <div class="setting-row" style="align-items:flex-start">
+          <div class="setting-icon" style="background:rgba(200,255,71,.08);margin-top:2px">✏️</div>
+          <div class="setting-info"><div class="setting-label">Bio</div><div class="setting-sub" id="set-bio-sub">Tell others about yourself</div></div>
+          <div class="setting-ctrl" style="flex-direction:column;align-items:flex-end;gap:5px">
+            <textarea class="edit-field" id="edit-bio" rows="2" style="width:240px;resize:vertical;min-height:52px;padding:6px 10px;font-family:var(--fb);font-size:12px" placeholder="Preparing for IChO 2026…" maxlength="200" aria-label="Bio"></textarea>
+            <button class="save-inline-btn" onclick="saveBio()">Save</button>
+          </div>
+        </div>
+        <div class="setting-row">
+          <div class="setting-icon" style="background:rgba(94,180,244,.1)">✉️</div>
+          <div class="setting-info"><div class="setting-label">Email address</div><div class="setting-sub" id="set-email-sub">—</div></div>
+          <div class="setting-ctrl"><button class="pa-btn pa-btn-sec" style="padding:6px 12px;font-size:11px" onclick="changeEmail()">Change</button></div>
+        </div>
+        <div class="setting-row">
+          <div class="setting-icon" style="background:rgba(238,104,104,.1)">🔑</div>
+          <div class="setting-info"><div class="setting-label">Password</div><div class="setting-sub" id="set-pw-sub">••••••••</div></div>
+          <div class="setting-ctrl"><button class="pa-btn pa-btn-sec" style="padding:6px 12px;font-size:11px" onclick="changePassword()">Reset</button></div>
+        </div>
+        <div class="setting-row">
+          <div class="setting-icon" style="background:rgba(242,196,64,.1)">🏛</div>
+          <div class="setting-info"><div class="setting-label">School / Institution</div><div class="setting-sub" id="set-school-sub">Not set</div></div>
+          <div class="setting-ctrl"><input class="edit-field" id="edit-school" type="text" placeholder="e.g. NIS PhMD Astana" aria-label="School"/><button class="save-inline-btn" onclick="saveSchool()">Save</button></div>
+        </div>
+        <div class="setting-row">
+          <div class="setting-icon" style="background:rgba(152,120,238,.1)">🏙</div>
+          <div class="setting-info"><div class="setting-label">City</div><div class="setting-sub" id="set-city-sub">Not set</div></div>
+          <div class="setting-ctrl"><input class="edit-field" id="edit-city" type="text" placeholder="e.g. Astana" aria-label="City"/><button class="save-inline-btn" onclick="saveCity()">Save</button></div>
+        </div>
+        <div class="setting-row">
+          <div class="setting-icon" style="background:rgba(82,212,156,.1)">🌍</div>
+          <div class="setting-info"><div class="setting-label">Country</div><div class="setting-sub" id="set-country-sub">Not set</div></div>
+          <div class="setting-ctrl">
+            <select class="edit-field" id="edit-country" style="width:168px" aria-label="Country">
+              <option value="">— select —</option>
+              <option value="kz">🇰🇿 Kazakhstan</option>
+              <option value="ru">🇷🇺 Russia</option>
+              <option value="ua">🇺🇦 Ukraine</option>
+              <option value="by">🇧🇾 Belarus</option>
+              <option value="uz">🇺🇿 Uzbekistan</option>
+              <option value="kg">🇰🇬 Kyrgyzstan</option>
+              <option value="tm">🇹🇲 Turkmenistan</option>
+              <option value="az">🇦🇿 Azerbaijan</option>
+              <option value="am">🇦🇲 Armenia</option>
+              <option value="ge">🇬🇪 Georgia</option>
+              <option value="md">🇲🇩 Moldova</option>
+              <option value="int">🌍 International</option>
+            </select>
+            <button class="save-inline-btn" onclick="saveCountry()">Save</button>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <!-- Social links -->
+        <div class="card settings-card" style="margin-bottom:16px">
+          <div class="sec-hd"><div class="sec-title">Social & Links</div></div>
+          <div class="setting-row">
+            <div class="setting-icon" style="background:rgba(94,180,244,.1)">✈️</div>
+            <div class="setting-info"><div class="setting-label">Telegram</div><div class="setting-sub" id="set-telegram-sub">Not set</div></div>
+            <div class="setting-ctrl"><input class="edit-field" id="edit-telegram" type="text" placeholder="@yourhandle" aria-label="Telegram"/><button class="save-inline-btn" onclick="saveSocial('telegram')">Save</button></div>
+          </div>
+          <div class="setting-row">
+            <div class="setting-icon" style="background:rgba(255,255,255,.07)">🐙</div>
+            <div class="setting-info"><div class="setting-label">GitHub</div><div class="setting-sub" id="set-github-sub">Not set</div></div>
+            <div class="setting-ctrl"><input class="edit-field" id="edit-github" type="text" placeholder="username" aria-label="GitHub"/><button class="save-inline-btn" onclick="saveSocial('github')">Save</button></div>
+          </div>
+          <div class="setting-row">
+            <div class="setting-icon" style="background:rgba(78,143,220,.1)">💬</div>
+            <div class="setting-info"><div class="setting-label">VK</div><div class="setting-sub" id="set-vk-sub">Not set</div></div>
+            <div class="setting-ctrl"><input class="edit-field" id="edit-vk" type="text" placeholder="id or short name" aria-label="VK"/><button class="save-inline-btn" onclick="saveSocial('vk')">Save</button></div>
+          </div>
+          <div class="setting-row">
+            <div class="setting-icon" style="background:rgba(94,180,244,.08)">🔵</div>
+            <div class="setting-info"><div class="setting-label">Codeforces</div><div class="setting-sub" id="set-codeforces-sub">Not set</div></div>
+            <div class="setting-ctrl"><input class="edit-field" id="edit-codeforces" type="text" placeholder="handle" aria-label="Codeforces"/><button class="save-inline-btn" onclick="saveSocial('codeforces')">Save</button></div>
+          </div>
+          <div class="setting-row">
+            <div class="setting-icon" style="background:rgba(32,179,170,.1)">📊</div>
+            <div class="setting-info"><div class="setting-label">Kaggle</div><div class="setting-sub" id="set-kaggle-sub">Not set</div></div>
+            <div class="setting-ctrl"><input class="edit-field" id="edit-kaggle" type="text" placeholder="username" aria-label="Kaggle"/><button class="save-inline-btn" onclick="saveSocial('kaggle')">Save</button></div>
+          </div>
+          <div class="setting-row" style="align-items:flex-start">
+            <div class="setting-icon" style="background:rgba(242,196,64,.1);margin-top:2px">🏅</div>
+            <div class="setting-info"><div class="setting-label">Olympiad results</div><div class="setting-sub" id="set-oly-results-sub">e.g. VsOSh 2024 Regional 2nd</div></div>
+            <div class="setting-ctrl" style="flex-direction:column;align-items:flex-end;gap:5px">
+              <input class="edit-field" id="edit-oly-results" type="text" style="width:240px" placeholder="Your real competition results" aria-label="Olympiad results"/>
+              <button class="save-inline-btn" onclick="saveOlyResults()">Save</button>
+            </div>
+          </div>
+          <div class="setting-row">
+            <div class="setting-icon" style="background:rgba(82,212,156,.1)">🎓</div>
+            <div class="setting-info"><div class="setting-label">Grade / Year</div><div class="setting-sub" id="set-grade-sub">Not set</div></div>
+            <div class="setting-ctrl">
+              <select class="edit-field" id="edit-grade" style="width:120px" aria-label="Grade">
+                <option value="">— select —</option>
+                <option value="8">Grade 8</option>
+                <option value="9">Grade 9</option>
+                <option value="10">Grade 10</option>
+                <option value="11">Grade 11</option>
+                <option value="12">Grade 12</option>
+                <option value="1year">Year 1</option>
+                <option value="2year">Year 2</option>
+                <option value="3year">Year 3</option>
+                <option value="other">Other</option>
+              </select>
+              <button class="save-inline-btn" onclick="saveGrade()">Save</button>
+            </div>
+          </div>
+          <div class="setting-row">
+            <div class="setting-icon" style="background:rgba(200,255,71,.06)">🔗</div>
+            <div class="setting-info"><div class="setting-label">Website</div><div class="setting-sub" id="set-website-sub">Not set</div></div>
+            <div class="setting-ctrl"><input class="edit-field" id="edit-website" type="url" placeholder="https://yoursite.com" style="width:200px" aria-label="Website"/><button class="save-inline-btn" onclick="saveWebsite()">Save</button></div>
+          </div>
+        </div>
+
+        <!-- Study preferences -->
+        <div class="card settings-card" style="margin-bottom:16px">
+          <div class="sec-hd"><div class="sec-title">Study preferences</div></div>
+          <div class="setting-row">
+            <div class="setting-icon" style="background:rgba(200,255,71,.1)">🎯</div>
+            <div class="setting-info"><div class="setting-label">Target olympiad</div><div class="setting-sub" id="set-oly-sub">VsOSh</div></div>
+            <div class="setting-ctrl">
+              <select class="setting-select" id="set-oly-select" onchange="saveOly(this.value)" aria-label="Select olympiad">
+                <option value="vsosh">VsOSh</option>
+                <option value="mendeleev">Mendeleev</option>
+                <option value="icho">IChO</option>
+                <option value="explore">Just exploring</option>
+              </select>
+            </div>
+          </div>
+          <div class="setting-row">
+            <div class="setting-icon" style="background:rgba(200,255,71,.06)">📅</div>
+            <div class="setting-info"><div class="setting-label">Target date</div><div class="setting-sub" id="set-target-sub">Not set</div></div>
+            <div class="setting-ctrl"><input class="edit-field" id="edit-target" type="month" style="width:160px" aria-label="Target olympiad"/><button class="save-inline-btn" onclick="saveTarget()">Save</button></div>
+          </div>
+          <div class="setting-row">
+            <div class="setting-icon" style="background:rgba(82,212,156,.1)">🧠</div>
+            <div class="setting-info"><div class="setting-label">Spaced repetition</div><div class="setting-sub">Remind me to review completed topics</div></div>
+            <div class="setting-ctrl"><button class="toggle on" id="tog-srs" onclick="toggleSetting('srs')"></button></div>
+          </div>
+          <div class="setting-row">
+            <div class="setting-icon" style="background:rgba(94,180,244,.1)">📊</div>
+            <div class="setting-info"><div class="setting-label">Show solve rate on problems</div><div class="setting-sub">Display % who solved each problem</div></div>
+            <div class="setting-ctrl"><button class="toggle on" id="tog-sr" onclick="toggleSetting('sr')"></button></div>
+          </div>
+          <div class="setting-row">
+            <div class="setting-icon" style="background:rgba(242,196,64,.1)">🌓</div>
+            <div class="setting-info"><div class="setting-label">Reduce animations</div></div>
+            <div class="setting-ctrl"><button class="toggle" id="tog-anim" onclick="toggleSetting('anim')"></button></div>
+          </div>
+          <div class="setting-row">
+            <div class="setting-icon" style="background:rgba(200,255,71,.06)">🔓</div>
+            <div class="setting-info"><div class="setting-label">Public profile</div><div class="setting-sub">Let others view your profile</div></div>
+            <div class="setting-ctrl"><button class="toggle on" id="tog-public" onclick="toggleSetting('public')"></button></div>
+          </div>
+        </div>
+
+        <div class="card settings-card danger-card">
+          <div class="danger-title">Danger zone</div>
+          <div class="setting-row">
+            <div class="setting-icon" style="background:rgba(238,104,104,.1)">↺</div>
+            <div class="setting-info"><div class="setting-label">Reset progress</div><div class="setting-sub">Clear all solved problems, XP, streaks</div></div>
+            <div class="setting-ctrl"><button class="pa-btn pa-btn-danger" style="padding:7px 13px;font-size:11px" onclick="confirmAction('Reset all progress?','This will clear all solved problems, map progress, XP, and streaks. Cannot be undone.',resetProgress)">Reset</button></div>
+          </div>
+          <div class="setting-row">
+            <div class="setting-icon" style="background:rgba(238,104,104,.1)">🗑</div>
+            <div class="setting-info"><div class="setting-label">Delete account</div><div class="setting-sub">Permanently remove account and all data</div></div>
+            <div class="setting-ctrl"><button class="pa-btn pa-btn-danger" style="padding:7px 13px;font-size:11px" onclick="confirmAction('Delete your account?','All your data will be permanently deleted. Cannot be undone.',deleteAccount)">Delete</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- end .page -->
+<script>
+/* ════════════════════════════════════════════════
+   ExploreLimits Profile — Full JS with Supabase sync
+════════════════════════════════════════════════ */
+const LS_AUTH='explorelimits_user_v1',LS_PROBS='explorelimits_probs_v2',LS_MAP='explorelimits_v9';
+const SB_URL='https://iplgyolprjffsmzlygpk.supabase.co';
+const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlwbGd5b2xwcmpmZnNtemx5Z3BrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQwNzY5NDMsImV4cCI6MjA4OTY1Mjk0M30.8k4tzbfi-avSJILiDHU3Gu7XYNtD1PB_B56reEThEnM';
+const SB_HDR={'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY,'Content-Type':'application/json','Prefer':'return=minimal'};
+
+let user=null,probData=null,mapData=null;
+let settings={srs:true,sr:true,anim:false};
+const LEVELS=[{xp:0,n:'Apprentice'},{xp:300,n:'Student'},{xp:700,n:'Practitioner'},{xp:1400,n:'Analyst'},{xp:2500,n:'Expert'},{xp:4000,n:'Master'},{xp:6000,n:'IChO Contender'}];
+function getLvlIdx(x){let l=0;for(let i=LEVELS.length-1;i>=0;i--){if(x>=LEVELS[i].xp){l=i;break}}return l}
+const OLY_LBL={vsosh:'VsOSh',mendeleev:'Mendeleev',icho:'IChO',explore:'Just Exploring'};
+const TOPICS=[{id:1,title:'Atomic Structure',c:'#C8FF47'},{id:2,title:'Chemical Bonding',c:'#C8FF47'},{id:3,title:'Stoichiometry',c:'#C8FF47'},{id:5,title:'States of Matter',c:'#5EB4F4'},{id:7,title:'Thermodynamics',c:'#5EB4F4'},{id:9,title:'Chemical Kinetics',c:'#5EB4F4'},{id:10,title:'Chemical Equilibrium',c:'#5EB4F4'},{id:12,title:'Acid-Base Chemistry',c:'#52D49C'},{id:6,title:'Organic Chemistry I',c:'#F2C240'},{id:8,title:'Organic Chemistry II',c:'#F2C240'}];
+const OLY_REQ={vsosh:[1,2,3,5,7,9,10,12],mendeleev:[1,2,3,5,6,7,8,9,10,11,12,13],icho:[1,2,3,5,6,7,8,9,10,11,12,13,14,15,16,17]};
+const ACHIEVEMENTS=[
+  {id:'first_done',ico:'🔬',n:'First Complete',desc:'Complete your first topic'},
+  {id:'three_done',ico:'📐',n:'Momentum',desc:'Complete 3 topics'},
+  {id:'half_done',ico:'🌿',n:'Halfway',desc:'Complete 9 topics'},
+  {id:'all_done',ico:'🏆',n:'Master',desc:'Complete all 18 topics'},
+  {id:'vsosh_ready',ico:'🇷🇺',n:'VsOSh Ready',desc:'Complete all VsOSh topics'},
+  {id:'first_note',ico:'📝',n:'Note-taker',desc:'Write your first note'},
+  {id:'level_up',ico:'⬆️',n:'Level Up!',desc:'Reach level 2'},
+  {id:'streak7',ico:'🔥',n:'Week Streak',desc:'7-day study streak'},
+  {id:'streak30',ico:'💎',n:'Month Streak',desc:'30-day streak'},
+  {id:'bookmarker',ico:'★',n:'Bookmarker',desc:'Bookmark a resource'},
+  {id:'flasher',ico:'🃏',n:'Flashcards',desc:'Complete a flashcard session'},
+  {id:'pomodoro',ico:'🍅',n:'Pomodoro!',desc:'Complete a pomodoro session'},
+  {id:'srs_review',ico:'🧠',n:'SRS Learner',desc:'Do first spaced repetition review'},
+  {id:'first_prob',ico:'⚡',n:'First Solve',desc:'Solve your first problem'},
+  {id:'ten_probs',ico:'🎯',n:'Ten Problems',desc:'Solve 10 problems'},
+  {id:'fifty_probs',ico:'🚀',n:'Problem Hunter',desc:'Solve 50 problems'},
+  {id:'contributor',ico:'✍️',n:'Contributor',desc:'Submit a problem'},
+  {id:'forum_post',ico:'💬',n:'Discussant',desc:'Post on the forum'},
+];
+
+/* ── SUPABASE PATCH ── */
+async function patchProfile(fields){
+  if(!user?.id) return;
+  // Use debounced batch queue to avoid hammering Supabase
+  if(window.ELShared?.queueProfilePatch){
+    ELShared.queueProfilePatch(fields);
+    return;
+  }
+  try{
+    await fetch(`${SB_URL}/rest/v1/profiles?id=eq.${user.id}`,{method:'PATCH',headers:SB_HDR,body:JSON.stringify(fields)});
+  }catch(e){}
+}
+
+/* ── LOAD ── */
+function loadAll(){
+  try{user=JSON.parse(localStorage.getItem(LS_AUTH)||'null')}catch(e){}
+  if(!user||!user.loggedIn){window.location.href='explorelimits-auth.html';return}
+  try{probData=JSON.parse(localStorage.getItem(LS_PROBS)||'null')}catch(e){}
+  try{mapData=JSON.parse(localStorage.getItem(LS_MAP)||'null')}catch(e){}
+  try{settings=JSON.parse(localStorage.getItem('explorelimits_settings')||JSON.stringify(settings))}catch(e){}
+  renderAll();
+  setTimeout(syncFromSupabase,1000);
+}
+
+async function syncFromSupabase(){
+  if(!user?.id) return;
+  try{
+    const r=await fetch(`${SB_URL}/rest/v1/profiles?id=eq.${user.id}&select=*`,{headers:{apikey:SB_KEY,'Authorization':'Bearer '+SB_KEY}});
+    if(!r.ok) return;
+    const rows=await r.json();
+    if(!rows||!rows[0]) return;
+    const p=rows[0];
+    // Merge cloud data (cloud is authoritative for stats)
+    const prev=user.xp;
+    Object.assign(user,{
+      fname:p.fname||user.fname,lname:p.lname||user.lname,
+      username:p.username||user.username,school:p.school||user.school,
+      city:p.city||user.city,country:p.country||user.country,
+      bio:p.bio||user.bio,oly:p.oly||user.oly,
+      xp:Math.max(p.xp||0,user.xp||0),
+      streak:Math.max(p.streak||0,user.streak||0),
+      level:p.level||user.level,
+      telegram:p.telegram||user.telegram,
+      github:p.github||user.github,
+      vk:p.vk||user.vk,
+      website:p.website||user.website,
+      grade:p.grade||user.grade,
+      oly_results:p.oly_results||user.oly_results,
+    });
+    saveUser(); renderAll();
+  }catch(e){}
+}
+
+/* ── RENDER ALL ── */
+function renderAll(){
+  renderHero(); renderXP(); renderStats();
+  renderOverview(); renderProgress();
+  renderActivity(); renderSRS(); renderNotes(); renderSettings();
+}
+
+/* ── HERO ── */
+function renderHero(){
+  const name=[user.fname,user.lname].filter(Boolean).join(' ')||'Student';
+  document.getElementById('prof-name').textContent=name;
+  const un=user.username?'@'+user.username:'';
+  const unEl=document.getElementById('prof-username'); if(unEl) unEl.textContent=un;
+  const ava=document.getElementById('prof-ava');
+  const letter=(user.fname||'A').charAt(0).toUpperCase();
+  const letEl=document.getElementById('prof-ava-letter'); if(letEl) letEl.textContent=letter;
+  if(ava) ava.style.background=user.avatarGradient||'linear-gradient(135deg,#52D49C,#C8FF47)';
+  if(user.avatarUrl){const img=document.getElementById('prof-ava-img');if(img){img.style.backgroundImage=`url(${user.avatarUrl})`;img.style.display='block';if(letEl) letEl.style.display='none';}}
+  const navAva=document.getElementById('nav-ava');
+  if(navAva){navAva.textContent=letter;navAva.style.background=user.avatarGradient||'linear-gradient(135deg,#52D49C,#C8FF47)';}
+  const lvlIdx=getLvlIdx(user.xp||0);
+  const lvlEl=document.getElementById('prof-lvl-badge'); if(lvlEl) lvlEl.textContent='Lvl '+(lvlIdx+1);
+  // Badges
+  const badges=[];
+  if(user.oly) badges.push(`<span class="prof-badge pb-oly">${OLY_LBL[user.oly]||user.oly} path</span>`);
+  if(user.role&&user.role!=='student') badges.push(`<span class="prof-badge" style="background:rgba(152,120,238,.1);border-color:rgba(152,120,238,.2);color:var(--violet)">${user.role}</span>`);
+  if(user.school) badges.push(`<span class="prof-badge pb-school">${user.school}</span>`);
+  if(user.city) badges.push(`<span class="prof-badge pb-city">📍 ${user.city}${user.country?', '+user.country.toUpperCase():''}</span>`);
+  if(user.grade) badges.push(`<span class="prof-badge" style="color:var(--gold);background:rgba(242,196,64,.08);border-color:rgba(242,196,64,.18)">Grade ${user.grade}</span>`);
+  if(user.createdAt){
+  const joinDate=new Date(user.createdAt);
+  const daysAgo=Math.floor((Date.now()-joinDate)/86400000);
+  const joinStr=daysAgo<7?`${daysAgo} days ago`:daysAgo<30?`${Math.floor(daysAgo/7)}w ago`:joinDate.toLocaleDateString('en',{month:'short',year:'numeric'});
+  badges.push(`<span class="prof-badge pb-joined" title="Member since ${joinDate.toLocaleDateString('en',{day:'numeric',month:'long',year:'numeric'})}">Since ${joinStr}</span>`);
+}
+  const br=document.getElementById('prof-badges-row'); if(br) br.innerHTML=badges.join('');
+  // Bio
+  const bioEl=document.getElementById('prof-bio-text');
+  if(bioEl){bioEl.textContent=user.bio||'';bioEl.style.display=user.bio?'block':'none';}
+  // Social links row
+  const socEl=document.getElementById('prof-social-row');
+  if(socEl){
+    const links=[];
+    if(user.telegram) links.push(`<a href="https://t.me/${user.telegram.replace('@','')}" target="_blank" style="display:inline-flex;align-items:center;gap:5px;padding:4px 10px;background:rgba(94,180,244,.1);border:1px solid rgba(94,180,244,.2);border-radius:6px;font-family:var(--fm);font-size:10px;color:var(--sky);text-decoration:none">✈️ ${user.telegram}</a>`);
+    if(user.github) links.push(`<a href="https://github.com/${user.github}" target="_blank" style="display:inline-flex;align-items:center;gap:5px;padding:4px 10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:6px;font-family:var(--fm);font-size:10px;color:var(--t2);text-decoration:none">🐙 ${user.github}</a>`);
+    if(user.vk) links.push(`<a href="https://vk.com/${user.vk}" target="_blank" style="display:inline-flex;align-items:center;gap:5px;padding:4px 10px;background:rgba(78,143,220,.1);border:1px solid rgba(78,143,220,.2);border-radius:6px;font-family:var(--fm);font-size:10px;color:#4E8FDC;text-decoration:none">💬 VK</a>`);
+    if(user.website) links.push(`<a href="${user.website}" target="_blank" style="display:inline-flex;align-items:center;gap:5px;padding:4px 10px;background:rgba(200,255,71,.07);border:1px solid rgba(200,255,71,.15);border-radius:6px;font-family:var(--fm);font-size:10px;color:var(--lime);text-decoration:none">🔗 Website</a>`);
+    socEl.innerHTML=links.join('');
+    socEl.style.display=links.length?'flex':'none';
+  }
+  // Meta line
+  const solved=probData?Object.keys(probData.solved||{}).length:0;
+  const topicsDone=mapData?Object.values(mapData.ns||{}).filter(v=>v==='done').length:0;
+  const metaEl=document.getElementById('prof-meta');
+  if(metaEl) metaEl.innerHTML=`${solved} problems solved · ${topicsDone} topics completed · ${user.streak||0} day streak`;
+}
+
+/* ── XP BAR ── */
+function renderXP(){
+  const xp=user.xp||0;
+  const idx=getLvlIdx(xp);
+  const cur=LEVELS[idx],nxt=LEVELS[idx+1];
+  const setT=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v;};
+  setT('xp-level-num',idx+1);setT('xp-level-name',cur.n);setT('xp-pts',xp.toLocaleString());
+  setT('prof-lvl-badge','Lvl '+(idx+1));
+  let pct=100;
+  if(nxt){
+    const range=nxt.xp-cur.xp;pct=Math.min(100,Math.round((xp-cur.xp)/range*100));
+    setT('xp-level-sub',(nxt.xp-xp).toLocaleString()+' XP to '+nxt.n);
+    setT('xp-cur-lbl',cur.xp.toLocaleString()+' XP');setT('xp-next-lbl',nxt.xp.toLocaleString()+' XP');
+  }else{setT('xp-level-sub','Maximum level reached!');}
+  setTimeout(()=>{const b=document.getElementById('xp-bar-fill');if(b)b.style.width=pct+'%';},200);
+  const ml=document.getElementById('level-milestones');
+  if(ml) ml.innerHTML=LEVELS.map((lv,i)=>{const cls=i<idx?'reached':i===idx?'current':'locked';return`<div class="lm"><div class="lm-dot ${cls}" title="${lv.n}">${i+1}</div><div class="lm-name">${lv.n}</div></div>`;}).join('');
+}
+
+/* ── STATS GRID ── */
+function renderStats(){
+  const solved=probData?Object.keys(probData.solved||{}).length:0;
+  const attempted=solved+Object.keys(probData?.failed||{}).filter(k=>!(probData?.solved||{})[k]).length;
+  const acc=attempted?Math.round(solved/attempted*100):0;
+  const xp=user.xp||0;
+  const streak=user.streak||0;
+  const topicsDone=mapData?Object.values(mapData.ns||{}).filter(v=>v==='done').length:0;
+  const setT=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v;};
+  setT('sg-solved',solved);
+  setT('sg-solved-sub',`${Math.round(solved/248*100)}% of 248 total`);
+  setT('sg-xp',xp.toLocaleString());
+  setT('sg-xp-sub',LEVELS[getLvlIdx(xp)].n);
+  setT('sg-streak',streak);
+  setT('sg-streak-sub',`Best: ${user.bestStreak||streak} days`);
+  setT('sg-topics',`${topicsDone}/18`);
+  setT('sg-topics-sub',`${Math.round(topicsDone/18*100)}% mastery`);
+  setT('sg-acc',acc?acc+'%':'—');
+  setT('sg-acc-sub',attempted?`${attempted} attempted`:'No problems yet');
+}
+
+/* ── OVERVIEW ── */
+function renderOverview(){
+  const ns=mapData?.ns||{};
+  const oly=user.oly||'vsosh';
+  const olyList=document.getElementById('oly-readiness-list');
+  if(olyList) olyList.innerHTML=Object.entries(OLY_REQ).map(([k,req])=>{
+    const done=req.filter(id=>(ns[id]||'locked')==='done').length;
+    const pct=Math.round(done/req.length*100);
+    const c=pct>=80?'var(--lime)':pct>=50?'var(--gold)':'var(--sage)';
+    return`<div class="or-item"><div class="or-hd"><span class="or-name">${OLY_LBL[k]}</span><span class="or-pct" style="color:${c}">${pct}%</span></div><div class="or-bar"><div class="or-fill" style="width:0%;background:${c}" data-pct="${pct}"></div></div><div class="or-sub">${done}/${req.length} topics done ${pct>=100?'✓ Ready!':pct>=80?'· Almost ready':''}</div></div>`;
+  }).join('');
+  setTimeout(()=>document.querySelectorAll('.or-fill').forEach(el=>{el.style.transition='width 1.2s var(--e)';el.style.width=el.dataset.pct+'%';}),100);
+
+  const rpList=document.getElementById('recent-problems-list');
+  const probTitles={1:'Electron config of Fe³⁺',3:'Stoichiometry: limiting reagent',5:'MO theory: O₂ N₂ NO',7:'Gibbs energy',8:'ICE table: N₂O₄',9:'Henderson-Hasselbalch',10:'Nernst equation',11:'Alkane mixture',12:'Back-titration',14:'Arrhenius equation',15:'Electrolysis CuSO₄'};
+  const recents=Object.entries(probData?.solved||{}).sort((a,b)=>new Date(b[1].date||0)-new Date(a[1].date||0)).slice(0,5);
+  if(rpList){
+    if(!recents.length){rpList.innerHTML='<div style="font-family:var(--fb);font-size:13px;color:var(--t3);font-style:italic;padding:12px 0;text-align:center">No problems solved yet.</div>';}
+    else rpList.innerHTML=recents.map(([id,data])=>{
+      const s=data.score||0;const c=s>=80?'var(--sage)':s>=50?'var(--gold)':'var(--rose)';
+      const bg=s>=80?'rgba(82,212,156,.1)':s>=50?'rgba(242,196,64,.1)':'rgba(238,104,104,.1)';
+      const t=data.time||0;
+      return`<div class="rp-item" onclick="window.location.href='explorelimits-problems-v2.html'"><div class="rp-status" style="background:${bg};color:${c}">✓</div><div class="rp-title">#${String(id).padStart(3,'0')} ${probTitles[parseInt(id)]||'Problem'}</div><div class="rp-score" style="color:${c}">${s}%</div><div class="rp-time">${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}</div></div>`;
+    }).join('');
+  }
+
+  const tpList=document.getElementById('topic-progress-list');
+  if(tpList) tpList.innerHTML=TOPICS.map(t=>{
+    const st=ns[t.id]||'locked';
+    const pct=st==='done'?100:st==='active'?30:0;
+    return`<div class="tp-item" onclick="window.location.href='explorelimits-map-v8.html'"><div class="tp-dot" style="background:${t.c}"></div><div class="tp-name">${t.title}</div><div class="tp-bar"><div class="tp-fill" style="width:0%;background:${t.c}" data-p="${pct}"></div></div><div class="tp-pct">${pct}%</div><div class="tp-status" style="color:${st==='done'?'var(--sage)':st==='active'?t.c:'var(--t3)'}">${st==='done'?'✓':st==='active'?'→':'○'}</div></div>`;
+  }).join('');
+  setTimeout(()=>document.querySelectorAll('.tp-fill').forEach(el=>{el.style.transition='width 1s var(--e)';el.style.width=el.dataset.p+'%';}),150);
+}
+
+/* ── PROGRESS (HEATMAP + ACHIEVEMENTS) ── */
+function renderProgress(){
+  const act=probData?.activity||{};
+  const wrap=document.getElementById('heatmap-wrap');
+  if(wrap){
+    const today=new Date();const cols=26;
+    let html='<div style="display:flex;gap:3px">';
+    for(let w=cols-1;w>=0;w--){
+      html+='<div class="hm-col">';
+      for(let d=0;d<=6;d++){
+        const dt=new Date(today);dt.setDate(dt.getDate()-(w*7+(6-d)));
+        const key=dt.toISOString().split('T')[0];const cnt=act[key]||0;
+        const cls=cnt>=3?'hm-3':cnt>=2?'hm-2':cnt>=1?'hm-1':'hm-0';
+        html+=`<div class="hm-cell ${cls}" title="${key}: ${cnt} solved"></div>`;
+      }
+      html+='</div>';
+    }
+    html+='</div><div class="hm-legend"><span class="hm-l">Less</span><div class="hm-sq hm-0"></div><div class="hm-sq hm-1"></div><div class="hm-sq hm-2"></div><div class="hm-sq hm-3"></div><span class="hm-l">More</span></div>';
+    wrap.innerHTML=html;
+  }
+  const earned=new Set([...(mapData?.ea||[]),...(probData?.ea||[])]);
+  const acEl=document.getElementById('ach-count-lbl');if(acEl)acEl.textContent=earned.size+' / '+ACHIEVEMENTS.length+' earned';
+  const acGrid=document.getElementById('ach-grid');
+  if(acGrid) acGrid.innerHTML=ACHIEVEMENTS.map(a=>{
+    const e=earned.has(a.id);
+    return`<div class="ach-item ${e?'earned':'locked'}" title="${a.n}: ${a.desc}"><div class="ach-ico-wrap ${e?'earned':'locked'}">${a.ico}</div><div class="ach-lbl">${a.n}</div></div>`;
+  }).join('');
+}
+
+/* ── ACTIVITY ── */
+function renderActivity(){
+  const solved=probData?.solved||{};
+  const list=document.getElementById('all-solved-list');
+  if(!list)return;
+  const probTitles={1:'Electron configuration of Fe³⁺',2:'Anomalous electron configurations',3:'Ionisation energy discontinuities',4:'VSEPR: xenon difluoride',5:'MO theory',7:'Gibbs energy and spontaneity',8:'ICE table: N₂O₄',9:'Henderson-Hasselbalch',10:'Nernst equation',11:'Limiting reagent',12:'Back-titration',13:'Clausius-Clapeyron',14:'Arrhenius equation',15:'Electrolysis of CuSO₄'};
+  const items=Object.entries(solved).sort((a,b)=>new Date(b[1].date||0)-new Date(a[1].date||0));
+  if(!items.length){list.innerHTML='<div style="font-family:var(--fb);font-size:13px;color:var(--t3);font-style:italic;padding:24px 0;text-align:center">No problems solved yet.<br>Go to <a href="explorelimits-problems-v2.html" style="color:var(--lime);text-decoration:none">Problems →</a></div>';return;}
+  list.innerHTML=items.map(([id,data])=>{
+    const s=data.score||0;const c=s>=80?'var(--sage)':s>=50?'var(--gold)':'var(--rose)';
+    const bg=s>=80?'rgba(82,212,156,.1)':s>=50?'rgba(242,196,64,.1)':'rgba(238,104,104,.1)';
+    const t=data.time||0;const dt=data.date?new Date(data.date).toLocaleDateString('en',{day:'numeric',month:'short'}):'—';
+    return`<div class="rp-item" onclick="window.location.href='explorelimits-problems-v2.html'"><div class="rp-status" style="background:${bg};color:${c};width:26px;height:26px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:10px;flex-shrink:0">✓</div><div style="flex:1;min-width:0"><div class="rp-title">#${String(id).padStart(3,'0')} ${probTitles[parseInt(id)]||'Problem'}</div><div style="font-family:var(--fm);font-size:8.5px;color:var(--t3);margin-top:2px">${dt} · ${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}</div></div><div class="rp-score" style="color:${c};font-weight:700">${s}%</div></div>`;
+  }).join('');
+}
+
+/* ── SRS ── */
+function renderSRS(){
+  const srs=mapData?.srs||{};const today=new Date().toISOString().split('T')[0];
+  const due=[],upcoming=[];
+  TOPICS.forEach(t=>{
+    if(mapData?.ns?.[t.id]!=='done')return;
+    const s=srs[t.id];if(!s?.nextReview)return;
+    const days=Math.round((new Date(s.nextReview)-new Date(today))/86400000);
+    if(days<=0)due.push({...t,days});else if(days<=7)upcoming.push({...t,days});
+  });
+  const dEl=document.getElementById('srs-due-list');
+  if(dEl) dEl.innerHTML=due.length?due.map(t=>`<div class="srs-item" onclick="window.location.href='explorelimits-map-v8.html'"><div style="width:7px;height:7px;border-radius:50%;background:${t.c};flex-shrink:0"></div><div class="srs-item-name">${t.title}</div><div class="srs-item-due">↻ Due now</div></div>`).join(''):'<div style="font-family:var(--fb);font-size:13px;color:var(--t3);font-style:italic;padding:12px 0;text-align:center">No reviews due! 🎉</div>';
+  const uEl=document.getElementById('srs-upcoming-list');
+  if(uEl) uEl.innerHTML=upcoming.length?upcoming.map(t=>`<div class="srs-item" onclick="window.location.href='explorelimits-map-v8.html'"><div style="width:7px;height:7px;border-radius:50%;background:${t.c};flex-shrink:0"></div><div class="srs-item-name">${t.title}</div><div class="srs-item-due" style="color:var(--t3)">in ${t.days}d</div></div>`).join(''):'<div style="font-family:var(--fb);font-size:13px;color:var(--t3);font-style:italic;padding:12px 0;text-align:center">All caught up!</div>';
+}
+
+/* ── NOTES ── */
+function renderNotes(){
+  const notes=mapData?.nn||{};
+  const list=document.getElementById('notes-list');if(!list)return;
+  const topicNames={1:'Atomic Structure',2:'Chemical Bonding',3:'Stoichiometry',5:'States of Matter',7:'Thermodynamics',9:'Chemical Kinetics',10:'Chemical Equilibrium',12:'Acid-Base Chemistry'};
+  const entries=Object.entries(notes).filter(([,v])=>v&&v.trim());
+  if(!entries.length){list.innerHTML='<div style="font-family:var(--fb);font-size:13px;color:var(--t3);font-style:italic;padding:16px 0;text-align:center">No notes yet. Add notes in the Knowledge Map.</div>';return;}
+  list.innerHTML=entries.map(([id,text])=>`<div class="note-item" onclick="window.location.href='explorelimits-map-v8.html'"><div class="note-topic">${topicNames[parseInt(id)]||'Topic '+id}</div><div class="note-text">${text}</div></div>`).join('');
+}
+function exportNotes(){
+  const notes=mapData?.nn||{};
+  const text=Object.entries(notes).filter(([,v])=>v&&v.trim()).map(([id,v])=>`=== Topic ${id} ===\n${v}`).join('\n\n');
+  if(!text)return showToast('📝','No notes','Add notes in the Knowledge Map.',3000);
+  const blob=new Blob([text],{type:'text/plain'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='explorelimits-notes.txt';a.click();
+  showToast('📝','Notes exported','Saved as explorelimits-notes.txt',3000);
+}
+window.exportNotes=exportNotes;
+
+/* ── SETTINGS RENDER ── */
+function renderSettings(){
+  const s=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v;};
+  const v=(id,val)=>{const e=document.getElementById(id);if(e)e.value=val||'';};
+  s('set-name-sub',[user.fname,user.lname].filter(Boolean).join(' ')||'—');
+  s('set-username-sub',user.username?'@'+user.username:'Not set');
+  s('set-email-sub',user.email||'—');
+  s('set-school-sub',user.school||'Not set');
+  s('set-city-sub',user.city||'Not set');
+  s('set-country-sub',user.country||'Not set');
+  s('set-telegram-sub',user.telegram||'Not set');
+  s('set-github-sub',user.github||'Not set');
+  s('set-vk-sub',user.vk||'Not set');
+  s('set-bio-sub',user.bio?user.bio.slice(0,50)+(user.bio.length>50?'…':''):'Tell others about yourself');
+  s('set-oly-sub',OLY_LBL[user.oly||'vsosh']);
+  s('set-target-sub',user.targetDate||'Not set');
+  s('set-oly-results-sub',user.oly_results||'e.g. VsOSh 2024 Regional 2nd');
+  v('edit-name',[user.fname,user.lname].filter(Boolean).join(' '));
+  v('edit-username',user.username||'');
+  v('edit-bio',user.bio||'');
+  v('edit-school',user.school||'');
+  v('edit-city',user.city||'');
+  v('edit-telegram',user.telegram||'');
+  v('edit-github',user.github||'');
+  v('edit-vk',user.vk||'');
+  v('edit-oly-results',user.oly_results||'');
+  const ce=document.getElementById('edit-country');if(ce)ce.value=user.country||'';
+  const oe=document.getElementById('set-oly-select');if(oe)oe.value=user.oly||'vsosh';
+  ['srs','sr','anim'].forEach(k=>{const el=document.getElementById('tog-'+k);if(el)el.classList.toggle('on',!!settings[k]);});
+  // Grade field
+  const ge=document.getElementById('edit-grade');if(ge)ge.value=user.grade||'';
+  const gs=document.getElementById('set-grade-sub');if(gs)gs.textContent=user.grade?'Grade '+user.grade:'Not set';
+  // Website
+  const we=document.getElementById('edit-website');if(we)we.value=user.website||'';
+  const ws=document.getElementById('set-website-sub');if(ws)ws.textContent=user.website||'Not set';
+}
+
+/* ── SAVE FUNCTIONS (all sync to Supabase) ── */
+async function saveField(localKey, value, supabaseKey, displayId, label){
+  user[localKey]=value; saveUser();
+  const el=document.getElementById(displayId);if(el)el.textContent=value||'Not set';
+  showToast('✓',label+' saved','',2000);
+  if(supabaseKey) await patchProfile({[supabaseKey]:value||null});
+}
+
+function saveName(){
+  const v=document.getElementById('edit-name')?.value.trim();if(!v)return;
+  const parts=v.split(' ');user.fname=parts[0];user.lname=parts.slice(1).join(' ');
+  saveUser();renderHero();renderSettings();
+  patchProfile({fname:user.fname,lname:user.lname});
+  showToast('✓','Name updated','',2500);
+}
+function saveUsername(){
+  const v=document.getElementById('edit-username')?.value.trim().toLowerCase().replace(/[^a-z0-9_]/g,'');
+  if(!v||v.length<3){showToast('⚠','Too short','Username must be at least 3 characters.',2500);return;}
+  const old=user.username;
+  if(old&&old!==v){
+    if(!confirm(`Change username from @${old} to @${v}? Your public profile URL will change.`))return;
+  }
+  user.username=v;saveUser();renderSettings();renderHero();
+  patchProfile({username:v});
+  showToast('✓','Username updated','@'+v+' · Your profile URL has been updated.',3000);
+}
+function saveBio(){const v=document.getElementById('edit-bio')?.value.trim();saveField('bio',v,'bio','set-bio-sub','Bio');}
+function saveSchool(){const v=document.getElementById('edit-school')?.value.trim();saveField('school',v,'school','set-school-sub','School');renderHero();}
+function saveCity(){const v=document.getElementById('edit-city')?.value.trim();saveField('city',v,'city','set-city-sub','City');renderHero();}
+function saveCountry(){const v=document.getElementById('edit-country')?.value;saveField('country',v,'country','set-country-sub','Country');renderHero();}
+function saveSocial(key){
+  const v=document.getElementById('edit-'+key)?.value.trim().replace(/^@/,'');
+  user[key]=v;saveUser();
+  const sub=document.getElementById('set-'+key+'-sub');if(sub)sub.textContent=v?'@'+v:'Not set';
+  const patch={};patch[key]=v||null;patchProfile(patch);
+  renderHero();
+  showToast('✓',key.charAt(0).toUpperCase()+key.slice(1)+' saved','',2000);
+}
+function saveWebsite(){
+  let v=document.getElementById('edit-website')?.value.trim();
+  if(v&&!v.startsWith('http'))v='https://'+v;
+  saveField('website',v,'website','set-website-sub','Website');renderHero();
+}
+function saveGrade(){
+  const v=document.getElementById('edit-grade')?.value;
+  saveField('grade',v,'grade','set-grade-sub','Grade');renderHero();
+}
+function saveOly(val){user.oly=val;saveUser();patchProfile({oly:val});renderSettings();showToast('🎯','Target updated',`Now preparing for ${OLY_LBL[val]}`,3000);}
+function saveTarget(){
+  const v=document.getElementById('edit-target')?.value;
+  user.targetDate=v;saveUser();patchProfile({target_date:v||null});
+  const el=document.getElementById('set-target-sub');if(el)el.textContent=v||'Not set';
+  showToast('📅','Target date saved','',2000);
+}
+function saveOlyResults(){
+  const v=document.getElementById('edit-oly-results')?.value.trim();
+  saveField('oly_results',v,'oly_results','set-oly-results-sub','Olympiad results');
+}
+function toggleSetting(key){
+  settings[key]=!settings[key];
+  const el=document.getElementById('tog-'+key);if(el)el.classList.toggle('on',settings[key]);
+  localStorage.setItem('explorelimits_settings',JSON.stringify(settings));
+  showToast('⚙','Setting saved','',1800);
+}
+window.saveName=saveName;window.saveUsername=saveUsername;window.saveBio=saveBio;
+window.saveSchool=saveSchool;window.saveCity=saveCity;window.saveCountry=saveCountry;
+window.saveSocial=saveSocial;window.saveWebsite=saveWebsite;window.saveGrade=saveGrade;
+window.saveOly=saveOly;window.saveTarget=saveTarget;window.saveOlyResults=saveOlyResults;
+window.toggleSetting=toggleSetting;
+
+/* ── AVATAR PICKER ── */
+const AVATAR_GRADIENTS=[
+  'linear-gradient(135deg,#52D49C,#C8FF47)','linear-gradient(135deg,#9878EE,#5EB4F4)',
+  'linear-gradient(135deg,#F2C240,#F08830)','linear-gradient(135deg,#EE6868,#9878EE)',
+  'linear-gradient(135deg,#5EB4F4,#52D49C)','linear-gradient(135deg,#C8FF47,#F2C240)',
+  'linear-gradient(135deg,#F08830,#EE6868)','linear-gradient(135deg,#52D49C,#9878EE)',
+  'linear-gradient(135deg,#EE6868,#F2C240)','linear-gradient(135deg,#9878EE,#52D49C)',
+  'linear-gradient(135deg,#5EB4F4,#9878EE)','linear-gradient(135deg,#C8FF47,#52D49C)',
+];
+function openAvatarPicker(){
+  let html=`<div style="position:fixed;inset:0;z-index:9000;background:rgba(6,5,9,.88);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center" id="ava-picker-ov" onclick="if(event.target.id==='ava-picker-ov')closeAvatarPicker()">
+  <div style="background:var(--bg1);border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:24px;max-width:380px;width:90vw">
+    <div style="font-family:var(--fd);font-size:22px;font-weight:700;font-style:italic;color:var(--t1);margin-bottom:6px">Choose avatar style</div>
+    <div style="font-family:var(--fb);font-size:13px;color:var(--t2);margin-bottom:20px">Pick a gradient or upload a photo</div>
+    <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:20px">`;
+  AVATAR_GRADIENTS.forEach((g,i)=>{
+    const letter=(user.fname||'A').charAt(0).toUpperCase();
+    const isSelected=user.avatarGradient===g;
+    html+=`<div onclick="setAvatarGradient('${g}')" style="width:44px;height:44px;border-radius:12px;background:${g};display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-size:18px;font-weight:700;color:#060509;cursor:pointer;border:2px solid ${isSelected?'var(--lime)':'transparent'};transition:border-color .15s" title="Select gradient">${letter}</div>`;
+  });
+  html+=`</div>
+    <div style="font-family:var(--fm);font-size:9px;color:var(--t3);letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px">Or upload a photo</div>
+    <label style="display:flex;align-items:center;gap:10px;padding:10px 14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:10px;cursor:pointer;transition:all .15s" onmouseover="this.style.background='rgba(255,255,255,.08)'" onmouseout="this.style.background='rgba(255,255,255,.04)'">
+      <span style="font-size:18px">📷</span>
+      <span style="font-family:var(--fu);font-size:13px;color:var(--t2)">Upload photo (JPG, PNG, max 2MB)</span>
+      <input type="file" accept="image/*" style="display:none" onchange="handleAvaUpload(this)">
+    </label>
+    <button onclick="closeAvatarPicker()" style="width:100%;margin-top:16px;padding:10px;background:none;border:1px solid rgba(255,255,255,.1);border-radius:9px;font-family:var(--fu);font-size:13px;color:var(--t2);cursor:pointer">Cancel</button>
+  </div></div>`;
+  const el=document.createElement('div');el.id='ava-picker-root';el.innerHTML=html;document.body.appendChild(el);
+}
+function closeAvatarPicker(){const el=document.getElementById('ava-picker-root');if(el)el.remove();}
+function setAvatarGradient(g){
+  user.avatarGradient=g;user.avatarUrl=null;saveUser();
+  const ava=document.getElementById('prof-ava');if(ava)ava.style.background=g;
+  const img=document.getElementById('prof-ava-img');if(img){img.style.display='none';}
+  const letEl=document.getElementById('prof-ava-letter');if(letEl)letEl.style.display='';
+  const navAva=document.getElementById('nav-ava');if(navAva)navAva.style.background=g;
+  patchProfile({avatar_gradient:g,avatar_url:null});
+  closeAvatarPicker();showToast('✓','Avatar updated','',2000);
+}
+function handleAvaUpload(input){
+  const file=input.files[0];if(!file)return;
+  if(file.size>2*1024*1024){showToast('⚠','Too large','Max file size is 2MB.',3000);return;}
+  const reader=new FileReader();
+  reader.onload=e=>{
+    user.avatarUrl=e.target.result;saveUser();
+    const img=document.getElementById('prof-ava-img');
+    if(img){img.style.backgroundImage=`url(${e.target.result})`;img.style.display='block';}
+    const letEl=document.getElementById('prof-ava-letter');if(letEl)letEl.style.display='none';
+    closeAvatarPicker();showToast('📸','Avatar updated','',2000);
+  };
+  reader.readAsDataURL(file);
+}
+window.openAvatarPicker=openAvatarPicker;window.closeAvatarPicker=closeAvatarPicker;
+window.setAvatarGradient=setAvatarGradient;window.handleAvaUpload=handleAvaUpload;
+
+/* ── TABS ── */
+const TABS=['overview','progress','activity','srs','notes','settings'];
+function switchTab2(name){
+  TABS.forEach(t=>{
+    const p=document.getElementById('tab-'+t);if(p)p.classList.toggle('on',t===name);
+  });
+  document.querySelectorAll('.ptab').forEach((btn,i)=>btn.classList.toggle('on',TABS[i]===name));
+}
+window.switchTab2=switchTab2;
+
+/* ── CONFIRM / DANGER ── */
+let confirmCallback=null;
+function confirmAction(title,sub,cb){
+  const ov=document.getElementById('confirm-ov');
+  if(!ov){if(confirm(title+'\n'+sub))cb();return;}
+  document.getElementById('confirm-title').textContent=title;
+  document.getElementById('confirm-sub').textContent=sub;
+  confirmCallback=cb; ov.classList.add('open');
+}
+function closeConfirm(){const ov=document.getElementById('confirm-ov');if(ov)ov.classList.remove('open');confirmCallback=null;}
+const yesBtn=document.getElementById('confirm-yes');if(yesBtn)yesBtn.addEventListener('click',()=>{if(confirmCallback)confirmCallback();closeConfirm();});
+window.closeConfirm=closeConfirm;
+function confirmLogout(){confirmAction('Sign out?','You will be returned to the login page.',()=>{user.loggedIn=false;saveUser();window.location.href='explorelimits-auth.html';});}
+/* ── SYNC TO CLOUD ── */
+async function syncToCloud(){
+  if(!window.ELShared?.syncAllToCloud){
+    showToast('⚠','Shared module not loaded','Refresh the page.',3000);return;
+  }
+  const btn=document.getElementById('sync-btn');
+  if(btn){btn.textContent='Syncing…';btn.disabled=true;}
+  try{
+    const result=await ELShared.syncAllToCloud();
+    if(btn){btn.textContent='☁ Sync to cloud';btn.disabled=false;}
+    if(result?.success){
+      showToast('☁️','Synced!',`${result.synced} records uploaded to cloud.`,4000);
+    }else{
+      showToast('⚠','Sync failed',result?.reason||'Check your connection.',3500);
+    }
+  }catch(e){
+    if(btn){btn.textContent='☁ Sync to cloud';btn.disabled=false;}
+    showToast('⚠','Sync error','Could not connect to server.',3000);
+  }
+}
+window.syncToCloud=syncToCloud;
+
+function resetProgress(){confirmAction('Reset all progress?','XP, streaks, topic progress and solved problems will be cleared.',()=>{user.xp=0;user.streak=0;user.level=1;try{localStorage.removeItem(LS_PROBS);localStorage.removeItem(LS_MAP);}catch(e){}saveUser();loadAll();showToast('↺','Progress reset','',3000);});}
+function deleteAccount(){confirmAction('Delete account?','All data will be permanently deleted.',()=>{try{localStorage.removeItem(LS_AUTH);localStorage.removeItem(LS_PROBS);localStorage.removeItem(LS_MAP);}catch(e){}window.location.href='explorelimits-auth.html';});}
+function changeEmail(){const e=prompt('Enter new email:');if(e)showToast('ℹ','Change email','This requires re-authentication. Use Supabase Auth Settings for now.',5000);}
+function changePassword(){window.open('https://supabase.com/dashboard/project/iplgyolprjffsmzlygpk/auth/users','_blank');showToast('ℹ','Password reset','Manage passwords in Supabase Auth Dashboard.',4000);}
+window.confirmAction=confirmAction;window.confirmLogout=confirmLogout;window.resetProgress=resetProgress;window.deleteAccount=deleteAccount;window.changeEmail=changeEmail;window.changePassword=changePassword;
+
+/* ── PUBLIC PROFILE LINK ── */
+function goToPublicProfile(){
+  const username=user.username;
+  if(!username){showToast('⚠','Set a username first','You need a username for a public profile URL.',3000);return;}
+  window.open('explorelimits-public-profile.html?u='+username,'_blank');
+}
+function copyPublicLink(){
+  const username=user.username;
+  if(!username){showToast('⚠','Set a username first','Go to Settings and save a username.',3000);return;}
+  // Build clean URL — works on both localhost and production
+  const base=window.location.origin+window.location.pathname.replace(/[^/]+$/,'');
+  const url=base+'explorelimits-public-profile.html?u='+username;
+  if(navigator.clipboard&&window.isSecureContext){
+    navigator.clipboard.writeText(url)
+      .then(()=>showToast('🔗','Link copied!',url.slice(0,50)+'…',3000))
+      .catch(()=>prompt('Copy this link:',url));
+  }else{
+    // Fallback for non-HTTPS or unsupported browsers
+    try{
+      const ta=document.createElement('textarea');
+      ta.value=url;ta.style.cssText='position:fixed;opacity:0;top:0;left:0';
+      document.body.appendChild(ta);ta.select();
+      document.execCommand('copy');ta.remove();
+      showToast('🔗','Link copied!',url.slice(0,50)+'…',3000);
+    }catch(e){prompt('Copy this link:',url);}
+  }
+}
+window.goToPublicProfile=goToPublicProfile;window.copyPublicLink=copyPublicLink;
+
+/* ── SAVE / UTILS ── */
+/* ── CODEFORCES / KAGGLE FIELDS ── */
+function renderSettings(){
+  const s=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v;};
+  const v=(id,val)=>{const e=document.getElementById(id);if(e)e.value=val||'';};
+  s('set-name-sub',[user.fname,user.lname].filter(Boolean).join(' ')||'—');
+  s('set-username-sub',user.username?'@'+user.username:'Not set');
+  s('set-email-sub',user.email||'—');
+  s('set-school-sub',user.school||'Not set');
+  s('set-city-sub',user.city||'Not set');
+  s('set-country-sub',user.country||'Not set');
+  s('set-telegram-sub',user.telegram||'Not set');
+  s('set-github-sub',user.github||'Not set');
+  s('set-vk-sub',user.vk||'Not set');
+  s('set-codeforces-sub',user.codeforces||'Not set');
+  s('set-kaggle-sub',user.kaggle||'Not set');
+  s('set-bio-sub',user.bio?user.bio.slice(0,50)+(user.bio.length>50?'…':''):'Tell others about yourself');
+  s('set-oly-sub',OLY_LBL[user.oly||'vsosh']);
+  s('set-target-sub',user.targetDate||'Not set');
+  s('set-oly-results-sub',user.oly_results||'e.g. VsOSh 2024 Regional 2nd');
+  s('set-grade-sub',user.grade?'Grade '+user.grade:'Not set');
+  s('set-website-sub',user.website||'Not set');
+  s('set-public-sub',(user.profilePublic!==false)?'Others can find and view your profile':'Your profile is private');
+  v('edit-name',[user.fname,user.lname].filter(Boolean).join(' '));
+  v('edit-username',user.username||'');
+  v('edit-bio',user.bio||'');
+  v('edit-school',user.school||'');
+  v('edit-city',user.city||'');
+  v('edit-telegram',user.telegram||'');
+  v('edit-github',user.github||'');
+  v('edit-vk',user.vk||'');
+  v('edit-codeforces',user.codeforces||'');
+  v('edit-kaggle',user.kaggle||'');
+  v('edit-oly-results',user.oly_results||'');
+  v('edit-grade',user.grade||'');
+  v('edit-website',user.website||'');
+  const ce=document.getElementById('edit-country');if(ce)ce.value=user.country||'';
+  const oe=document.getElementById('set-oly-select');if(oe)oe.value=user.oly||'vsosh';
+  ['srs','sr','anim'].forEach(k=>{const el=document.getElementById('tog-'+k);if(el)el.classList.toggle('on',!!settings[k]);});
+  const pubToggle=document.getElementById('tog-public');if(pubToggle)pubToggle.classList.toggle('on',user.profilePublic!==false);
+}
+
+/* ── PUBLIC PROFILE TOGGLE ── */
+function togglePublicProfile(){
+  user.profilePublic=!(user.profilePublic!==false);
+  saveUser();
+  patchProfile({profile_public:user.profilePublic});
+  const el=document.getElementById('tog-public');if(el)el.classList.toggle('on',user.profilePublic);
+  const sub=document.getElementById('set-public-sub');
+  if(sub)sub.textContent=user.profilePublic?'Others can find and view your profile':'Your profile is private';
+  showToast(user.profilePublic?'🌐':'🔒',user.profilePublic?'Profile is public':'Profile is private','',2500);
+}
+window.togglePublicProfile=togglePublicProfile;
+
+/* ── EXPORT ALL DATA ── */
+function exportAllData(){
+  const data={
+    profile:{
+      name:[user.fname,user.lname].filter(Boolean).join(' '),
+      email:user.email,username:user.username,
+      school:user.school,city:user.city,country:user.country,
+      bio:user.bio,grade:user.grade,
+      oly:user.oly,oly_results:user.oly_results,
+      xp:user.xp,streak:user.streak,level:user.level,role:user.role,
+      joinedAt:user.createdAt,
+      social:{telegram:user.telegram,github:user.github,vk:user.vk,codeforces:user.codeforces,kaggle:user.kaggle,website:user.website}
+    },
+    progress:{},problems_solved:{},notes:{},srs:{},activity:{},
+    exportedAt:new Date().toISOString(),platform:'ExploreLimits',version:'v5'
+  };
+  try{const m=JSON.parse(localStorage.getItem('explorelimits_v9')||'{}');data.progress=m.ns||{};data.notes=m.nn||{};data.srs=m.srs||{};}catch(e){}
+  try{const p=JSON.parse(localStorage.getItem('explorelimits_probs_v2')||'{}');data.problems_solved=p.solved||{};data.activity=p.activity||{};}catch(e){}
+  const json=JSON.stringify(data,null,2);
+  const blob=new Blob([json],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download=`explorelimits-data-${user.username||user.email?.split('@')[0]||'export'}-${new Date().toISOString().split('T')[0]}.json`;
+  a.click();URL.revokeObjectURL(a.href);
+  showToast('📥','Data exported',`Saved as ${a.download}`,4000);
+}
+window.exportAllData=exportAllData;
+
+function saveUser(){try{localStorage.setItem(LS_AUTH,JSON.stringify(user));}catch(e){}}
+function showToast(icon,title,msg,ms=3000){
+  const tray=document.getElementById('toast-tray');if(!tray)return;
+  const el=document.createElement('div');el.className='toast';
+  el.innerHTML=`<div class="t-ico">${icon}</div><div><div class="t-t">${title}</div><div class="t-m">${msg}</div></div>`;
+  tray.appendChild(el);setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),320)},ms);
+}
+const curEl=document.getElementById('cur'),curR=document.getElementById('cur-r');let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;if(curEl){curEl.style.left=mx+'px';curEl.style.top=my+'px';}});
+(function t(){rx+=(mx-rx)*.1;ry+=(my-ry)*.1;if(curR){curR.style.left=rx+'px';curR.style.top=ry+'px';}requestAnimationFrame(t)})();
+document.addEventListener('DOMContentLoaded',loadAll);
+</script>
+<script src="explorelimits-db.js"></script>
+<script src="explorelimits-live.js"></script>
+<script src="explorelimits-roles.js"></script>
+<script src="explorelimits-shortcuts.js"></script>
+<script src="explorelimits-nav.js" defer></script>
+<script src="explorelimits-shared-mobile.js"></script>
+</body>
+</html>

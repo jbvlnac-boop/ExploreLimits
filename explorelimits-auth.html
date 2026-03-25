@@ -1,0 +1,1166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="manifest" href="explorelimits-manifest.json"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Sign in — ExploreLimits</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,600;1,700&family=Syne:wght@400;500;600;700;800&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=Lora:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#060509;--bg1:#0D0B13;--bg2:#141119;--bg3:#1C1924;--bg4:#252230;--bg5:#33303F;--bg6:#433F52;
+  --lime:#C8FF47;--lime2:#A8D830;--sage:#52D49C;--gold:#F2C240;--amber:#F08830;
+  --rose:#EE6868;--sky:#5EB4F4;--violet:#9878EE;
+  --t1:#EDE8DC;--t2:#8A8478;--t3:#504A44;--t4:#302A26;
+  --fd:"Cormorant Garamond",serif;--fb:"Lora",serif;--fu:"Syne",sans-serif;--fm:"DM Mono",monospace;
+  --e:cubic-bezier(.16,1,.3,1);--es:cubic-bezier(.34,1.56,.64,1);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--t1);font-family:var(--fu);-webkit-font-smoothing:antialiased;cursor:default}
+::selection{background:rgba(200,255,71,.18)}
+
+/* Grain */
+body::before{content:"";position:fixed;inset:0;z-index:9;pointer-events:none;opacity:.022;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size:160px;animation:grain 12s steps(8) infinite}
+@keyframes grain{0%{background-position:0 0}25%{background-position:-42px 22px}50%{background-position:18px -32px}75%{background-position:-18px 14px}100%{background-position:0 0}}
+
+/* Cursor */
+#cur{position:fixed;z-index:9999;pointer-events:none;width:6px;height:6px;background:var(--lime);border-radius:50%;transform:translate(-50%,-50%);mix-blend-mode:normal}
+#cur-r{position:fixed;z-index:9998;pointer-events:none;width:28px;height:28px;border:1.5px solid rgba(200,255,71,.22);border-radius:50%;transform:translate(-50%,-50%);transition:width .32s var(--e),height .32s var(--e)}
+
+/* Keyframes */
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes scaleIn{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:scale(1)}}
+@keyframes draw{from{stroke-dashoffset:600}to{stroke-dashoffset:0}}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.38;transform:scale(1.35)}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}40%{transform:translateX(9px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+@keyframes spinOnce{to{transform:rotate(360deg)}}
+@keyframes orbMove{0%{transform:translate(0,0) scale(1)}50%{transform:translate(30px,-20px) scale(1.08)}100%{transform:translate(0,0) scale(1)}}
+@keyframes orbMove2{0%{transform:translate(0,0) scale(1)}50%{transform:translate(-24px,16px) scale(1.06)}100%{transform:translate(0,0) scale(1)}}
+@keyframes slideTab{from{opacity:0;transform:translateX(10px)}to{opacity:1;transform:translateX(0)}}
+@keyframes checkPop{0%{transform:scale(0) rotate(-8deg)}70%{transform:scale(1.18) rotate(2deg)}100%{transform:scale(1) rotate(0)}}
+
+/* ── LAYOUT ── */
+.page{display:grid;grid-template-columns:1fr 1fr;height:100vh}
+
+/* LEFT PANEL — illustration */
+.left{position:relative;display:flex;flex-direction:column;justify-content:space-between;padding:40px 48px;overflow:hidden;background:linear-gradient(135deg, var(--bg1) 0%, rgba(13,11,19,1) 100%)}
+.left::before{content:"";position:absolute;inset:0;background:
+  radial-gradient(ellipse 80% 70% at 30% 40%,rgba(200,255,71,.06) 0%,transparent 60%),
+  radial-gradient(ellipse 60% 80% at 80% 70%,rgba(82,212,156,.04) 0%,transparent 60%);z-index:0}
+/* Animated orbs */
+.orb{position:absolute;border-radius:50%;filter:blur(48px);pointer-events:none;z-index:0}
+.orb1{width:400px;height:400px;background:rgba(200,255,71,.09);top:-80px;left:-80px;animation:orbMove 18s ease-in-out infinite}
+.orb2{width:320px;height:320px;background:rgba(82,212,156,.06);bottom:-60px;right:-60px;animation:orbMove2 22s ease-in-out infinite}
+.orb3{width:200px;height:200px;background:rgba(152,120,238,.05);top:50%;left:40%;animation:orbMove 14s ease-in-out 3s infinite}
+/* Grid dots */
+.left::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+  background-image:radial-gradient(circle,rgba(255,255,255,.035) 1px,transparent 1px);
+  background-size:40px 40px;
+  mask-image:radial-gradient(ellipse 80% 80% at 50% 50%,black,transparent 82%)}
+/* Content above z-index */
+.left-content{position:relative;z-index:1;display:flex;flex-direction:column;height:100%;justify-content:space-between}
+/* Brand */
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none}
+.brand-mark{font-family:var(--fd);font-size:24px;font-weight:700;font-style:italic;color:var(--t1);letter-spacing:-.02em;line-height:1}
+.brand-mark em{color:var(--lime);font-style:normal}
+.brand-sub{font-family:var(--fm);font-size:7.5px;color:var(--t3);letter-spacing:.22em;text-transform:uppercase;margin-top:-1px}
+/* Hero text */
+.left-hero{flex:1;display:flex;flex-direction:column;justify-content:center;padding:20px 0}
+.left-eyebrow{font-family:var(--fm);font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--lime);margin-bottom:14px;display:flex;align-items:center;gap:8px;animation:fadeUp .7s var(--e) .1s both}
+.left-eyebrow::before{content:"";width:22px;height:1px;background:var(--lime)}
+.left-h1{font-family:var(--fd);font-size:clamp(38px,4.5vw,58px);font-weight:700;font-style:italic;color:var(--t1);line-height:1.06;letter-spacing:-.03em;font-optical-sizing:auto;margin-bottom:16px;animation:fadeUp .7s var(--e) .18s both}
+.left-h1 em{color:var(--lime);font-style:normal}
+.left-h1 span{color:var(--t2)}
+.left-p{font-family:var(--fb);font-size:15px;color:var(--t2);line-height:1.78;max-width:380px;margin-bottom:32px;animation:fadeUp .7s var(--e) .26s both}
+/* Features list */
+.features{display:flex;flex-direction:column;gap:10px;animation:fadeUp .7s var(--e) .34s both}
+.feat{display:flex;align-items:center;gap:12px;padding:12px 16px;background:rgba(255,255,255,.032);border:1px solid rgba(255,255,255,.07);border-radius:14px;transition:all .18s;cursor:default}
+.feat:hover{background:rgba(255,255,255,.055);border-color:rgba(255,255,255,.1);transform:translateX(6px);box-shadow:0 4px 16px rgba(0,0,0,.3)}
+.feat-ico{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+.feat-t{font-family:var(--fu);font-size:12.5px;font-weight:600;color:var(--t1);margin-bottom:1px}
+.feat-s{font-family:var(--fm);font-size:8.5px;color:var(--t3)}
+/* Social proof */
+.social-proof{animation:fadeUp .7s var(--e) .42s both}
+.sp-text{font-family:var(--fb);font-size:13px;color:var(--t3);font-style:italic;margin-bottom:10px;line-height:1.6}
+.sp-avatars{display:flex;align-items:center;gap:0}
+.sp-ava{width:30px;height:30px;border-radius:50%;border:2px solid var(--bg1);margin-right:-8px;font-family:var(--fd);font-size:13px;font-weight:700;font-style:italic;display:flex;align-items:center;justify-content:center;color:#060509}
+.sp-count{font-family:var(--fm);font-size:9px;color:var(--t3);margin-left:20px}
+/* Left footer */
+.left-footer{animation:fadeUp .6s var(--e) .5s both}
+.lf-text{font-family:var(--fm);font-size:8.5px;color:var(--t3);line-height:1.7}
+.lf-text a{color:var(--t2);text-decoration:none;border-bottom:1px solid rgba(255,255,255,.12);padding-bottom:1px;transition:color .13s}
+.lf-text a:hover{color:var(--t1)}
+
+/* RIGHT PANEL — form */
+.right{display:flex;flex-direction:column;justify-content:center;align-items:center;padding:40px 56px;background:var(--bg);overflow-y:auto;overflow-x:hidden}
+.right::-webkit-scrollbar{width:3px}
+.right::-webkit-scrollbar-thumb{background:var(--bg5)}
+.form-container{width:100%;max-width:400px}
+/* Tab switcher */
+.tab-switch{display:flex;gap:0;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:11px;padding:4px;margin-bottom:32px;animation:fadeUp .6s var(--e) .1s both}
+.tab{flex:1;padding:9px 0;border-radius:8px;font-family:var(--fu);font-size:13px;font-weight:600;color:var(--t2);background:none;border:none;cursor:pointer;transition:all .18s;text-align:center}
+.tab:hover{color:var(--t1)}.tab.on{color:var(--t1);background:rgba(255,255,255,.09)}
+/* Form header */
+.form-hd{margin-bottom:28px;animation:fadeUp .6s var(--e) .16s both}
+.form-title{font-family:var(--fd);font-size:clamp(26px,3vw,34px);font-weight:700;font-style:italic;color:var(--t1);font-optical-sizing:auto;letter-spacing:-.02em;line-height:1.15;margin-bottom:6px}
+.form-sub{font-family:var(--fb);font-size:13.5px;color:var(--t2);line-height:1.65}
+/* Social auth */
+.social-auth{display:flex;gap:8px;margin-bottom:22px;animation:fadeUp .6s var(--e) .2s both}
+.social-btn{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);border-radius:11px;font-family:var(--fu);font-size:12.5px;font-weight:600;color:var(--t2);cursor:pointer;transition:all .2s var(--e);box-shadow:0 2px 8px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.04)}
+.social-btn:hover{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.16);color:var(--t1);transform:translateY(-1px);box-shadow:0 4px 14px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.06)}
+.social-btn svg,.social-btn span.ico{flex-shrink:0}
+/* Divider */
+.divider{display:flex;align-items:center;gap:12px;margin-bottom:22px;animation:fadeUp .6s var(--e) .24s both}
+.div-line{flex:1;height:1px;background:rgba(255,255,255,.07)}
+.div-txt{font-family:var(--fm);font-size:9px;color:var(--t3);letter-spacing:.1em;white-space:nowrap}
+/* Form */
+form{animation:fadeUp .6s var(--e) .28s both}
+.field{margin-bottom:16px;position:relative}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.f-label{display:flex;align-items:center;justify-content:space-between;font-family:var(--fm);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--t3);margin-bottom:7px}
+.f-label a{color:var(--lime);text-decoration:none;font-size:8.5px;letter-spacing:.06em;transition:opacity .13s}
+.f-label a:hover{opacity:.7}
+.f-input{width:100%;background:rgba(255,255,255,.04);border:1.5px solid rgba(255,255,255,.09);border-radius:10px;padding:12px 14px;font-family:var(--fu);font-size:13.5px;color:var(--t1);outline:none;transition:all .2s}
+.f-input:focus{border-color:rgba(200,255,71,.45);background:rgba(200,255,71,.03);box-shadow:0 0 0 3px rgba(200,255,71,.07)}
+.f-input::placeholder{color:var(--t3)}
+.f-input.error{border-color:rgba(238,104,104,.5);background:rgba(238,104,104,.04);animation:shake .4s ease}
+.f-input.success{border-color:rgba(82,212,156,.45);background:rgba(82,212,156,.04)}
+/* Password toggle */
+.f-pw-wrap{position:relative}
+.f-pw-toggle{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--t3);font-size:13px;padding:3px;transition:color .13s;line-height:1}
+.f-pw-toggle:hover{color:var(--t2)}
+.f-input.has-toggle{padding-right:40px}
+/* Password strength */
+.pw-strength{margin-top:6px;display:none}
+.pw-strength.show{display:block}
+.pw-bars{display:flex;gap:3px;margin-bottom:5px}
+.pw-bar{height:3px;flex:1;border-radius:2px;background:rgba(255,255,255,.08);transition:background .3s}
+.pw-bar.weak{background:var(--rose)}
+.pw-bar.ok{background:var(--gold)}
+.pw-bar.strong{background:var(--sage)}
+.pw-bar.vstrong{background:var(--lime)}
+.pw-lbl{font-family:var(--fm);font-size:9px;color:var(--t3)}
+/* Requirements */
+.pw-reqs{display:flex;flex-direction:column;gap:4px;margin-top:8px;display:none}
+.pw-reqs.show{display:flex}
+.pw-req{display:flex;align-items:center;gap:6px;font-family:var(--fm);font-size:9px;color:var(--t3);transition:color .2s}
+.pw-req.met{color:var(--sage)}
+.pw-req-dot{width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,.15);transition:background .2s,transform .2s;flex-shrink:0}
+.pw-req.met .pw-req-dot{background:var(--sage);transform:scale(1.2)}
+/* Field error message */
+.f-err{font-family:var(--fm);font-size:9px;color:var(--rose);margin-top:5px;display:none}
+.f-err.show{display:block}
+/* Avatar picker */
+.avatar-section{display:flex;flex-direction:column;align-items:center;margin-bottom:20px}
+.avatar-preview{width:72px;height:72px;border-radius:20px;background:linear-gradient(135deg,var(--sage),var(--lime));display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-size:28px;font-weight:700;font-style:italic;color:#060509;margin-bottom:10px;transition:background .3s;cursor:pointer;border:2px solid transparent;position:relative;overflow:hidden}
+.avatar-preview:hover::after{content:"Edit";position:absolute;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;font-family:var(--fm);font-size:9px;color:#fff;letter-spacing:.1em;text-transform:uppercase}
+.avatar-colors{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.ava-c{width:20px;height:20px;border-radius:6px;cursor:pointer;transition:transform .14s,box-shadow .14s;border:2px solid transparent}
+.ava-c:hover{transform:scale(1.25)}
+.ava-c.on{transform:scale(1.2);box-shadow:0 0 0 2px rgba(255,255,255,.3)}
+/* Olympiad select */
+.oly-select{display:flex;flex-direction:column;gap:6px;margin-bottom:16px}
+.oly-opt{display:flex;align-items:center;gap:10px;padding:10px 13px;border-radius:9px;border:1.5px solid rgba(255,255,255,.08);cursor:pointer;transition:all .15s;background:rgba(255,255,255,.03)}
+.oly-opt:hover{border-color:rgba(255,255,255,.14);background:rgba(255,255,255,.055)}
+.oly-opt.on{border-color:rgba(200,255,71,.35);background:rgba(200,255,71,.06)}
+.oly-opt input[type=radio]{display:none}
+.oly-dot{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.2);border:2px solid rgba(255,255,255,.2);flex-shrink:0;transition:all .15s}
+.oly-opt.on .oly-dot{background:var(--lime);border-color:var(--lime);box-shadow:0 0 6px rgba(200,255,71,.5)}
+.oly-name{font-family:var(--fu);font-size:13px;font-weight:600;color:var(--t2);flex:1}
+.oly-opt.on .oly-name{color:var(--t1)}
+.oly-sub{font-family:var(--fm);font-size:8.5px;color:var(--t3)}
+/* Terms */
+.terms-row{display:flex;align-items:flex-start;gap:10px;margin-bottom:20px}
+.terms-cb{width:18px;height:18px;border-radius:5px;border:1.5px solid rgba(255,255,255,.15);background:rgba(255,255,255,.04);cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .15s;margin-top:1px}
+.terms-cb:hover{border-color:rgba(200,255,71,.4)}
+.terms-cb.on{background:var(--lime);border-color:var(--lime)}
+.terms-cb.on::after{content:"✓";font-size:10px;color:#060509;font-weight:700;animation:checkPop .25s var(--es)}
+.terms-txt{font-family:var(--fb);font-size:12.5px;color:var(--t2);line-height:1.6}
+.terms-txt a{color:var(--lime);text-decoration:none;border-bottom:1px solid rgba(200,255,71,.3)}
+.terms-txt a:hover{border-color:var(--lime)}
+/* Submit button */
+.submit-btn{width:100%;padding:15px;background:var(--lime);color:#060509;border:none;border-radius:12px;font-family:var(--fu);font-size:15px;font-weight:700;cursor:pointer;transition:all .22s var(--e);position:relative;overflow:hidden;letter-spacing:.01em;margin-bottom:16px;box-shadow:0 4px 14px rgba(200,255,71,.25)}
+.submit-btn::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.25),transparent);transform:translateX(-200%);transition:transform .55s}
+.submit-btn:hover{background:#dcff50;transform:translateY(-2px);box-shadow:0 10px 28px rgba(200,255,71,.35)}
+.submit-btn:hover::after{transform:translateX(200%)}
+.submit-btn:active{transform:translateY(0)}
+.submit-btn.loading{pointer-events:none;background:var(--bg4);color:var(--t3)}
+.submit-btn.loading::before{content:"";display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.2);border-top-color:var(--t1);border-radius:50%;animation:spinOnce .8s linear infinite;margin-right:8px;vertical-align:middle}
+.submit-btn.success-btn{background:var(--sage);pointer-events:none}
+/* Switch link */
+.switch-txt{text-align:center;font-family:var(--fb);font-size:13px;color:var(--t3)}
+.switch-txt a{color:var(--lime);text-decoration:none;font-weight:600;border-bottom:1px solid rgba(200,255,71,.3);transition:opacity .13s}
+.switch-txt a:hover{opacity:.7}
+/* Step indicator */
+.steps{display:flex;align-items:center;gap:6px;margin-bottom:24px;animation:fadeUp .6s var(--e) .12s both}
+.step{display:flex;align-items:center;gap:6px}
+.step-dot{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--fm);font-size:9px;font-weight:700;border:1.5px solid;transition:all .25s}
+.step-dot.done{background:var(--lime);border-color:var(--lime);color:#060509}
+.step-dot.active{background:rgba(200,255,71,.12);border-color:rgba(200,255,71,.5);color:var(--lime)}
+.step-dot.pending{background:transparent;border-color:rgba(255,255,255,.14);color:var(--t3)}
+.step-lbl{font-family:var(--fm);font-size:8.5px;letter-spacing:.06em;text-transform:uppercase;transition:color .25s}
+.step-lbl.active{color:var(--t1)}.step-lbl.done{color:var(--sage)}.step-lbl.pending{color:var(--t3)}
+.step-line{flex:1;height:1px;background:rgba(255,255,255,.08);flex-shrink:0;width:28px}
+/* Forgot password view */
+.forgot-form{display:none;animation:slideTab .3s var(--e)}
+.forgot-form.show{display:block}
+/* Toast */
+.toast-tray{position:fixed;top:16px;right:16px;z-index:9999;display:flex;flex-direction:column;gap:5px;pointer-events:none}
+.toast{background:rgba(13,11,19,.96);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:9px 13px;display:flex;align-items:center;gap:9px;box-shadow:0 8px 26px rgba(0,0,0,.65);max-width:290px;pointer-events:auto;animation:fadeIn .3s ease}
+.toast.out{animation:none;opacity:0}
+.t-ico{font-size:14px;flex-shrink:0}
+.t-t{font-family:var(--fu);font-size:11.5px;font-weight:700;color:var(--t1);margin-bottom:1px}
+.t-m{font-family:var(--fm);font-size:9px;color:var(--t2)}
+/* Success state */
+.success-screen{display:none;text-align:center;animation:scaleIn .35s var(--es)}
+.success-screen.show{display:flex;flex-direction:column;align-items:center;gap:16px}
+.success-icon{font-size:52px;animation:checkPop .4s var(--es)}
+.success-title{font-family:var(--fd);font-size:28px;font-weight:700;font-style:italic;color:var(--t1);font-optical-sizing:auto}
+.success-sub{font-family:var(--fb);font-size:14px;color:var(--t2);line-height:1.7;max-width:320px}
+.success-btn{padding:12px 32px;background:var(--lime);color:#060509;border:none;border-radius:10px;font-family:var(--fu);font-size:14px;font-weight:700;cursor:pointer;transition:all .15s}
+.success-btn:hover{background:#dcff50}
+
+@media(max-width:860px){.page{grid-template-columns:1fr}.left{display:none}.right{padding:32px 28px}}
+@media(max-width:480px){
+  html,body{overflow:auto}
+  .page{height:auto;min-height:100vh}
+  .right{padding:24px 18px 48px;justify-content:flex-start;padding-top:40px}
+  .form-wrap{width:100%}
+  .form-box{width:100%;max-width:100%}
+  .field-row{grid-template-columns:1fr}
+  .right-title{font-size:26px}
+  .submit-btn{padding:12px}
+  .avatar-picker{gap:8px}
+  .avatar-opt{width:38px;height:38px;border-radius:10px;font-size:16px}
+}
+</style>
+<script src="explorelimits-live.js"></script>
+  <meta property="og:title" content="Sign In — ExploreLimits"/>
+  <meta property="og:description" content="Sign in or create your free ExploreLimits account to track chemistry olympiad progress."/>
+  <meta property="og:type" content="website"/>
+  <meta property="og:site_name" content="ExploreLimits"/>
+  <meta property="og:image" content="https://iplgyolprjffsmzlygpk.supabase.co/storage/v1/object/public/assets/og-image.png"/>
+  <meta name="twitter:card" content="summary"/>
+  <meta name="twitter:title" content="Sign In — ExploreLimits"/>
+  <meta name="twitter:description" content="Sign in or create your free ExploreLimits account to track chemistry olympiad progress."/>
+  <meta name="description" content="Sign in or create your free ExploreLimits account to track chemistry olympiad progress."/>
+<link rel="stylesheet" href="explorelimits-design.css"/>
+<link rel="stylesheet" href="explorelimits-mobile.css"/>
+</head>
+<body data-page="auth" >
+<div id="cur"></div><div id="cur-r"></div>
+<div class="toast-tray" id="toast-tray"></div>
+
+<main role="main">
+<div class="page">
+  <!-- LEFT -->
+  <div class="left" style="position:relative">
+  <!-- Animated molecule background -->
+  <div style="position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0">
+    <svg style="position:absolute;bottom:-60px;right:-80px;width:380px;height:380px;opacity:.06" viewBox="0 0 400 400" fill="none">
+      <circle cx="200" cy="200" r="60" stroke="#C8FF47" stroke-width="1.5"/>
+      <circle cx="200" cy="200" r="40" stroke="#C8FF47" stroke-width="1"/>
+      <circle cx="200" cy="200" r="20" fill="#C8FF47" opacity=".4"/>
+      <line x1="200" y1="140" x2="200" y2="80" stroke="#52D49C" stroke-width="1.5"/>
+      <line x1="200" y1="260" x2="200" y2="320" stroke="#52D49C" stroke-width="1.5"/>
+      <line x1="140" y1="200" x2="80" y2="200" stroke="#9878EE" stroke-width="1.5"/>
+      <line x1="260" y1="200" x2="320" y2="200" stroke="#9878EE" stroke-width="1.5"/>
+      <circle cx="200" cy="72" r="18" fill="none" stroke="#52D49C" stroke-width="1.5"/>
+      <circle cx="200" cy="328" r="18" fill="none" stroke="#52D49C" stroke-width="1.5"/>
+      <circle cx="72" cy="200" r="18" fill="none" stroke="#9878EE" stroke-width="1.5"/>
+      <circle cx="328" cy="200" r="18" fill="none" stroke="#9878EE" stroke-width="1.5"/>
+      <circle cx="200" cy="200" r="120" stroke="rgba(200,255,71,.2)" stroke-width="1" stroke-dasharray="6 4" style="animation:orbitSpin 20s linear infinite;transform-origin:200px 200px"/>
+    </svg>
+    <div class="mesh-lime" style="top:-100px;left:-100px"></div>
+    <div class="mesh-violet" style="bottom:-80px;right:-80px"></div>
+  </div>
+
+    <div class="orb orb1"></div><div class="orb orb2"></div><div class="orb orb3"></div>
+    <div class="left-content">
+      <a class="brand" href="index.html">
+        <svg width="26" height="26" viewBox="0 0 64 64" fill="none">
+          <defs><filter id="gla"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+          <path d="M14 46C20 38,30 28,34 26" stroke="rgba(82,212,156,.6)" stroke-width="1.8" stroke-linecap="round" style="stroke-dasharray:60;animation:draw 1.2s ease .2s both"/>
+          <path d="M34 26C42 22,46 18,50 14" stroke="#C8FF47" stroke-width="1.8" stroke-linecap="round" style="stroke-dasharray:40;animation:draw .8s ease .9s both"/>
+          <circle cx="34" cy="26" r="7" fill="#060509" stroke="#52D49C" stroke-width="1.5"/>
+          <circle cx="34" cy="26" r="3" fill="#52D49C" style="animation:pulse 2s ease-in-out 1s infinite"/>
+          <circle cx="50" cy="14" r="9" fill="#060509" stroke="#C8FF47" stroke-width="2"/>
+          <circle cx="50" cy="14" r="4.5" fill="#C8FF47" filter="url(#gla)"/>
+          <path d="M47.5 14L49.5 16.2L53 11.5" stroke="#060509" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <div><span class="brand-mark">Explore<em>Limits</em></span><span class="brand-sub">Chemistry · Free</span></div>
+      </a>
+
+      <div class="left-hero">
+        <div class="left-eyebrow">Your olympiad journey starts here</div>
+        <h1 class="left-h1">Master chemistry<br><em>systematically</em><br><span>from first principles</span></h1>
+        <p class="left-p">Track your progress through 18 interconnected topics. Solve problems from VsOSh to IChO. Built for students who want to win.</p>
+        <div class="features">
+          <div class="feat"><div class="feat-ico" style="background:rgba(200,255,71,.1)">🗺️</div><div><div class="feat-t">Knowledge dependency map</div><div class="feat-s">See exactly what unlocks what</div></div></div>
+          <div class="feat"><div class="feat-ico" style="background:rgba(82,212,156,.1)">🧠</div><div><div class="feat-t">Spaced repetition (SM-2)</div><div class="feat-s">Review on optimal schedule</div></div></div>
+          <div class="feat"><div class="feat-ico" style="background:rgba(94,180,244,.1)">📊</div><div><div class="feat-t">Olympiad readiness tracking</div><div class="feat-s">VsOSh, Mendeleev, IChO</div></div></div>
+        </div>
+      </div>
+
+      <div class="left-footer">
+        <div class="social-proof">
+          <div class="sp-text">"The only structured path I've found to IChO preparation."</div>
+          <div class="sp-avatars">
+            <div class="sp-ava" style="background:linear-gradient(135deg,#52D49C,#C8FF47)">A</div>
+            <div class="sp-ava" style="background:linear-gradient(135deg,#9878EE,#5EB4F4)">K</div>
+            <div class="sp-ava" style="background:linear-gradient(135deg,#F2C240,#F08830)">М</div>
+            <div class="sp-ava" style="background:linear-gradient(135deg,#EE6868,#9878EE)">Z</div>
+            <div class="sp-count">+<span data-live="users" data-live-format="compact">2,400</span> students</div>
+          </div>
+        </div>
+        <div style="height:16px"></div>
+        <div class="lf-text">Free forever · Open source · No ads · <a href="#">Privacy policy</a> · <a href="#">Terms</a></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT -->
+  <div class="right">
+    <div class="form-container">
+
+      <!-- SUCCESS SCREEN -->
+      <div class="success-screen" id="success-screen">
+        <div class="success-icon">🎉</div>
+        <div class="success-title" id="success-title">Welcome to ExploreLimits!</div>
+        <div class="success-sub" id="success-sub">Your account is ready. Your knowledge map, problems, and progress are waiting.</div>
+        <button class="success-btn" onclick="goToMap()">Open the Knowledge Map →</button>
+      </div>
+
+      <!-- AUTH FORMS -->
+      <div id="auth-content">
+        <!-- Tab switch -->
+        <div class="tab-switch">
+          <button class="tab on" id="tab-login" onclick="switchTab('login')">Sign in</button>
+          <button class="tab" id="tab-register" onclick="switchTab('register')">Create account</button>
+        </div>
+
+        <!-- LOGIN FORM -->
+        <div id="login-view">
+          <div class="form-hd">
+            <div class="form-title">Welcome back</div>
+            <div class="form-sub">Sign in to continue your olympiad preparation.</div>
+          </div>
+          <div class="social-auth">
+            <button class="social-btn" onclick="socialAuth('google')">
+              <svg width="16" height="16" viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+              Continue with Google
+            </button>
+          </div>
+          <div class="divider"><div class="div-line"></div><span class="div-txt">or sign in with email</span><div class="div-line"></div></div>
+          <form id="login-form" onsubmit="handleLogin(event)">
+            <div class="field">
+              <div class="f-label">Email</div>
+              <input class="f-input" type="email" id="login-email" placeholder="your@email.com" onkeydown="if(event.key==='Enter')document.getElementById('login-pw').focus()" autocomplete="email" required aria-label="Email address"/>
+              <div class="f-err" id="login-email-err"></div>
+            </div>
+            <div class="field">
+              <div class="f-label">Password<a href="#" onclick="showForgot(event)">Forgot password?</a></div>
+              <div class="f-pw-wrap">
+                <input class="f-input has-toggle" type="password" id="login-pw" placeholder="Enter your password" onkeydown="if(event.key==='Enter')signIn()" autocomplete="current-password" required aria-label="Password"/>
+                <button type="button" class="f-pw-toggle" onclick="togglePW('login-pw',this)">👁</button>
+              </div>
+              <div class="f-err" id="login-pw-err"></div>
+            </div>
+            <div class="f-err" id="login-err" style="margin-bottom:12px"></div>
+            <button type="submit" class="submit-btn" id="login-btn">Sign in to ExploreLimits</button>
+          </form>
+          <div class="switch-txt">Don't have an account? <a href="#" onclick="switchTab('register');return false">Create one free →</a></div>
+
+          <!-- Forgot password -->
+          <div class="forgot-form" id="forgot-form">
+            <div class="form-hd" style="margin-bottom:16px">
+              <div class="form-title" style="font-size:24px">Reset password</div>
+              <div class="form-sub">We'll send a reset link to your email address.</div>
+            </div>
+            <div class="field">
+              <div class="f-label">Email address</div>
+              <input class="f-input" type="email" id="forgot-email" placeholder="your@email.com" autocomplete="email" aria-label="Email for password reset"/>
+            </div>
+            <button type="button" class="submit-btn" onclick="handleForgot()" id="forgot-btn">Send reset link</button>
+            <div class="switch-txt"><a href="#" onclick="hideForgot();return false">← Back to sign in</a></div>
+          </div>
+        </div>
+
+        <!-- REGISTER FORM (multi-step) -->
+        <div id="register-view" style="display:none">
+          <div class="steps" id="reg-steps">
+            <div class="step"><div class="step-dot active" id="sd1">1</div><span class="step-lbl active" id="sl1">Account</span></div>
+            <div class="step-line"></div>
+            <div class="step"><div class="step-dot pending" id="sd2">2</div><span class="step-lbl pending" id="sl2">Profile</span></div>
+            <div class="step-line"></div>
+            <div class="step"><div class="step-dot pending" id="sd3">3</div><span class="step-lbl pending" id="sl3">Goals</span></div>
+          </div>
+
+          <!-- Step 1: credentials -->
+          <div id="reg-step1">
+            <div class="form-hd">
+              <div class="form-title">Create account</div>
+              <div class="form-sub">Join <span data-live="users" data-live-format="compact">2,400</span>+ students already on the platform.</div>
+            </div>
+            <div class="social-auth">
+              <button class="social-btn" onclick="socialAuth('google')">
+                <svg width="16" height="16" viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+                Sign up with Google
+              </button>
+            </div>
+            <div class="divider"><div class="div-line"></div><span class="div-txt">or with email</span><div class="div-line"></div></div>
+            <div class="field field-row">
+              <div>
+                <div class="f-label">First name</div>
+                <input class="f-input" type="text" id="r-fname" placeholder="Amir" autocomplete="given-name" required aria-label="First name"/>
+                <div class="f-err" id="r-fname-err"></div>
+              </div>
+              <div>
+                <div class="f-label">Last name</div>
+                <input class="f-input" type="text" id="r-lname" placeholder="Seitkali" autocomplete="family-name" required aria-label="Last name"/>
+              </div>
+            </div>
+            <div class="field">
+              <div class="f-label">Email address</div>
+              <input class="f-input" type="email" id="r-email" placeholder="your@email.com" autocomplete="email" required aria-label="Email address"/>
+              <div class="f-err" id="r-email-err"></div>
+            </div>
+            <div class="field">
+              <div class="f-label">Password</div>
+              <div class="f-pw-wrap">
+                <input class="f-input has-toggle" type="password" id="r-pw" placeholder="Create a strong password" autocomplete="new-password" required oninput="checkPWStrength(this.value)" aria-label="Password"/>
+                <button type="button" class="f-pw-toggle" onclick="togglePW('r-pw',this)">👁</button>
+              </div>
+              <div class="pw-strength" id="pw-strength"><div class="pw-bars" id="pw-bars"><div class="pw-bar"></div><div class="pw-bar"></div><div class="pw-bar"></div><div class="pw-bar"></div></div><span class="pw-lbl" id="pw-lbl">Enter a password</span></div>
+              <div class="pw-reqs" id="pw-reqs">
+                <div class="pw-req" id="req-len"><div class="pw-req-dot"></div>At least 8 characters</div>
+                <div class="pw-req" id="req-upper"><div class="pw-req-dot"></div>One uppercase letter</div>
+                <div class="pw-req" id="req-num"><div class="pw-req-dot"></div>One number</div>
+              </div>
+              <div class="f-err" id="r-pw-err"></div>
+            </div>
+            <div class="terms-row">
+              <div class="terms-cb" id="terms-cb" onclick="toggleTerms()"></div>
+              <div class="terms-txt">I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>. I understand ExploreLimits is free and open source.</div>
+            </div>
+            <div class="f-err" id="r-err" style="margin-bottom:12px"></div>
+            <button type="button" class="submit-btn" id="reg-step1-btn" onclick="goStep2()">Continue →</button>
+            <div class="switch-txt">Already have an account? <a href="#" onclick="switchTab('login');return false">Sign in</a></div>
+          </div>
+
+          <!-- Step 2: profile -->
+          <div id="reg-step2" style="display:none;animation:slideTab .3s var(--e)">
+            <div class="form-hd">
+              <div class="form-title">Your profile</div>
+              <div class="form-sub">Personalise your account. You can change this later.</div>
+            </div>
+            <!-- Avatar picker -->
+            <div class="avatar-section">
+              <div class="avatar-preview" id="ava-preview" onclick="document.getElementById('ava-upload').click()">A<input type="file" id="ava-upload" accept="image/*" style="display:none" onchange="handleAvaUpload(this)" aria-label="Upload avatar"/></div>
+              <div class="avatar-colors" id="ava-colors"></div>
+            </div>
+            <div class="field">
+              <div class="f-label">Username (optional)</div>
+              <input class="f-input" type="text" id="r-username" placeholder="e.g. amirchemistry" autocomplete="username" oninput="checkUsername(this.value)" aria-label="Username"/>
+              <div class="f-err" id="r-username-err"></div>
+            </div>
+            <div class="field">
+              <div class="f-label">School / Institution (optional)</div>
+              <input class="f-input" type="text" id="r-school" placeholder="e.g. NIS PhMD Astana" aria-label="School"/>
+            </div>
+            <div class="field">
+              <div class="f-label">City</div>
+              <input class="f-input" type="text" id="r-city" placeholder="e.g. Astana, Kazakhstan" aria-label="City"/>
+            </div>
+            <button type="button" class="submit-btn" onclick="goStep3()">Continue →</button>
+            <button type="button" style="width:100%;padding:10px;background:none;border:1px solid rgba(255,255,255,.09);border-radius:10px;font-family:var(--fu);font-size:13px;color:var(--t2);cursor:pointer;transition:all .14s" onclick="goStep3()">Skip for now</button>
+          </div>
+
+          <!-- Step 3: goals -->
+          <div id="reg-step3" style="display:none;animation:slideTab .3s var(--e)">
+            <div class="form-hd">
+              <div class="form-title">Your target olympiad</div>
+              <div class="form-sub">This helps us personalise your study plan. You can change it later.</div>
+            </div>
+            <div class="oly-select" id="oly-select">
+              <label class="oly-opt on" onclick="selectOly(this,'vsosh')">
+                <div class="oly-dot"></div>
+                <div><div class="oly-name">Всероссийская олимпиада (VsOSh)</div><div class="oly-sub">Russian national olympiad · ~8 required topics</div></div>
+              </label>
+              <label class="oly-opt" onclick="selectOly(this,'mendeleev')">
+                <div class="oly-dot"></div>
+                <div><div class="oly-name">Олимпиада Менделеева</div><div class="oly-sub">Advanced level · ~13 required topics</div></div>
+              </label>
+              <label class="oly-opt" onclick="selectOly(this,'icho')">
+                <div class="oly-dot"></div>
+                <div><div class="oly-name">International Chemistry Olympiad</div><div class="oly-sub">Elite level · 17 required topics</div></div>
+              </label>
+              <label class="oly-opt" onclick="selectOly(this,'explore')">
+                <div class="oly-dot"></div>
+                <div><div class="oly-name">Just exploring</div><div class="oly-sub">Browse at your own pace</div></div>
+              </label>
+            </div>
+            <div class="field" style="margin-top:4px">
+              <div class="f-label">When is your target olympiad?</div>
+              <input class="f-input" type="month" id="r-date" style="color-scheme:dark" aria-label="Birth month"/>
+            </div>
+            <button type="button" class="submit-btn" id="reg-final-btn" onclick="finishRegistration()">Create my account →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ── STATE ── */
+const LS_AUTH = 'explorelimits_user_v1';
+let regData = {};
+let selectedOly = 'vsosh';
+let selectedAvaColor = 0;
+let termsChecked = false;
+
+const AV_COLORS = [
+  'linear-gradient(135deg,#52D49C,#C8FF47)',
+  'linear-gradient(135deg,#9878EE,#5EB4F4)',
+  'linear-gradient(135deg,#F2C240,#F08830)',
+  'linear-gradient(135deg,#EE6868,#9878EE)',
+  'linear-gradient(135deg,#5EB4F4,#52D49C)',
+  'linear-gradient(135deg,#C8FF47,#F2C240)',
+];
+
+/* Build avatar color swatches */
+document.addEventListener('DOMContentLoaded', () => {
+  const wrap = document.getElementById('ava-colors');
+  AV_COLORS.forEach((g, i) => {
+    const d = document.createElement('div');
+    d.className = 'ava-c' + (i === 0 ? ' on' : '');
+    d.style.background = g;
+    d.onclick = () => { document.querySelectorAll('.ava-c').forEach(x => x.classList.remove('on')); d.classList.add('on'); selectedAvaColor = i; updateAvaPreview(); };
+    wrap.appendChild(d);
+  });
+  checkLoggedIn();
+});
+
+function updateAvaPreview() {
+  const preview = document.getElementById('ava-preview');
+  const first = document.getElementById('r-fname')?.value || 'A';
+  preview.style.background = AV_COLORS[selectedAvaColor];
+  preview.textContent = first.charAt(0).toUpperCase();
+  const inp = document.getElementById('ava-upload');
+  if (inp) preview.appendChild(inp);
+}
+
+function checkLoggedIn() {
+  const params = new URLSearchParams(location.search);
+  
+  // Handle password reset return (Supabase sends user back with access_token in hash)
+  if (params.get('reset') === '1' || location.hash.includes('access_token')) {
+    const hashParams = new URLSearchParams(location.hash.replace('#', '?').slice(1));
+    const token = hashParams.get('access_token');
+    const type  = hashParams.get('type');
+    if (token && type === 'recovery') {
+      showPasswordResetForm(token);
+      return;
+    } else if (token) {
+      // Login token from email confirmation
+      completeEmailLogin(token, hashParams.get('refresh_token'));
+      return;
+    }
+  }
+  
+  // Normal logged-in check
+  try {
+    const u = JSON.parse(localStorage.getItem(LS_AUTH) || 'null');
+    if (u?.loggedIn) {
+      const redirect = params.get('redirect');
+      window.location.href = redirect || 'explorelimits-dashboard.html';
+    }
+  } catch(e) {}
+}
+
+/* ── COMPLETE EMAIL CONFIRMATION LOGIN ── */
+async function completeEmailLogin(accessToken, refreshToken) {
+  const SB = 'https://iplgyolprjffsmzlygpk.supabase.co';
+  const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlwbGd5b2xwcmpmZnNtemx5Z3BrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQwNzY5NDMsImV4cCI6MjA4OTY1Mjk0M30.8k4tzbfi-avSJILiDHU3Gu7XYNtD1PB_B56reEThEnM';
+  try {
+    const r = await fetch(`${SB}/auth/v1/user`, { headers: { 'apikey': KEY, 'Authorization': 'Bearer ' + accessToken } });
+    const userData = await r.json();
+    const pR = await fetch(`${SB}/rest/v1/profiles?id=eq.${userData.id}&select=*`, { headers: { 'apikey': KEY, 'Authorization': 'Bearer ' + accessToken } });
+    const profiles = await pR.json();
+    const p = profiles[0] || {};
+    const localUser = {
+      id: userData.id, email: userData.email, accessToken, refreshToken,
+      fname: p.fname || '', lname: p.lname || '', username: p.username || '',
+      school: p.school || '', city: p.city || '', country: p.country || 'kz',
+      bio: p.bio || '', oly: p.oly || 'vsosh',
+      avatarGradient: p.avatar_gradient || AV_COLORS[0],
+      xp: p.xp || 0, streak: p.streak || 0, level: p.level || 1,
+      role: p.role || 'student', loggedIn: true,
+      createdAt: p.created_at || new Date().toISOString(),
+    };
+    localStorage.setItem(LS_AUTH, JSON.stringify(localUser));
+    showToast('✓', 'Email confirmed! Welcome to ExploreLimits.', '', 3000);
+    setTimeout(() => window.location.href = 'explorelimits-dashboard.html', 1200);
+  } catch(e) {
+    showToast('⚠', 'Confirmation failed', 'Try logging in manually.', 4000);
+  }
+}
+
+/* ── PASSWORD RESET FORM ── */
+function showPasswordResetForm(token) {
+  document.getElementById('auth-content').style.display = 'none';
+  const resetDiv = document.getElementById('reset-password-view') || (() => {
+    const d = document.createElement('div');
+    d.id = 'reset-password-view';
+    d.innerHTML = `
+      <div style="max-width:360px;width:100%;margin:0 auto;animation:fadeUp .6s var(--e) both">
+        <div style="font-family:var(--fd);font-size:28px;font-weight:700;font-style:italic;color:var(--t1);margin-bottom:6px;font-optical-sizing:auto">Set new password</div>
+        <div style="font-family:var(--fb);font-size:13.5px;color:var(--t2);margin-bottom:24px">Choose a password you haven't used before. At least 8 characters.</div>
+        <div style="margin-bottom:14px">
+          <label style="font-family:var(--fu);font-size:11px;font-weight:700;color:var(--t2);letter-spacing:.04em;text-transform:uppercase;display:block;margin-bottom:6px">New password</label>
+          <div style="position:relative">
+            <input id="reset-pw" type="password" placeholder="At least 8 characters" autocomplete="new-password"
+              style="width:100%;background:rgba(255,255,255,.05);border:1.5px solid rgba(255,255,255,.1);border-radius:10px;padding:11px 38px 11px 13px;font-family:var(--fu);font-size:14px;color:var(--t1);outline:none;transition:all .2s;color-scheme:dark"
+              oninput="checkPWStrength(this.value)">
+            <button type="button" onclick="togglePW('reset-pw',this)" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:14px;color:var(--t3)">👁</button>
+          </div>
+          <div id="pw-strength" class="pw-strength"></div>
+          <div id="pw-reqs" class="pw-reqs" style="margin-top:6px">
+            <div id="req-len" class="pw-req"><span>○</span> 8+ characters</div>
+            <div id="req-upper" class="pw-req"><span>○</span> Uppercase letter</div>
+            <div id="req-num" class="pw-req"><span>○</span> Number</div>
+          </div>
+        </div>
+        <div style="margin-bottom:20px">
+          <label style="font-family:var(--fu);font-size:11px;font-weight:700;color:var(--t2);letter-spacing:.04em;text-transform:uppercase;display:block;margin-bottom:6px">Confirm password</label>
+          <input id="reset-pw2" type="password" placeholder="Same password again" autocomplete="new-password"
+            style="width:100%;background:rgba(255,255,255,.05);border:1.5px solid rgba(255,255,255,.1);border-radius:10px;padding:11px 13px;font-family:var(--fu);font-size:14px;color:var(--t1);outline:none;transition:all .2s;color-scheme:dark">
+        </div>
+        <div id="reset-err" style="font-family:var(--fm);font-size:11px;color:var(--rose);margin-bottom:12px;display:none"></div>
+        <button id="reset-submit-btn" onclick="submitPasswordReset('${token}')"
+          style="width:100%;padding:14px;background:var(--lime);color:#060509;border:none;border-radius:11px;font-family:var(--fu);font-size:15px;font-weight:700;cursor:pointer;transition:all .2s">
+          Set new password
+        </button>
+      </div>`;
+    document.querySelector('.right') && document.querySelector('.right').appendChild(d);
+    return d;
+  })();
+  resetDiv.style.display = 'flex';
+  resetDiv.style.alignItems = 'center';
+  resetDiv.style.justifyContent = 'center';
+  resetDiv.style.height = '100%';
+}
+
+async function submitPasswordReset(token) {
+  const pw  = document.getElementById('reset-pw')?.value;
+  const pw2 = document.getElementById('reset-pw2')?.value;
+  const errEl = document.getElementById('reset-err');
+  if (!pw || pw.length < 8) { errEl.textContent='Password must be at least 8 characters.'; errEl.style.display='block'; return; }
+  if (pw !== pw2) { errEl.textContent='Passwords do not match.'; errEl.style.display='block'; return; }
+  errEl.style.display = 'none';
+  const btn = document.getElementById('reset-submit-btn');
+  btn.textContent = 'Saving…'; btn.disabled = true;
+  const SB = 'https://iplgyolprjffsmzlygpk.supabase.co';
+  const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlwbGd5b2xwcmpmZnNtemx5Z3BrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQwNzY5NDMsImV4cCI6MjA4OTY1Mjk0M30.8k4tzbfi-avSJILiDHU3Gu7XYNtD1PB_B56reEThEnM';
+  try {
+    const r = await fetch(`${SB}/auth/v1/user`, {
+      method: 'PUT',
+      headers: { 'apikey': KEY, 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ password: pw })
+    });
+    if (r.ok) {
+      btn.textContent = '✓ Password updated!'; btn.style.background = 'var(--sage)';
+      showToast('✓', 'Password changed!', 'You can now log in with your new password.', 5000);
+      setTimeout(() => { window.location.href = 'explorelimits-auth.html'; }, 2000);
+    } else {
+      const e = await r.json();
+      errEl.textContent = e.message || 'Failed to update password. Link may have expired.';
+      errEl.style.display = 'block';
+      btn.textContent = 'Set new password'; btn.disabled = false;
+    }
+  } catch(e) {
+    errEl.textContent = 'Connection error. Try again.';
+    errEl.style.display = 'block';
+    btn.textContent = 'Set new password'; btn.disabled = false;
+  }
+}
+window.submitPasswordReset = submitPasswordReset;
+
+/* ── TABS ── */
+function switchTab(tab) {
+  document.getElementById('tab-login').classList.toggle('on', tab === 'login');
+  document.getElementById('tab-register').classList.toggle('on', tab === 'register');
+  document.getElementById('login-view').style.display = tab === 'login' ? 'block' : 'none';
+  document.getElementById('register-view').style.display = tab === 'register' ? 'block' : 'none';
+  hideForgot();
+}
+
+/* ── FORGOT PASSWORD ── */
+function showForgot(e) {
+  e.preventDefault();
+  document.getElementById('forgot-form').classList.add('show');
+  document.getElementById('login-form').style.display = 'none';
+  document.querySelector('#login-view .form-hd').style.display = 'none';
+  document.querySelector('#login-view .social-auth').style.display = 'none';
+  document.querySelector('#login-view .divider').style.display = 'none';
+  document.querySelector('#login-view .switch-txt').style.display = 'none';
+}
+function hideForgot() {
+  document.getElementById('forgot-form').classList.remove('show');
+  document.getElementById('login-form').style.display = '';
+  document.querySelector('#login-view .form-hd').style.display = '';
+  document.querySelector('#login-view .social-auth').style.display = '';
+  document.querySelector('#login-view .divider').style.display = '';
+  document.querySelector('#login-view .switch-txt').style.display = '';
+}
+async function handleForgot() {
+  const email = document.getElementById('forgot-email').value.trim().toLowerCase();
+  if (!email || !email.includes('@')) { showToast('⚠','Valid email needed','Enter your registered email address.',3000); return; }
+  const btn = document.getElementById('forgot-btn');
+  btn.textContent = 'Sending…'; btn.disabled = true; btn.classList.add('loading');
+
+  const SB  = 'https://iplgyolprjffsmzlygpk.supabase.co';
+  const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlwbGd5b2xwcmpmZnNtemx5Z3BrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQwNzY5NDMsImV4cCI6MjA4OTY1Mjk0M30.8k4tzbfi-avSJILiDHU3Gu7XYNtD1PB_B56reEThEnM';
+  const redirectUrl = window.location.origin + '/explorelimits-auth.html?reset=1';
+
+  try {
+    const resp = await fetch(`${SB}/auth/v1/recover`, {
+      method: 'POST',
+      headers: { 'apikey': KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, redirect_to: redirectUrl })
+    });
+    // Supabase always returns 200 for security (even if email not found)
+    btn.classList.remove('loading'); btn.disabled = false; btn.textContent = 'Send reset link';
+    showToast('📧', 'Check your inbox', `If ${email} is registered, a reset link is on its way. Check spam too.`, 6000);
+    hideForgot();
+  } catch(err) {
+    btn.classList.remove('loading'); btn.disabled = false; btn.textContent = 'Send reset link';
+    showToast('⚠', 'Could not send', 'Check your connection and try again.', 4000);
+  }
+}
+
+/* ── PASSWORD ── */
+function togglePW(id, btn) {
+  const inp = document.getElementById(id);
+  if (inp.type === 'password') { inp.type = 'text'; btn.textContent = '🙈'; }
+  else { inp.type = 'password'; btn.textContent = '👁'; }
+}
+function checkPWStrength(pw) {
+  const strengthEl = document.getElementById('pw-strength');
+  const reqsEl = document.getElementById('pw-reqs');
+  strengthEl.classList.add('show'); reqsEl.classList.add('show');
+  const bars = document.querySelectorAll('.pw-bar');
+  const lbl = document.getElementById('pw-lbl');
+  const len = pw.length >= 8; const upper = /[A-Z]/.test(pw); const num = /\d/.test(pw); const special = /[^a-zA-Z0-9]/.test(pw);
+  document.getElementById('req-len').classList.toggle('met', len);
+  document.getElementById('req-upper').classList.toggle('met', upper);
+  document.getElementById('req-num').classList.toggle('met', num);
+  let score = [len, upper, num, special].filter(Boolean).length;
+  const classes = ['weak','ok','strong','vstrong'];
+  const labels = ['Weak','Fair','Good','Strong'];
+  bars.forEach((b, i) => { b.className = 'pw-bar'; if (i < score) b.classList.add(classes[Math.min(score-1,3)]); });
+  lbl.textContent = pw.length === 0 ? 'Enter a password' : labels[Math.min(score-1,3)] || 'Weak';
+  lbl.style.color = score >= 3 ? 'var(--sage)' : score >= 2 ? 'var(--gold)' : 'var(--rose)';
+}
+
+/* ── TERMS ── */
+function toggleTerms() {
+  termsChecked = !termsChecked;
+  document.getElementById('terms-cb').classList.toggle('on', termsChecked);
+}
+
+/* ── AVATAR UPLOAD ── */
+function handleAvaUpload(input) {
+  const file = input.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    const preview = document.getElementById('ava-preview');
+    preview.style.background = `url(${e.target.result}) center/cover`;
+    preview.textContent = '';
+    const inp = document.getElementById('ava-upload');
+    preview.appendChild(inp);
+    regData.avatarUrl = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+/* ── USERNAME CHECK ── */
+const TAKEN = ['admin','explorelimits','chemistry','test','user'];
+function checkUsername(val) {
+  const err = document.getElementById('r-username-err');
+  const inp = document.getElementById('r-username');
+  if (!val) { err.classList.remove('show'); inp.classList.remove('error','success'); return; }
+  if (val.length < 3) { err.textContent = 'At least 3 characters'; err.classList.add('show'); inp.classList.add('error'); inp.classList.remove('success'); return; }
+  if (TAKEN.includes(val.toLowerCase())) { err.textContent = 'Username taken'; err.classList.add('show'); inp.classList.add('error'); inp.classList.remove('success'); return; }
+  // Check Supabase for real uniqueness
+  const SB2 = 'https://iplgyolprjffsmzlygpk.supabase.co';
+  const KEY2 = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlwbGd5b2xwcmpmZnNtemx5Z3BrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQwNzY5NDMsImV4cCI6MjA4OTY1Mjk0M30.8k4tzbfi-avSJILiDHU3Gu7XYNtD1PB_B56reEThEnM';
+  fetch(`${SB2}/rest/v1/profiles?username=eq.${encodeURIComponent(val)}&select=username`, {
+    headers: { 'apikey': KEY2, 'Authorization': 'Bearer ' + KEY2, 'Prefer': 'count=exact', 'Range': '0-0' }
+  }).then(r => {
+    const ct = r.headers.get('Content-Range');
+    const count = ct ? parseInt(ct.split('/')[1]) : 0;
+    if (count > 0) {
+      err.textContent = 'Username already taken'; err.classList.add('show'); inp.classList.add('error'); inp.classList.remove('success');
+    } else {
+      err.classList.remove('show'); inp.classList.remove('error'); inp.classList.add('success');
+    }
+  }).catch(() => {
+    err.classList.remove('show'); inp.classList.remove('error'); inp.classList.add('success');
+  });
+}
+
+/* ── OLY SELECT ── */
+function selectOly(el, key) {
+  document.querySelectorAll('.oly-opt').forEach(x => x.classList.remove('on'));
+  el.classList.add('on'); selectedOly = key;
+}
+
+/* ── STEP NAVIGATION ── */
+function setStep(n) {
+  for (let i = 1; i <= 3; i++) {
+    const dot = document.getElementById('sd'+i); const lbl = document.getElementById('sl'+i);
+    if (i < n) { dot.className='step-dot done'; dot.textContent='✓'; lbl.className='step-lbl done'; }
+    else if (i === n) { dot.className='step-dot active'; dot.textContent=i; lbl.className='step-lbl active'; }
+    else { dot.className='step-dot pending'; dot.textContent=i; lbl.className='step-lbl pending'; }
+  }
+}
+function goStep2() {
+  // Validate step1
+  const fname = document.getElementById('r-fname').value.trim();
+  const email = document.getElementById('r-email').value.trim();
+  const pw = document.getElementById('r-pw').value;
+  let ok = true;
+  if (!fname) { showErr('r-fname','Enter your first name'); ok=false; }
+  if (!email || !email.includes('@')) { showErr('r-email-err','Enter a valid email'); ok=false; }
+  if (pw.length < 8) { showErr('r-pw-err','Password must be at least 8 characters'); ok=false; }
+  if (!termsChecked) { showErr('r-err','Please accept the Terms of Service'); ok=false; }
+  if (!ok) return;
+  regData = { fname, lname: document.getElementById('r-lname').value.trim(), email, pw, password: pw };
+  document.getElementById('reg-step1').style.display = 'none';
+  document.getElementById('reg-step2').style.display = 'block';
+  updateAvaPreview();
+  setStep(2);
+}
+function goStep3() {
+  regData.username = document.getElementById('r-username').value.trim();
+  regData.school = document.getElementById('r-school').value.trim();
+  regData.city = document.getElementById('r-city').value.trim();
+  regData.avatarColor = selectedAvaColor;
+  document.getElementById('reg-step2').style.display = 'none';
+  document.getElementById('reg-step3').style.display = 'block';
+  // Set default date
+  const d = new Date(); d.setMonth(d.getMonth()+3);
+  document.getElementById('r-date').value = d.toISOString().slice(0,7);
+  setStep(3);
+}
+function showErr(id, msg) {
+  const el = document.getElementById(id);
+  if (el) { el.textContent = msg; el.classList.add('show'); setTimeout(()=>el.classList.remove('show'),4000); }
+  const inp = document.getElementById(id.replace('-err',''));
+  if (inp) { inp.classList.add('error'); setTimeout(()=>inp.classList.remove('error'),2500); }
+}
+
+/* ── FINISH REGISTRATION ── */
+async function finishRegistration() {
+  const btn = document.getElementById('reg-final-btn');
+  btn.classList.add('loading'); btn.textContent = '';
+  const targetDate = document.getElementById('r-date').value;
+
+  const SUPABASE_URL = 'https://iplgyolprjffsmzlygpk.supabase.co';
+  const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlwbGd5b2xwcmpmZnNtemx5Z3BrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQwNzY5NDMsImV4cCI6MjA4OTY1Mjk0M30.8k4tzbfi-avSJILiDHU3Gu7XYNtD1PB_B56reEThEnM';
+
+  const avatarGradient = AV_COLORS[regData.avatarColor || 0];
+  const localUser = {
+    ...regData,
+    oly: selectedOly,
+    targetDate,
+    avatarGradient,
+    loggedIn: true,
+    role: 'student',
+    createdAt: new Date().toISOString(),
+    xp: 0, streak: 0, level: 1,
+    solved: {}, starred: {}, notes: {}, srs: {},
+    completedTopics: [],
+  };
+
+  try {
+    // Sign up with Supabase Auth
+    const authResp = await fetch(`${SUPABASE_URL}/auth/v1/signup`, {
+      method: 'POST',
+      headers: { 'apikey': KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        email: regData.email,
+        password: regData.pw || regData.password,
+        data: { fname: regData.fname, lname: regData.lname, username: regData.username }
+      })
+    });
+    const authData = await authResp.json();
+
+    if (!authResp.ok || authData.error) {
+      btn.classList.remove('loading'); btn.textContent = 'Create account';
+      const msg = authData.error_description || authData.msg || authData.error || 'Something went wrong. Please try again.';
+      if (msg.toLowerCase().includes('already registered') || msg.toLowerCase().includes('already exists')) {
+        showErr('login-err', 'This email is already registered. Try signing in.');
+        switchTab('login');
+      } else {
+        showToast('⚠', 'Registration failed', msg, 5000);
+      }
+      return;
+    }
+
+    // Update profile with full details
+    if (authData.user?.id) {
+      localUser.id = authData.user.id;
+      localUser.accessToken = authData.access_token;
+      localUser.refreshToken = authData.refresh_token;
+
+      // Wait briefly for trigger to create the profile row, then PATCH it
+      await new Promise(r=>setTimeout(r,800));
+      const patchPayload={
+        fname: regData.fname, lname: regData.lname,
+        username: regData.username||null, school: regData.school||null,
+        city: regData.city||null, country: regData.country||'kz',
+        oly: selectedOly,
+        avatar_gradient: avatarGradient, target_date: targetDate || null,
+        xp: 0, streak: 0, level: 1, role: 'student'
+      };
+      // Remove null/empty to avoid overwriting trigger defaults
+      Object.keys(patchPayload).forEach(k=>{ if(patchPayload[k]===null||patchPayload[k]==='') delete patchPayload[k]; });
+      
+      const patchR = await fetch(`${SUPABASE_URL}/rest/v1/profiles?id=eq.${authData.user.id}`, {
+        method: 'PATCH',
+        headers: {
+          'apikey': KEY,
+          'Authorization': 'Bearer ' + (authData.access_token || KEY),
+          'Content-Type': 'application/json',
+          'Prefer': 'return=minimal'
+        },
+        body: JSON.stringify(patchPayload)
+      });
+      if(!patchR.ok) {
+        // Profile row may not exist yet; try INSERT
+        await fetch(`${SUPABASE_URL}/rest/v1/profiles`, {
+          method: 'POST',
+          headers: {'apikey':KEY,'Authorization':'Bearer '+(authData.access_token||KEY),'Content-Type':'application/json','Prefer':'return=minimal'},
+          body: JSON.stringify({id:authData.user.id, email:regData.email, ...patchPayload})
+        });
+      }
+    }
+
+  } catch (err) {
+    // Offline — save locally
+    
+  }
+
+  localStorage.setItem(LS_AUTH, JSON.stringify(localUser));
+  btn.classList.remove('loading');
+  document.getElementById('auth-content').style.display = 'none';
+  document.getElementById('success-screen').classList.add('show');
+
+  // If we have a real session (no email confirmation required), go to onboarding
+  // If email confirmation is required, show "check email" message
+  const hasSession = !!(localUser.accessToken && localUser.id);
+  if (hasSession) {
+    // Real session — can use the platform immediately
+    setTimeout(() => {
+      localStorage.removeItem('explorelimits_onboarded');
+      const _redir=new URLSearchParams(location.search).get('redirect');window.location.href=(_redir&&!_redir.includes('//'))?decodeURIComponent(_redir):'explorelimits-onboarding.html';
+    }, 2200);
+  } else {
+    // Supabase requires email confirmation — show better message
+    const titleEl = document.getElementById('success-title');
+    const subEl = document.getElementById('success-sub');
+    if (titleEl) titleEl.textContent = 'Check your email';
+    if (subEl) subEl.textContent = 'We sent a confirmation link to ' + (regData.email || 'your email') + '. Click it to activate your account and start your journey.';
+    // After 8s redirect to login tab
+    setTimeout(() => {
+      document.getElementById('success-screen').classList.remove('show');
+      document.getElementById('auth-content').style.display = '';
+      switchTab('login');
+      showToast('📧','Check your inbox','Click the confirmation link to activate your account.',8000);
+    }, 6000);
+  }
+}
+
+/* ── LOGIN ── */
+async function handleLogin(e) {
+  e.preventDefault();
+  const email = document.getElementById('login-email').value.trim().toLowerCase();
+  const pw    = document.getElementById('login-pw').value;
+  const btn   = document.getElementById('login-btn');
+  if (!email || !pw) { showErr('login-err','Enter email and password.'); return; }
+  if (pw.length < 6)  { showErr('login-err','Password is too short.'); return; }
+
+  btn.classList.add('loading'); btn.textContent = 'Signing in…';
+  const SB  = 'https://iplgyolprjffsmzlygpk.supabase.co';
+  const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlwbGd5b2xwcmpmZnNtemx5Z3BrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQwNzY5NDMsImV4cCI6MjA4OTY1Mjk0M30.8k4tzbfi-avSJILiDHU3Gu7XYNtD1PB_B56reEThEnM';
+
+  try {
+    // 1. Sign in via Supabase Auth
+    const authResp = await fetch(`${SB}/auth/v1/token?grant_type=password`, {
+      method: 'POST',
+      headers: { 'apikey': KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password: pw })
+    });
+    const authData = await authResp.json();
+
+    if (!authResp.ok || authData.error) {
+      btn.classList.remove('loading'); btn.textContent = 'Sign in';
+      const rawMsg = authData.error_description || authData.message || authData.error || '';
+      const msg = rawMsg.includes('Invalid login') || rawMsg.includes('invalid_credentials')
+        ? 'Wrong email or password. Check your details and try again.'
+        : rawMsg.includes('Email not confirmed') || rawMsg.includes('not confirmed')
+        ? 'Please confirm your email first. Check your inbox for the confirmation link.'
+        : rawMsg || 'Sign-in failed. Please try again.';
+      let displayMsg = 'Incorrect email or password.';
+      if (msg.toLowerCase().includes('confirm') || msg.toLowerCase().includes('not confirmed')) {
+        displayMsg = 'Please confirm your email before logging in. Check your inbox (and spam folder).';
+      } else if (msg.toLowerCase().includes('invalid') || msg.toLowerCase().includes('credentials')) {
+        displayMsg = 'Incorrect email or password.';
+      } else if (msg.toLowerCase().includes('too many')) {
+        displayMsg = 'Too many attempts. Wait a few minutes and try again.';
+      } else if (msg.length < 120) {
+        displayMsg = msg;
+      }
+      showErr('login-err', displayMsg);
+      return;
+    }
+
+    // 2. Load profile from DB
+    const profResp = await fetch(`${SB}/rest/v1/profiles?id=eq.${authData.user.id}&select=*`, {
+      headers: { 'apikey': KEY, 'Authorization': 'Bearer ' + authData.access_token }
+    });
+    const profiles = await profResp.json();
+    const p = profiles[0] || {};
+
+    // 3. Merge into localStorage user object
+    const localUser = {
+      id: authData.user.id,
+      email: authData.user.email,
+      accessToken: authData.access_token,
+      refreshToken: authData.refresh_token,
+      fname: p.fname || authData.user.user_metadata?.fname || 'User',
+      lname: p.lname || authData.user.user_metadata?.lname || '',
+      username: p.username || '',
+      school: p.school || '', city: p.city || '', country: p.country || 'kz',
+      bio: p.bio || '', telegram: p.telegram || '', github: p.github || '',
+      vk: p.vk || '', website: p.website || '', grade: p.grade || '',
+      oly: p.oly || 'vsosh', oly_results: p.oly_results || '',
+      avatarGradient: p.avatar_gradient || AV_COLORS[0],
+      avatarUrl: p.avatar_url || null,
+      xp: p.xp || 0, streak: p.streak || 0, bestStreak: p.best_streak || 0,
+      level: p.level || 1, role: p.role || 'student',
+      targetDate: p.target_date || '', createdAt: p.created_at || new Date().toISOString(),
+      loggedIn: true,
+      lastVisitDay: new Date().toISOString().split('T')[0],
+    };
+
+    localStorage.setItem(LS_AUTH, JSON.stringify(localUser));
+    btn.classList.remove('loading'); btn.classList.add('success-btn');
+    btn.textContent = '✓ Welcome back, ' + (localUser.fname || 'Student') + '!';
+    const redirect = new URLSearchParams(location.search).get('redirect');
+    setTimeout(() => window.location.href = redirect || 'explorelimits-dashboard.html', 900);
+
+  } catch (err) {
+    // Network offline — try localStorage cache
+    btn.classList.remove('loading'); btn.textContent = 'Sign in';
+    const stored = JSON.parse(localStorage.getItem(LS_AUTH) || 'null');
+    if (stored && stored.email === email) {
+      stored.loggedIn = true;
+      localStorage.setItem(LS_AUTH, JSON.stringify(stored));
+      btn.classList.add('success-btn'); btn.textContent = '✓ Signed in (offline)';
+      setTimeout(() => window.location.href = 'explorelimits-dashboard.html', 900);
+    } else {
+      showErr('login-err', 'Can't connect. Are you offline?');
+    }
+  }
+}
+
+/* ── SOCIAL AUTH ── */
+function socialAuth(provider) {
+  const SB  = 'https://iplgyolprjffsmzlygpk.supabase.co';
+  const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlwbGd5b2xwcmpmZnNtemx5Z3BrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQwNzY5NDMsImV4cCI6MjA4OTY1Mjk0M30.8k4tzbfi-avSJILiDHU3Gu7XYNtD1PB_B56reEThEnM';
+  const redirect = encodeURIComponent(window.location.origin + '/explorelimits-dashboard.html');
+  const oauthUrl = `${SB}/auth/v1/authorize?provider=${provider}&redirect_to=${redirect}`;
+  showToast('🔗', `Opening ${provider} login…`, 'Redirecting to OAuth provider', 2000);
+  setTimeout(() => window.location.href = oauthUrl, 500);
+}
+
+/* ── GO TO MAP ── */
+function goToMap() { window.location.href = 'explorelimits-map-v8.html'; }
+
+/* ── GUEST MODE ── */
+function continueAsGuest(){
+  // Check if there's already a real account
+  const existing = JSON.parse(localStorage.getItem(LS_AUTH)||'null');
+  if(existing?.id && existing?.loggedIn){
+    if(!confirm('You already have an account. Switch to guest mode? Your account data will be preserved but you\'ll browse without it.')){
+      return;
+    }
+  }
+  const guestUser = {
+    id: null,
+    email: 'guest@explorelimits.io',
+    fname: 'Guest',
+    lname: '',
+    username: 'guest',
+    school: '',
+    city: '',
+    country: '',
+    oly: 'vsosh',
+    avatarGradient: 'linear-gradient(135deg,#504A44,#6A6460)',
+    xp: 0, streak: 0, level: 1, role: 'student',
+    loggedIn: true,
+    isGuest: true,
+    createdAt: new Date().toISOString(),
+  };
+  localStorage.setItem(LS_AUTH, JSON.stringify(guestUser));
+  showToast('👤','Continuing as guest','Progress saved locally only. Create an account to sync across devices.',5000);
+  setTimeout(()=>window.location.href='explorelimits-onboarding.html', 1500);
+}
+
+/* ── TOAST ── */
+function showToast(icon,title,msg,ms=3000) {
+  const tray=document.getElementById('toast-tray'); const el=document.createElement('div'); el.className='toast';
+  el.innerHTML=`<div class="t-ico">${icon}</div><div><div class="t-t">${title}</div><div class="t-m">${msg}</div></div>`;
+  tray.appendChild(el); setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),300)},ms);
+}
+
+/* ── CURSOR ── */
+const cur=document.getElementById('cur'), curR=document.getElementById('cur-r');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px'});
+(function t(){rx+=(mx-rx)*.1;ry+=(my-ry)*.1;curR.style.left=rx+'px';curR.style.top=ry+'px';requestAnimationFrame(t)})();
+document.querySelectorAll('input,button,a').forEach(el=>{el.addEventListener('mouseenter',()=>{cur.style.width='10px';cur.style.height='10px';curR.style.width='44px';curR.style.height='44px'});el.addEventListener('mouseleave',()=>{cur.style.width='6px';cur.style.height='6px';curR.style.width='28px';curR.style.height='28px'})});
+/* Keyboard: Enter navigates steps */
+document.addEventListener('keydown',e=>{
+  if(e.key==='Enter'){
+    const s1=document.getElementById('reg-step1');const s2=document.getElementById('reg-step2');
+    if(s1&&s1.style.display!=='none'&&document.getElementById('register-view').style.display!=='none')goStep2();
+  }
+});
+</script>
+</main>
+<script src="explorelimits-shared-mobile.js">// Guest warning helper (used by other pages)
+window.checkGuestMode = function(action) {
+  const u = JSON.parse(localStorage.getItem('explorelimits_user_v1')||'null');
+  if(u?.isGuest){
+    const msg = action || 'This feature requires an account.';
+    return confirm(msg + '\n\nCreate a free account to use this feature?')
+      ? (window.location.href='explorelimits-auth.html', false) : false;
+  }
+  return true;
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,1580 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <link rel="manifest" href="explorelimits-manifest.json"/>
+  <meta name="mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Написать статью — ExploreLimits Blog</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,600;1,700&family=Syne:wght@400;500;600;700;800&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=Lora:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet"/>
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/katex.min.css"/>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/katex.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/contrib/auto-render.min.js"></script>
+
+  <link rel="stylesheet" href="explorelimits-design.css"/>
+
+  <style>
+/* ─────────────────────────────────────────────────────────── */
+/* ARTICLE WRITER — explorelimits-write.html                         */
+/* ─────────────────────────────────────────────────────────── */
+
+body {
+  background: var(--bg);
+  color: var(--t1);
+  font-family: var(--fu);
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+  cursor: default;
+}
+
+body[data-page="blog"] { }
+
+/* ─── LAYOUT GRID ─── */
+.write-container {
+  display: grid;
+  grid-template-columns: 1fr;
+  grid-template-rows: auto 1fr auto;
+  min-height: 100vh;
+  gap: 0;
+}
+
+/* ─── HEADER / META PANEL ─── */
+.write-header {
+  background: rgba(6, 5, 9, 0.7);
+  backdrop-filter: blur(24px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 20px 28px;
+  position: sticky;
+  top: 56px;
+  z-index: 40;
+}
+
+.meta-panel {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+.meta-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.meta-label {
+  font-family: var(--fm);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--t3);
+}
+
+.meta-input, .meta-select {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+  padding: 9px 12px;
+  font-family: var(--fu);
+  font-size: 13px;
+  color: var(--t1);
+  outline: none;
+  transition: all 0.2s;
+}
+
+.meta-input:focus, .meta-select:focus {
+  border-color: rgba(200, 255, 71, 0.45);
+  background: rgba(200, 255, 71, 0.03);
+  box-shadow: 0 0 0 3px rgba(200, 255, 71, 0.07);
+}
+
+.meta-select {
+  cursor: pointer;
+  color-scheme: dark;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%235C5752' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  padding-right: 32px;
+}
+
+.meta-input::placeholder {
+  color: var(--t3);
+  font-style: italic;
+}
+
+/* Tags input with chips */
+.tags-input-wrap {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+  padding: 8px;
+  min-height: 38px;
+}
+
+.tag-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(82, 212, 156, 0.15);
+  border: 1px solid rgba(82, 212, 156, 0.3);
+  border-radius: 16px;
+  padding: 5px 10px;
+  font-family: var(--fm);
+  font-size: 11px;
+  color: var(--sage);
+  animation: scaleIn 0.2s var(--e);
+}
+
+.tag-chip button {
+  background: none;
+  border: none;
+  color: var(--sage);
+  cursor: pointer;
+  font-size: 12px;
+  padding: 0;
+  margin: 0;
+  transition: opacity 0.2s;
+}
+
+.tag-chip button:hover {
+  opacity: 0.7;
+}
+
+.tags-input {
+  flex: 1;
+  min-width: 100px;
+  background: none;
+  border: none;
+  outline: none;
+  font-family: var(--fu);
+  font-size: 13px;
+  color: var(--t1);
+}
+
+.tags-input::placeholder {
+  color: var(--t3);
+  font-style: italic;
+}
+
+/* ─── MAIN EDITOR AREA ─── */
+.write-main {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+.editor-pane {
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.preview-pane {
+  display: flex;
+  flex-direction: column;
+  background: rgba(13, 11, 19, 0.5);
+  overflow: hidden;
+}
+
+/* ─── TITLE INPUT ─── */
+.editor-title {
+  padding: 24px 28px 0;
+  flex-shrink: 0;
+}
+
+.title-input {
+  font-family: var(--fd);
+  font-size: 28px;
+  font-weight: 400;
+  font-style: italic;
+  color: var(--t1);
+  background: none;
+  border: none;
+  outline: none;
+  width: 100%;
+  resize: none;
+  line-height: 1.3;
+  margin: 0;
+  padding: 0;
+}
+
+.title-input::placeholder {
+  color: var(--t3);
+  font-style: italic;
+}
+
+/* ─── TOOLBAR ─── */
+.editor-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 12px 14px;
+  background: rgba(255, 255, 255, 0.04);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  flex-wrap: wrap;
+  margin: 0 28px;
+  margin-top: 14px;
+  border-radius: 10px;
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  flex-shrink: 0;
+}
+
+.toolbar-group {
+  display: flex;
+  gap: 0;
+  align-items: center;
+}
+
+.toolbar-sep {
+  width: 1px;
+  height: 24px;
+  background: rgba(255, 255, 255, 0.08);
+  margin: 0 6px;
+}
+
+.toolbar-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 6px;
+  color: var(--t2);
+  cursor: pointer;
+  font-size: 14px;
+  transition: all 0.15s;
+  position: relative;
+}
+
+.toolbar-btn:hover {
+  background: rgba(200, 255, 71, 0.1);
+  border-color: rgba(200, 255, 71, 0.3);
+  color: var(--lime);
+}
+
+.toolbar-btn:active {
+  transform: scale(0.95);
+}
+
+.toolbar-btn[data-tooltip]:hover::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  bottom: -28px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--bg2);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 6px;
+  padding: 5px 10px;
+  font-family: var(--fm);
+  font-size: 10px;
+  white-space: nowrap;
+  z-index: 100;
+  color: var(--t2);
+}
+
+/* ─── EDITOR TEXTAREA ─── */
+.editor-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0 28px 28px;
+}
+
+.editor-textarea {
+  flex: 1;
+  background: none;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+  padding: 16px 14px;
+  font-family: var(--fm);
+  font-size: 13px;
+  color: var(--t1);
+  line-height: 1.7;
+  outline: none;
+  resize: none;
+  margin-bottom: 12px;
+  transition: border-color 0.2s;
+}
+
+.editor-textarea:focus {
+  border-color: rgba(200, 255, 71, 0.3);
+}
+
+.editor-textarea::placeholder {
+  color: var(--t3);
+}
+
+/* ─── PREVIEW ─── */
+.preview-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 16px 24px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  font-family: var(--fm);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--t3);
+  flex-shrink: 0;
+}
+
+.preview-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px;
+}
+
+.preview-body {
+  font-family: var(--fb);
+  color: var(--t1);
+  max-width: 100%;
+  word-wrap: break-word;
+}
+
+/* Preview typography */
+.preview-body h2 {
+  font-family: var(--fd);
+  font-size: 22px;
+  font-weight: 600;
+  font-style: italic;
+  color: var(--t1);
+  margin: 24px 0 12px;
+  margin-top: 28px;
+  line-height: 1.3;
+}
+
+.preview-body h2:first-child {
+  margin-top: 0;
+}
+
+.preview-body h3 {
+  font-family: var(--fd);
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--t2);
+  margin: 20px 0 10px;
+  line-height: 1.35;
+}
+
+.preview-body p {
+  margin: 12px 0;
+  line-height: 1.8;
+  font-size: 14px;
+}
+
+.preview-body strong, .preview-body b {
+  font-weight: 700;
+  color: var(--lime);
+}
+
+.preview-body em, .preview-body i {
+  font-style: italic;
+  color: var(--t2);
+}
+
+.preview-body s, .preview-body del {
+  text-decoration: line-through;
+  color: var(--t3);
+}
+
+.preview-body code {
+  font-family: var(--fm);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 4px;
+  padding: 2px 6px;
+  color: var(--lime);
+  font-size: 12px;
+}
+
+.preview-body pre {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  padding: 14px;
+  margin: 14px 0;
+  overflow-x: auto;
+  font-family: var(--fm);
+  font-size: 12px;
+  color: var(--sage);
+}
+
+.preview-body pre code {
+  background: none;
+  border: none;
+  padding: 0;
+  color: inherit;
+  font-size: inherit;
+}
+
+.preview-body blockquote {
+  border-left: 3px solid var(--violet);
+  padding: 12px 16px;
+  margin: 14px 0;
+  background: rgba(152, 120, 238, 0.06);
+  border-radius: 6px;
+  font-style: italic;
+  color: var(--t2);
+}
+
+.preview-body a {
+  color: var(--sky);
+  text-decoration: none;
+  border-bottom: 1px solid rgba(94, 180, 244, 0.3);
+  transition: all 0.2s;
+}
+
+.preview-body a:hover {
+  border-bottom-color: var(--sky);
+}
+
+.preview-body ul, .preview-body ol {
+  margin: 12px 0;
+  padding-left: 28px;
+}
+
+.preview-body li {
+  margin: 6px 0;
+  line-height: 1.7;
+}
+
+.preview-body table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 16px 0;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.preview-body table th {
+  background: rgba(255, 255, 255, 0.06);
+  padding: 10px 12px;
+  text-align: left;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--lime);
+}
+
+.preview-body table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.preview-body table tr:last-child td {
+  border-bottom: none;
+}
+
+.preview-body hr {
+  border: none;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(200, 255, 71, 0.2), transparent);
+  margin: 24px 0;
+}
+
+.preview-body img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 8px;
+  margin: 16px 0;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* KaTeX */
+.katex-display {
+  margin: 16px 0;
+  padding: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  overflow-x: auto;
+}
+
+/* ─── ACTION BAR (STICKY BOTTOM) ─── */
+.write-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 28px;
+  background: rgba(6, 5, 9, 0.8);
+  backdrop-filter: blur(24px);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  position: sticky;
+  bottom: 0;
+  z-index: 40;
+}
+
+.write-stats {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  font-family: var(--fm);
+  font-size: 10px;
+  color: var(--t3);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.stat-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.stat-val {
+  color: var(--lime);
+  font-weight: 600;
+}
+
+.write-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.save-indicator {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--fm);
+  font-size: 9px;
+  color: var(--sage);
+}
+
+.save-dot {
+  width: 6px;
+  height: 6px;
+  background: var(--sage);
+  border-radius: 50%;
+  animation: pulse 2s ease-in-out infinite;
+}
+
+.save-dot.saved {
+  animation: none;
+}
+
+.action-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 9px 16px;
+  font-family: var(--fu);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--t2);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.action-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.2);
+  color: var(--t1);
+}
+
+.action-btn.primary {
+  background: var(--lime);
+  border-color: var(--lime);
+  color: #060509;
+}
+
+.action-btn.primary:hover {
+  background: var(--lime2);
+  border-color: var(--lime2);
+  box-shadow: 0 0 20px rgba(200, 255, 71, 0.25);
+}
+
+/* ─── LATEX HELPER PANEL ─── */
+.latex-panel {
+  position: fixed;
+  right: -350px;
+  top: 56px;
+  width: 340px;
+  height: calc(100vh - 56px);
+  background: rgba(6, 5, 9, 0.95);
+  backdrop-filter: blur(24px);
+  border-left: 1px solid rgba(255, 255, 255, 0.12);
+  z-index: 45;
+  transition: right 0.3s var(--e);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.latex-panel.open {
+  right: 0;
+}
+
+.latex-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  flex-shrink: 0;
+}
+
+.latex-title {
+  font-family: var(--fd);
+  font-size: 14px;
+  font-weight: 600;
+  font-style: italic;
+  color: var(--t1);
+}
+
+.latex-close {
+  background: none;
+  border: none;
+  color: var(--t3);
+  cursor: pointer;
+  font-size: 16px;
+  padding: 0;
+  transition: color 0.2s;
+}
+
+.latex-close:hover {
+  color: var(--t1);
+}
+
+.latex-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px;
+}
+
+.latex-section {
+  margin-bottom: 14px;
+}
+
+.latex-section-title {
+  font-family: var(--fm);
+  font-size: 8px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--t3);
+  margin-bottom: 8px;
+  display: block;
+}
+
+.latex-btn {
+  width: 100%;
+  padding: 8px;
+  margin-bottom: 6px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 6px;
+  font-family: var(--fm);
+  font-size: 11px;
+  color: var(--t2);
+  cursor: pointer;
+  transition: all 0.15s;
+  text-align: left;
+}
+
+.latex-btn:hover {
+  background: rgba(200, 255, 71, 0.1);
+  border-color: rgba(200, 255, 71, 0.3);
+  color: var(--lime);
+}
+
+.latex-label {
+  display: block;
+  font-size: 9px;
+  color: var(--t3);
+}
+
+.latex-code {
+  display: block;
+  font-size: 10px;
+  color: var(--lime);
+  margin-top: 2px;
+}
+
+/* ─── RESPONSIVE ─── */
+@media (max-width: 1200px) {
+  .write-main {
+    grid-template-columns: 1fr;
+  }
+
+  .editor-pane {
+    border-right: none;
+  }
+
+  .preview-pane {
+    display: none;
+  }
+
+  .preview-toggle {
+    display: flex;
+  }
+}
+
+@media (max-width: 768px) {
+  .meta-panel {
+    grid-template-columns: 1fr;
+  }
+
+  .write-stats {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .write-actions {
+    flex-wrap: wrap;
+  }
+
+  .write-footer {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .write-header {
+    padding: 16px 20px;
+  }
+
+  .editor-content {
+    padding: 0 20px 20px;
+  }
+
+  .meta-field {
+    margin-bottom: 8px;
+  }
+}
+
+@keyframes scaleIn {
+  from { opacity: 0; transform: scale(0.9); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+  </style>
+</head>
+
+<body data-page="blog">
+
+<div class="write-container">
+
+  <!-- METADATA HEADER -->
+  <div class="write-header">
+    <div class="meta-panel">
+      <div class="meta-field">
+        <label class="meta-label">Категория</label>
+        <select id="categorySelect" class="meta-select">
+          <option value="">Выберите категорию...</option>
+          <option value="analysis">Разбор задачи</option>
+          <option value="theory">Теория</option>
+          <option value="lifehack">Лайфхак</option>
+          <option value="review">Обзор олимпиады</option>
+          <option value="resources">Ресурсы и книги</option>
+        </select>
+      </div>
+
+      <div class="meta-field">
+        <label class="meta-label">Теги</label>
+        <div class="tags-input-wrap" id="tagsWrap">
+          <input type="text" id="tagsInput" class="tags-input" placeholder="Добавьте теги...">
+        </div>
+      </div>
+
+      <div class="meta-field">
+        <label class="meta-label">Сложность</label>
+        <select id="difficultySelect" class="meta-select">
+          <option value="1">⭐ Новичок</option>
+          <option value="2">⭐⭐ Начинающий</option>
+          <option value="3">⭐⭐⭐ Средний</option>
+          <option value="4">⭐⭐⭐⭐ Продвинутый</option>
+          <option value="5">⭐⭐⭐⭐⭐ Мастер</option>
+        </select>
+      </div>
+
+      <div class="meta-field">
+        <label class="meta-label">Время чтения (мин)</label>
+        <input type="number" id="readTimeInput" class="meta-input" placeholder="Авто-расчет" min="1" readonly>
+      </div>
+
+      <div class="meta-field">
+        <label class="meta-label">Обложка (URL)</label>
+        <input type="text" id="coverInput" class="meta-input" placeholder="https://example.com/image.jpg">
+      </div>
+
+      <div class="meta-field">
+        <label class="meta-label">Тема</label>
+        <select id="topicSelect" class="meta-select">
+          <option value="">Выберите тему...</option>
+          <option value="atomic-structure">Структура атома</option>
+          <option value="bonding">Химическая связь</option>
+          <option value="organic">Органическая химия</option>
+          <option value="inorganic">Неорганическая химия</option>
+          <option value="analytical">Аналитическая химия</option>
+          <option value="physical">Физическая химия</option>
+          <option value="equilibrium">Равновесие</option>
+          <option value="kinetics">Кинетика</option>
+          <option value="thermodynamics">Термодинамика</option>
+          <option value="redox">Окислительно-восстановительные реакции</option>
+          <option value="acid-base">Кислотно-основные реакции</option>
+          <option value="coordination">Координационная химия</option>
+          <option value="reactions">Типы реакций</option>
+          <option value="electrochemistry">Электрохимия</option>
+          <option value="spectroscopy">Спектроскопия</option>
+          <option value="lab-techniques">Лабораторные методы</option>
+          <option value="nomenclature">Номенклатура</option>
+          <option value="safety">Техника безопасности</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN EDITOR -->
+  <div class="write-main">
+
+    <!-- LEFT: EDITOR PANE -->
+    <div class="editor-pane">
+      <div class="editor-title">
+        <input type="text" id="titleInput" class="title-input" placeholder="Заголовок статьи...">
+      </div>
+
+      <div class="editor-toolbar">
+        <div class="toolbar-group">
+          <button class="toolbar-btn" id="boldBtn" data-tooltip="Ctrl+B" title="Жирный">
+            <strong>B</strong>
+          </button>
+          <button class="toolbar-btn" id="italicBtn" data-tooltip="Ctrl+I" title="Курсив">
+            <i>I</i>
+          </button>
+          <button class="toolbar-btn" id="strikeBtn" data-tooltip="S+" title="Зачеркивание">
+            <s>S</s>
+          </button>
+          <button class="toolbar-btn" id="codeBtn" data-tooltip="Backtick" title="Код">
+            &lt;&gt;
+          </button>
+        </div>
+
+        <div class="toolbar-sep"></div>
+
+        <div class="toolbar-group">
+          <button class="toolbar-btn" id="h2Btn" data-tooltip="##" title="Заголовок 2">
+            H2
+          </button>
+          <button class="toolbar-btn" id="h3Btn" data-tooltip="###" title="Заголовок 3">
+            H3
+          </button>
+        </div>
+
+        <div class="toolbar-sep"></div>
+
+        <div class="toolbar-group">
+          <button class="toolbar-btn" id="linkBtn" data-tooltip="Ctrl+K" title="Ссылка">
+            🔗
+          </button>
+          <button class="toolbar-btn" id="imageBtn" data-tooltip="Img" title="Изображение">
+            🖼
+          </button>
+          <button class="toolbar-btn" id="codeBlockBtn" data-tooltip="```" title="Блок кода">
+            </≥
+          </button>
+          <button class="toolbar-btn" id="quoteBtn" data-tooltip=">" title="Цитата">
+            ❝
+          </button>
+          <button class="toolbar-btn" id="hrBtn" data-tooltip="---" title="Разделитель">
+            ―
+          </button>
+        </div>
+
+        <div class="toolbar-sep"></div>
+
+        <div class="toolbar-group">
+          <button class="toolbar-btn" id="inlineLatexBtn" data-tooltip="$...$" title="Встроенная LaTeX">
+            α
+          </button>
+          <button class="toolbar-btn" id="blockLatexBtn" data-tooltip="$$...$$" title="Блок LaTeX">
+            Σ
+          </button>
+          <button class="toolbar-btn" id="chemBtn" data-tooltip="Xₙ" title="Формула">
+            ⚗
+          </button>
+        </div>
+
+        <div class="toolbar-sep"></div>
+
+        <div class="toolbar-group">
+          <button class="toolbar-btn" id="ulBtn" data-tooltip="-" title="Маркированный список">
+            •
+          </button>
+          <button class="toolbar-btn" id="olBtn" data-tooltip="1." title="Нумерованный список">
+            №
+          </button>
+          <button class="toolbar-btn" id="tableBtn" data-tooltip="Таблица" title="Таблица">
+            ⊞
+          </button>
+        </div>
+
+        <div class="toolbar-sep"></div>
+
+        <div class="toolbar-group" style="margin-left: auto;">
+          <button class="toolbar-btn" id="latexToggle" data-tooltip="LaTeX помощь">
+            Σ
+          </button>
+        </div>
+      </div>
+
+      <div class="editor-content">
+        <textarea id="editorTextarea" class="editor-textarea" placeholder="Начните писать...&#10;&#10;Используйте Markdown синтаксис:&#10;**жирный**, *курсив*, `код`&#10;## Заголовок 2&#10;$$E = mc^2$$"></textarea>
+      </div>
+    </div>
+
+    <!-- RIGHT: PREVIEW PANE -->
+    <div class="preview-pane">
+      <div class="preview-header">
+        👁 Предпросмотр
+      </div>
+      <div class="preview-content">
+        <div class="preview-body" id="previewBody"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ACTION BAR -->
+  <div class="write-footer">
+    <div class="write-stats">
+      <div class="stat-item">
+        <span>Слова:</span>
+        <span class="stat-val" id="wordCount">0</span>
+      </div>
+      <div class="stat-item">
+        <span>Символы:</span>
+        <span class="stat-val" id="charCount">0</span>
+      </div>
+      <div class="stat-item">
+        <span>Вр. чтения:</span>
+        <span class="stat-val" id="readTime">0</span> <span>мин</span>
+      </div>
+      <div class="save-indicator">
+        <div class="save-dot saved" id="saveDot"></div>
+        <span id="saveText">Сохранено</span>
+      </div>
+    </div>
+
+    <div class="write-actions">
+      <button class="action-btn" id="saveDraftBtn">
+        💾 Черновик
+      </button>
+      <button class="action-btn" id="previewBtn" style="display: none;" class="preview-toggle">
+        👁 Просмотр
+      </button>
+      <button class="action-btn primary" id="submitBtn">
+        ✓ На модерацию
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- LaTeX Helper Panel -->
+<div class="latex-panel" id="latexPanel">
+  <div class="latex-header">
+    <span class="latex-title">Формулы</span>
+    <button class="latex-close" id="latexPanelClose">&times;</button>
+  </div>
+  <div class="latex-content">
+
+    <div class="latex-section">
+      <label class="latex-section-title">Подстрочные индексы</label>
+      <button class="latex-btn" data-insert="$H_2O$">
+        <span class="latex-label">Вода</span>
+        <span class="latex-code">H₂O</span>
+      </button>
+      <button class="latex-btn" data-insert="$Fe^{3+}$">
+        <span class="latex-label">Железо III</span>
+        <span class="latex-code">Fe³⁺</span>
+      </button>
+      <button class="latex-btn" data-insert="$K_a$">
+        <span class="latex-label">Константа кислотности</span>
+        <span class="latex-code">Kₐ</span>
+      </button>
+      <button class="latex-btn" data-insert="$K_{sp}$">
+        <span class="latex-label">ПР</span>
+        <span class="latex-code">Kₛₚ</span>
+      </button>
+    </div>
+
+    <div class="latex-section">
+      <label class="latex-section-title">Суперскрипт</label>
+      <button class="latex-btn" data-insert="$^{+}$">
+        <span class="latex-label">Положительный заряд</span>
+        <span class="latex-code">⁺</span>
+      </button>
+      <button class="latex-btn" data-insert="$^{-}$">
+        <span class="latex-label">Отрицательный заряд</span>
+        <span class="latex-code">⁻</span>
+      </button>
+      <button class="latex-btn" data-insert="$^{2+}$">
+        <span class="latex-label">2+ заряд</span>
+        <span class="latex-code">²⁺</span>
+      </button>
+    </div>
+
+    <div class="latex-section">
+      <label class="latex-section-title">Стрелки</label>
+      <button class="latex-btn" data-insert="$\\rightarrow$">
+        <span class="latex-label">Прямая стрелка</span>
+        <span class="latex-code">→</span>
+      </button>
+      <button class="latex-btn" data-insert="$\\rightleftharpoons$">
+        <span class="latex-label">Равновесие</span>
+        <span class="latex-code">⇌</span>
+      </button>
+      <button class="latex-btn" data-insert="$\\xrightarrow{t}$">
+        <span class="latex-label">С условием</span>
+        <span class="latex-code">→[условие]</span>
+      </button>
+    </div>
+
+    <div class="latex-section">
+      <label class="latex-section-title">Греческие буквы</label>
+      <button class="latex-btn" data-insert="$\\alpha$">
+        <span class="latex-label">Альфа</span>
+        <span class="latex-code">α</span>
+      </button>
+      <button class="latex-btn" data-insert="$\\beta$">
+        <span class="latex-label">Бета</span>
+        <span class="latex-code">β</span>
+      </button>
+      <button class="latex-btn" data-insert="$\\gamma$">
+        <span class="latex-label">Гамма</span>
+        <span class="latex-code">γ</span>
+      </button>
+      <button class="latex-btn" data-insert="$\\Delta$">
+        <span class="latex-label">Дельта</span>
+        <span class="latex-code">Δ</span>
+      </button>
+    </div>
+
+    <div class="latex-section">
+      <label class="latex-section-title">Операторы</label>
+      <button class="latex-btn" data-insert="$\\frac{a}{b}$">
+        <span class="latex-label">Дробь</span>
+        <span class="latex-code">a/b</span>
+      </button>
+      <button class="latex-btn" data-insert="$\\sqrt{x}$">
+        <span class="latex-label">Корень</span>
+        <span class="latex-code">√</span>
+      </button>
+      <button class="latex-btn" data-insert="$\\Delta H$">
+        <span class="latex-label">Энтальпия</span>
+        <span class="latex-code">ΔH</span>
+      </button>
+      <button class="latex-btn" data-insert="$\\Delta G$">
+        <span class="latex-label">Энергия Гиббса</span>
+        <span class="latex-code">ΔG</span>
+      </button>
+    </div>
+
+    <div class="latex-section">
+      <label class="latex-section-title">Равновесие</label>
+      <button class="latex-btn" data-insert="$K = \\frac{[C]^c[D]^d}{[A]^a[B]^b}$">
+        <span class="latex-label">Константа равновесия</span>
+        <span class="latex-code">K = [продукты]/[реагенты]</span>
+      </button>
+      <button class="latex-btn" data-insert="$K_c$">
+        <span class="latex-label">Kc концентрационная</span>
+        <span class="latex-code">Kc</span>
+      </button>
+      <button class="latex-btn" data-insert="$K_p$">
+        <span class="latex-label">Kp парциальная</span>
+        <span class="latex-code">Kp</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<script src="explorelimits-db.js"></script>
+<script src="explorelimits-auth-guard.js"></script>
+<script src="explorelimits-nav.js"></script>
+<script src="explorelimits-roles.js"></script>
+
+<script>
+// ═════════════════════════════════════════════════════════════════
+// ARTICLE WRITER — explorelimits-write.js
+// ═════════════════════════════════════════════════════════════════
+
+const STORAGE_KEY = 'explorelimits_draft_article';
+const AUTO_SAVE_INTERVAL = 30000; // 30 seconds
+
+// ─── STATE ───
+let editorState = {
+  title: '',
+  content: '',
+  category: '',
+  tags: [],
+  difficulty: '3',
+  cover: '',
+  topic: '',
+  lastSaved: null
+};
+
+// ─── DOM ELEMENTS ───
+const titleInput = document.getElementById('titleInput');
+const editorTextarea = document.getElementById('editorTextarea');
+const previewBody = document.getElementById('previewBody');
+const categorySelect = document.getElementById('categorySelect');
+const tagsInput = document.getElementById('tagsInput');
+const tagsWrap = document.getElementById('tagsWrap');
+const difficultySelect = document.getElementById('difficultySelect');
+const topicSelect = document.getElementById('topicSelect');
+const coverInput = document.getElementById('coverInput');
+const readTimeInput = document.getElementById('readTimeInput');
+
+const wordCountEl = document.getElementById('wordCount');
+const charCountEl = document.getElementById('charCount');
+const readTimeEl = document.getElementById('readTime');
+const saveDotEl = document.getElementById('saveDot');
+const saveTextEl = document.getElementById('saveText');
+
+const saveDraftBtn = document.getElementById('saveDraftBtn');
+const submitBtn = document.getElementById('submitBtn');
+const latexToggle = document.getElementById('latexToggle');
+const latexPanel = document.getElementById('latexPanel');
+const latexPanelClose = document.getElementById('latexPanelClose');
+
+// ─── TOOLBAR BUTTONS ───
+const boldBtn = document.getElementById('boldBtn');
+const italicBtn = document.getElementById('italicBtn');
+const strikeBtn = document.getElementById('strikeBtn');
+const codeBtn = document.getElementById('codeBtn');
+const h2Btn = document.getElementById('h2Btn');
+const h3Btn = document.getElementById('h3Btn');
+const linkBtn = document.getElementById('linkBtn');
+const imageBtn = document.getElementById('imageBtn');
+const codeBlockBtn = document.getElementById('codeBlockBtn');
+const quoteBtn = document.getElementById('quoteBtn');
+const hrBtn = document.getElementById('hrBtn');
+const inlineLatexBtn = document.getElementById('inlineLatexBtn');
+const blockLatexBtn = document.getElementById('blockLatexBtn');
+const chemBtn = document.getElementById('chemBtn');
+const ulBtn = document.getElementById('ulBtn');
+const olBtn = document.getElementById('olBtn');
+const tableBtn = document.getElementById('tableBtn');
+
+// ─── INITIALIZATION ───
+function init() {
+  loadDraft();
+  setupEventListeners();
+  updatePreview();
+  updateStats();
+  startAutoSave();
+}
+
+// ─── LOAD & SAVE ───
+function loadDraft() {
+  const saved = localStorage.getItem(STORAGE_KEY);
+  if (saved) {
+    try {
+      editorState = JSON.parse(saved);
+      titleInput.value = editorState.title || '';
+      editorTextarea.value = editorState.content || '';
+      categorySelect.value = editorState.category || '';
+      difficultySelect.value = editorState.difficulty || '3';
+      topicSelect.value = editorState.topic || '';
+      coverInput.value = editorState.cover || '';
+
+      // Restore tags
+      if (Array.isArray(editorState.tags)) {
+        editorState.tags.forEach(tag => addTagChip(tag));
+      }
+    } catch (e) {
+      console.error('Failed to load draft:', e);
+    }
+  }
+}
+
+function saveDraft() {
+  editorState = {
+    title: titleInput.value,
+    content: editorTextarea.value,
+    category: categorySelect.value,
+    tags: editorState.tags,
+    difficulty: difficultySelect.value,
+    cover: coverInput.value,
+    topic: topicSelect.value,
+    lastSaved: new Date().toISOString()
+  };
+
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(editorState));
+
+  // Show save indicator
+  saveDotEl.classList.add('saved');
+  saveTextEl.textContent = 'Сохранено';
+
+  setTimeout(() => {
+    saveDotEl.classList.remove('saved');
+  }, 2000);
+}
+
+function startAutoSave() {
+  setInterval(saveDraft, AUTO_SAVE_INTERVAL);
+}
+
+// ─── TAG MANAGEMENT ───
+function addTagChip(tagText) {
+  if (!tagText.trim() || editorState.tags.includes(tagText)) return;
+
+  editorState.tags.push(tagText);
+
+  const chip = document.createElement('div');
+  chip.className = 'tag-chip';
+  chip.innerHTML = `
+    ${tagText}
+    <button type="button">×</button>
+  `;
+
+  const removeBtn = chip.querySelector('button');
+  removeBtn.addEventListener('click', () => {
+    chip.remove();
+    editorState.tags = editorState.tags.filter(t => t !== tagText);
+  });
+
+  tagsWrap.insertBefore(chip, tagsInput);
+}
+
+tagsInput.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    addTagChip(tagsInput.value);
+    tagsInput.value = '';
+  }
+});
+
+// ─── EDITOR FUNCTIONS ───
+function getSelection() {
+  const start = editorTextarea.selectionStart;
+  const end = editorTextarea.selectionEnd;
+  const selected = editorTextarea.value.substring(start, end);
+  return { start, end, selected };
+}
+
+function insertText(before, after = '') {
+  const { start, end, selected } = getSelection();
+  const text = editorTextarea.value;
+
+  const newText = text.substring(0, start) + before + selected + after + text.substring(end);
+  editorTextarea.value = newText;
+
+  // Move cursor
+  const newCursorPos = start + before.length + selected.length;
+  editorTextarea.focus();
+  editorTextarea.setSelectionRange(newCursorPos, newCursorPos);
+
+  updatePreview();
+}
+
+function wrapSelection(before, after = '') {
+  insertText(before, after || before);
+}
+
+// Toolbar event listeners
+boldBtn.addEventListener('click', () => wrapSelection('**', '**'));
+italicBtn.addEventListener('click', () => wrapSelection('*', '*'));
+strikeBtn.addEventListener('click', () => wrapSelection('~~', '~~'));
+codeBtn.addEventListener('click', () => wrapSelection('`', '`'));
+
+h2Btn.addEventListener('click', () => insertText('## '));
+h3Btn.addEventListener('click', () => insertText('### '));
+
+linkBtn.addEventListener('click', () => {
+  const url = prompt('URL:');
+  if (url) wrapSelection('[', `](${url})`);
+});
+
+imageBtn.addEventListener('click', () => {
+  const url = prompt('Image URL:');
+  if (url) insertText(`![alt](${url})`);
+});
+
+codeBlockBtn.addEventListener('click', () => insertText('```\n', '\n```'));
+quoteBtn.addEventListener('click', () => insertText('> '));
+hrBtn.addEventListener('click', () => insertText('\n---\n'));
+
+inlineLatexBtn.addEventListener('click', () => wrapSelection('$', '$'));
+blockLatexBtn.addEventListener('click', () => insertText('$$\n', '\n$$'));
+chemBtn.addEventListener('click', () => wrapSelection('$\\text{', '}$'));
+
+ulBtn.addEventListener('click', () => insertText('- '));
+olBtn.addEventListener('click', () => insertText('1. '));
+
+tableBtn.addEventListener('click', () => {
+  const table = '\n| Header 1 | Header 2 |\n|----------|----------|\n| Cell 1   | Cell 2   |\n\n';
+  insertText(table);
+});
+
+// LaTeX panel toggle
+latexToggle.addEventListener('click', () => {
+  latexPanel.classList.toggle('open');
+});
+
+latexPanelClose.addEventListener('click', () => {
+  latexPanel.classList.remove('open');
+});
+
+// LaTeX quick insert
+document.querySelectorAll('.latex-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const insert = btn.getAttribute('data-insert');
+    insertText(insert);
+  });
+});
+
+// Keyboard shortcuts
+editorTextarea.addEventListener('keydown', (e) => {
+  if (e.ctrlKey || e.metaKey) {
+    if (e.key === 'b') {
+      e.preventDefault();
+      wrapSelection('**', '**');
+    } else if (e.key === 'i') {
+      e.preventDefault();
+      wrapSelection('*', '*');
+    } else if (e.key === 'k') {
+      e.preventDefault();
+      const url = prompt('URL:');
+      if (url) wrapSelection('[', `](${url})`);
+    } else if (e.key === 'm') {
+      e.preventDefault();
+      wrapSelection('$', '$');
+    } else if (e.key === 's') {
+      e.preventDefault();
+      saveDraft();
+    } else if (e.key === 'Enter' && e.shiftKey) {
+      e.preventDefault();
+      submitArticle();
+    }
+  }
+
+  // Tab handling
+  if (e.key === 'Tab') {
+    e.preventDefault();
+    insertText('  ');
+  }
+});
+
+// ─── MARKDOWN RENDERER ───
+function parseMarkdown(md) {
+  let html = md;
+
+  // Escape HTML
+  html = html.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  html = html.replace(/&amp;lt;/g, '&lt;').replace(/&amp;gt;/g, '&gt;');
+
+  // Code blocks (preserve)
+  const codeBlocks = [];
+  html = html.replace(/```([\s\S]*?)```/g, (match, code) => {
+    codeBlocks.push('<pre><code>' + code.trim() + '</code></pre>');
+    return `__CODE_BLOCK_${codeBlocks.length - 1}__`;
+  });
+
+  // Inline code
+  html = html.replace(/`([^`]+)`/g, '<code>$1</code>');
+
+  // LaTeX blocks (preserve)
+  const latexBlocks = [];
+  html = html.replace(/\$\$([\s\S]*?)\$\$/g, (match, latex) => {
+    latexBlocks.push('<div class="katex-display">' + latex + '</div>');
+    return `__LATEX_BLOCK_${latexBlocks.length - 1}__`;
+  });
+
+  // Inline LaTeX
+  html = html.replace(/\$([^\$]+)\$/g, '<span class="katex">$1</span>');
+
+  // Headings
+  html = html.replace(/^### (.*?)$/gm, '<h3>$1</h3>');
+  html = html.replace(/^## (.*?)$/gm, '<h2>$1</h2>');
+
+  // Horizontal rule
+  html = html.replace(/^---$/gm, '<hr>');
+
+  // Bold
+  html = html.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+  html = html.replace(/__(.+?)__/g, '<strong>$1</strong>');
+
+  // Italic
+  html = html.replace(/\*(.*?)\*/g, '<em>$1</em>');
+  html = html.replace(/_(.+?)_/g, '<em>$1</em>');
+
+  // Strikethrough
+  html = html.replace(/~~(.*?)~~/g, '<s>$1</s>');
+
+  // Blockquote
+  html = html.replace(/^> (.*?)$/gm, '<blockquote>$1</blockquote>');
+
+  // Links
+  html = html.replace(/\[(.*?)\]\((.*?)\)/g, '<a href="$2">$1</a>');
+
+  // Images
+  html = html.replace(/!\[(.*?)\]\((.*?)\)/g, '<img src="$2" alt="$1">');
+
+  // Lists
+  html = html.replace(/^\- (.*?)$/gm, '<li>$1</li>');
+  html = html.replace(/^\d\. (.*?)$/gm, '<li>$1</li>');
+  html = html.replace(/(<li>.*?<\/li>)/s, '<ul>$1</ul>');
+
+  // Tables
+  html = html.replace(/\|(.*?)\|/g, (match, content) => {
+    const cells = content.split('|').map(c => c.trim()).filter(c => c);
+    if (content.includes('---')) {
+      return '<thead>' + cells.map(c => '<th>' + c + '</th>').join('') + '</thead>';
+    }
+    return '<tr>' + cells.map(c => '<td>' + c + '</td>').join('') + '</tr>';
+  });
+  html = html.replace(/(<thead>.*?<\/thead>|<tr>.*?<\/tr>)/gs, '<table>$&</table>');
+
+  // Restore code blocks
+  codeBlocks.forEach((block, i) => {
+    html = html.replace(`__CODE_BLOCK_${i}__`, block);
+  });
+
+  // Restore LaTeX blocks
+  latexBlocks.forEach((block, i) => {
+    html = html.replace(`__LATEX_BLOCK_${i}__`, block);
+  });
+
+  // Paragraphs
+  html = html.replace(/\n\n+/g, '</p><p>');
+  if (!html.startsWith('<')) html = '<p>' + html;
+  if (!html.endsWith('</p>') && !html.endsWith('</div>') && !html.endsWith('</blockquote>') && !html.endsWith('</pre>') && !html.endsWith('</ul>')) html = html + '</p>';
+
+  return html;
+}
+
+function updatePreview() {
+  const markdown = editorTextarea.value;
+  const html = parseMarkdown(markdown);
+  previewBody.innerHTML = html;
+
+  // Render KaTeX
+  if (window.renderMathInElement) {
+    renderMathInElement(previewBody, {
+      delimiters: [
+        { left: '$$', right: '$$', display: true },
+        { left: '$', right: '$', display: false }
+      ]
+    });
+  }
+}
+
+// ─── STATS ───
+function updateStats() {
+  const text = editorTextarea.value;
+  const words = text.trim().split(/\s+/).filter(w => w).length;
+  const chars = text.length;
+  const readTime = Math.ceil(words / 200); // ~200 words per minute
+
+  wordCountEl.textContent = words;
+  charCountEl.textContent = chars;
+  readTimeEl.textContent = readTime || 1;
+  readTimeInput.value = readTime || 1;
+}
+
+editorTextarea.addEventListener('input', () => {
+  updatePreview();
+  updateStats();
+});
+
+titleInput.addEventListener('input', saveDraft);
+categorySelect.addEventListener('change', saveDraft);
+difficultySelect.addEventListener('change', saveDraft);
+topicSelect.addEventListener('change', saveDraft);
+coverInput.addEventListener('input', saveDraft);
+
+// ─── ACTIONS ───
+saveDraftBtn.addEventListener('click', () => {
+  saveDraft();
+  alert('Черновик сохранён!');
+});
+
+submitBtn.addEventListener('click', submitArticle);
+
+function submitArticle() {
+  if (!titleInput.value.trim()) {
+    alert('Пожалуйста, добавьте заголовок');
+    return;
+  }
+
+  if (!editorTextarea.value.trim()) {
+    alert('Пожалуйста, добавьте содержимое');
+    return;
+  }
+
+  if (!categorySelect.value) {
+    alert('Пожалуйста, выберите категорию');
+    return;
+  }
+
+  // Prepare article data
+  const article = {
+    title: titleInput.value,
+    content: editorTextarea.value,
+    category: categorySelect.value,
+    tags: editorState.tags,
+    difficulty: parseInt(difficultySelect.value),
+    cover: coverInput.value,
+    topic: topicSelect.value,
+    createdAt: new Date().toISOString(),
+    status: 'pending'
+  };
+
+  console.log('Submitting article:', article);
+
+  // Save to DB (would integrate with backend)
+  // For now, show success message
+  alert('Статья отправлена на модерацию!');
+
+  // Clear draft
+  localStorage.removeItem(STORAGE_KEY);
+
+  // Reset form
+  titleInput.value = '';
+  editorTextarea.value = '';
+  categorySelect.value = '';
+  difficultySelect.value = '3';
+  topicSelect.value = '';
+  coverInput.value = '';
+  editorState.tags = [];
+  document.querySelectorAll('.tag-chip').forEach(chip => chip.remove());
+
+  updatePreview();
+  updateStats();
+}
+
+// Initialize on load
+window.addEventListener('load', init);
+</script>
+
+</body>
+</html>

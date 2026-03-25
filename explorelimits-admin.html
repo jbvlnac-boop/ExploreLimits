@@ -1,0 +1,1220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="manifest" href="explorelimits-manifest.json"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Admin — ExploreLimits</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,600;1,700&family=Syne:wght@400;500;600;700;800&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=Lora:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#060509;--bg1:#0D0B13;--bg2:#141119;--bg3:#1C1924;--bg4:#252230;--bg5:#33303F;--bg6:#433F52;
+  --lime:#C8FF47;--lime2:#A8D830;--sage:#52D49C;--gold:#F2C240;--amber:#F08830;
+  --rose:#EE6868;--sky:#5EB4F4;--violet:#9878EE;
+  --t1:#EDE8DC;--t2:#8A8478;--t3:#504A44;
+  --fd:"Cormorant Garamond",serif;--fb:"Lora",serif;--fu:"Syne",sans-serif;--fm:"DM Mono",monospace;
+  --e:cubic-bezier(.16,1,.3,1);--es:cubic-bezier(.34,1.56,.64,1);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--t1);font-family:var(--fu);-webkit-font-smoothing:antialiased;min-height:100vh;cursor:default;overflow:hidden}
+::selection{background:rgba(200,255,71,.18)}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-thumb{background:var(--bg5);border-radius:2px}
+body::before{content:"";position:fixed;inset:0;z-index:9;pointer-events:none;opacity:.018;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size:160px;animation:grain 12s steps(8) infinite}
+@keyframes grain{0%{background-position:0 0}25%{background-position:-42px 22px}50%{background-position:18px -32px}75%{background-position:-18px 14px}100%{background-position:0 0}}
+#cur{position:fixed;z-index:9999;pointer-events:none;width:6px;height:6px;background:var(--lime);border-radius:50%;transform:translate(-50%,-50%);mix-blend-mode:normal}
+#cur-r{position:fixed;z-index:9998;pointer-events:none;width:28px;height:28px;border:1.5px solid rgba(200,255,71,.22);border-radius:50%;transform:translate(-50%,-50%);transition:width .32s var(--e),height .32s var(--e)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes scaleIn{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:scale(1)}}
+@keyframes draw{from{stroke-dashoffset:600}to{stroke-dashoffset:0}}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.38;transform:scale(1.35)}}
+@keyframes slideRight{from{transform:translateX(100%)}to{transform:translateX(0)}}
+@keyframes toastIn{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:translateX(0)}}
+@keyframes toastOut{from{opacity:1}to{opacity:0;transform:scale(.88) translateX(12px)}}
+@keyframes countUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── SHELL ── */
+.shell{display:grid;grid-template-columns:220px 1fr;grid-template-rows:54px 1fr;height:100vh;overflow:hidden}
+
+/* ── TOP BAR ── */
+.topbar{grid-column:1/-1;display:flex;align-items:center;padding:0 20px 0 0;background:rgba(6,5,9,.96);backdrop-filter:blur(20px);border-bottom:1px solid rgba(255,255,255,.08);position:relative;z-index:100}
+.topbar::after{content:"";position:absolute;inset:0 0 auto;height:1px;background:linear-gradient(90deg,transparent,rgba(200,255,71,.55) 30%,rgba(82,212,156,.32) 60%,transparent)}
+.tb-logo{width:220px;display:flex;align-items:center;gap:9px;padding:0 18px;flex-shrink:0;text-decoration:none}
+.nm{font-family:var(--fd);font-size:20px;font-weight:700;font-style:italic;color:var(--t1);letter-spacing:-.02em;line-height:1;display:block}
+.nm em{color:var(--lime);font-style:normal}
+.ns{font-family:var(--fm);font-size:7px;color:var(--t3);letter-spacing:.22em;text-transform:uppercase;display:block;margin-top:-1px}
+.tb-badge{font-family:var(--fm);font-size:8px;color:var(--rose);background:rgba(238,104,104,.1);border:1px solid rgba(238,104,104,.25);border-radius:5px;padding:2px 8px;letter-spacing:.08em;margin-right:auto;flex-shrink:0}
+.tb-right{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.tb-time{font-family:var(--fm);font-size:10px;color:var(--t3);letter-spacing:.06em}
+.tb-notif{position:relative;width:28px;height:28px;border-radius:8px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:12px;transition:all .13s}
+.tb-notif:hover{background:rgba(255,255,255,.09)}
+.tb-notif-dot{position:absolute;top:5px;right:5px;width:6px;height:6px;border-radius:50%;background:var(--rose);border:1.5px solid var(--bg);animation:pulse 2s ease-in-out infinite}
+.tb-ava{width:28px;height:28px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-size:13px;font-weight:700;font-style:italic;color:#060509;cursor:pointer;transition:transform .14s;flex-shrink:0}
+.tb-ava:hover{transform:scale(1.1)}
+
+/* ── SIDEBAR ── */
+.sidebar{background:rgba(13,11,19,.98);border-right:1px solid rgba(255,255,255,.08);overflow-y:auto;padding:16px 0}
+.sidebar::-webkit-scrollbar{width:2px}
+.s-section-lbl{font-family:var(--fm);font-size:7.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--t3);padding:10px 18px 5px}
+.s-nav-item{display:flex;align-items:center;gap:10px;padding:9px 18px;cursor:pointer;transition:all .13s;border-left:2px solid transparent;position:relative}
+.s-nav-item:hover{background:rgba(255,255,255,.04)}
+.s-nav-item.active{background:rgba(200,255,71,.06);border-left-color:var(--lime)}
+.s-nav-ico{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+.s-nav-item.active .s-nav-ico{background:rgba(200,255,71,.1)}
+.s-nav-lbl{font-family:var(--fu);font-size:12.5px;font-weight:600;color:var(--t2);flex:1}
+.s-nav-item.active .s-nav-lbl{color:var(--t1)}
+.s-nav-badge{font-family:var(--fm);font-size:9px;font-weight:700;background:rgba(238,104,104,.15);color:var(--rose);border:1px solid rgba(238,104,104,.25);border-radius:5px;padding:1px 6px;flex-shrink:0}
+.s-nav-badge.green{background:rgba(82,212,156,.12);color:var(--sage);border-color:rgba(82,212,156,.2)}
+.s-div{height:1px;background:rgba(255,255,255,.06);margin:8px 18px}
+.s-quick-stats{padding:14px 18px}
+.sq-t{font-family:var(--fm);font-size:8px;color:var(--t3);letter-spacing:.12em;text-transform:uppercase;margin-bottom:10px}
+.sq-item{display:flex;align-items:center;justify-content:space-between;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.04)}
+.sq-item:last-child{border-bottom:none}
+.sq-label{font-family:var(--fm);font-size:9px;color:var(--t3)}
+.sq-val{font-family:var(--fd);font-size:16px;font-weight:700;font-style:italic;font-optical-sizing:auto;line-height:1}
+
+/* ── MAIN ── */
+.main{overflow-y:auto;background:var(--bg)}
+.main::-webkit-scrollbar{width:3px}
+.main-inner{padding:24px 28px 60px;max-width:1200px}
+
+/* ── PAGE HEADER ── */
+.page-hd{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;margin-bottom:24px;animation:fadeUp .5s var(--e) both}
+.ph-eyebrow{font-family:var(--fm);font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--lime);margin-bottom:6px}
+.ph-title{font-family:var(--fd);font-size:28px;font-weight:700;font-style:italic;color:var(--t1);font-optical-sizing:auto;letter-spacing:-.02em;margin-bottom:4px}
+.ph-sub{font-family:var(--fb);font-size:13px;color:var(--t2);line-height:1.65}
+.ph-actions{display:flex;gap:8px;flex-shrink:0;align-items:flex-start}
+.btn-primary{padding:9px 18px;background:var(--lime);color:#060509;border:none;border-radius:9px;font-family:var(--fu);font-size:13px;font-weight:700;cursor:pointer;transition:all .15s}
+.btn-primary:hover{background:#dcff50;transform:translateY(-1px);box-shadow:0 4px 14px rgba(200,255,71,.25)}
+.btn-sec{padding:9px 14px;background:none;border:1px solid rgba(255,255,255,.12);border-radius:9px;font-family:var(--fu);font-size:13px;color:var(--t2);cursor:pointer;transition:all .14s}
+.btn-sec:hover{color:var(--t1);border-color:rgba(255,255,255,.2)}
+.btn-danger{padding:9px 14px;background:none;border:1px solid rgba(238,104,104,.2);border-radius:9px;font-family:var(--fu);font-size:13px;color:var(--rose);cursor:pointer;transition:all .14s}
+.btn-danger:hover{background:rgba(238,104,104,.08)}
+.btn-sm{padding:5px 11px;border-radius:6px;font-family:var(--fu);font-size:11px;font-weight:600;cursor:pointer;border:1px solid;transition:all .13s}
+.btn-sm-approve{color:var(--sage);background:rgba(82,212,156,.08);border-color:rgba(82,212,156,.25)}
+.btn-sm-approve:hover{background:rgba(82,212,156,.15)}
+.btn-sm-reject{color:var(--rose);background:rgba(238,104,104,.07);border-color:rgba(238,104,104,.2)}
+.btn-sm-reject:hover{background:rgba(238,104,104,.13)}
+.btn-sm-edit{color:var(--sky);background:rgba(94,180,244,.07);border-color:rgba(94,180,244,.2)}
+.btn-sm-edit:hover{background:rgba(94,180,244,.13)}
+
+/* STATS GRID */
+.stats-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:24px;animation:fadeUp .5s var(--e) .06s both}
+.stat-card{background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:14px 16px;position:relative;overflow:hidden;transition:all .16s;cursor:default}
+.stat-card:hover{background:rgba(255,255,255,.045);border-color:rgba(255,255,255,.12)}
+.stat-card::before{content:"";position:absolute;top:0;left:0;right:0;height:2px;border-radius:12px 12px 0 0}
+.sc-ico{font-size:16px;margin-bottom:8px}
+.sc-n{font-family:var(--fd);font-size:28px;font-weight:700;font-style:italic;font-optical-sizing:auto;line-height:1;margin-bottom:3px;animation:countUp .6s var(--e) both}
+.sc-l{font-family:var(--fm);font-size:8px;color:var(--t3);letter-spacing:.1em;text-transform:uppercase}
+.sc-delta{font-family:var(--fm);font-size:8.5px;margin-top:4px}
+.delta-up{color:var(--sage)}.delta-dn{color:var(--rose)}.delta-n{color:var(--t3)}
+
+/* CARD */
+.card{background:rgba(255,255,255,.022);border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:18px 20px;margin-bottom:18px}
+.card-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.card-title{font-family:var(--fd);font-size:19px;font-weight:600;font-style:italic;color:var(--t1);font-optical-sizing:auto}
+.card-sub{font-family:var(--fm);font-size:9px;color:var(--t3)}
+
+/* FILTER BAR */
+.filter-bar{display:flex;align-items:center;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.search-wrap{position:relative;flex:1;min-width:180px;max-width:300px}
+.search-in{width:100%;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);border-radius:8px;padding:0 10px 0 34px;height:34px;font-family:var(--fu);font-size:12.5px;color:var(--t1);outline:none;transition:all .2s}
+.search-in:focus{border-color:rgba(200,255,71,.35)}
+.search-in::placeholder{color:var(--t3)}
+.s-ico{position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:11px;color:var(--t3);pointer-events:none}
+.filter-btn{padding:4px 10px;border-radius:6px;font-family:var(--fm);font-size:9px;letter-spacing:.04em;color:var(--t3);background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);cursor:pointer;transition:all .12s}
+.filter-btn:hover{color:var(--t2)}.filter-btn.on{color:var(--lime);background:rgba(200,255,71,.08);border-color:rgba(200,255,71,.25)}
+.sel-ct{font-family:var(--fm);font-size:9px;color:var(--t3);margin-left:auto}
+
+/* REVIEW QUEUE */
+.queue-table-hd{display:grid;grid-template-columns:2fr 80px 90px 80px 80px 110px 90px;gap:0;padding:8px 14px;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.07);border-radius:10px 10px 0 0;font-family:var(--fm);font-size:8px;color:var(--t3);letter-spacing:.1em;text-transform:uppercase;align-items:center}
+.queue-row{display:grid;grid-template-columns:2fr 80px 90px 80px 80px 110px 90px;gap:0;padding:12px 14px;border:1px solid rgba(255,255,255,.05);border-top:none;background:rgba(255,255,255,.015);transition:background .13s;align-items:center;cursor:pointer}
+.queue-row:hover{background:rgba(255,255,255,.04)}
+.queue-row:last-child{border-radius:0 0 10px 10px}
+.qr-title{font-family:var(--fu);font-size:12.5px;font-weight:600;color:var(--t1);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-right:8px}
+.qr-author{font-family:var(--fm);font-size:8.5px;color:var(--t3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-right:8px}
+.status-pill{font-family:var(--fm);font-size:8px;border-radius:5px;padding:2px 8px;border:1px solid;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
+.sp-review{color:var(--sky);background:rgba(94,180,244,.08);border-color:rgba(94,180,244,.2)}
+.sp-draft{color:var(--t2);background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.1)}
+.sp-published{color:var(--sage);background:rgba(82,212,156,.08);border-color:rgba(82,212,156,.2)}
+.sp-rejected{color:var(--rose);background:rgba(238,104,104,.08);border-color:rgba(238,104,104,.2)}
+.qr-actions{display:flex;gap:5px;flex-wrap:nowrap}
+.diff-chip{font-family:var(--fm);font-size:9px;font-weight:700;border-radius:4px;padding:2px 7px;display:inline-block}
+
+/* REJECT MODAL */
+.modal-ov{position:fixed;inset:0;z-index:9000;background:rgba(6,5,9,.82);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center}
+.modal-ov.open{display:flex;animation:scaleIn .2s var(--e)}
+.modal-box{background:var(--bg1);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:24px 28px;max-width:420px;width:90vw;box-shadow:0 24px 60px rgba(0,0,0,.9)}
+.modal-title{font-family:var(--fd);font-size:22px;font-weight:700;font-style:italic;color:var(--t1);font-optical-sizing:auto;margin-bottom:6px}
+.modal-sub{font-family:var(--fb);font-size:13px;color:var(--t2);line-height:1.65;margin-bottom:16px}
+.modal-ta{width:100%;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:9px;padding:11px;font-family:var(--fb);font-size:13.5px;color:var(--t1);outline:none;resize:vertical;min-height:72px;transition:border-color .2s}
+.modal-ta:focus{border-color:rgba(200,255,71,.35)}
+.modal-btns{display:flex;gap:9px;margin-top:16px;justify-content:flex-end}
+
+/* USERS TABLE */
+.users-table-hd{display:grid;grid-template-columns:2fr 100px 90px 80px 80px 100px;gap:0;padding:8px 14px;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.07);border-radius:10px 10px 0 0;font-family:var(--fm);font-size:8px;color:var(--t3);letter-spacing:.1em;text-transform:uppercase;align-items:center}
+.users-row{display:grid;grid-template-columns:2fr 100px 90px 80px 80px 100px;gap:0;padding:11px 14px;border:1px solid rgba(255,255,255,.05);border-top:none;background:rgba(255,255,255,.015);transition:background .13s;align-items:center}
+.users-row:hover{background:rgba(255,255,255,.04)}
+.users-row:last-child{border-radius:0 0 10px 10px}
+.ur-user{display:flex;align-items:center;gap:9px;min-width:0}
+.ur-ava{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-size:12px;font-weight:700;font-style:italic;color:#060509;flex-shrink:0}
+.ur-name{font-family:var(--fu);font-size:12px;font-weight:600;color:var(--t1);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ur-email{font-family:var(--fm);font-size:8.5px;color:var(--t3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.role-sel{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:6px;padding:3px 7px;font-family:var(--fm);font-size:9.5px;color:var(--t2);outline:none;cursor:pointer;color-scheme:dark;transition:border-color .15s}
+.role-sel:focus{border-color:rgba(200,255,71,.35)}
+.role-sel option[value="admin"]{color:var(--rose)}
+
+/* ANALYTICS CHARTS */
+.analytics-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:18px}
+.chart-card{background:rgba(255,255,255,.022);border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:16px 18px}
+.chart-title{font-family:var(--fd);font-size:17px;font-weight:600;font-style:italic;color:var(--t1);font-optical-sizing:auto;margin-bottom:12px}
+/* Mini bar chart */
+.mini-chart{display:flex;align-items:flex-end;gap:4px;height:72px}
+.mc-bar{flex:1;border-radius:3px 3px 0 0;min-width:8px;transition:height .8s var(--e);position:relative;cursor:default}
+.mc-bar:hover::after{content:attr(data-val);position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);background:var(--bg2);border:1px solid rgba(255,255,255,.1);border-radius:5px;padding:2px 7px;font-family:var(--fm);font-size:9px;color:var(--t1);white-space:nowrap;z-index:10}
+/* Mini line */
+.mini-line{position:relative;height:72px;overflow:hidden}
+/* Funnel */
+.funnel{display:flex;flex-direction:column;gap:4px}
+.funnel-item{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);border-radius:7px;padding:7px 10px;display:flex;align-items:center;gap:10px}
+.fi-label{font-family:var(--fu);font-size:12px;font-weight:600;color:var(--t1);width:120px;flex-shrink:0}
+.fi-bar{flex:1;height:8px;background:rgba(255,255,255,.07);border-radius:4px;overflow:hidden}
+.fi-fill{height:100%;border-radius:4px;transition:width 1s var(--e)}
+.fi-val{font-family:var(--fm);font-size:10px;color:var(--t2);width:40px;text-align:right;flex-shrink:0}
+.fi-pct{font-family:var(--fm);font-size:9px;color:var(--t3);width:36px;text-align:right;flex-shrink:0}
+
+/* PROBLEM DETAIL PANEL */
+.detail-panel{position:fixed;right:0;top:54px;bottom:0;width:520px;background:var(--bg1);border-left:1px solid rgba(255,255,255,.1);display:none;flex-direction:column;z-index:500;animation:slideRight .3s var(--e)}
+.detail-panel.open{display:flex}
+.dp-hd{display:flex;align-items:center;gap:10px;padding:16px 20px;border-bottom:1px solid rgba(255,255,255,.08);flex-shrink:0}
+.dp-title{font-family:var(--fd);font-size:19px;font-weight:600;font-style:italic;color:var(--t1);font-optical-sizing:auto;flex:1}
+.dp-close{width:28px;height:28px;border-radius:7px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:var(--t2);font-size:11px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .12s;flex-shrink:0}
+.dp-close:hover{background:rgba(255,255,255,.1);color:var(--t1)}
+.dp-body{flex:1;overflow-y:auto;padding:16px 20px}
+.dp-body::-webkit-scrollbar{width:3px}
+.dp-section{margin-bottom:16px;padding-bottom:16px;border-bottom:1px solid rgba(255,255,255,.05)}
+.dp-section:last-child{border-bottom:none}
+.dp-sec-t{font-family:var(--fm);font-size:9px;color:var(--t3);letter-spacing:.12em;text-transform:uppercase;margin-bottom:7px}
+.dp-text{font-family:var(--fb);font-size:13.5px;color:var(--t1);line-height:1.75}
+.dp-actions{display:flex;gap:8px;padding:14px 20px;border-top:1px solid rgba(255,255,255,.08);flex-shrink:0}
+.dp-approve{flex:1;padding:10px;background:var(--sage);color:#060509;border:none;border-radius:9px;font-family:var(--fu);font-size:13.5px;font-weight:700;cursor:pointer;transition:all .15s}
+.dp-approve:hover{background:#5ee8aa}
+.dp-reject-btn{padding:10px 14px;background:none;border:1px solid rgba(238,104,104,.25);border-radius:9px;font-family:var(--fu);font-size:13px;color:var(--rose);cursor:pointer;transition:all .14s}
+.dp-reject-btn:hover{background:rgba(238,104,104,.08)}
+.dp-meta-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dp-m{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:8px;padding:8px 10px}
+.dp-m-l{font-family:var(--fm);font-size:8px;color:var(--t3);letter-spacing:.1em;text-transform:uppercase;margin-bottom:3px}
+.dp-m-v{font-family:var(--fu);font-size:12.5px;font-weight:600;color:var(--t1)}
+
+/* TAB VIEWS */
+.tab-view{display:none}.tab-view.active{display:block}
+
+/* ROLE REQUESTS */
+.req-card{background:rgba(255,255,255,.022);border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:16px;margin-bottom:10px;transition:all .15s}
+.req-card:hover{background:rgba(255,255,255,.04)}
+.req-hd{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.req-ava{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-size:15px;font-weight:700;font-style:italic;color:#060509;flex-shrink:0}
+.req-name{font-family:var(--fu);font-size:13px;font-weight:700;color:var(--t1);margin-bottom:2px}
+.req-meta{font-family:var(--fm);font-size:9px;color:var(--t3)}
+.req-body{font-family:var(--fb);font-size:13px;color:var(--t2);line-height:1.65;margin-bottom:10px;font-style:italic;border-left:2px solid rgba(200,255,71,.3);padding-left:10px}
+.req-sample{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:7px;padding:9px 12px;font-family:var(--fm);font-size:11.5px;color:var(--t2);margin-bottom:10px;max-height:80px;overflow:hidden}
+.req-actions{display:flex;gap:7px}
+
+/* Toast */
+.toast-tray{position:fixed;top:64px;right:14px;z-index:9999;display:flex;flex-direction:column;gap:5px;pointer-events:none}
+.toast{background:rgba(13,11,19,.96);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:9px 13px;display:flex;align-items:center;gap:9px;box-shadow:0 8px 26px rgba(0,0,0,.65);max-width:290px;pointer-events:auto;animation:toastIn .3s var(--e)}
+.toast.out{animation:toastOut .28s ease forwards}
+.t-ico{font-size:14px;flex-shrink:0}.t-t{font-family:var(--fu);font-size:11.5px;font-weight:700;color:var(--t1);margin-bottom:1px}.t-m{font-family:var(--fm);font-size:9px;color:var(--t2)}
+
+@media(max-width:1100px){.queue-table-hd,.queue-row{grid-template-columns:2fr 80px 90px 80px 0 80px}}
+
+/* ── ADMIN MOBILE ── */
+.mob-sidebar-btn{display:none;position:fixed;bottom:20px;right:20px;z-index:300;width:48px;height:48px;border-radius:50%;background:var(--lime);color:var(--bg);border:none;font-size:18px;cursor:pointer;box-shadow:0 4px 18px rgba(200,255,71,.4);transition:transform .2s}
+.mob-sidebar-btn:hover{transform:scale(1.1)}
+.mob-sidebar-overlay{display:none;position:fixed;inset:0;z-index:350;background:rgba(6,5,9,.82);backdrop-filter:blur(6px)}
+.mob-sidebar-overlay.open{display:block}
+@media(max-width:780px){
+  body{overflow:auto !important}
+  .shell{grid-template-columns:1fr;grid-template-rows:54px 1fr;height:auto;min-height:100vh;overflow:auto}
+  .sidebar{display:none;position:fixed;top:54px;left:0;bottom:0;z-index:360;width:240px;animation:slideRight .25s ease;overflow-y:auto}
+  .sidebar.mob-open{display:block}
+  .main{overflow:visible}
+  .main-inner{padding:16px 14px 100px;max-width:100%}
+  .topbar{padding:0 14px}
+  .tb-logo{width:auto;padding:0 0 0 4px}
+  .tb-time{display:none}
+  .stats-grid{grid-template-columns:1fr 1fr;gap:8px}
+  .analytics-grid{grid-template-columns:1fr}
+  .queue-table-hd,.queue-row{grid-template-columns:1fr 70px 70px 80px}
+  .queue-table-hd span:nth-child(n+5),.queue-row>*:nth-child(n+5){display:none}
+  .users-table-hd,.users-row{grid-template-columns:1fr 80px 60px 70px}
+  .users-table-hd span:nth-child(n+4),.users-row>*:nth-child(5),.users-row>*:nth-child(4){display:none}
+  .page-hd{flex-direction:column;gap:12px}
+  .ph-actions{width:100%;justify-content:flex-start}
+  .detail-panel{width:100% !important;top:54px}
+  .mob-sidebar-btn{display:flex;align-items:center;justify-content:center}
+}
+</style>
+<script src="explorelimits-auth-guard.js" data-role="admin"></script>
+<script src="explorelimits-shared.js"></script>
+<link rel="stylesheet" href="explorelimits-design.css"/>
+<link rel="stylesheet" href="explorelimits-mobile.css"/>
+</head>
+<body data-page="admin" >
+<div id="cur"></div><div id="cur-r"></div>
+<div class="toast-tray" id="toast-tray"></div>
+
+<!-- REJECT MODAL -->
+<div class="modal-ov" id="reject-modal">
+  <div class="modal-box">
+    <div class="modal-title">Reject problem</div>
+    <p class="modal-sub">Provide a clear reason so the contributor can improve and resubmit.</p>
+    <textarea class="modal-ta" id="reject-reason" placeholder="e.g. The solution contains an error in step 3. The van der Waals calculation is missing the 'b' correction. Please recalculate and resubmit." aria-label="Rejection reason"></textarea>
+    <div class="modal-btns">
+      <button class="btn-sec" onclick="closeModal()">Cancel</button>
+      <button class="btn-danger" onclick="confirmReject()">Reject with reason</button>
+    </div>
+  </div>
+</div>
+
+<div class="shell">
+
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <a class="tb-logo" href="explorelimits-dashboard.html">
+      <svg width="22" height="22" viewBox="0 0 64 64" fill="none">
+        <defs><filter id="gla"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+        <path d="M14 46C20 38,30 28,34 26" stroke="rgba(82,212,156,.6)" stroke-width="1.8" stroke-linecap="round" style="stroke-dasharray:60;animation:draw 1.2s ease .2s both"/>
+        <path d="M34 26C42 22,46 18,50 14" stroke="#C8FF47" stroke-width="1.8" stroke-linecap="round" style="stroke-dasharray:40;animation:draw .8s ease .9s both"/>
+        <circle cx="34" cy="26" r="7" fill="#060509" stroke="#52D49C" stroke-width="1.5"/>
+        <circle cx="34" cy="26" r="3" fill="#52D49C" style="animation:pulse 2s ease-in-out 1s infinite"/>
+        <circle cx="50" cy="14" r="9" fill="#060509" stroke="#C8FF47" stroke-width="2"/>
+        <circle cx="50" cy="14" r="4.5" fill="#C8FF47" filter="url(#gla)"/>
+        <path d="M47.5 14L49.5 16.2L53 11.5" stroke="#060509" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <div><span class="nm">Explore<em>Limits</em></span><span class="ns">Admin</span></div>
+    </a>
+    <div class="tb-badge">⚡ ADMIN PANEL</div>
+    <div class="tb-right">
+      <div class="tb-time" id="tb-time">—</div>
+      <div class="tb-notif" id="tb-notif"><span>🔔</span><div class="tb-notif-dot"></div></div>
+      <div class="tb-ava" id="tb-ava">A</div>
+    </div>
+  </div>
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="s-section-lbl">Content</div>
+    <div class="s-nav-item active" onclick="switchTab('queue')">
+      <div class="s-nav-ico">📋</div>
+      <span class="s-nav-lbl">Review Queue</span>
+      <span class="s-nav-badge" id="queue-badge">3</span>
+    </div>
+    <div class="s-nav-item" onclick="switchTab('problems')">
+      <div class="s-nav-ico">⚗️</div>
+      <span class="s-nav-lbl">All Problems</span>
+      <span class="s-nav-badge green" id="prob-ct-badge">15</span>
+    </div>
+    <div class="s-nav-item" onclick="switchTab('requests')">
+      <div class="s-nav-ico">📝</div>
+      <span class="s-nav-lbl">Role Requests</span>
+      <span class="s-nav-badge" id="req-badge">2</span>
+    </div>
+    <div class="s-div"></div>
+    <div class="s-section-lbl">Users</div>
+    <div class="s-nav-item" onclick="switchTab('users')">
+      <div class="s-nav-ico">👥</div>
+      <span class="s-nav-lbl">All Users</span>
+    </div>
+    <div class="s-nav-item" onclick="switchTab('roles')">
+      <div class="s-nav-ico">🔑</div>
+      <span class="s-nav-lbl">Role Management</span>
+    </div>
+    <div class="s-nav-item" onclick="switchTab('schools')">
+      <div class="s-nav-ico">🏛</div>
+      <span class="s-nav-lbl">Schools</span>
+    </div>
+    <div class="s-div"></div>
+    <div class="s-section-lbl">Analytics</div>
+    <div class="s-nav-item" onclick="switchTab('analytics')">
+      <div class="s-nav-ico">📊</div>
+      <span class="s-nav-lbl">Platform Stats</span>
+    </div>
+    <div class="s-nav-item" onclick="switchTab('setup')">
+      <div class="s-nav-ico">⚙️</div>
+      <span class="s-nav-lbl">Admin Setup Guide</span>
+    </div>
+    <div class="s-div"></div>
+    <div class="s-section-lbl">Quick stats</div>
+    <div class="s-quick-stats">
+      <div class="sq-t">Today</div>
+      <div class="sq-item"><span class="sq-label">New users</span><span class="sq-val" style="color:var(--lime)" id="sq-users">12</span></div>
+      <div class="sq-item"><span class="sq-label">Problems solved</span><span class="sq-val" style="color:var(--sage)" id="sq-solved">48</span></div>
+      <div class="sq-item"><span class="sq-label">Active now</span><span class="sq-val" style="color:var(--sky)" id="sq-active">7</span></div>
+      <div class="sq-item"><span class="sq-label">XP earned</span><span class="sq-val" style="color:var(--gold)" id="sq-xp">+2.4k</span></div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="main-inner">
+
+      <!-- ══════════ QUEUE ══════════ -->
+      <div class="tab-view active" id="tab-queue">
+        <div class="page-hd">
+          <div><div class="ph-eyebrow">Moderation</div><div class="ph-title">Review Queue</div><div class="ph-sub">Problems awaiting approval before going live.</div></div>
+          <div class="ph-actions">
+            <button class="btn-sec" onclick="approveAll()">✓ Approve all</button>
+            <button class="btn-primary" onclick="window.location.href='explorelimits-add-problem.html'">+ Add problem</button>
+          </div>
+        </div>
+        <!-- Stats -->
+        <div class="stats-grid" id="queue-stats">
+          <div class="stat-card" style="--bc:var(--sky)"><div style="position:absolute;top:0;left:0;right:0;height:2px;border-radius:12px 12px 0 0;background:var(--sky)"></div><div class="sc-ico">📋</div><div class="sc-n" style="color:var(--sky)" id="sq-pending">3</div><div class="sc-l">Pending review</div></div>
+          <div class="stat-card"><div style="position:absolute;top:0;left:0;right:0;height:2px;border-radius:12px 12px 0 0;background:var(--sage)"></div><div class="sc-ico">✓</div><div class="sc-n" style="color:var(--sage)">15</div><div class="sc-l">Published</div></div>
+          <div class="stat-card"><div style="position:absolute;top:0;left:0;right:0;height:2px;border-radius:12px 12px 0 0;background:var(--gold)"></div><div class="sc-ico">📝</div><div class="sc-n" style="color:var(--gold)">7</div><div class="sc-l">Drafts</div></div>
+          <div class="stat-card"><div style="position:absolute;top:0;left:0;right:0;height:2px;border-radius:12px 12px 0 0;background:var(--rose)"></div><div class="sc-ico">✗</div><div class="sc-n" style="color:var(--rose)">2</div><div class="sc-l">Rejected</div></div>
+          <div class="stat-card"><div style="position:absolute;top:0;left:0;right:0;height:2px;border-radius:12px 12px 0 0;background:var(--violet)"></div><div class="sc-ico">👥</div><div class="sc-n" style="color:var(--violet)">5</div><div class="sc-l">Contributors</div></div>
+        </div>
+        <!-- Filter bar -->
+        <div class="filter-bar">
+          <div class="search-wrap"><span class="s-ico">⌕</span><input class="search-in" id="q-search" placeholder="Search problems…" oninput="renderQueue()" aria-label="Search questions"/></div>
+          <button class="filter-btn on" data-qs="all" onclick="setQFilter(this,'all')">All</button>
+          <button class="filter-btn" data-qs="review" onclick="setQFilter(this,'review')">🔵 Review</button>
+          <button class="filter-btn" data-qs="draft" onclick="setQFilter(this,'draft')">Draft</button>
+          <button class="filter-btn" data-qs="published" onclick="setQFilter(this,'published')">✓ Published</button>
+          <button class="filter-btn" data-qs="rejected" onclick="setQFilter(this,'rejected')">✗ Rejected</button>
+          <span class="sel-ct" id="q-ct">— problems</span>
+        </div>
+        <!-- Table -->
+        <div class="queue-table-hd">
+          <div>Problem</div>
+          <div>Diff</div>
+          <div>Topic</div>
+          <div>Olympiad</div>
+          <div>Pts</div>
+          <div>Status</div>
+          <div>Actions</div>
+        </div>
+        <div id="queue-list"></div>
+      </div>
+
+      <!-- ══════════ USERS ══════════ -->
+      <div class="tab-view" id="tab-users">
+        <div class="page-hd">
+          <div><div class="ph-eyebrow">User Management</div><div class="ph-title">All Users</div><div class="ph-sub" id="users-sub">Loading…</div></div>
+          <div class="ph-actions"><button class="btn-sec" onclick="exportUsers()">📥 Export CSV</button></div>
+        </div>
+        <div class="filter-bar">
+          <div class="search-wrap"><span class="s-ico">⌕</span><input class="search-in" id="u-search" placeholder="Search by name, email, school…" oninput="renderUsers()" aria-label="Search users"/></div>
+          <button class="filter-btn on" data-ur="all" onclick="setUFilter(this,'all')">All</button>
+          <button class="filter-btn" data-ur="student" onclick="setUFilter(this,'student')">Students</button>
+          <button class="filter-btn" data-ur="contributor" onclick="setUFilter(this,'contributor')">Contributors</button>
+          <button class="filter-btn" data-ur="admin" onclick="setUFilter(this,'admin')">Admins</button>
+          <span class="sel-ct" id="u-ct">— users</span>
+        </div>
+        <div class="users-table-hd">
+          <div>User</div>
+          <div>Role</div>
+          <div>Joined</div>
+          <div>XP</div>
+          <div>Solved</div>
+          <div>Actions</div>
+        </div>
+        <div id="users-list"></div>
+      </div>
+
+      <!-- ══════════ ROLE REQUESTS ══════════ -->
+      <div class="tab-view" id="tab-requests">
+        <div class="page-hd">
+          <div><div class="ph-eyebrow">Permissions</div><div class="ph-title">Role Requests</div><div class="ph-sub">Students applying to become contributors.</div></div>
+        </div>
+        <div id="requests-list"></div>
+      </div>
+
+      <!-- ══════════ ANALYTICS ══════════ -->
+      <div class="tab-view" id="tab-analytics">
+        <div class="page-hd">
+          <div><div class="ph-eyebrow">Platform</div><div class="ph-title">Analytics Dashboard</div><div class="ph-sub">Overview of ExploreLimits platform health and engagement.</div></div>
+          <div class="ph-actions"><button class="btn-sec" onclick="showToast('📊','Refreshed','Data updated.',1800)">↺ Refresh</button></div>
+        </div>
+        <div class="stats-grid" style="margin-bottom:20px">
+          <div class="stat-card"><div style="position:absolute;top:0;left:0;right:0;height:2px;border-radius:12px 12px 0 0;background:var(--lime)"></div><div class="sc-ico">👥</div><div class="sc-n" style="color:var(--lime)">2,412</div><div class="sc-l">Total users</div><div class="sc-delta delta-up">↑ +48 this week</div></div>
+          <div class="stat-card"><div style="position:absolute;top:0;left:0;right:0;height:2px;border-radius:12px 12px 0 0;background:var(--sage)"></div><div class="sc-ico">✓</div><div class="sc-n" style="color:var(--sage)">8,924</div><div class="sc-l">Problems solved</div><div class="sc-delta delta-up">↑ +312 this week</div></div>
+          <div class="stat-card"><div style="position:absolute;top:0;left:0;right:0;height:2px;border-radius:12px 12px 0 0;background:var(--sky)"></div><div class="sc-ico">👁</div><div class="sc-n" style="color:var(--sky)">148</div><div class="sc-l">Active today</div><div class="sc-delta delta-n">≈ avg for weekday</div></div>
+          <div class="stat-card"><div style="position:absolute;top:0;left:0;right:0;height:2px;border-radius:12px 12px 0 0;background:var(--gold)"></div><div class="sc-ico">⚡</div><div class="sc-n" style="color:var(--gold)">4.2M</div><div class="sc-l">Total XP earned</div><div class="sc-delta delta-up">↑ +142k this week</div></div>
+          <div class="stat-card"><div style="position:absolute;top:0;left:0;right:0;height:2px;border-radius:12px 12px 0 0;background:var(--violet)"></div><div class="sc-ico">🎯</div><div class="sc-n" style="color:var(--violet)">73%</div><div class="sc-l">Avg accuracy</div><div class="sc-delta delta-up">↑ +2% vs last week</div></div>
+        </div>
+        <div class="analytics-grid">
+          <!-- Daily active users -->
+          <div class="chart-card">
+            <div class="chart-title">Daily active users (last 7 days)</div>
+            <div class="mini-chart" id="dau-chart"></div>
+            <div style="display:flex;justify-content:space-between;margin-top:6px;font-family:var(--fm);font-size:8px;color:var(--t3)" id="dau-labels"></div>
+          </div>
+          <!-- Problems solved per topic -->
+          <div class="chart-card">
+            <div class="chart-title">Problems solved by topic</div>
+            <div class="mini-chart" id="topic-chart"></div>
+            <div style="display:flex;justify-content:space-between;margin-top:6px;font-family:var(--fm);font-size:8px;color:var(--t3)" id="topic-labels"></div>
+          </div>
+        </div>
+        <div class="analytics-grid">
+          <!-- Funnel -->
+          <div class="chart-card">
+            <div class="chart-title">User journey funnel</div>
+            <div class="funnel" id="funnel-chart"></div>
+          </div>
+          <!-- Top schools -->
+          <div class="chart-card">
+            <div class="chart-title">Top schools by XP</div>
+            <div id="schools-list" style="display:flex;flex-direction:column;gap:6px"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══════════ PROBLEMS (all) ══════════ -->
+      <div class="tab-view" id="tab-problems">
+        <div class="page-hd">
+          <div><div class="ph-eyebrow">Problem Library</div><div class="ph-title">All Problems</div><div class="ph-sub">Full problem database — edit, unpublish, or delete.</div></div>
+          <div class="ph-actions"><button class="btn-primary" onclick="window.location.href='explorelimits-add-problem.html'">+ Add problem</button></div>
+        </div>
+        <div class="filter-bar">
+          <div class="search-wrap"><span class="s-ico">⌕</span><input class="search-in" id="p-search" placeholder="Search problems…" oninput="renderAllProblems()" aria-label="Search problems"/></div>
+          <button class="filter-btn on" data-ps="all" onclick="setPFilter(this,'all')">All</button>
+          <button class="filter-btn" data-ps="published" onclick="setPFilter(this,'published')">Published</button>
+          <button class="filter-btn" data-ps="draft" onclick="setPFilter(this,'draft')">Drafts</button>
+          <span class="sel-ct" id="p-ct">— problems</span>
+        </div>
+        <div class="queue-table-hd"><div>Problem</div><div>Diff</div><div>Topic</div><div>Olympiad</div><div>Pts</div><div>Status</div><div>Actions</div></div>
+        <div id="all-problems-list"></div>
+      </div>
+
+      <!-- ══════════ SCHOOLS ══════════ -->
+      <div class="tab-view" id="tab-schools">
+        <div class="page-hd"><div><div class="ph-eyebrow">Institutions</div><div class="ph-title">Schools</div><div class="ph-sub">Rankings by school XP and activity.</div></div></div>
+        <div id="school-ranking-list"></div>
+      </div>
+
+      <!-- ══ ROLE MANAGEMENT TAB ══ -->
+      <div class="tab-view" id="tab-roles" style="display:none">
+        <div class="page-hd animation:fadeUp .5s var(--e) both">
+          <div>
+            <div class="ph-eyebrow">Access Control</div>
+            <div class="ph-title">Role Management</div>
+            <div class="ph-sub">Grant contributor/moderator access. Admin roles require direct SQL.</div>
+          </div>
+          <div class="ph-actions">
+            <button class="btn-sec" onclick="openGrantRoleModal()">+ Grant Role</button>
+            <button class="btn-primary" onclick="loadRealUsers()">↺ Refresh</button>
+          </div>
+        </div>
+
+        <!-- Role overview cards -->
+        <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:24px">
+          <div class="stat-card" style="--c:var(--t3)">
+            <div class="sc-ico">👤</div>
+            <div class="sc-n" style="color:var(--t2)" id="rc-student">—</div>
+            <div class="sc-l">Students</div>
+          </div>
+          <div class="stat-card">
+            <div class="sc-ico">✍️</div>
+            <div class="sc-n" style="color:var(--violet)" id="rc-contributor">—</div>
+            <div class="sc-l">Contributors</div>
+          </div>
+          <div class="stat-card">
+            <div class="sc-ico">🛡</div>
+            <div class="sc-n" style="color:var(--sky)" id="rc-moderator">—</div>
+            <div class="sc-l">Moderators</div>
+          </div>
+          <div class="stat-card">
+            <div class="sc-ico">🎓</div>
+            <div class="sc-n" style="color:var(--gold)" id="rc-teacher">—</div>
+            <div class="sc-l">Teachers</div>
+          </div>
+          <div class="stat-card">
+            <div class="sc-ico">⚡</div>
+            <div class="sc-n" style="color:var(--rose)" id="rc-admin">—</div>
+            <div class="sc-l">Admins</div>
+          </div>
+        </div>
+
+        <!-- What each role can do -->
+        <div class="card" style="margin-bottom:20px">
+          <div class="card-hd"><div class="card-title">Role Permissions</div></div>
+          <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:1px;background:rgba(255,255,255,.06);border-radius:8px;overflow:hidden;font-family:var(--fm);font-size:10px">
+            <div style="padding:10px 12px;background:var(--bg2);font-weight:700;color:var(--t1)">Permission</div>
+            <div style="padding:10px 12px;background:var(--bg2);font-weight:700;color:var(--t2)">Student</div>
+            <div style="padding:10px 12px;background:var(--bg2);font-weight:700;color:var(--violet)">Contributor</div>
+            <div style="padding:10px 12px;background:var(--bg2);font-weight:700;color:var(--sky)">Moderator</div>
+            <div style="padding:10px 12px;background:var(--bg2);font-weight:700;color:var(--rose)">Admin</div>
+            ${[
+              ['Solve problems','✓','✓','✓','✓'],
+              ['Post on forum','✓','✓','✓','✓'],
+              ['Submit problems','✗','✓','✓','✓'],
+              ['Approve problems','✗','✗','✓','✓'],
+              ['Edit any problem','✗','✗','✓','✓'],
+              ['Manage users','✗','✗','✗','✓'],
+              ['Grant roles','✗','✗','✗','✓ (SQL only for admin)'],
+            ].map(r=>`
+            <div style="padding:9px 12px;background:rgba(255,255,255,.018);border-top:1px solid rgba(255,255,255,.05);color:var(--t2)">${r[0]}</div>
+            ${r.slice(1).map((v,i)=>`<div style="padding:9px 12px;background:rgba(255,255,255,.018);border-top:1px solid rgba(255,255,255,.05);color:${v==='✓'?'var(--sage)':'var(--t3)'}">${v}</div>`).join('')}
+            `).join('')}
+          </div>
+        </div>
+
+        <!-- Recent role changes log -->
+        <div class="card">
+          <div class="card-hd"><div class="card-title">Change Log</div><span class="card-sub" id="role-log-sub">Most recent role changes</span></div>
+          <div id="role-log-list" style="font-family:var(--fm);font-size:10px;color:var(--t3);padding:12px 0;text-align:center">No role changes recorded this session.</div>
+        </div>
+      </div>
+
+      <!-- ══ SETUP GUIDE TAB ══ -->
+      <div class="tab-view" id="tab-setup" style="display:none">
+        <div class="page-hd" style="animation:fadeUp .5s var(--e) both">
+          <div>
+            <div class="ph-eyebrow">Getting Started</div>
+            <div class="ph-title">Admin Setup Guide</div>
+            <div class="ph-sub">How to set up roles, add problems, and configure the platform.</div>
+          </div>
+        </div>
+
+        <!-- Step 1: Become admin -->
+        <div class="card" style="margin-bottom:16px;border-color:rgba(200,255,71,.2)">
+          <div class="card-hd">
+            <div style="display:flex;align-items:center;gap:10px">
+              <div style="width:28px;height:28px;border-radius:8px;background:var(--lime);color:#060509;display:flex;align-items:center;justify-content:center;font-family:var(--fu);font-size:13px;font-weight:700;flex-shrink:0">1</div>
+              <div class="card-title">How to become admin (first time)</div>
+            </div>
+          </div>
+          <p style="font-family:var(--fb);font-size:13.5px;color:var(--t2);line-height:1.8;margin-bottom:16px">The first admin must be set directly in Supabase SQL. After registration, run this in Supabase SQL Editor:</p>
+          <div style="background:var(--bg);border:1px solid rgba(200,255,71,.2);border-radius:10px;padding:16px;font-family:var(--fm);font-size:12.5px;color:var(--lime);position:relative;margin-bottom:12px">
+            <div style="color:var(--t3);font-size:9px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px">SQL — Run in Supabase Dashboard → SQL Editor</div>
+            <code id="sql-admin">UPDATE profiles SET role = 'admin' WHERE email = 'your@email.com';</code>
+            <button onclick="copySql('sql-admin')" style="position:absolute;top:12px;right:12px;padding:4px 10px;background:rgba(200,255,71,.1);border:1px solid rgba(200,255,71,.25);border-radius:5px;font-family:var(--fm);font-size:9px;color:var(--lime);cursor:pointer">Copy</button>
+          </div>
+          <p style="font-family:var(--fb);font-size:13px;color:var(--t3);line-height:1.7">After that, you can grant admin to other users from this panel (Users → select user → change role). The <code style="font-family:var(--fm);font-size:11px;color:var(--t2)">role</code> column is in the <code style="font-family:var(--fm);font-size:11px;color:var(--t2)">profiles</code> table.</p>
+        </div>
+
+        <!-- Step 2: Grant contributor -->
+        <div class="card" style="margin-bottom:16px">
+          <div class="card-hd">
+            <div style="display:flex;align-items:center;gap:10px">
+              <div style="width:28px;height:28px;border-radius:8px;background:var(--violet);color:#060509;display:flex;align-items:center;justify-content:center;font-family:var(--fu);font-size:13px;font-weight:700;flex-shrink:0">2</div>
+              <div class="card-title">Grant contributor/moderator access</div>
+            </div>
+          </div>
+          <p style="font-family:var(--fb);font-size:13.5px;color:var(--t2);line-height:1.8;margin-bottom:14px">In-app: Users tab → find the user → change the role dropdown. The change syncs to Supabase immediately. Or via SQL:</p>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <div style="background:var(--bg);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:14px;font-family:var(--fm);font-size:11.5px;position:relative">
+              <div style="color:var(--t3);font-size:9px;letter-spacing:.1em;margin-bottom:8px">Make contributor</div>
+              <code id="sql-contrib" style="color:var(--violet)">UPDATE profiles SET role = 'contributor'<br>WHERE email = 'user@email.com';</code>
+              <button onclick="copySql('sql-contrib')" style="position:absolute;top:10px;right:10px;padding:3px 8px;background:rgba(152,120,238,.1);border:1px solid rgba(152,120,238,.2);border-radius:4px;font-family:var(--fm);font-size:8.5px;color:var(--violet);cursor:pointer">Copy</button>
+            </div>
+            <div style="background:var(--bg);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:14px;font-family:var(--fm);font-size:11.5px;position:relative">
+              <div style="color:var(--t3);font-size:9px;letter-spacing:.1em;margin-bottom:8px">Make moderator</div>
+              <code id="sql-mod" style="color:var(--sky)">UPDATE profiles SET role = 'moderator'<br>WHERE email = 'user@email.com';</code>
+              <button onclick="copySql('sql-mod')" style="position:absolute;top:10px;right:10px;padding:3px 8px;background:rgba(94,180,244,.1);border:1px solid rgba(94,180,244,.2);border-radius:4px;font-family:var(--fm);font-size:8.5px;color:var(--sky);cursor:pointer">Copy</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 3: Adding problems -->
+        <div class="card" style="margin-bottom:16px">
+          <div class="card-hd">
+            <div style="display:flex;align-items:center;gap:10px">
+              <div style="width:28px;height:28px;border-radius:8px;background:var(--sage);color:#060509;display:flex;align-items:center;justify-content:center;font-family:var(--fu);font-size:13px;font-weight:700;flex-shrink:0">3</div>
+              <div class="card-title">Adding problems</div>
+            </div>
+          </div>
+          <p style="font-family:var(--fb);font-size:13.5px;color:var(--t2);line-height:1.8;margin-bottom:14px">Contributors and admins can add problems via the <strong style="color:var(--t1)">Add Problem</strong> page. The problem goes into review queue — admins approve or reject it.</p>
+          <div style="display:flex;gap:10px">
+            <a href="explorelimits-add-problem.html" class="btn-primary" style="text-decoration:none;display:inline-flex;align-items:center;gap:6px;padding:9px 18px;background:var(--lime);color:#060509;border:none;border-radius:9px;font-family:var(--fu);font-size:13px;font-weight:700;cursor:pointer">+ Add Problem Now</a>
+            <button class="btn-sec" onclick="switchTab('queue')">View Review Queue</button>
+          </div>
+        </div>
+
+        <!-- Step 4: Supabase setup -->
+        <div class="card">
+          <div class="card-hd">
+            <div style="display:flex;align-items:center;gap:10px">
+              <div style="width:28px;height:28px;border-radius:8px;background:var(--gold);color:#060509;display:flex;align-items:center;justify-content:center;font-family:var(--fu);font-size:13px;font-weight:700;flex-shrink:0">4</div>
+              <div class="card-title">Supabase quick links</div>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <a href="https://iplgyolprjffsmzlygpk.supabase.co" target="_blank" style="display:flex;align-items:center;gap:10px;padding:12px 14px;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.07);border-radius:10px;text-decoration:none;transition:all .15s" onmouseover="this.style.background='rgba(255,255,255,.05)'" onmouseout="this.style.background='rgba(255,255,255,.025)'">
+              <span style="font-size:18px">🗄</span>
+              <div><div style="font-family:var(--fu);font-size:12px;font-weight:700;color:var(--t1)">Supabase Dashboard</div><div style="font-family:var(--fm);font-size:8.5px;color:var(--t3)">Manage DB, tables, auth</div></div>
+            </a>
+            <a href="https://iplgyolprjffsmzlygpk.supabase.co/project/default/editor" target="_blank" style="display:flex;align-items:center;gap:10px;padding:12px 14px;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.07);border-radius:10px;text-decoration:none;transition:all .15s" onmouseover="this.style.background='rgba(255,255,255,.05)'" onmouseout="this.style.background='rgba(255,255,255,.025)'">
+              <span style="font-size:18px">⚡</span>
+              <div><div style="font-family:var(--fu);font-size:12px;font-weight:700;color:var(--t1)">SQL Editor</div><div style="font-family:var(--fm);font-size:8.5px;color:var(--t3)">Run role change queries</div></div>
+            </a>
+            <a href="https://iplgyolprjffsmzlygpk.supabase.co/project/default/auth/users" target="_blank" style="display:flex;align-items:center;gap:10px;padding:12px 14px;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.07);border-radius:10px;text-decoration:none;transition:all .15s" onmouseover="this.style.background='rgba(255,255,255,.05)'" onmouseout="this.style.background='rgba(255,255,255,.025)'">
+              <span style="font-size:18px">👥</span>
+              <div><div style="font-family:var(--fu);font-size:12px;font-weight:700;color:var(--t1)">Auth Users</div><div style="font-family:var(--fm);font-size:8.5px;color:var(--t3)">Registered accounts</div></div>
+            </a>
+            <a href="explorelimits-supabase-schema.sql" target="_blank" style="display:flex;align-items:center;gap:10px;padding:12px 14px;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.07);border-radius:10px;text-decoration:none;transition:all .15s" onmouseover="this.style.background='rgba(255,255,255,.05)'" onmouseout="this.style.background='rgba(255,255,255,.025)'">
+              <span style="font-size:18px">📜</span>
+              <div><div style="font-family:var(--fu);font-size:12px;font-weight:700;color:var(--t1)">DB Schema</div><div style="font-family:var(--fm);font-size:8.5px;color:var(--t3)">Full SQL schema file</div></div>
+            </a>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- end main-inner -->
+  </div><!-- end main -->
+
+  <!-- PROBLEM DETAIL PANEL -->
+  <div class="detail-panel" id="detail-panel">
+    <div class="dp-hd">
+      <div class="dp-title" id="dp-title">—</div>
+      <button class="dp-close" onclick="closeDetail()">✕</button>
+    </div>
+    <div class="dp-body" id="dp-body"></div>
+    <div class="dp-actions">
+      <button class="dp-approve" id="dp-approve-btn" onclick="approveFromDetail()">✓ Approve & Publish</button>
+      <button class="dp-reject-btn" id="dp-reject-btn" onclick="openRejectModal(null)">✗ Reject</button>
+    </div>
+  </div>
+
+</div><!-- end shell -->
+
+<script>
+/* ═══════════════════════════════════════════════════
+   ExploreLimits Admin Panel
+═══════════════════════════════════════════════════ */
+
+/* Auth guard — admin only */
+(function(){
+  const u=JSON.parse(localStorage.getItem('explorelimits_user_v1')||'null');
+  if(!u?.loggedIn){window.location.href='explorelimits-auth.html';return}
+  const roles={student:0,contributor:1,moderator:2,teacher:3,admin:99};
+  if((roles[u.role||'student']||0)<99){
+    // For demo, allow access with a warning
+    showToast('⚠','Demo mode','In production this requires admin role.',4000);
+  }
+  const ava=document.getElementById('tb-ava');
+  if(ava){ava.textContent=(u.fname||'A').charAt(0).toUpperCase();ava.style.background=u.avatarGradient||'linear-gradient(135deg,#52D49C,#C8FF47)'}
+})();
+
+/* TIME */
+function updateTime(){const now=new Date();document.getElementById('tb-time').textContent=now.toLocaleTimeString('en',{hour:'2-digit',minute:'2-digit',second:'2-digit'})}
+setInterval(updateTime,1000);updateTime();
+
+/* STATE */
+let currentTab='queue';
+let queueFilter='all';
+let userFilter='all';
+let probFilter='all';
+let rejectTargetId=null;
+let detailProbId=null;
+
+/* DEMO DATA */
+const DEMO_SUBMITTED=JSON.parse(localStorage.getItem('explorelimits_submitted_problems')||'[]');
+const DEMO_PROBLEMS=[
+  {id:'p001',title:'Electron configuration of Fe³⁺',topic:'Atomic Structure',topicC:'#C8FF47',diff:2,oly:'vsosh',pts:4,status:'published',author:'Demo User',authorId:'u1',submittedAt:'2025-03-10T14:22:00Z',stmt:'<p>Determine the electron configuration of Fe³⁺...</p>',preview:'Fe³⁺ electron configuration and magnetism',attempts:341,avgScore:74,solveRate:72},
+  {id:'p002',title:'VSEPR: geometry of XeF₄',topic:'Chemical Bonding',topicC:'#C8FF47',diff:2,oly:'vsosh',pts:3,status:'review',author:'Katya P.',authorId:'u2',submittedAt:'2025-03-17T09:11:00Z',stmt:'<p>Predict the molecular geometry and bond angles of XeF₂, XeF₄, ClF₃...</p>',preview:'Geometry and polarity of xenon fluorides',attempts:0,avgScore:0,solveRate:0},
+  {id:'p003',title:'Clausius-Clapeyron at altitude',topic:'States of Matter',topicC:'#62BAF0',diff:4,oly:'icho',pts:6,status:'review',author:'Marcus T.',authorId:'u3',submittedAt:'2025-03-18T16:45:00Z',stmt:'<p>Water boils at 100°C at 1 atm. Find boiling point at 0.500 atm using Clausius-Clapeyron equation...</p>',preview:'Boiling point depression at altitude',attempts:0,avgScore:0,solveRate:0},
+  {id:'p004',title:'Haber process equilibrium',topic:'Chemical Equilibrium',topicC:'#62BAF0',diff:3,oly:'mendeleev',pts:5,status:'review',author:'Sofia A.',authorId:'u4',submittedAt:'2025-03-19T08:30:00Z',stmt:'<p>N₂ + 3H₂ ⇌ 2NH₃. Kp = 977 at 298 K. Find Kc...</p>',preview:'Haber-Bosch process equilibrium analysis',attempts:0,avgScore:0,solveRate:0},
+  {id:'p005',title:'Arrhenius activation energy',topic:'Chemical Kinetics',topicC:'#62BAF0',diff:3,oly:'mendeleev',pts:5,status:'published',author:'Demo User',authorId:'u1',submittedAt:'2025-03-05T11:20:00Z',stmt:'<p>Use Arrhenius equation to find Ea...</p>',preview:'Activation energy from rate constants',attempts:312,avgScore:79,solveRate:45},
+  ...(DEMO_SUBMITTED.map(s=>({...s,id:s.id||'s'+Date.now(),author:'You',authorId:'me',attempts:0,avgScore:0,solveRate:0,topicC:'#C8FF47'})))
+];
+
+const DEMO_USERS=[
+  {id:'u1',fname:'Amir',lname:'S.',email:'amir@example.com',school:'NIS PhMD Astana',city:'Astana',role:'contributor',xp:2400,solved:24,joinedAt:'2025-01-15T00:00:00Z',g:'linear-gradient(135deg,#52D49C,#C8FF47)',streak:14},
+  {id:'u2',fname:'Katya',lname:'P.',email:'katya@example.com',school:'Lyceum 239',city:'Moscow',role:'contributor',xp:1980,solved:19,joinedAt:'2025-02-03T00:00:00Z',g:'linear-gradient(135deg,#9878EE,#5EB4F4)',streak:7},
+  {id:'u3',fname:'Marcus',lname:'T.',email:'marcus@example.com',school:'TNHS',city:'Singapore',role:'contributor',xp:1650,solved:16,joinedAt:'2025-02-18T00:00:00Z',g:'linear-gradient(135deg,#F2C240,#F08830)',streak:5},
+  {id:'u4',fname:'Sofia',lname:'A.',email:'sofia@example.com',school:'MSU Lyceum',city:'Moscow',role:'contributor',xp:1200,solved:12,joinedAt:'2025-03-01T00:00:00Z',g:'linear-gradient(135deg,#C8FF47,#F2C240)',streak:3},
+  {id:'u5',fname:'Pavel',lname:'M.',email:'pavel@example.com',school:'PhMD Almaty',city:'Almaty',role:'student',xp:840,solved:8,joinedAt:'2025-03-05T00:00:00Z',g:'linear-gradient(135deg,#5EB4F4,#52D49C)',streak:2},
+  {id:'u6',fname:'Lena',lname:'N.',email:'lena@example.com',school:'Gymnasium 1543',city:'Prague',role:'student',xp:520,solved:5,joinedAt:'2025-03-10T00:00:00Z',g:'linear-gradient(135deg,#52D49C,#9878EE)',streak:1},
+  {id:'me',fname:'Demo',lname:'Admin',email:'admin@explorelimits.io',school:'',city:'',role:'admin',xp:0,solved:0,joinedAt:'2025-01-01T00:00:00Z',g:'linear-gradient(135deg,#EE6868,#9878EE)',streak:0},
+];
+const ROLE_REQUESTS=[
+  {id:'rr1',userId:'u5',name:'Pavel Morozov',school:'PhMD Almaty',g:'linear-gradient(135deg,#5EB4F4,#52D49C)',motivation:'I have been preparing for IChO for 2 years and solved over 300 problems. I want to contribute original problems on electrochemistry and thermodynamics, areas where I have the most expertise.',sample:'Calculate the standard cell potential for the Daniell cell and determine ΔG at 25°C...'},
+  {id:'rr2',userId:'u6',name:'Lena Novak',school:'Gymnasium 1543, Prague',g:'linear-gradient(135deg,#52D49C,#9878EE)',motivation:'I am a gold medallist of the Czech national chemistry olympiad. I specialize in organic reaction mechanisms and would love to contribute challenging SN1/SN2 problems.',sample:'For each substrate, predict the major product and mechanism: (a) 2-bromopentane + NaOH, dilute...'},
+];
+
+/* TOPIC META */
+const DIFF_COLORS=['','var(--sage)','var(--lime)','var(--gold)','var(--amber)','var(--rose)'];
+const DIFF_BG=['','rgba(82,212,156,.1)','rgba(200,255,71,.1)','rgba(242,196,64,.1)','rgba(240,136,48,.1)','rgba(238,104,104,.1)'];
+
+/* ── TAB SWITCHER ── */
+function switchTab(tab){
+  currentTab=tab;
+  document.querySelectorAll('.tab-view').forEach(v=>{v.classList.remove('active');v.style.display='none';});
+  document.querySelectorAll('.s-nav-item').forEach(i=>i.classList.remove('active'));
+  const tv=document.getElementById('tab-'+tab);
+  if(tv){tv.style.display='block';tv.classList.add('active');}
+  event?.currentTarget?.classList.add('active');
+  closeDetail();
+  if(tab==='queue')renderQueue();
+  if(tab==='users')renderUsers();
+  if(tab==='requests')renderRequests();
+  if(tab==='analytics')renderAnalytics();
+  if(tab==='problems')renderAllProblems();
+  if(tab==='schools')renderSchools();
+  if(tab==='roles')renderRolesTab();
+}
+window.switchTab=switchTab;
+
+/* ── ROLES TAB ── */
+function renderRolesTab(){
+  const counts={student:0,contributor:0,moderator:0,teacher:0,admin:0};
+  DEMO_USERS.forEach(u=>{ if(counts[u.role]!==undefined) counts[u.role]++; });
+  Object.entries(counts).forEach(([r,n])=>{
+    const el=document.getElementById('rc-'+r);
+    if(el) el.textContent=n;
+  });
+}
+
+/* Grant role modal */
+function openGrantRoleModal(){
+  const email=prompt('Enter the email of the user to grant a role:','');
+  if(!email) return;
+  const role=prompt('New role: student | contributor | moderator | teacher | admin','contributor');
+  if(!role) return;
+  const validRoles=['student','contributor','moderator','teacher','admin'];
+  if(!validRoles.includes(role)){showToast('⚠','Invalid role','Choose from: '+validRoles.join(', '),4000);return;}
+
+  // Update in demo list
+  const u=DEMO_USERS.find(x=>x.email.toLowerCase()===email.toLowerCase());
+  if(u){ u.role=role; renderUsers(); renderRolesTab(); }
+
+  // Push to Supabase
+  (async()=>{
+    try{
+      const SUPABASE_URL='https://iplgyolprjffsmzlygpk.supabase.co';
+      const KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlwbGd5b2xwcmpmZnNtemx5Z3BrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQwNzY5NDMsImV4cCI6MjA4OTY1Mjk0M30.8k4tzbfi-avSJILiDHU3Gu7XYNtD1PB_B56reEThEnM';
+      const r=await fetch(`${SUPABASE_URL}/rest/v1/profiles?email=eq.${encodeURIComponent(email)}`,{
+        method:'PATCH',
+        headers:{'apikey':KEY,'Authorization':'Bearer '+KEY,'Content-Type':'application/json','Prefer':'return=minimal'},
+        body:JSON.stringify({role})
+      });
+      if(r.ok) showToast('✓','Role granted',`${email} → ${role} (synced to cloud)`,4000);
+      else showToast('⚠','Supabase error','Role updated locally only. Check email is correct.',4000);
+    }catch(e){
+      showToast('⚠','Offline','Role updated locally. Sync manually via Supabase SQL.',4000);
+    }
+    // Log it
+    const log=document.getElementById('role-log-list');
+    if(log){
+      const now=new Date().toLocaleTimeString();
+      log.innerHTML=`<div style="padding:8px 0;border-bottom:1px solid rgba(255,255,255,.05);display:flex;gap:10px;align-items:center">
+        <span style="color:var(--lime)">✓</span>
+        <span style="flex:1;color:var(--t2)">${email}</span>
+        <span style="color:var(--violet)">${role}</span>
+        <span style="color:var(--t3)">${now}</span>
+      </div>` + log.innerHTML;
+    }
+  })();
+}
+window.openGrantRoleModal=openGrantRoleModal;
+
+/* Copy SQL helper */
+function copySql(id){
+  const el=document.getElementById(id);
+  if(!el) return;
+  navigator.clipboard.writeText(el.textContent.replace(/<br>/g,'\n')).then(()=>{
+    showToast('📋','Copied!','SQL copied to clipboard.',2000);
+  }).catch(()=>{
+    const ta=document.createElement('textarea');
+    ta.value=el.textContent; document.body.appendChild(ta); ta.select();
+    document.execCommand('copy'); document.body.removeChild(ta);
+    showToast('📋','Copied!','SQL copied to clipboard.',2000);
+  });
+}
+window.copySql=copySql;
+
+/* ── QUEUE ── */
+let queueStatusFilter='all';
+function setQFilter(btn,f){queueStatusFilter=f;document.querySelectorAll('[data-qs]').forEach(b=>b.classList.toggle('on',b.dataset.qs===f));renderQueue()}
+async function renderQueue(){
+  const q=document.getElementById('q-search')?.value.toLowerCase()||'';
+
+  // Load real problems from Supabase
+  const SB='https://iplgyolprjffsmzlygpk.supabase.co';
+  const KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlwbGd5b2xwcmpmZnNtemx5Z3BrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQwNzY5NDMsImV4cCI6MjA4OTY1Mjk0M30.8k4tzbfi-avSJILiDHU3Gu7XYNtD1PB_B56reEThEnM';
+  try{
+    const r=await fetch(`${SB}/rest/v1/problems?select=*&order=submitted_at.desc&limit=100`,{
+      headers:{'apikey':KEY,'Authorization':'Bearer '+KEY}
+    });
+    if(r.ok){
+      const rows=await r.json();
+      if(rows&&rows.length){
+        // Merge with demo (cloud wins for matching titles)
+        const cloudIds=new Set(rows.map(r=>r.title));
+        const mergedProbs=[
+          ...rows.map(r=>({
+            id:r.id,title:r.title,author:r.author_name||r.submitted_by||'Unknown',
+            topic:r.topic_id?'Topic '+r.topic_id:'—',oly:r.olympiad||'vsosh',
+            diff:r.difficulty||2,pts:r.points||5,status:r.status||'draft',
+            preview:r.statement?.slice(0,120)||'',stmt:r.statement||'',
+            submittedAt:r.submitted_at,attempts:r.solve_count||0,
+            avgScore:r.avg_score||0,solveRate:0,cloud:true
+          })),
+          ...DEMO_PROBLEMS.filter(p=>!cloudIds.has(p.title))
+        ];
+        DEMO_PROBLEMS.length=0;
+        mergedProbs.forEach(p=>DEMO_PROBLEMS.push(p));
+      }
+    }
+  }catch(e){}
+
+  let probs=[...DEMO_PROBLEMS];
+  if(queueStatusFilter!=='all')probs=probs.filter(p=>p.status===queueStatusFilter);
+  if(q)probs=probs.filter(p=>p.title.toLowerCase().includes(q)||(p.topic||'').toLowerCase().includes(q)||p.author.toLowerCase().includes(q));
+  document.getElementById('q-ct').textContent=probs.length+' problems';
+  const pending=DEMO_PROBLEMS.filter(p=>p.status==='review').length;
+  document.getElementById('queue-badge').textContent=pending;
+  document.getElementById('sq-pending').textContent=pending;
+  if(!probs.length){document.getElementById('queue-list').innerHTML='<div style="padding:28px;text-align:center;font-family:var(--fb);font-size:13px;color:var(--t3);font-style:italic;border:1px solid rgba(255,255,255,.05);border-top:none;border-radius:0 0 10px 10px">No problems found.</div>';return}
+  document.getElementById('queue-list').innerHTML=probs.map(p=>{
+    const dc=DIFF_COLORS[p.diff]||'var(--t3)';const db=DIFF_BG[p.diff]||'rgba(255,255,255,.04)';
+    const statusClass={review:'sp-review',draft:'sp-draft',published:'sp-published',rejected:'sp-rejected'}[p.status]||'sp-draft';
+    const statusLbl={review:'⏳ Review',draft:'Draft',published:'✓ Live',rejected:'✗ Rejected'}[p.status]||p.status;
+    return `<div class="queue-row" onclick="openDetail('${p.id}')">
+      <div><div class="qr-title">${p.title}</div><div class="qr-author">by ${p.author}</div></div>
+      <div><span class="diff-chip" style="color:${dc};background:${db}">D${p.diff}</span></div>
+      <div style="font-family:var(--fm);font-size:9px;color:var(--t3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${p.topic||'—'}</div>
+      <div style="font-family:var(--fm);font-size:9px;color:var(--t3)">${p.oly||'—'}</div>
+      <div style="font-family:var(--fd);font-size:17px;font-style:italic;color:var(--t2);font-optical-sizing:auto">${p.pts}</div>
+      <div><span class="status-pill ${statusClass}">${statusLbl}</span></div>
+      <div class="qr-actions" onclick="event.stopPropagation()">
+        ${p.status==='review'?`<button class="btn-sm btn-sm-approve" onclick="approveProb('${p.id}')">Approve</button><button class="btn-sm btn-sm-reject" onclick="openRejectModal('${p.id}')">Reject</button>`:`<button class="btn-sm btn-sm-edit" onclick="openDetail('${p.id}')">View</button>`}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ── PROBLEM DETAIL PANEL ── */
+function openDetail(id){
+  const p=DEMO_PROBLEMS.find(x=>x.id===id);if(!p)return;
+  detailProbId=id;
+  document.getElementById('dp-title').textContent=p.title;
+  const dc=DIFF_COLORS[p.diff]||'var(--t3)';
+  document.getElementById('dp-body').innerHTML=`
+    <div class="dp-section">
+      <div class="dp-meta-grid">
+        <div class="dp-m"><div class="dp-m-l">Topic</div><div class="dp-m-v">${p.topic||'—'}</div></div>
+        <div class="dp-m"><div class="dp-m-l">Olympiad</div><div class="dp-m-v">${p.oly||'—'}</div></div>
+        <div class="dp-m"><div class="dp-m-l">Difficulty</div><div class="dp-m-v" style="color:${dc}">D${p.diff}</div></div>
+        <div class="dp-m"><div class="dp-m-l">Points</div><div class="dp-m-v" style="color:var(--lime)">${p.pts}</div></div>
+        <div class="dp-m"><div class="dp-m-l">Author</div><div class="dp-m-v">${p.author}</div></div>
+        <div class="dp-m"><div class="dp-m-l">Submitted</div><div class="dp-m-v">${p.submittedAt?new Date(p.submittedAt).toLocaleDateString():'-'}</div></div>
+      </div>
+    </div>
+    <div class="dp-section">
+      <div class="dp-sec-t">Preview text</div>
+      <div class="dp-text" style="color:var(--t2);font-style:italic">${p.preview||'—'}</div>
+    </div>
+    <div class="dp-section">
+      <div class="dp-sec-t">Statement</div>
+      <div class="dp-text">${p.stmt||'—'}</div>
+    </div>
+    ${p.attempts>0?`<div class="dp-section">
+      <div class="dp-sec-t">Statistics</div>
+      <div class="dp-meta-grid">
+        <div class="dp-m"><div class="dp-m-l">Attempts</div><div class="dp-m-v">${p.attempts}</div></div>
+        <div class="dp-m"><div class="dp-m-l">Avg score</div><div class="dp-m-v" style="color:var(--gold)">${p.avgScore}%</div></div>
+        <div class="dp-m"><div class="dp-m-l">Solve rate</div><div class="dp-m-v" style="color:var(--sage)">${p.solveRate}%</div></div>
+      </div>
+    </div>`:''}`;
+  const showActions=p.status==='review';
+  document.getElementById('dp-approve-btn').style.display=showActions?'':'none';
+  document.getElementById('dp-reject-btn').style.display=showActions?'':'none';
+  document.getElementById('detail-panel').classList.add('open');
+}
+function closeDetail(){document.getElementById('detail-panel').classList.remove('open');detailProbId=null}
+function approveFromDetail(){if(detailProbId)approveProb(detailProbId);closeDetail()}
+
+/* ── APPROVE / REJECT ── */
+async function approveProb(id){
+  const p=DEMO_PROBLEMS.find(x=>x.id===id);if(!p)return;
+  const SB='https://iplgyolprjffsmzlygpk.supabase.co';
+  const KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlwbGd5b2xwcmpmZnNtemx5Z3BrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQwNzY5NDMsImV4cCI6MjA4OTY1Mjk0M30.8k4tzbfi-avSJILiDHU3Gu7XYNtD1PB_B56reEThEnM';
+  try{
+    await fetch(`${SB}/rest/v1/problems?id=eq.${id}`,{
+      method:'PATCH',
+      headers:{'apikey':KEY,'Authorization':'Bearer '+KEY,'Content-Type':'application/json','Prefer':'return=minimal'},
+      body:JSON.stringify({status:'published',published_at:new Date().toISOString()})
+    });
+  }catch(e){}
+  p.status='published';renderQueue();renderAllProblems();
+  showToast('✓','Published!',`"${p.title}" is now live.`,4000);
+  document.getElementById('queue-badge').textContent=DEMO_PROBLEMS.filter(x=>x.status==='review').length;
+}
+function approveAll(){
+  const pending=DEMO_PROBLEMS.filter(p=>p.status==='review');
+  pending.forEach(p=>p.status='published');renderQueue();
+  showToast('✓',`${pending.length} problems approved`,'All pending problems are now live.',4000);
+}
+function openRejectModal(id){rejectTargetId=id||detailProbId;document.getElementById('reject-modal').classList.add('open')}
+function closeModal(){document.getElementById('reject-modal').classList.remove('open');rejectTargetId=null}
+function confirmReject(){
+  const reason=document.getElementById('reject-reason').value.trim();
+  if(!reason){document.getElementById('reject-reason').style.borderColor='rgba(238,104,104,.5)';setTimeout(()=>document.getElementById('reject-reason').style.borderColor='',2000);return}
+  const p=DEMO_PROBLEMS.find(x=>x.id===rejectTargetId);
+  if(p){p.status='rejected';p.rejectReason=reason}
+  closeModal();closeDetail();renderQueue();
+  // Sync to Supabase
+  if(rejectTargetId){
+    const SB2='https://iplgyolprjffsmzlygpk.supabase.co';
+    const K2='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlwbGd5b2xwcmpmZnNtemx5Z3BrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQwNzY5NDMsImV4cCI6MjA4OTY1Mjk0M30.8k4tzbfi-avSJILiDHU3Gu7XYNtD1PB_B56reEThEnM';
+    fetch(`${SB2}/rest/v1/problems?id=eq.${rejectTargetId}`,{method:'PATCH',headers:{'apikey':K2,'Authorization':'Bearer '+K2,'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify({status:'rejected',reject_reason:reason})}).catch(()=>{});
+  }
+  showToast('✗','Rejected','The contributor has been notified.',4000);
+}
+window.closeModal=closeModal;window.confirmReject=confirmReject;
+
+/* ── USERS ── */
+let userRoleFilter='all';
+function setUFilter(btn,f){userRoleFilter=f;document.querySelectorAll('[data-ur]').forEach(b=>b.classList.toggle('on',b.dataset.ur===f));renderUsers()}
+function renderUsers(){
+  const q=document.getElementById('u-search')?.value.toLowerCase()||'';
+  let users=[...DEMO_USERS];
+  if(userRoleFilter!=='all')users=users.filter(u=>u.role===userRoleFilter);
+  if(q)users=users.filter(u=>(u.fname+' '+u.lname).toLowerCase().includes(q)||u.email.toLowerCase().includes(q)||(u.school||'').toLowerCase().includes(q));
+  document.getElementById('u-ct').textContent=users.length+' users';
+  document.getElementById('users-sub').textContent=`${DEMO_USERS.length} registered users · ${DEMO_USERS.filter(u=>u.role==='contributor').length} contributors`;
+  document.getElementById('users-list').innerHTML=users.map(u=>{
+    const roleColors={student:'var(--t2)',contributor:'var(--violet)',moderator:'var(--sky)',teacher:'var(--gold)',admin:'var(--rose)'};
+    return `<div class="users-row">
+      <div class="ur-user">
+        <div class="ur-ava" style="background:${u.g}">${u.fname.charAt(0)}</div>
+        <div><div class="ur-name">${u.fname} ${u.lname}</div><div class="ur-email">${u.email}</div></div>
+      </div>
+      <div>
+        <select class="role-sel" onchange="changeRole('${u.id}',this.value)">
+          <option value="student"${u.role==='student'?' selected':''}>Student</option>
+          <option value="contributor"${u.role==='contributor'?' selected':''}>Contributor</option>
+          <option value="moderator"${u.role==='moderator'?' selected':''}>Moderator</option>
+          <option value="teacher"${u.role==='teacher'?' selected':''}>Teacher</option>
+          <option value="admin"${u.role==='admin'?' selected':''}>Admin</option>
+        </select>
+      </div>
+      <div style="font-family:var(--fm);font-size:9px;color:var(--t3)">${new Date(u.joinedAt).toLocaleDateString('en',{day:'numeric',month:'short',year:'numeric'})}</div>
+      <div style="font-family:var(--fd);font-size:17px;font-style:italic;color:var(--lime);font-optical-sizing:auto">${u.xp.toLocaleString()}</div>
+      <div style="font-family:var(--fm);font-size:11px;color:var(--sage)">${u.solved}</div>
+      <div style="display:flex;gap:5px">
+        <button class="btn-sm btn-sm-edit" onclick="viewUserProfile('${u.id}')">View</button>
+        ${u.role!=='admin'?`<button class="btn-sm btn-sm-reject" onclick="suspendUser('${u.id}')">Ban</button>`:''}
+      </div>
+    </div>`;
+  }).join('');
+}
+/* Real Supabase role update */
+async function changeRole(userId,newRole){
+  const u=DEMO_USERS.find(x=>x.id===userId);if(!u)return;
+  const oldRole=u.role; u.role=newRole;
+  showToast('⚡','Updating role…',`${u.fname} ${u.lname} → ${newRole}`,2000);
+  try{
+    const SUPABASE_URL='https://iplgyolprjffsmzlygpk.supabase.co';
+    const SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlwbGd5b2xwcmpmZnNtemx5Z3BrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQwNzY5NDMsImV4cCI6MjA4OTY1Mjk0M30.8k4tzbfi-avSJILiDHU3Gu7XYNtD1PB_B56reEThEnM';
+    const resp=await fetch(`${SUPABASE_URL}/rest/v1/profiles?id=eq.${userId}`,{
+      method:'PATCH',
+      headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json','Prefer':'return=minimal'},
+      body:JSON.stringify({role:newRole})
+    });
+    if(resp.ok){
+      showToast('✓','Role updated!',`${u.fname} ${u.lname} is now ${newRole}`,3500);
+      // Log to activity
+      const logEntry={user_id:userId,action:'role_change',from:oldRole,to:newRole,ts:new Date().toISOString()};
+      
+    }else{
+      u.role=oldRole; // rollback
+      const err=await resp.text();
+      showToast('✗','Update failed',err||'Check permissions',4000);
+    }
+  }catch(e){
+    u.role=oldRole;
+    showToast('⚠','Offline mode','Role updated locally (no cloud sync)',3000);
+  }
+}
+/* Supabase load real users */
+async function loadRealUsers(){
+  try{
+    const SUPABASE_URL='https://iplgyolprjffsmzlygpk.supabase.co';
+    const SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlwbGd5b2xwcmpmZnNtemx5Z3BrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQwNzY5NDMsImV4cCI6MjA4OTY1Mjk0M30.8k4tzbfi-avSJILiDHU3Gu7XYNtD1PB_B56reEThEnM';
+    const resp=await fetch(`${SUPABASE_URL}/rest/v1/profiles?select=id,fname,lname,email,school,city,xp,streak,level,avatar_gradient,created_at&order=created_at.desc&limit=100`,{
+      headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY}
+    });
+    if(!resp.ok)return;
+    const rows=await resp.json();
+    if(!rows||!rows.length)return;
+    const mapped=rows.map((r,i)=>({
+      id:r.id,fname:r.fname||'User',lname:r.lname||'',email:r.email||'—',
+      school:r.school||'',role:'student',xp:r.xp||0,solved:0,
+      g:r.avatar_gradient||'linear-gradient(135deg,#52D49C,#C8FF47)',
+      joinedAt:r.created_at||new Date().toISOString()
+    }));
+    DEMO_USERS.length=0;mapped.forEach(u=>DEMO_USERS.push(u));
+    renderUsers();
+    // Update stat
+    document.querySelectorAll('.sc-n')[0] && (document.querySelectorAll('.sc-n')[0].textContent=rows.length.toLocaleString());
+    showToast('☁️','Live users loaded',`${rows.length} users from database`,2500);
+  }catch(e){}
+}
+setTimeout(loadRealUsers,1500);
+function viewUserProfile(id){window.location.href='explorelimits-public-profile.html?u='+encodeURIComponent(id)}
+function suspendUser(id){const u=DEMO_USERS.find(x=>x.id===id);if(u)showToast('⚠','User banned (demo)',u.fname+' '+u.lname,3000)}
+function exportUsers(){
+  const csv=['ID,Name,Email,School,Role,XP,Joined',...DEMO_USERS.map(u=>`${u.id},${u.fname} ${u.lname},${u.email},${u.school||''},${u.role},${u.xp},${u.joinedAt}`)].join('\n');
+  const a=document.createElement('a');a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);a.download='explorelimits-users.csv';a.click();
+  showToast('📥','Export done',`${DEMO_USERS.length} users exported as CSV`,3000);
+}
+window.changeRole=changeRole;window.viewUserProfile=viewUserProfile;window.suspendUser=suspendUser;window.exportUsers=exportUsers;
+
+/* ── ROLE REQUESTS ── */
+function renderRequests(){
+  document.getElementById('req-badge').textContent=ROLE_REQUESTS.length;
+  document.getElementById('requests-list').innerHTML=ROLE_REQUESTS.map(r=>`
+    <div class="req-card">
+      <div class="req-hd">
+        <div class="req-ava" style="background:${r.g}">${r.name.charAt(0)}</div>
+        <div>
+          <div class="req-name">${r.name}</div>
+          <div class="req-meta">${r.school} · Applying for <span style="color:var(--violet)">Contributor</span></div>
+        </div>
+      </div>
+      <div class="req-body">"${r.motivation}"</div>
+      <div class="dp-sec-t" style="font-size:8px">Sample problem:</div>
+      <div class="req-sample">${r.sample}</div>
+      <div class="req-actions">
+        <button class="btn-sm btn-sm-approve" onclick="approveRequest('${r.id}')">✓ Grant contributor</button>
+        <button class="btn-sm btn-sm-reject" onclick="rejectRequest('${r.id}')">✗ Decline</button>
+        <button class="btn-sm btn-sm-edit" onclick="showToast('👤','Profile','Viewing '+${JSON.stringify(r.name)},2500)">View profile</button>
+      </div>
+    </div>`).join('')||'<div style="font-family:var(--fb);font-size:13px;color:var(--t3);text-align:center;padding:28px;font-style:italic">No pending role requests.</div>';
+}
+function approveRequest(id){
+  const r=ROLE_REQUESTS.find(x=>x.id===id);if(!r)return;
+  ROLE_REQUESTS.splice(ROLE_REQUESTS.indexOf(r),1);
+  const u=DEMO_USERS.find(x=>x.id===r.userId);if(u)u.role='contributor';
+  renderRequests();showToast('✓','Contributor granted',r.name+' is now a contributor!',4000);
+}
+function rejectRequest(id){
+  const r=ROLE_REQUESTS.find(x=>x.id===id);if(!r)return;
+  ROLE_REQUESTS.splice(ROLE_REQUESTS.indexOf(r),1);renderRequests();showToast('✗','Request declined','The applicant has been notified.',3000);
+}
+window.approveRequest=approveRequest;window.rejectRequest=rejectRequest;
+
+/* ── ALL PROBLEMS ── */
+let probStatusFilter='all';
+function setPFilter(btn,f){probStatusFilter=f;document.querySelectorAll('[data-ps]').forEach(b=>b.classList.toggle('on',b.dataset.ps===f));renderAllProblems()}
+function renderAllProblems(){
+  const q=document.getElementById('p-search')?.value.toLowerCase()||'';
+  let probs=[...DEMO_PROBLEMS];
+  if(probStatusFilter!=='all')probs=probs.filter(p=>p.status===probStatusFilter);
+  if(q)probs=probs.filter(p=>p.title.toLowerCase().includes(q));
+  document.getElementById('p-ct').textContent=probs.length+' problems';
+  document.getElementById('prob-ct-badge').textContent=DEMO_PROBLEMS.filter(p=>p.status==='published').length;
+  document.getElementById('all-problems-list').innerHTML=probs.map(p=>{
+    const dc=DIFF_COLORS[p.diff]||'var(--t3)';const db=DIFF_BG[p.diff]||'rgba(255,255,255,.04)';
+    const sc={review:'sp-review',draft:'sp-draft',published:'sp-published',rejected:'sp-rejected'}[p.status]||'sp-draft';
+    const sl={review:'⏳ Review',draft:'Draft',published:'✓ Live',rejected:'✗ Rejected'}[p.status]||p.status;
+    return `<div class="queue-row" onclick="openDetail('${p.id}')">
+      <div><div class="qr-title">${p.title}</div><div class="qr-author">${p.attempts} attempts · ${p.solveRate}% solved</div></div>
+      <div><span class="diff-chip" style="color:${dc};background:${db}">D${p.diff}</span></div>
+      <div style="font-family:var(--fm);font-size:9px;color:var(--t3)">${p.topic||'—'}</div>
+      <div style="font-family:var(--fm);font-size:9px;color:var(--t3)">${p.oly||'—'}</div>
+      <div style="font-family:var(--fd);font-size:17px;font-style:italic;color:var(--t2);font-optical-sizing:auto">${p.pts}</div>
+      <div><span class="status-pill ${sc}">${sl}</span></div>
+      <div class="qr-actions" onclick="event.stopPropagation()">
+        <button class="btn-sm btn-sm-edit" onclick="openDetail('${p.id}')">Edit</button>
+        ${p.status==='published'?`<button class="btn-sm btn-sm-reject" onclick="unpublish('${p.id}')">Unpublish</button>`:''}
+      </div>
+    </div>`;
+  }).join('');
+}
+function unpublish(id){const p=DEMO_PROBLEMS.find(x=>x.id===id);if(p){p.status='draft';renderAllProblems();showToast('↓','Unpublished',p.title+' is now draft.',3000)}}
+window.unpublish=unpublish;
+
+/* ── ANALYTICS ── */
+function renderAnalytics(){
+  // DAU chart
+  const dau=[88,112,95,134,148,102,96];const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  const maxD=Math.max(...dau);const dauChart=document.getElementById('dau-chart');
+  const dauLabels=document.getElementById('dau-labels');
+  if(dauChart){dauChart.innerHTML=dau.map((v,i)=>`<div class="mc-bar" data-val="${v}" style="height:${Math.round(v/maxD*100)}%;background:linear-gradient(to top,var(--lime2),var(--lime));opacity:${i===4?1:.65}"></div>`).join('');dauLabels.innerHTML=days.map(d=>`<span>${d}</span>`).join('')}
+  // Topic chart
+  const topics=['Atom','Bond','Stoich','Thermo','Equil','Acid','Kinet','Electro'];
+  const topicVals=[340,280,412,195,388,220,165,245];const maxT=Math.max(...topicVals);
+  const tc=document.getElementById('topic-chart');const tl=document.getElementById('topic-labels');
+  if(tc){tc.innerHTML=topicVals.map((v,i)=>`<div class="mc-bar" data-val="${v} solved" style="height:${Math.round(v/maxT*100)}%;background:linear-gradient(to top,var(--sage),var(--lime));opacity:.7"></div>`).join('');tl.innerHTML=topics.map(t=>`<span>${t}</span>`).join('')}
+  // Funnel
+  const funnel=[{lbl:'Registered',v:2412,pct:100,c:'var(--lime)'},{lbl:'Logged in (7d)',v:1840,pct:76,c:'var(--lime2)'},{lbl:'Solved ≥1',v:1240,pct:51,c:'var(--sage)'},{lbl:'Solved ≥10',v:520,pct:22,c:'var(--gold)'},{lbl:'Topic done ≥5',v:180,pct:7,c:'var(--amber)'}];
+  const fc=document.getElementById('funnel-chart');
+  if(fc)fc.innerHTML=funnel.map(f=>`<div class="funnel-item"><div class="fi-label">${f.lbl}</div><div class="fi-bar"><div class="fi-fill" style="width:${f.pct}%;background:${f.c}"></div></div><div class="fi-val">${f.v.toLocaleString()}</div><div class="fi-pct">${f.pct}%</div></div>`).join('');
+  // Schools
+  const schools=[{n:'NIS PhMD Astana',xp:42800,ct:12,c:'var(--lime)'},{n:'Lyceum 239 Moscow',xp:38400,ct:9,c:'var(--sage)'},{n:'MSU Lyceum',xp:29600,ct:8,c:'var(--gold)'},{n:'PhMD Almaty',xp:24200,ct:7,c:'var(--sky)'},{n:'TNHS Singapore',xp:18800,ct:5,c:'var(--violet)'}];
+  const sl=document.getElementById('schools-list');
+  if(sl)sl.innerHTML=schools.map((s,i)=>`<div style="display:flex;align-items:center;gap:9px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.05)"><div style="font-family:var(--fd);font-size:16px;font-style:italic;color:var(--t3);font-optical-sizing:auto;width:18px;flex-shrink:0">${i+1}</div><div style="flex:1;min-width:0"><div style="font-family:var(--fu);font-size:12px;font-weight:700;color:var(--t1);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${s.n}</div><div style="font-family:var(--fm);font-size:8.5px;color:var(--t3)">${s.ct} students</div></div><div style="font-family:var(--fd);font-size:17px;font-style:italic;color:${s.c};font-optical-sizing:auto">${(s.xp/1000).toFixed(1)}k</div></div>`).join('');
+}
+
+/* ── SCHOOLS TAB ── */
+function renderSchools(){
+  const data=[{n:'NIS PhMD Astana',kz:true,students:12,xp:42800,solved:380,accuracy:81,topStudent:'Amir S.'},{n:'Lyceum 239 Moscow',kz:false,students:9,xp:38400,solved:310,accuracy:78,topStudent:'Katya P.'},{n:'MSU Lyceum Moscow',kz:false,students:8,xp:29600,solved:248,accuracy:75,topStudent:'Sofia A.'},{n:'PhMD Almaty',kz:true,students:7,xp:24200,solved:190,accuracy:72,topStudent:'Daniyar A.'},{n:'TNHS Singapore',kz:false,students:5,xp:18800,solved:152,accuracy:80,topStudent:'Marcus T.'},{n:'Gymnasium 1543 Prague',kz:false,students:4,xp:14200,solved:112,accuracy:74,topStudent:'Lena N.'},{n:'IST Seoul',kz:false,students:3,xp:9800,solved:88,accuracy:71,topStudent:'Zara K.'}];
+  document.getElementById('school-ranking-list').innerHTML=`
+    <div style="display:grid;grid-template-columns:40px 2fr 80px 80px 80px 80px 140px;gap:0;padding:8px 14px;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.07);border-radius:10px 10px 0 0;font-family:var(--fm);font-size:8px;color:var(--t3);letter-spacing:.1em;text-transform:uppercase">
+      <div>#</div><div>School</div><div>Students</div><div>Total XP</div><div>Solved</div><div>Accuracy</div><div>Top student</div>
+    </div>`+data.map((s,i)=>`<div style="display:grid;grid-template-columns:40px 2fr 80px 80px 80px 80px 140px;gap:0;padding:11px 14px;border:1px solid rgba(255,255,255,.05);border-top:none;background:rgba(255,255,255,.015);align-items:center;transition:background .13s" onmouseenter="this.style.background='rgba(255,255,255,.04)'" onmouseleave="this.style.background='rgba(255,255,255,.015)'">
+      <div style="font-family:var(--fd);font-size:17px;font-style:italic;color:var(--t3);font-optical-sizing:auto">${i+1}</div>
+      <div><div style="font-family:var(--fu);font-size:12.5px;font-weight:700;color:var(--t1)">${s.kz?'🇰🇿 ':''} ${s.n}</div></div>
+      <div style="font-family:var(--fm);font-size:11px;color:var(--t2)">${s.students}</div>
+      <div style="font-family:var(--fd);font-size:17px;font-style:italic;color:var(--lime);font-optical-sizing:auto">${(s.xp/1000).toFixed(1)}k</div>
+      <div style="font-family:var(--fm);font-size:11px;color:var(--sage)">${s.solved}</div>
+      <div style="font-family:var(--fm);font-size:11px;color:var(--gold)">${s.accuracy}%</div>
+      <div style="font-family:var(--fm);font-size:10px;color:var(--t2)">${s.topStudent}</div>
+    </div>`).join('');
+}
+
+/* TOAST */
+function showToast(ico,t,m,ms=3000){const tray=document.getElementById('toast-tray');const el=document.createElement('div');el.className='toast';el.innerHTML=`<div class="t-ico">${ico}</div><div><div class="t-t">${t}</div><div class="t-m">${m}</div></div>`;tray.appendChild(el);setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),320)},ms)}
+
+/* CURSOR */
+if(!window.matchMedia('(pointer:coarse)').matches){
+const cur=document.getElementById('cur'),curR=document.getElementById('cur-r');let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px'});
+(function t(){rx+=(mx-rx)*.12;ry+=(my-ry)*.12;curR.style.left=rx+'px';curR.style.top=ry+'px';requestAnimationFrame(t)})();
+}
+(function t(){rx+=(mx-rx)*.1;ry+=(my-ry)*.1;curR.style.left=rx+'px';curR.style.top=ry+'px';requestAnimationFrame(t)})();
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeDetail();closeModal()}});
+
+/* INIT */
+document.addEventListener('DOMContentLoaded',()=>{
+  renderQueue();
+  renderUsers();
+  renderRequests();
+  renderAnalytics();
+  renderAllProblems();
+  renderSchools();
+  showToast('⚡','Admin panel loaded','Demo mode: all data is simulated.',4000);
+});
+/* ── MOBILE SIDEBAR ── */
+function toggleAdminSidebar(){
+  const sb=document.querySelector('.sidebar'),ov=document.getElementById('mob-sb-ov');
+  const open=sb.classList.toggle('mob-open');
+  ov.classList.toggle('open',open);
+  document.body.style.overflow=open?'hidden':'';
+}
+window.toggleAdminSidebar=toggleAdminSidebar;
+</script>
+<div class="mob-sidebar-overlay" id="mob-sb-ov" onclick="toggleAdminSidebar()"></div>
+<button class="mob-sidebar-btn" onclick="toggleAdminSidebar()" title="Menu">☰</button>
+<script src="explorelimits-db.js"></script>
+<script src="explorelimits-live.js"></script>
+<script src="explorelimits-roles.js"></script>
+<script src="explorelimits-nav.js" defer></script>
+<script src="explorelimits-shared-mobile.js"></script>
+</body>
+</html>

@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="manifest" href="explorelimits-manifest.json"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Rankings — ExploreLimits</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,600;1,700&family=Syne:wght@400;500;600;700;800&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=Lora:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#060509;--bg1:#0D0B13;--bg2:#141119;--bg3:#1C1924;--bg4:#252230;--bg5:#33303F;--bg6:#433F52;
+  --lime:#C8FF47;--lime2:#A8D830;--sage:#52D49C;--gold:#F2C240;--amber:#F08830;
+  --rose:#EE6868;--sky:#5EB4F4;--violet:#9878EE;
+  --t1:#EDE8DC;--t2:#8A8478;--t3:#504A44;
+  --fd:"Cormorant Garamond",serif;--fb:"Lora",serif;--fu:"Syne",sans-serif;--fm:"DM Mono",monospace;
+  --e:cubic-bezier(.16,1,.3,1);--es:cubic-bezier(.34,1.56,.64,1);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--t1);font-family:var(--fu);-webkit-font-smoothing:antialiased;min-height:100vh;cursor:default}
+::selection{background:rgba(200,255,71,.18)}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-thumb{background:var(--bg5);border-radius:2px}
+body::before{content:"";position:fixed;inset:0;z-index:9;pointer-events:none;opacity:.02;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size:160px;animation:grain 12s steps(8) infinite}
+@keyframes grain{0%{background-position:0 0}25%{background-position:-42px 22px}50%{background-position:18px -32px}75%{background-position:-18px 14px}100%{background-position:0 0}}
+.mesh{position:fixed;inset:0;z-index:0;pointer-events:none}
+.mesh::before{content:"";position:absolute;width:200%;height:200%;top:-50%;left:-50%;
+  background:radial-gradient(ellipse 55% 42% at 28% 36%,rgba(200,255,71,.024) 0%,transparent 55%),
+    radial-gradient(ellipse 44% 52% at 74% 64%,rgba(82,212,156,.016) 0%,transparent 55%),
+    radial-gradient(ellipse 34% 46% at 14% 82%,rgba(152,120,238,.013) 0%,transparent 55%);
+  animation:meshMove 22s ease-in-out infinite alternate}
+@keyframes meshMove{0%{transform:translate(0,0) scale(1)}100%{transform:translate(-2%,3%) scale(1.04)}}
+#cur{position:fixed;z-index:9999;pointer-events:none;width:6px;height:6px;background:var(--lime);border-radius:50%;transform:translate(-50%,-50%);mix-blend-mode:normal}
+#cur-r{position:fixed;z-index:9998;pointer-events:none;width:28px;height:28px;border:1.5px solid rgba(200,255,71,.22);border-radius:50%;transform:translate(-50%,-50%);transition:width .32s var(--e),height .32s var(--e)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes draw{from{stroke-dashoffset:600}to{stroke-dashoffset:0}}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.38;transform:scale(1.35)}}
+@keyframes podiumRise{from{transform:translateY(40px);opacity:0}to{transform:translateY(0);opacity:1}}
+@keyframes rankIn{from{opacity:0;transform:translateX(-16px)}to{opacity:1;transform:translateX(0)}}
+@keyframes toastIn{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:translateX(0)}}
+@keyframes toastOut{from{opacity:1}to{opacity:0;transform:scale(.88) translateX(12px)}}
+@keyframes glow{0%,100%{filter:drop-shadow(0 0 8px var(--gold))}50%{filter:drop-shadow(0 0 22px var(--gold))}}
+
+/* NAV */
+nav{position:sticky;top:0;z-index:500;height:56px;display:flex;align-items:center;padding:0 24px;
+  background:rgba(6,5,9,.94);backdrop-filter:blur(24px) saturate(1.6);-webkit-backdrop-filter:blur(24px) saturate(1.6);border-bottom:1px solid rgba(255,255,255,.07);box-shadow:0 4px 16px rgba(0,0,0,.3)}
+nav::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(200,255,71,.5) 30%,rgba(82,212,156,.3) 70%,transparent);opacity:.8}
+nav::after{content:"";position:absolute;inset:0 0 auto;height:1px;background:linear-gradient(90deg,transparent,rgba(200,255,71,.55) 30%,rgba(82,212,156,.32) 60%,transparent)}
+.n-logo{display:flex;align-items:center;gap:9px;text-decoration:none;flex-shrink:0;margin-right:20px}
+.nm{font-family:var(--fd);font-size:22px;font-weight:700;font-style:italic;color:var(--t1);letter-spacing:-.02em;line-height:1;display:block}
+.nm em{color:var(--lime);font-style:normal}
+.ns{font-family:var(--fm);font-size:7px;color:var(--t3);letter-spacing:.22em;text-transform:uppercase;display:block;margin-top:-1px}
+.n-links{display:flex;gap:1px;margin-right:auto}
+.nl{padding:5px 12px;border-radius:6px;font-size:12px;font-weight:600;color:var(--t2);background:none;border:none;cursor:pointer;transition:all .14s;text-decoration:none}
+.nl:hover{color:var(--t1);background:rgba(255,255,255,.05)}
+.nl.on{color:var(--t1);position:relative}
+.nl.on::after{content:"";position:absolute;bottom:2px;left:12px;right:12px;height:1.5px;background:var(--lime);border-radius:1px}
+.n-ava{width:28px;height:28px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-weight:700;font-size:13px;font-style:italic;color:#060509;cursor:pointer;transition:transform .14s;margin-left:8px}
+.n-ava:hover{transform:scale(1.1)}
+
+/* PAGE */
+.page{max-width:980px;margin:0 auto;padding:36px 24px 80px;position:relative;z-index:1}
+
+/* HERO */
+.lb-hero{text-align:center;margin-bottom:40px;animation:fadeUp .6s var(--e) both}
+.lb-eyebrow{font-family:var(--fm);font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--lime);margin-bottom:12px;display:flex;align-items:center;justify-content:center;gap:10px}
+.lb-eyebrow::before,.lb-eyebrow::after{content:"";flex:1;max-width:60px;height:1px;background:var(--lime);opacity:.5}
+.lb-h1{font-family:var(--fd);font-size:clamp(40px,6vw,68px);font-weight:700;font-style:italic;color:var(--t1);font-optical-sizing:auto;letter-spacing:-.03em;line-height:1.06;margin-bottom:10px}
+.lb-h1 em{color:var(--lime);font-style:normal}
+.lb-sub{font-family:var(--fb);font-size:15px;color:var(--t2);line-height:1.7}
+/* Live indicator */
+.lb-live{display:inline-flex;align-items:center;gap:7px;font-family:var(--fm);font-size:9px;color:var(--t3);background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);border-radius:8px;padding:4px 11px;margin-top:12px;letter-spacing:.06em}
+.lb-live-dot{width:5px;height:5px;border-radius:50%;background:var(--sage);animation:pulse 1.5s ease-in-out infinite}
+.lb-last-update{color:var(--sage)}
+
+/* PODIUM */
+.podium-section{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;align-items:flex-end;margin-bottom:36px;max-width:540px;margin-left:auto;margin-right:auto}
+.podium-item{display:flex;flex-direction:column;align-items:center;gap:0;animation:podiumRise .6s var(--e) both}
+.podium-item:nth-child(1){animation-delay:.2s}
+.podium-item:nth-child(2){animation-delay:0s}
+.podium-item:nth-child(3){animation-delay:.1s}
+.podium-card{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:16px 14px;width:100%;text-align:center;position:relative;overflow:hidden;transition:all .18s;cursor:pointer}
+.podium-card:hover{transform:translateY(-3px);box-shadow:0 10px 28px rgba(0,0,0,.5)}
+.podium-rank1 .podium-card{border-color:rgba(242,196,64,.35);background:rgba(242,196,64,.06);box-shadow:0 0 28px rgba(242,196,64,.08)}
+.podium-rank2 .podium-card{border-color:rgba(200,255,71,.2);background:rgba(200,255,71,.03)}
+.podium-rank3 .podium-card{border-color:rgba(240,136,48,.2);background:rgba(240,136,48,.04)}
+.podium-crown{font-size:22px;margin-bottom:6px;animation:glow 3s ease-in-out infinite}
+.podium-ava{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-size:22px;font-weight:700;font-style:italic;color:#060509;margin:0 auto 8px;border:2px solid rgba(255,255,255,.15);box-shadow:0 4px 14px rgba(0,0,0,.4)}
+.podium-name{font-family:var(--fu);font-size:13.5px;font-weight:700;color:var(--t1);margin-bottom:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.podium-school{font-family:var(--fm);font-size:8.5px;color:var(--t3);margin-bottom:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.podium-xp{font-family:var(--fd);font-size:24px;font-weight:700;font-style:italic;font-optical-sizing:auto;line-height:1;margin-bottom:1px}
+.podium-xp-lbl{font-family:var(--fm);font-size:8px;color:var(--t3);letter-spacing:.08em}
+.podium-badge{position:absolute;top:9px;right:9px;font-family:var(--fm);font-size:7.5px;border-radius:5px;padding:2px 7px;font-weight:700}
+.pb-1{background:rgba(242,196,64,.15);color:var(--gold);border:1px solid rgba(242,196,64,.3)}
+.pb-2{background:rgba(200,255,71,.1);color:var(--lime);border:1px solid rgba(200,255,71,.25)}
+.pb-3{background:rgba(240,136,48,.12);color:var(--amber);border:1px solid rgba(240,136,48,.25)}
+/* Podium bars */
+.podium-bar{width:100%;border-radius:8px 8px 0 0;display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px;font-family:var(--fd);font-size:28px;font-weight:700;font-style:italic;color:rgba(255,255,255,.15);font-optical-sizing:auto}
+.podium-rank1 .podium-bar{height:44px;background:linear-gradient(to top,rgba(242,196,64,.25),rgba(242,196,64,.08))}
+.podium-rank2 .podium-bar{height:60px;background:linear-gradient(to top,rgba(200,255,71,.22),rgba(200,255,71,.06))}
+.podium-rank3 .podium-bar{height:30px;background:linear-gradient(to top,rgba(240,136,48,.2),rgba(240,136,48,.06))}
+
+/* CONTROLS */
+.lb-controls{display:flex;align-items:center;gap:10px;margin-bottom:20px;animation:fadeUp .6s var(--e) .12s both;flex-wrap:wrap}
+/* Tabs */
+.lb-tabs{display:flex;gap:2px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:3px;flex-shrink:0}
+.lb-tab{padding:6px 14px;border-radius:7px;font-family:var(--fu);font-size:12px;font-weight:600;color:var(--t2);background:none;border:none;cursor:pointer;transition:all .16s;white-space:nowrap}
+.lb-tab:hover{color:var(--t1)}.lb-tab.on{color:var(--t1);background:rgba(255,255,255,.08)}
+/* Period */
+.lb-period{display:flex;gap:2px;margin-left:0}
+.lb-p{padding:6px 12px;border-radius:7px;font-family:var(--fm);font-size:9px;letter-spacing:.06em;text-transform:uppercase;color:var(--t3);background:none;border:1px solid transparent;cursor:pointer;transition:all .14s}
+.lb-p:hover{color:var(--t2)}.lb-p.on{color:var(--lime);background:rgba(200,255,71,.08);border-color:rgba(200,255,71,.25)}
+/* Search */
+.lb-search{flex:1;min-width:160px;max-width:260px;position:relative}
+.lb-search-in{width:100%;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);border-radius:8px;padding:0 10px 0 34px;height:34px;font-family:var(--fu);font-size:12.5px;color:var(--t1);outline:none;transition:all .2s}
+.lb-search-in:focus{border-color:rgba(200,255,71,.35)}
+.lb-search-in::placeholder{color:var(--t3)}
+.lb-s-ico{position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:11px;color:var(--t3);pointer-events:none}
+/* Filter */
+.lb-filter{display:flex;gap:4px;flex-wrap:wrap}
+.lb-f-btn{padding:4px 9px;border-radius:6px;font-family:var(--fm);font-size:8.5px;letter-spacing:.04em;color:var(--t3);background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);cursor:pointer;transition:all .12s}
+.lb-f-btn:hover{color:var(--t2)}.lb-f-btn.on{color:var(--lime);background:rgba(200,255,71,.08);border-color:rgba(200,255,71,.25)}
+/* Count */
+.lb-ct{font-family:var(--fm);font-size:9px;color:var(--t3);margin-left:auto;white-space:nowrap}
+
+/* TABLE HEADER */
+.lb-table-hd{display:grid;grid-template-columns:48px 1fr 90px 90px 90px 80px;gap:0;padding:8px 16px;background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.07);border-radius:10px 10px 0 0;font-family:var(--fm);font-size:8.5px;color:var(--t3);letter-spacing:.1em;text-transform:uppercase;align-items:center;animation:fadeUp .6s var(--e) .14s both}
+.th{cursor:pointer;transition:color .12s;display:flex;align-items:center;gap:4px}
+.th:hover{color:var(--t2)}.th.sorted{color:var(--lime)}
+.th-sort{font-size:8px;opacity:.6}
+
+/* ROWS */
+.lb-rows{animation:fadeUp .6s var(--e) .18s both}
+.lb-row{display:grid;grid-template-columns:48px 1fr 90px 90px 90px 80px;gap:0;padding:13px 16px;border:1px solid rgba(255,255,255,.06);border-top:none;background:rgba(255,255,255,.018);transition:all .15s;cursor:pointer;align-items:center}
+@media(max-width:640px){.lb-row{grid-template-columns:36px 1fr 70px!important}.lb-row>div:nth-child(4),.lb-row>div:nth-child(5),.lb-row>div:nth-child(6){display:none!important}}
+.lb-row:last-child{border-radius:0 0 10px 10px}
+.lb-row:hover{background:rgba(255,255,255,.045);padding-left:20px}
+.lb-row.me-row{background:rgba(200,255,71,.04)!important;border-left:3px solid var(--lime)!important}
+.lb-row.me-row:hover{background:rgba(200,255,71,.08)!important}
+/* Rank cell */
+.lr-rank{font-family:var(--fd);font-size:18px;font-weight:700;font-style:italic;font-optical-sizing:auto;text-align:center}
+.lr-1{color:var(--gold)}.lr-2{color:var(--t2)}.lr-3{color:var(--amber)}.lr-n{color:var(--t3)}
+.lr-medal{font-size:16px;text-align:center}
+/* User cell */
+.lr-user{display:flex;align-items:center;gap:10px;min-width:0}
+.lr-ava{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-size:15px;font-weight:700;font-style:italic;color:#060509;flex-shrink:0;transition:transform .14s}
+.lb-row:hover .lr-ava{transform:scale(1.08)}
+.lr-info{min-width:0}
+.lr-name{font-family:var(--fu);font-size:13px;font-weight:700;color:var(--t1);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:flex;align-items:center;gap:6px}
+.lr-you{font-family:var(--fm);font-size:7.5px;color:var(--lime);background:rgba(200,255,71,.1);border:1px solid rgba(200,255,71,.2);border-radius:4px;padding:1px 5px}
+.lr-school{font-family:var(--fm);font-size:8.5px;color:var(--t3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:1px}
+/* Stat cells */
+.lr-stat{font-family:var(--fm);font-size:12px;font-weight:700;text-align:right;padding-right:12px}
+.lr-stat-sub{font-family:var(--fm);font-size:8px;color:var(--t3);text-align:right;padding-right:12px;margin-top:1px}
+/* Delta */
+.lr-delta{font-family:var(--fm);font-size:9px;text-align:right;padding-right:4px;display:flex;align-items:center;justify-content:flex-end;gap:3px}
+.d-up{color:var(--sage)}.d-dn{color:var(--rose)}.d-eq{color:var(--t3)}
+/* Level badge */
+.lr-lvl{display:inline-flex;align-items:center;font-family:var(--fm);font-size:7.5px;background:rgba(200,255,71,.08);border:1px solid rgba(200,255,71,.18);border-radius:5px;padding:1px 6px;color:var(--lime);white-space:nowrap;margin-top:2px}
+
+/* MY RANK BANNER */
+.my-rank-banner{background:rgba(200,255,71,.06);border:1px solid rgba(200,255,71,.2);border-radius:11px;padding:14px 18px;margin-bottom:20px;display:flex;align-items:center;gap:16px;animation:fadeUp .6s var(--e) .22s both}
+.mrb-rank{font-family:var(--fd);font-size:38px;font-weight:700;font-style:italic;color:var(--lime);font-optical-sizing:auto;line-height:1;flex-shrink:0}
+.mrb-info{flex:1;min-width:0}
+.mrb-name{font-family:var(--fu);font-size:14px;font-weight:700;color:var(--t1);margin-bottom:3px}
+.mrb-sub{font-family:var(--fm);font-size:9.5px;color:var(--t2)}
+.mrb-stats{display:flex;gap:18px}
+.mrb-s{font-family:var(--fm);font-size:9.5px;color:var(--t3)}
+.mrb-s b{color:var(--t1);font-weight:700}
+.mrb-btn{padding:9px 18px;background:var(--lime);color:#060509;border:none;border-radius:9px;font-family:var(--fu);font-size:13px;font-weight:700;cursor:pointer;transition:all .15s;flex-shrink:0}
+.mrb-btn:hover{background:#dcff50}
+
+/* EMPTY */
+.lb-empty{text-align:center;padding:48px 24px;border:1px solid rgba(255,255,255,.06);border-top:none;border-radius:0 0 10px 10px}
+.le-ico{font-size:36px;opacity:.18;display:block;margin-bottom:12px}
+.le-t{font-family:var(--fd);font-size:20px;font-weight:600;font-style:italic;color:var(--t2);font-optical-sizing:auto;margin-bottom:5px}
+.le-s{font-family:var(--fb);font-size:13px;color:var(--t3)}
+
+/* STATS ROW */
+.lb-stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:28px;animation:fadeUp .6s var(--e) .3s both}
+.lsr{background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:14px 16px;text-align:center;transition:all .16s;cursor:default}
+.lsr:hover{background:rgba(255,255,255,.045);transform:translateY(-2px)}
+.lsr-n{font-family:var(--fd);font-size:30px;font-weight:700;font-style:italic;font-optical-sizing:auto;line-height:1;margin-bottom:4px}
+.lsr-l{font-family:var(--fm);font-size:8.5px;color:var(--t3);letter-spacing:.1em;text-transform:uppercase}
+
+/* Toast */
+.toast-tray{position:fixed;top:64px;right:14px;z-index:9999;display:flex;flex-direction:column;gap:5px;pointer-events:none}
+.toast{background:rgba(13,11,19,.96);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:9px 13px;display:flex;align-items:center;gap:9px;box-shadow:0 8px 26px rgba(0,0,0,.65);max-width:290px;pointer-events:auto;animation:toastIn .3s var(--e)}
+.toast.out{animation:toastOut .28s ease forwards}
+.t-ico{font-size:14px;flex-shrink:0}.t-t{font-family:var(--fu);font-size:11.5px;font-weight:700;color:var(--t1);margin-bottom:1px}.t-m{font-family:var(--fm);font-size:9px;color:var(--t2)}
+
+/* ── MOBILE NAV HAMBURGER ── */
+.n-burger{display:none;flex-direction:column;justify-content:center;gap:5px;width:34px;height:34px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:8px;cursor:pointer;padding:7px;transition:all .15s;flex-shrink:0}
+.n-burger span{display:block;height:1.5px;background:var(--t2);border-radius:1px;transition:all .25s}
+.n-burger.open span:nth-child(1){transform:translateY(6.5px) rotate(45deg);background:var(--lime)}
+.n-burger.open span:nth-child(2){opacity:0}
+.n-burger.open span:nth-child(3){transform:translateY(-6.5px) rotate(-45deg);background:var(--lime)}
+.mob-menu{display:none;position:fixed;top:54px;left:0;right:0;z-index:400;background:rgba(6,5,9,.97);backdrop-filter:blur(24px);border-bottom:1px solid rgba(255,255,255,.07);padding:12px 16px 18px;transform:translateY(-6px);opacity:0;transition:transform .25s cubic-bezier(.16,1,.3,1),opacity .2s;pointer-events:none}
+.mob-menu.open{transform:translateY(0);opacity:1;pointer-events:auto;display:block}
+.mm-lnk{display:flex;align-items:center;gap:10px;padding:10px 10px;border-radius:9px;font-family:var(--fu);font-size:14px;font-weight:500;color:var(--t2);text-decoration:none;transition:all .13s}
+.mm-lnk:hover,.mm-lnk.on{color:var(--t1);background:rgba(255,255,255,.05)}
+.mm-lnk.on::before{content:'';display:inline-block;width:4px;height:4px;border-radius:50%;background:var(--lime)}
+
+@media(max-width:860px){
+  .lb-table-hd,.lb-row{grid-template-columns:42px 1fr 80px 0 0 60px}
+  .lb-table-hd .th:nth-child(4),.lb-table-hd .th:nth-child(5),
+  .lr-stat:nth-child(4),.lr-stat-sub:nth-child(4),
+  .lr-stat:nth-child(5),.lr-stat-sub:nth-child(5){display:none}
+}
+@media(max-width:640px){
+  .n-links{display:none}
+  .n-burger{display:flex}
+  .page{padding:20px 14px 60px}
+  .lb-h1{font-size:clamp(32px,10vw,52px)}
+  .podium-section{gap:8px;margin-bottom:24px}
+  .podium-ava{width:40px;height:40px;font-size:17px}
+  .podium-name{font-size:12px}
+  .podium-xp{font-size:20px}
+  .podium-rank1 .podium-bar{height:36px}
+  .podium-rank2 .podium-bar{height:50px}
+  .podium-rank3 .podium-bar{height:24px}
+  .lb-controls{flex-wrap:wrap;gap:8px}
+  .lb-tabs{overflow-x:auto;flex-wrap:nowrap;-webkit-overflow-scrolling:touch}
+  .lb-tab{padding:5px 10px;font-size:11px;white-space:nowrap}
+  .lb-search{min-width:100%;max-width:100%}
+  .lb-table-hd,.lb-row{grid-template-columns:36px 1fr 70px 0 0 50px}
+  .lb-table-hd .th:nth-child(4),.lb-table-hd .th:nth-child(5),
+  .lr-stat:nth-child(4),.lr-stat-sub:nth-child(4),
+  .lr-stat:nth-child(5),.lr-stat-sub:nth-child(5){display:none}
+  .lb-row{padding:10px 10px}
+  .lb-table-hd{padding:7px 10px;font-size:7.5px}
+  .lr-ava{width:28px;height:28px;border-radius:8px}
+  .lr-name{font-size:12px}
+  .lr-school{font-size:8px}
+  .lr-stat{font-size:11px}
+  .my-rank-banner{flex-wrap:wrap;gap:10px}
+  .mrb-rank{font-size:30px}
+  .mrb-stats{flex-wrap:wrap;gap:8px}
+  .mrb-btn{width:100%}
+  .lb-stats-row{grid-template-columns:1fr 1fr}
+  .lsr{padding:11px 12px}
+  .lsr-n{font-size:24px}
+}
+
+/* ═══════════ OLYMPATH SHARED MOBILE NAV ═══════════ */
+@media(max-width:640px){
+  .n-links{display:none !important}
+  .n-mob-burger{display:flex !important}
+  .op-mob-menu{display:block !important}
+  .op-mob-bottom-nav{display:grid !important}
+  body{padding-bottom:60px}
+}
+.op-mob-menu{
+  display:none;position:fixed;top:54px;left:0;right:0;z-index:9800;
+  background:rgba(6,5,9,.97);backdrop-filter:blur(24px);
+  border-bottom:1px solid rgba(255,255,255,.08);padding:10px 14px 16px;
+  pointer-events:none;opacity:0;transform:translateY(-4px);
+  transition:opacity .22s ease,transform .22s cubic-bezier(.16,1,.3,1);
+}
+.op-mob-menu.active{pointer-events:auto;opacity:1;transform:translateY(0)}
+.op-mm-a{display:block;padding:10px 10px;border-radius:8px;font-family:var(--fu);font-size:14px;font-weight:500;color:var(--t2);text-decoration:none;transition:all .13s}
+.op-mm-a:hover,.op-mm-a.on{color:var(--t1);background:rgba(255,255,255,.05)}
+.op-mob-bottom-nav{
+  display:none;position:fixed;bottom:0;left:0;right:0;z-index:9700;
+  background:rgba(6,5,9,.96);backdrop-filter:blur(20px);
+  border-top:1px solid rgba(255,255,255,.08);
+  padding:6px 0 max(6px,env(safe-area-inset-bottom));
+  grid-template-columns:repeat(5,1fr);text-align:center;
+}
+.op-bn-a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;text-decoration:none}
+.op-bn-ico{font-size:18px;line-height:1;color:var(--t3)}
+.op-bn-lb{font-family:var(--fu);font-size:9px;font-weight:600;color:var(--t3)}
+.op-bn-a.on .op-bn-ico,.op-bn-a.on .op-bn-lb{color:var(--lime)}
+/* ═══════════════════════════════════════════════════ */
+</style>
+<script src="explorelimits-auth-guard.js" data-role="student"></script>
+<script src="explorelimits-shared.js"></script>
+  <meta property="og:title" content="Rankings — ExploreLimits"/>
+  <meta property="og:description" content="Global leaderboard of chemistry olympiad students. Compete on XP, streak, and problems solved."/>
+  <meta property="og:type" content="website"/>
+  <meta property="og:site_name" content="ExploreLimits"/>
+  <meta property="og:image" content="https://iplgyolprjffsmzlygpk.supabase.co/storage/v1/object/public/assets/og-image.png"/>
+  <meta name="twitter:card" content="summary"/>
+  <meta name="twitter:title" content="Rankings — ExploreLimits"/>
+  <meta name="twitter:description" content="Global leaderboard of chemistry olympiad students. Compete on XP, streak, and problems solved."/>
+  <meta name="description" content="Global leaderboard of chemistry olympiad students. Compete on XP, streak, and problems solved."/>
+<link rel="stylesheet" href="explorelimits-design.css"/>
+<link rel="stylesheet" href="explorelimits-mobile.css"/>
+</head>
+<body data-page="leaderboard" >
+<div class="mesh"></div>
+<div id="cur"></div><div id="cur-r"></div>
+<div class="toast-tray" id="toast-tray"></div>
+
+
+<div class="page">
+  <!-- HERO -->
+  <div class="lb-hero">
+    <div class="lb-eyebrow">Global Community</div>
+    <h1 class="lb-h1">Chemistry <em>Rankings</em></h1>
+    <p class="lb-sub"><span id="lb-total-users">—</span> students from <span id="stat-countries">—</span>+ countries competing and<br>learning together. Where do you stand?</p>
+    <div class="lb-live"><div class="lb-live-dot"></div>Updated every <span class="lb-last-update">&nbsp;hour</span>&nbsp;· <span id="lb-active-now">—</span> active students</div>
+  </div>
+
+  <!-- PODIUM -->
+  <div class="podium-section" id="podium"></div>
+
+  <!-- MY RANK BANNER -->
+  <div class="my-rank-banner" id="my-rank-banner">
+    <div class="mrb-rank" id="mrb-rank">#—</div>
+    <div class="mrb-info">
+      <div class="mrb-name" id="mrb-name">Your ranking</div>
+      <div class="mrb-stats">
+        <div class="mrb-s" id="mrb-xp">— XP</div>
+        <div class="mrb-s" id="mrb-solved">— solved</div>
+        <div class="mrb-s" id="mrb-streak">— streak</div>
+      </div>
+    </div>
+    <button class="mrb-btn" onclick="window.location.href='explorelimits-problems-v2.html'">Solve problems →</button>
+  </div>
+
+  <!-- CONTROLS -->
+  <div class="lb-controls">
+    <div class="lb-tabs">
+      <button class="lb-tab on" onclick="setTab('xp',this)">⚡ XP</button>
+      <button class="lb-tab" onclick="setTab('solved',this)">✓ Solved</button>
+      <button class="lb-tab" onclick="setTab('streak',this)">🔥 Streak</button>
+      <button class="lb-tab" onclick="setTab('accuracy',this)">🎯 Accuracy</button>
+      <button class="lb-tab" onclick="setTab('topics',this)">🗺 Topics</button>
+    </div>
+    <div class="lb-period">
+      <button class="lb-p on" onclick="setPeriod('all',this)">All time</button>
+      <button class="lb-p" onclick="setPeriod('month',this)">Month</button>
+      <button class="lb-p" onclick="setPeriod('week',this)">Week</button>
+    </div>
+    <div class="lb-search"><span class="lb-s-ico">⌕</span><input class="lb-search-in" id="lb-search" placeholder="Search students…" oninput="renderTable()" aria-label="Search leaderboard"/></div>
+    <div class="lb-filter">
+      <button class="lb-f-btn on" data-region="all" onclick="setRegion(this,'all')">All</button>
+      <button class="lb-f-btn" data-region="kz" onclick="setRegion(this,'kz')">🇰🇿 KZ</button>
+      <button class="lb-f-btn" data-region="ru" onclick="setRegion(this,'ru')">🇷🇺 RU</button>
+      <button class="lb-f-btn" data-region="ua" onclick="setRegion(this,'ua')">🇺🇦 UA</button>
+      <button class="lb-f-btn" data-region="by" onclick="setRegion(this,'by')">🇧🇾 BY</button>
+      <button class="lb-f-btn" data-region="uz" onclick="setRegion(this,'uz')">🇺🇿 UZ</button>
+      <button class="lb-f-btn" data-region="int" onclick="setRegion(this,'int')">🌍 Intl</button>
+    </div>
+    <span class="lb-ct" id="lb-ct">50 students</span>
+  </div>
+
+  <!-- TABLE HEADER -->
+  <div class="lb-table-hd">
+    <div class="th">Rank</div>
+    <div class="th">Student</div>
+    <div class="th sorted" id="th-main" onclick="toggleSort()">XP <span class="th-sort">▾</span></div>
+    <div class="th">Solved</div>
+    <div class="th">Accuracy</div>
+    <div class="th">Δ</div>
+  </div>
+
+  <!-- TABLE ROWS -->
+  <div id="lb-rows" class="lb-rows"></div>
+
+  <!-- STATS ROW -->
+  <div class="lb-stats-row">
+    <div class="lsr"><div class="lsr-n" style="color:var(--lime)" id="lsr-total">—</div><div class="lsr-l">Total students</div></div>
+    <div class="lsr"><div class="lsr-n" style="color:var(--sage)" id="lsr-today">—</div><div class="lsr-l">Active today</div></div>
+    <div class="lsr"><div class="lsr-n" style="color:var(--gold)" id="lsr-probs">—</div><div class="lsr-l">Problems solved</div></div>
+    <div class="lsr"><div class="lsr-n" style="color:var(--violet)" id="lsr-countries">—</div><div class="lsr-l">Countries</div></div>
+  </div>
+</div>
+
+<script>
+/* ════════════ ExploreLimits Leaderboard ════════════ */
+const LS_AUTH='explorelimits_user_v1', LS_PROBS='explorelimits_probs_v2', LS_MAP='explorelimits_v9';
+let user=null, probData=null, mapData=null;
+let currentTab='xp', currentPeriod='all', currentRegion='all', sortAsc=false;
+
+const LEVELS=[{xp:0,n:'Apprentice'},{xp:300,n:'Student'},{xp:700,n:'Practitioner'},{xp:1400,n:'Analyst'},{xp:2500,n:'Expert'},{xp:4000,n:'Master'},{xp:6000,n:'IChO Contender'}];
+function getLvl(xp){let l=0;for(let i=LEVELS.length-1;i>=0;i--){if(xp>=LEVELS[i].xp){l=i;break}}return l}
+
+/* DEMO DATA — 30 students */
+const DEMO_STUDENTS=[
+  {id:1,name:'Amir Seitkali',school:'NIS PhMD Astana',city:'Astana',country:'kz',ava:'A',g:'linear-gradient(135deg,#52D49C,#C8FF47)',xp:6200,solved:87,acc:91,streak:42,topics:16,delta:0},
+  {id:2,name:'Katya Petrova',school:'Lyceum 239',city:'Moscow',country:'ru',ava:'K',g:'linear-gradient(135deg,#9878EE,#5EB4F4)',xp:5840,solved:79,acc:88,streak:31,topics:15,delta:1},
+  {id:3,name:'Marcus Tan',school:'TNHS',city:'Singapore',country:'int',ava:'M',g:'linear-gradient(135deg,#F2C240,#F08830)',xp:5410,solved:72,acc:85,streak:28,topics:14,delta:-1},
+  {id:4,name:'Zara Kim',school:'IST',city:'Seoul',country:'int',ava:'Z',g:'linear-gradient(135deg,#EE6868,#9878EE)',xp:4980,solved:68,acc:84,streak:19,topics:13,delta:2},
+  {id:5,name:'Pavel Morozov',school:'PhMD Almaty',city:'Almaty',country:'kz',ava:'P',g:'linear-gradient(135deg,#5EB4F4,#52D49C)',xp:4650,solved:62,acc:82,streak:22,topics:12,delta:0},
+  {id:6,name:'Sofia Andreeva',school:'MSU Lyceum',city:'Moscow',country:'ru',ava:'S',g:'linear-gradient(135deg,#C8FF47,#F2C240)',xp:4320,solved:58,acc:79,streak:15,topics:12,delta:-2},
+  {id:7,name:'Lena Novak',school:'Gymnasium 1543',city:'Prague',country:'int',ava:'L',g:'linear-gradient(135deg,#52D49C,#9878EE)',xp:3900,solved:52,acc:81,streak:18,topics:11,delta:3},
+  {id:8,name:'Dmitri Volkov',school:'NIS Karaganda',city:'Karaganda',country:'kz',ava:'D',g:'linear-gradient(135deg,#F08830,#EE6868)',xp:3650,solved:49,acc:77,streak:12,topics:10,delta:0},
+  {id:9,name:'Yuna Park',school:'Hanguk Univ.',city:'Seoul',country:'int',ava:'Y',g:'linear-gradient(135deg,#5EB4F4,#9878EE)',xp:3420,solved:46,acc:80,streak:9,topics:10,delta:1},
+  {id:10,name:'Igor Kovalev',school:'Lyceum 30',city:'SPb',country:'ru',ava:'I',g:'linear-gradient(135deg,#F2C240,#52D49C)',xp:3100,solved:43,acc:75,streak:14,topics:9,delta:-1},
+  {id:11,name:'Anna Fischer',school:'TU Munich',city:'Munich',country:'int',ava:'A',g:'linear-gradient(135deg,#9878EE,#EE6868)',xp:2870,solved:40,acc:73,streak:8,topics:9,delta:2},
+  {id:12,name:'Ruslan Akhmet',school:'NIS Shymkent',city:'Shymkent',country:'kz',ava:'R',g:'linear-gradient(135deg,#52D49C,#5EB4F4)',xp:2650,solved:37,acc:72,streak:11,topics:8,delta:0},
+  {id:13,name:'Mia Chen',school:'CHS Shanghai',city:'Shanghai',country:'int',ava:'M',g:'linear-gradient(135deg,#C8FF47,#52D49C)',xp:2430,solved:34,acc:71,streak:6,topics:8,delta:-3},
+  {id:14,name:'Nikita Sorokin',school:'Kolmogorov School',city:'Moscow',country:'ru',ava:'N',g:'linear-gradient(135deg,#F08830,#F2C240)',xp:2200,solved:31,acc:70,streak:5,topics:7,delta:4},
+  {id:15,name:'Aigerim Bekova',school:'NIS Taraz',city:'Taraz',country:'kz',ava:'A',g:'linear-gradient(135deg,#EE6868,#F2C240)',xp:1980,solved:28,acc:68,streak:7,topics:7,delta:0},
+  {id:16,name:'Oliver Schmidt',school:'Gymnasium Ulm',city:'Stuttgart',country:'int',ava:'O',g:'linear-gradient(135deg,#9878EE,#5EB4F4)',xp:1760,solved:25,acc:67,streak:4,topics:6,delta:1},
+  {id:17,name:'Vanya Petrov',school:'NIS Pavlodar',city:'Pavlodar',country:'kz',ava:'V',g:'linear-gradient(135deg,#52D49C,#9878EE)',xp:1580,solved:22,acc:65,streak:6,topics:6,delta:2},
+  {id:18,name:'Lisa Wang',school:'Beijing No.4',city:'Beijing',country:'int',ava:'L',g:'linear-gradient(135deg,#F2C240,#EE6868)',xp:1400,solved:20,acc:63,streak:3,topics:5,delta:-1},
+  {id:19,name:'Sergei Romanov',school:'SPGU',city:'SPb',country:'ru',ava:'S',g:'linear-gradient(135deg,#5EB4F4,#52D49C)',xp:1240,solved:18,acc:61,streak:2,topics:5,delta:0},
+  {id:20,name:'Daniyar Aliev',school:'NIS Aktobe',city:'Aktobe',country:'kz',ava:'D',g:'linear-gradient(135deg,#C8FF47,#9878EE)',xp:1100,solved:16,acc:60,streak:5,topics:4,delta:3},
+];
+
+function loadAll(){
+  try{user=JSON.parse(localStorage.getItem(LS_AUTH)||'null')}catch(e){}
+  if(!user||!user.loggedIn){window.location.href='explorelimits-auth.html';return}
+  try{probData=JSON.parse(localStorage.getItem(LS_PROBS)||'null')}catch(e){}
+  try{mapData=JSON.parse(localStorage.getItem(LS_MAP)||'null')}catch(e){}
+  // Show loading skeleton in table
+  document.getElementById('lb-rows').innerHTML='<div style="text-align:center;padding:40px;font-family:var(--fm);font-size:10px;color:var(--t3);letter-spacing:.08em">Loading rankings…</div>';
+  renderNav(); insertMe(); renderPodium(); renderMyRank(); renderTable();
+}
+
+function insertMe(){
+  const myXP=user.xp||0;
+  if(!myXP)return;
+  const myEntry={id:0,name:(user.fname||'You')+' '+(user.lname||''),school:user.school||'',city:user.city||'',country:(user.city||'').toLowerCase().includes('almaty')||user.city?.toLowerCase().includes('astana')?'kz':'int',ava:(user.fname||'Y').charAt(0).toUpperCase(),g:user.avatarGradient||'linear-gradient(135deg,#52D49C,#C8FF47)',xp:myXP,solved:Object.keys(probData?.solved||{}).length,acc:Object.keys(probData?.solved||{}).length?Math.round(Object.values(probData?.solved||{}).reduce((a,v)=>a+(v.score||0),0)/Math.max(1,Object.keys(probData?.solved||{}).length)):0,streak:user.streak||0,topics:Object.values(mapData?.ns||{}).filter(v=>v==='done').length,delta:0,me:true};
+  const pos=DEMO_STUDENTS.findIndex(s=>s.xp<myXP);
+  if(pos===-1)DEMO_STUDENTS.push(myEntry);else if(!DEMO_STUDENTS.find(s=>s.me))DEMO_STUDENTS.splice(pos,0,myEntry);
+}
+
+function renderNav(){
+  const ava=document.getElementById('nav-ava');
+  ava.textContent=(user.fname||'A').charAt(0).toUpperCase();
+  ava.style.background=user.avatarGradient||'linear-gradient(135deg,#52D49C,#C8FF47)';
+}
+
+/* PODIUM */
+function renderPodium(){
+  const top3=getSorted().slice(0,3);
+  // Reorder: 2, 1, 3
+  const order=[top3[1],top3[0],top3[2]];
+  const rankClass=['rank2','rank1','rank3'];
+  const medals=['🥈','🥇','🥉'];
+  const pbClass=['pb-2','pb-1','pb-3'];
+  const pos=[2,1,3];
+  const flagMap={kz:'🇰🇿',ru:'🇷🇺',ua:'🇺🇦',by:'🇧🇾',uz:'🇺🇿',kg:'🇰🇬',int:'🌍',us:'🇺🇸',de:'🇩🇪',cn:'🇨🇳',kr:'🇰🇷',az:'🇦🇿',ge:'🇬🇪'};
+  // Empty state
+  if(!top3.length){
+    document.getElementById('podium').innerHTML='<div style="grid-column:1/-1;text-align:center;padding:40px;font-family:var(--fb);font-size:14px;color:var(--t3);font-style:italic">No rankings yet. Solve problems to appear here.</div>';
+    return;
+  }
+  document.getElementById('podium').innerHTML=order.map((s,i)=>{
+    if(!s)return'<div></div>';
+    const isMe=s.me;
+    const flag=flagMap[s.country?.toLowerCase()]||'';
+    const href=s.username?`explorelimits-public-profile.html?u=${encodeURIComponent(s.username)}`:'#';
+    return `<div class="podium-item podium-${rankClass[i]}" onclick="window.location.href='${href}'">
+      <div class="podium-card">
+        <div class="podium-crown">${medals[i]}</div>
+        <div class="podium-ava" style="background:${s.g}">${s.ava}</div>
+        <div class="podium-name">${s.name}${isMe?' (You)':''}</div>
+        <div class="podium-school">${flag} ${s.school||s.city||''}</div>
+        <div class="podium-xp" style="color:${i===1?'var(--gold)':i===0?'var(--lime)':'var(--amber)'}">${s.xp.toLocaleString()}</div>
+        <div class="podium-xp-lbl">XP</div>
+        <span class="podium-badge ${pbClass[i]}">#${pos[i]}</span>
+      </div>
+      <div class="podium-bar">${pos[i]}</div>
+    </div>`;
+  }).join('');
+}
+
+/* MY RANK BANNER */
+async function renderMyRank(){
+  const sorted=getSorted();const meIdx=sorted.findIndex(s=>s.me);
+  const me=sorted[meIdx];
+  if(!me)return;
+  
+  let globalRank=meIdx+1;
+  
+  // Get real rank from Supabase (count users with higher XP)
+  if(user?.id){
+    try{
+      const SB='https://iplgyolprjffsmzlygpk.supabase.co';
+      const KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlwbGd5b2xwcmpmZnNtemx5Z3BrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQwNzY5NDMsImV4cCI6MjA4OTY1Mjk0M30.8k4tzbfi-avSJILiDHU3Gu7XYNtD1PB_B56reEThEnM';
+      const r=await fetch(`${SB}/rest/v1/profiles?xp=gt.${user.xp||0}&select=id`,{
+        headers:{'apikey':KEY,'Authorization':'Bearer '+KEY,'Prefer':'count=exact','Range':'0-0'}
+      });
+      const ct=r.headers.get('Content-Range');
+      if(ct){const higher=parseInt(ct.split('/')[1])||0;globalRank=higher+1;}
+    }catch(e){}
+  }
+  
+  document.getElementById('mrb-rank').textContent='#'+globalRank;
+  document.getElementById('mrb-name').textContent=(me.name||user.fname||'You')+' — Rank #'+globalRank+' globally';
+  document.getElementById('mrb-xp').innerHTML='<b>'+(me.xp||0).toLocaleString()+'</b> XP';
+  document.getElementById('mrb-solved').innerHTML='<b>'+(me.solved||0)+'</b> solved';
+  document.getElementById('mrb-streak').innerHTML='🔥 <b>'+(me.streak||0)+'</b> days';
+}
+
+/* TABLE */
+function getSorted(){
+  let data=[...DEMO_STUDENTS];
+  if(currentRegion!=='all')data=data.filter(s=>s.country===currentRegion);
+  const q=document.getElementById('lb-search')?.value.toLowerCase().trim()||'';
+  if(q)data=data.filter(s=>s.name.toLowerCase().includes(q)||s.school.toLowerCase().includes(q));
+  const key={xp:'xp',solved:'solved',streak:'streak',accuracy:'acc',topics:'topics'}[currentTab]||'xp';
+  data.sort((a,b)=>sortAsc?a[key]-b[key]:b[key]-a[key]);
+  return data;
+}
+function renderTable(){
+  const data=getSorted();
+  document.getElementById('lb-ct').textContent=data.length+' students';
+  if(!data.length){
+    document.getElementById('lb-rows').innerHTML=`<div style="text-align:center;padding:50px 20px">
+    <div style="font-size:36px;margin-bottom:14px;opacity:.3">🏆</div>
+    <div style="font-family:var(--fd);font-size:22px;font-style:italic;color:var(--t2);margin-bottom:6px;font-optical-sizing:auto">No students found</div>
+    <div style="font-family:var(--fb);font-size:13.5px;color:var(--t3)">Try a different search or region filter.</div>
+  </div>`;
+    return;
+  }
+  const key={xp:'xp',solved:'solved',streak:'streak',accuracy:'acc',topics:'topics'}[currentTab]||'xp';
+  const keyLabel={xp:'XP',solved:'Solved',streak:'Days',accuracy:'%',topics:'Topics'}[currentTab]||'XP';
+  const keyColor={xp:'var(--lime)',solved:'var(--sage)',streak:'var(--gold)',accuracy:'var(--sky)',topics:'var(--violet)'}[currentTab]||'var(--lime)';
+  document.getElementById('th-main').innerHTML=`${keyLabel} <span class="th-sort">${sortAsc?'▴':'▾'}</span>`;
+  const deltaLabels={0:'=',1:'↑1',2:'↑2',3:'↑3',-1:'↓1',-2:'↓2',-3:'↓3'};
+  document.getElementById('lb-rows').innerHTML=data.slice(0,25).map((s,i)=>{
+    const rankN=i+1;const med=rankN===1?'🥇':rankN===2?'🥈':rankN===3?'🥉':null;
+    const lvl=getLvl(s.xp);const lvlName=LEVELS[lvl].n;
+    const delta=s.delta||0;const dc=delta>0?'d-up':delta<0?'d-dn':'d-eq';
+    const countryFlag={kz:'🇰🇿',ru:'🇷🇺',ua:'🇺🇦',by:'🇧🇾',uz:'🇺🇿',kg:'🇰🇬',az:'🇦🇿',ge:'🇬🇪',am:'🇦🇲',int:'🌍',us:'🇺🇸',cn:'🇨🇳',de:'🇩🇪',fr:'🇫🇷',uk:'🇬🇧',kr:'🇰🇷',jp:'🇯🇵',cz:'🇨🇿',in:'🇮🇳',br:'🇧🇷'}[s.country?.toLowerCase()]||'';
+    return `<div class="lb-row${s.me?' me-row':''}" style="animation:rankIn .4s var(--e) ${Math.min(i,.15)*0.03}s both" onclick="window.location.href='explorelimits-public-profile.html?'+(s.username?'u='+encodeURIComponent(s.username):'id='+encodeURIComponent(s.id||''))">
+      <div>${med?`<div class="lr-medal">${med}</div>`:`<div class="lr-rank lr-n">${rankN}</div>`}</div>
+      <div class="lr-user">
+        <div class="lr-ava" style="background:${s.g}">${s.ava}</div>
+        <div class="lr-info">
+          <div class="lr-name">${s.name}${s.me?'<span class="lr-you">You</span>':''}</div>
+          <div class="lr-school">${countryFlag} ${s.school||s.city||'—'}</div>
+          <span class="lr-lvl">${lvlName}</span>
+        </div>
+      </div>
+      <div><div class="lr-stat" style="color:${keyColor}">${(s[key]||0).toLocaleString()}</div><div class="lr-stat-sub">${keyLabel}</div></div>
+      <div><div class="lr-stat" style="color:var(--sage)">${s.solved}</div><div class="lr-stat-sub">solved</div></div>
+      <div><div class="lr-stat" style="color:var(--sky)">${s.acc}%</div><div class="lr-stat-sub">accuracy</div></div>
+      <div class="lr-delta ${dc}">${delta!==0?(delta>0?'↑':'↓')+Math.abs(delta):'='}</div>
+    </div>`;
+  }).join('');
+}
+
+function setTab(tab,btn){
+  currentTab=tab;
+  document.querySelectorAll('.lb-tab').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  // Re-fetch from Supabase with correct order
+  const colMap={xp:'xp',solved:'xp',streak:'streak',accuracy:'xp',topics:'xp'};
+  const col=colMap[tab]||'xp';
+  if(window.ELLive){
+    ELLive.fetchLeaderboard(tab,100).then(data=>{
+      if(!data||!data.length){renderTable();return;}
+      const myEntry=DEMO_STUDENTS.find(s=>s.me);
+      DEMO_STUDENTS.length=0;
+      data.forEach(r=>{
+        DEMO_STUDENTS.push({
+          id:r.id,name:((r.fname||'')+' '+(r.lname||'')).trim()||r.username||'Student',
+          school:r.school||'',city:r.city||'',country:r.country||'int',
+          ava:(r.fname||'A').charAt(0).toUpperCase(),
+          g:r.avatar_gradient||'linear-gradient(135deg,#52D49C,#C8FF47)',
+          xp:r.xp||0,solved:r.total_solved||0,acc:Math.round(r.avg_accuracy||0),
+          streak:r.streak||0,topics:r.topics_done||0,delta:0,
+          username:r.username||''
+        });
+      });
+      if(myEntry&&!DEMO_STUDENTS.find(s=>s.me)){
+        const pos=DEMO_STUDENTS.findIndex(s=>s.xp<myEntry.xp);
+        if(pos===-1)DEMO_STUDENTS.push(myEntry);else DEMO_STUDENTS.splice(pos,0,myEntry);
+      }
+      renderPodium();renderTable();renderMyRank();
+    });
+  }else{renderTable();}
+}
+function setPeriod(p,btn){currentPeriod=p;document.querySelectorAll('.lb-p').forEach(b=>b.classList.remove('on'));btn.classList.add('on');renderTable()}
+function setRegion(btn,r){currentRegion=r;document.querySelectorAll('[data-region]').forEach(b=>b.classList.remove('on'));btn.classList.add('on');renderPodium();renderTable()}
+function toggleSort(){sortAsc=!sortAsc;renderTable()}
+window.setTab=setTab;window.setPeriod=setPeriod;window.setRegion=setRegion;window.toggleSort=toggleSort;
+
+function showToast(icon,title,msg,ms=3000){
+  const tray=document.getElementById('toast-tray');const el=document.createElement('div');el.className='toast';
+  el.innerHTML=`<div class="t-ico">${icon}</div><div><div class="t-t">${title}</div><div class="t-m">${msg}</div></div>`;
+  tray.appendChild(el);setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),320)},ms);
+}
+if(!window.matchMedia('(pointer:coarse)').matches){
+const cur=document.getElementById('cur'),curR=document.getElementById('cur-r');let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px'});
+(function t(){rx+=(mx-rx)*.12;ry+=(my-ry)*.12;curR.style.left=rx+'px';curR.style.top=ry+'px';requestAnimationFrame(t)})();
+}
+(function t(){rx+=(mx-rx)*.1;ry+=(my-ry)*.1;curR.style.left=rx+'px';curR.style.top=ry+'px';requestAnimationFrame(t)})();
+document.addEventListener('DOMContentLoaded', async function(){
+  loadAll();
+  // After initial render, try loading real users from Supabase
+  setTimeout(async function(){
+    try {
+      const data = await window.ELLive?.fetchLeaderboard('xp', 100);
+      if (!data || !data.length) return;
+      const myEntry = DEMO_STUDENTS.find(s=>s.me);
+      DEMO_STUDENTS.length = 0;
+      data.forEach(function(r, i){
+        DEMO_STUDENTS.push({
+          id: r.id,
+          name: ((r.fname||'') + ' ' + (r.lname||'')).trim() || r.username || 'Student',
+          school: r.school || '',
+          city: r.city || '',
+          country: r.country || 'int',
+          ava: (r.fname||'A').charAt(0).toUpperCase(),
+          g: r.avatar_gradient || 'linear-gradient(135deg,#52D49C,#C8FF47)',
+          xp: r.xp || 0,
+          solved: 0,
+          acc: 0,
+          streak: r.streak || 0,
+          topics: 0,
+          delta: 0,
+          username: r.username || ''
+        });
+      });
+      if (myEntry && !DEMO_STUDENTS.find(s=>s.me)) {
+        const pos = DEMO_STUDENTS.findIndex(s=>s.xp < myEntry.xp);
+        if (pos === -1) DEMO_STUDENTS.push(myEntry); else DEMO_STUDENTS.splice(pos,0,myEntry);
+      }
+      renderPodium(); renderTable(); renderMyRank();
+      document.getElementById('lb-total-users').textContent = data.length.toLocaleString();
+      document.getElementById('lsr-total').textContent = data.length.toLocaleString();
+    } catch(e) { /* silent */ }
+  }, 800);
+});
+
+/* ── LIVE LEADERBOARD FROM SUPABASE ── */
+async function tryLoadSupabase(){
+  const btn = document.getElementById('lb-live');
+  try{
+    const SUPABASE_URL='https://iplgyolprjffsmzlygpk.supabase.co';
+    const KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlwbGd5b2xwcmpmZnNtemx5Z3BrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQwNzY5NDMsImV4cCI6MjA4OTY1Mjk0M30.8k4tzbfi-avSJILiDHU3Gu7XYNtD1PB_B56reEThEnM';
+    const HDR={'apikey':KEY,'Authorization':'Bearer '+KEY};
+
+    // Parallel: profiles + attempt counts per user
+    const [profR, countHdr] = await Promise.all([
+      fetch(`${SUPABASE_URL}/rest/v1/profiles?select=id,fname,lname,username,school,city,country,xp,streak,best_streak,level,avatar_gradient,role&order=xp.desc&limit=100`,{headers:HDR}),
+      fetch(`${SUPABASE_URL}/rest/v1/profiles?select=id`,{headers:{...HDR,'Prefer':'count=exact','Range':'0-0'}})
+    ]);
+    if(!profR.ok) return;
+    const rows = await profR.json();
+    if(!rows?.length) return;
+
+    // Total user count from header
+    const totalCount = parseInt(countHdr.headers.get('Content-Range')?.split('/')[1]||rows.length);
+
+    // Map to leaderboard entries
+    const mapped = rows.map((r,i)=>({
+      id:r.id,
+      name:[r.fname,r.lname].filter(Boolean).join(' ')||r.username||'Anonymous',
+      username:r.username||'',
+      school:r.school||'', city:r.city||'', country:r.country||'int',
+      ava:(r.fname||'A').charAt(0).toUpperCase(),
+      g:r.avatar_gradient||'linear-gradient(135deg,#52D49C,#C8FF47)',
+      xp:r.xp||0, streak:r.streak||0, bestStreak:r.best_streak||0,
+      level:r.level||1, role:r.role||'student',
+      solved:0, acc:0, topics:0, delta:0
+    }));
+
+    // Enrich with solved counts (batch query)
+    try{
+      const attR = await fetch(`${SUPABASE_URL}/rest/v1/problem_attempts?select=user_id,score`,{headers:HDR});
+      if(attR.ok){
+        const attempts = await attR.json();
+        const solvedMap = {};
+        const scoreMap = {};
+        const countMap = {};
+        attempts.forEach(a=>{
+          if(!solvedMap[a.user_id]) solvedMap[a.user_id]=new Set();
+          solvedMap[a.user_id].add(a.problem_id||Math.random());
+          if(!scoreMap[a.user_id]) { scoreMap[a.user_id]=0; countMap[a.user_id]=0; }
+          scoreMap[a.user_id] += (a.score||0);
+          countMap[a.user_id]++;
+        });
+        mapped.forEach(m=>{
+          m.solved = solvedMap[m.id] ? solvedMap[m.id].size : 0;
+          m.acc = countMap[m.id] ? Math.round(scoreMap[m.id]/countMap[m.id]) : 0;
+        });
+      }
+    }catch(e){}
+
+    // Enrich with topic progress counts
+    try{
+      const topR = await fetch(`${SUPABASE_URL}/rest/v1/topic_progress?status=eq.done&select=user_id`,{headers:HDR});
+      if(topR.ok){
+        const tops = await topR.json();
+        const topMap = {};
+        tops.forEach(t=>{ topMap[t.user_id]=(topMap[t.user_id]||0)+1; });
+        mapped.forEach(m=>{ m.topics = topMap[m.id]||0; });
+      }
+    }catch(e){}
+
+    // Preserve current user entry
+    const myEntry = DEMO_STUDENTS.find(s=>s.me);
+    DEMO_STUDENTS.length=0;
+    mapped.forEach(s=>DEMO_STUDENTS.push(s));
+    if(myEntry && !DEMO_STUDENTS.find(s=>s.me)){
+      const pos=DEMO_STUDENTS.findIndex(s=>s.xp<myEntry.xp);
+      if(pos===-1) DEMO_STUDENTS.push(myEntry);
+      else DEMO_STUDENTS.splice(pos,0,myEntry);
+    }
+
+    // Update counters
+    document.getElementById('lb-total-users')?.textContent = totalCount.toLocaleString() || '—';
+    document.getElementById('lb-active-now')?.textContent = totalCount.toLocaleString();
+    document.getElementById('lsr-total').textContent = totalCount.toLocaleString();
+    const todayActive = mapped.filter(r=>r.streak>0).length;
+    document.getElementById('lsr-today').textContent = todayActive;
+    document.getElementById('lsr-probs').textContent = mapped.reduce((s,r)=>s+r.solved,0).toLocaleString();
+
+    // Show last-updated time
+    const lbu = document.getElementById('lb-last-update');
+    if(lbu) lbu.textContent = new Date().toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'});
+
+    renderPodium(); renderTable(); renderMyRank();
+    if(btn) btn.querySelector('.lb-live-dot') && (btn.querySelector('.lb-live-dot').style.background='var(--lime)');
+  }catch(e){
+    /* silent */
+  }
+}
+setTimeout(tryLoadSupabase, 400);
+
+/* ── MOBILE MENU ── */
+function toggleMobMenu(){
+  const m=document.getElementById('mob-menu'),b=document.getElementById('n-burger');
+  const open=m.classList.toggle('open');b.classList.toggle('open',open);
+}
+window.toggleMobMenu=toggleMobMenu;
+</script>
+<script src="explorelimits-db.js"></script>
+<script src="explorelimits-live.js"></script>
+<script src="explorelimits-roles.js"></script>
+<script src="explorelimits-shortcuts.js"></script>
+<script src="explorelimits-nav.js" defer></script>
+<script src="explorelimits-shared-mobile.js"></script>
+</body>
+</html>

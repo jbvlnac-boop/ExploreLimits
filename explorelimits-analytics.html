@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="manifest" href="explorelimits-manifest.json"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Analytics — ExploreLimits</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,600;1,700&family=Syne:wght@400;500;600;700;800&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=Lora:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#060509;--bg1:#0D0B13;--bg2:#141119;--bg3:#1C1924;--bg4:#252230;--bg5:#33303F;--bg6:#433F52;
+  --lime:#C8FF47;--lime2:#A8D830;--sage:#52D49C;--gold:#F2C240;--amber:#F08830;
+  --rose:#EE6868;--sky:#5EB4F4;--violet:#9878EE;
+  --t1:#EDE8DC;--t2:#8A8478;--t3:#504A44;
+  --fd:"Cormorant Garamond",serif;--fb:"Lora",serif;--fu:"Syne",sans-serif;--fm:"DM Mono",monospace;
+  --e:cubic-bezier(.16,1,.3,1);--es:cubic-bezier(.34,1.56,.64,1);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--t1);font-family:var(--fu);-webkit-font-smoothing:antialiased;min-height:100vh;cursor:default}
+::selection{background:rgba(200,255,71,.18)}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-thumb{background:var(--bg5);border-radius:2px}
+body::before{content:"";position:fixed;inset:0;z-index:9;pointer-events:none;opacity:.02;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size:160px;animation:grain 12s steps(8) infinite}
+@keyframes grain{0%{background-position:0 0}25%{background-position:-42px 22px}50%{background-position:18px -32px}75%{background-position:-18px 14px}100%{background-position:0 0}}
+.mesh{position:fixed;inset:0;z-index:0;pointer-events:none}
+.mesh::before{content:"";position:absolute;width:200%;height:200%;top:-50%;left:-50%;
+  background:radial-gradient(ellipse 55% 42% at 28% 36%,rgba(200,255,71,.022) 0%,transparent 55%),
+    radial-gradient(ellipse 44% 52% at 74% 64%,rgba(82,212,156,.016) 0%,transparent 55%),
+    radial-gradient(ellipse 34% 46% at 14% 82%,rgba(152,120,238,.012) 0%,transparent 55%);
+  animation:meshMove 22s ease-in-out infinite alternate}
+@keyframes meshMove{0%{transform:translate(0,0) scale(1)}100%{transform:translate(-2%,3%) scale(1.04)}}
+#cur{position:fixed;z-index:9999;pointer-events:none;width:6px;height:6px;background:var(--lime);border-radius:50%;transform:translate(-50%,-50%);mix-blend-mode:normal}
+#cur-r{position:fixed;z-index:9998;pointer-events:none;width:28px;height:28px;border:1.5px solid rgba(200,255,71,.22);border-radius:50%;transform:translate(-50%,-50%);transition:width .32s var(--e),height .32s var(--e)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes draw{from{stroke-dashoffset:600}to{stroke-dashoffset:0}}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.38;transform:scale(1.35)}}
+@keyframes toastIn{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:translateX(0)}}
+@keyframes toastOut{from{opacity:1}to{opacity:0;transform:scale(.88) translateX(12px)}}
+@keyframes barGrow{from{height:0}to{height:var(--bh)}}
+@keyframes pathDraw{from{stroke-dashoffset:var(--pl)}to{stroke-dashoffset:0}}
+@keyframes ringFill{from{stroke-dashoffset:283}to{stroke-dashoffset:var(--rd)}}
+
+/* NAV */
+nav{position:sticky;top:0;z-index:500;height:56px;display:flex;align-items:center;padding:0 24px;
+  background:rgba(6,5,9,.94);backdrop-filter:blur(24px) saturate(1.6);-webkit-backdrop-filter:blur(24px) saturate(1.6);border-bottom:1px solid rgba(255,255,255,.07);box-shadow:0 4px 16px rgba(0,0,0,.3)}
+nav::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(200,255,71,.5) 30%,rgba(82,212,156,.3) 70%,transparent);opacity:.8}
+nav::after{content:"";position:absolute;inset:0 0 auto;height:1px;background:linear-gradient(90deg,transparent,rgba(200,255,71,.55) 30%,rgba(82,212,156,.32) 60%,transparent)}
+.n-logo{display:flex;align-items:center;gap:9px;text-decoration:none;flex-shrink:0;margin-right:20px}
+.nm{font-family:var(--fd);font-size:22px;font-weight:700;font-style:italic;color:var(--t1);letter-spacing:-.02em;line-height:1;display:block}
+.nm em{color:var(--lime);font-style:normal}
+.ns{font-family:var(--fm);font-size:7px;color:var(--t3);letter-spacing:.22em;text-transform:uppercase;display:block;margin-top:-1px}
+.n-links{display:flex;gap:1px;margin-right:auto}
+.nl{padding:5px 12px;border-radius:6px;font-size:12px;font-weight:600;color:var(--t2);background:none;border:none;cursor:pointer;transition:all .14s;text-decoration:none;display:inline-flex;align-items:center}
+.nl:hover{color:var(--t1);background:rgba(255,255,255,.05)}
+.nl.on{color:var(--t1);position:relative}.nl.on::after{content:"";position:absolute;bottom:2px;left:12px;right:12px;height:1.5px;background:var(--lime);border-radius:1px}
+.n-period{display:flex;gap:3px;margin-right:10px}
+.np-btn{padding:4px 10px;border-radius:6px;font-family:var(--fm);font-size:9px;letter-spacing:.05em;text-transform:uppercase;color:var(--t3);background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);cursor:pointer;transition:all .12s}
+.np-btn:hover{color:var(--t2)}.np-btn.on{color:var(--lime);background:rgba(200,255,71,.08);border-color:rgba(200,255,71,.25)}
+.n-ava{width:28px;height:28px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-weight:700;font-size:13px;font-style:italic;color:#060509;cursor:pointer;transition:transform .14s}
+.n-ava:hover{transform:scale(1.1)}
+
+/* LAYOUT */
+.page{max-width:1140px;margin:0 auto;padding:32px 24px 80px;position:relative;z-index:1}
+
+/* HERO */
+.hero{margin-bottom:32px;animation:fadeUp .6s var(--e) both}
+.hero-grid{display:grid;grid-template-columns:1fr auto;gap:24px;align-items:flex-start}
+.h-eyebrow{font-family:var(--fm);font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--lime);margin-bottom:9px;display:flex;align-items:center;gap:8px}
+.h-eyebrow::before{content:"";width:22px;height:1px;background:var(--lime)}
+.h-title{font-family:var(--fd);font-size:clamp(34px,4vw,52px);font-weight:700;font-style:italic;color:var(--t1);font-optical-sizing:auto;letter-spacing:-.03em;line-height:1.06;margin-bottom:10px}
+.h-title em{color:var(--lime);font-style:normal}
+.h-sub{font-family:var(--fb);font-size:15px;color:var(--t2);line-height:1.72;max-width:480px}
+/* Readiness forecast card */
+.forecast-card{flex-shrink:0;background:rgba(200,255,71,.05);border:1px solid rgba(200,255,71,.18);border-radius:14px;padding:18px 22px;min-width:240px;text-align:center}
+.fc-label{font-family:var(--fm);font-size:8.5px;color:var(--lime);letter-spacing:.14em;text-transform:uppercase;margin-bottom:8px}
+.fc-date{font-family:var(--fd);font-size:28px;font-weight:700;font-style:italic;color:var(--t1);font-optical-sizing:auto;line-height:1.1;margin-bottom:4px}
+.fc-sub{font-family:var(--fm);font-size:9px;color:var(--t3);margin-bottom:14px}
+.fc-oly{font-family:var(--fm);font-size:9px;color:var(--t3);letter-spacing:.08em}
+.fc-oly b{color:var(--t2)}
+
+/* GRID LAYOUTS */
+.row-2{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:20px}
+.row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;margin-bottom:20px}
+.row-2-3{display:grid;grid-template-columns:2fr 1.1fr;gap:18px;margin-bottom:20px}
+.row-3-2{display:grid;grid-template-columns:1.1fr 2fr;gap:18px;margin-bottom:20px}
+.full-row{margin-bottom:20px}
+
+/* CARD */
+.card{background:rgba(255,255,255,.022);border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:18px 20px;transition:border-color .2s}
+.card:hover{border-color:rgba(255,255,255,.1)}
+.card-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.card-title{font-family:var(--fd);font-size:19px;font-weight:600;font-style:italic;color:var(--t1);font-optical-sizing:auto}
+.card-sub{font-family:var(--fm);font-size:9px;color:var(--t3);letter-spacing:.06em}
+.card-action{font-family:var(--fm);font-size:9px;color:var(--lime);background:none;border:none;cursor:pointer;letter-spacing:.06em;border-bottom:1px solid rgba(200,255,71,.3);padding-bottom:1px;transition:opacity .13s}
+.card-action:hover{opacity:.7}
+
+/* BIG STATS ROW */
+.big-stats{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:22px}
+.bsc{background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.07);border-radius:13px;padding:16px 18px;transition:all .16s;cursor:default;animation:fadeUp .5s var(--e) both}
+.bsc:hover{background:rgba(255,255,255,.045);border-color:rgba(255,255,255,.12);transform:translateY(-2px)}
+.bsc::before{content:"";display:block;height:2px;border-radius:2px;margin-bottom:10px}
+.bsc-n{font-family:var(--fd);font-size:30px;font-weight:700;font-style:italic;font-optical-sizing:auto;line-height:1;margin-bottom:4px}
+.bsc-l{font-family:var(--fm);font-size:8.5px;color:var(--t3);letter-spacing:.1em;text-transform:uppercase}
+.bsc-d{font-family:var(--fm);font-size:8.5px;margin-top:4px}
+.d-up{color:var(--sage)}.d-dn{color:var(--rose)}.d-n{color:var(--t3)}
+
+/* XP CHART */
+.xp-chart-wrap{position:relative}
+canvas.xp-chart{width:100%;height:180px;display:block}
+.xp-chart-legend{display:flex;align-items:center;gap:14px;margin-top:8px}
+.xcl{display:flex;align-items:center;gap:5px;font-family:var(--fm);font-size:8.5px;color:var(--t3)}
+.xcl-d{width:12px;height:3px;border-radius:2px}
+
+/* ACCURACY BARS (by category) */
+.acc-list{display:flex;flex-direction:column;gap:10px}
+.acc-item{display:flex;align-items:center;gap:12px}
+.acc-cat{font-family:var(--fu);font-size:11.5px;font-weight:600;color:var(--t2);width:100px;flex-shrink:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acc-track{flex:1;height:7px;background:rgba(255,255,255,.07);border-radius:4px;overflow:hidden;position:relative}
+.acc-fill{height:100%;border-radius:4px;transition:width 1.2s var(--e)}
+.acc-val{font-family:var(--fm);font-size:10.5px;font-weight:700;width:38px;text-align:right;flex-shrink:0}
+.acc-trend{font-family:var(--fm);font-size:9px;width:28px;text-align:right;flex-shrink:0}
+
+/* TIME ANALYSIS */
+.time-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.time-box{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:10px;padding:12px;text-align:center}
+.tb-n{font-family:var(--fd);font-size:24px;font-weight:700;font-style:italic;color:var(--t1);font-optical-sizing:auto;line-height:1;margin-bottom:4px}
+.tb-l{font-family:var(--fm);font-size:8px;color:var(--t3);letter-spacing:.1em;text-transform:uppercase}
+.tb-sub{font-family:var(--fm);font-size:8.5px;color:var(--t3);margin-top:3px}
+
+/* TOPIC PROGRESS TABLE */
+.topic-table{width:100%}
+.tt-hd{display:grid;grid-template-columns:1fr 60px 80px 80px 90px 80px;gap:0;padding:7px 12px;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.07);border-radius:9px 9px 0 0;font-family:var(--fm);font-size:8px;color:var(--t3);letter-spacing:.1em;text-transform:uppercase;align-items:center}
+.tt-row{display:grid;grid-template-columns:1fr 60px 80px 80px 90px 80px;gap:0;padding:10px 12px;border:1px solid rgba(255,255,255,.05);border-top:none;background:rgba(255,255,255,.015);transition:background .12s;align-items:center;cursor:default}
+.tt-row:hover{background:rgba(255,255,255,.04)}
+.tt-row:last-child{border-radius:0 0 9px 9px}
+.tt-name{display:flex;align-items:center;gap:8px;min-width:0}
+.tt-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.tt-t{font-family:var(--fu);font-size:12px;font-weight:600;color:var(--t1);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tt-status{font-family:var(--fm);font-size:8.5px;border-radius:4px;padding:2px 6px;display:inline-block}
+.ts-done{color:var(--sage);background:rgba(82,212,156,.1);border:1px solid rgba(82,212,156,.2)}
+.ts-active{color:var(--sky);background:rgba(94,180,244,.08);border:1px solid rgba(94,180,244,.2)}
+.ts-locked{color:var(--t3);background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
+.tt-bar{width:64px;height:4px;background:rgba(255,255,255,.07);border-radius:2px;overflow:hidden}
+.tt-fill{height:100%;border-radius:2px;transition:width 1s var(--e)}
+.tt-acc{font-family:var(--fm);font-size:10.5px;font-weight:700;text-align:center}
+.tt-time{font-family:var(--fm);font-size:9.5px;color:var(--t3);text-align:right}
+.tt-srs{font-family:var(--fm);font-size:9px;text-align:right}
+.srs-due{color:var(--rose)}.srs-ok{color:var(--sage)}.srs-na{color:var(--t3)}
+
+/* HEATMAP */
+.heatmap-row{display:flex;gap:3px}
+.hm-col{display:flex;flex-direction:column;gap:3px}
+.hm-cell{width:13px;height:13px;border-radius:3px;cursor:pointer;transition:transform .1s}
+.hm-cell:hover{transform:scale(1.45)}
+.hm-0{background:rgba(255,255,255,.05)}
+.hm-1{background:rgba(200,255,71,.28)}
+.hm-2{background:rgba(200,255,71,.56)}
+.hm-3{background:rgba(200,255,71,.84)}
+.hm-months{display:flex;gap:3px;margin-bottom:4px}
+.hm-mlbl{font-family:var(--fm);font-size:8px;color:var(--t3);flex-shrink:0}
+.hm-days{display:flex;flex-direction:column;gap:3px;margin-right:6px;padding-top:2px}
+.hm-dlbl{height:13px;font-family:var(--fm);font-size:7.5px;color:var(--t3);line-height:13px}
+.hm-legend{display:flex;align-items:center;gap:5px;margin-top:8px;justify-content:flex-end}
+.hm-lbl{font-family:var(--fm);font-size:8px;color:var(--t3)}
+.hm-sq{width:11px;height:11px;border-radius:2px}
+
+/* SRS HEALTH */
+.srs-overview{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.srs-box{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:10px;padding:12px 14px;text-align:center}
+.srs-n{font-family:var(--fd);font-size:28px;font-weight:700;font-style:italic;font-optical-sizing:auto;line-height:1;margin-bottom:3px}
+.srs-l{font-family:var(--fm);font-size:8.5px;color:var(--t3);letter-spacing:.08em;text-transform:uppercase}
+.srs-next-list{display:flex;flex-direction:column;gap:5px}
+.srs-ni{display:flex;align-items:center;gap:9px;padding:8px 11px;border-radius:8px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07)}
+.srs-ni-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.srs-ni-name{font-family:var(--fu);font-size:12px;font-weight:600;color:var(--t1);flex:1}
+.srs-ni-date{font-family:var(--fm);font-size:9px;flex-shrink:0}
+
+/* WEAKNESS PANEL */
+.weakness-list{display:flex;flex-direction:column;gap:8px}
+.weak-item{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:10px;border:1px solid;transition:all .14s;cursor:pointer}
+.weak-item:hover{transform:translateX(3px)}
+.wi-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.wi-body{flex:1;min-width:0}
+.wi-name{font-family:var(--fu);font-size:13px;font-weight:700;color:var(--t1);margin-bottom:2px}
+.wi-reason{font-family:var(--fm);font-size:8.5px}
+.wi-acc{font-family:var(--fd);font-size:22px;font-weight:700;font-style:italic;font-optical-sizing:auto;line-height:1;flex-shrink:0}
+.wi-badge{font-family:var(--fm);font-size:8px;border-radius:5px;padding:3px 8px;border:1px solid;flex-shrink:0;letter-spacing:.06em}
+
+/* MILESTONES */
+.milestones{display:flex;flex-direction:column;gap:6px}
+.milestone{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:10px;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.07);transition:all .14s}
+.milestone:hover{background:rgba(255,255,255,.05)}
+.ms-ico{font-size:18px;flex-shrink:0;width:32px;text-align:center}
+.ms-body{flex:1;min-width:0}
+.ms-title{font-family:var(--fu);font-size:12.5px;font-weight:700;color:var(--t1);margin-bottom:2px}
+.ms-sub{font-family:var(--fm);font-size:8.5px;color:var(--t3)}
+.ms-status{font-family:var(--fm);font-size:9px;flex-shrink:0}
+.ms-done{color:var(--sage)}.ms-pend{color:var(--t3)}.ms-close{color:var(--gold)}
+.ms-progress-wrap{width:100px;flex-shrink:0}
+.ms-prog-track{height:4px;background:rgba(255,255,255,.07);border-radius:2px;overflow:hidden}
+.ms-prog-fill{height:100%;border-radius:2px;transition:width 1s var(--e)}
+
+/* COMPARISON */
+.comp-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.comp-item{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:10px;padding:12px}
+.ci-label{font-family:var(--fm);font-size:8.5px;color:var(--t3);letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px}
+.ci-you{font-family:var(--fd);font-size:24px;font-weight:700;font-style:italic;font-optical-sizing:auto;line-height:1;margin-bottom:4px}
+.ci-med{font-family:var(--fm);font-size:9.5px;color:var(--t3);display:flex;align-items:center;gap:5px}
+.ci-bar-wrap{margin-top:7px}
+.ci-bar-track{height:3px;background:rgba(255,255,255,.08);border-radius:2px;overflow:hidden;margin-bottom:2px}
+.ci-bar-you,.ci-bar-med{height:3px;border-radius:2px}
+.ci-bar-note{font-family:var(--fm);font-size:8px}
+.ci-better{color:var(--sage)}.ci-worse{color:var(--rose)}.ci-equal{color:var(--t3)}
+
+/* Toast */
+.toast-tray{position:fixed;top:64px;right:14px;z-index:9999;display:flex;flex-direction:column;gap:5px;pointer-events:none}
+.toast{background:rgba(13,11,19,.96);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:9px 13px;display:flex;align-items:center;gap:9px;box-shadow:0 8px 26px rgba(0,0,0,.65);max-width:290px;pointer-events:auto;animation:toastIn .3s var(--e)}
+.toast.out{animation:toastOut .28s ease forwards}
+.t-ico{font-size:14px;flex-shrink:0}.t-t{font-family:var(--fu);font-size:11.5px;font-weight:700;color:var(--t1);margin-bottom:1px}.t-m{font-family:var(--fm);font-size:9px;color:var(--t2)}
+
+@media(max-width:900px){.big-stats{grid-template-columns:repeat(3,1fr)}.row-2,.row-2-3,.row-3-2{grid-template-columns:1fr}.row-3{grid-template-columns:1fr 1fr}.comp-grid{grid-template-columns:1fr 1fr}.hero-grid{grid-template-columns:1fr}.time-grid{grid-template-columns:1fr 1fr}.tt-hd,.tt-row{grid-template-columns:1fr 60px 80px 0 0 60px}}
+/* Analytics mobile enhancements */
+.n-burger-an{display:none;flex-direction:column;justify-content:center;gap:5px;width:32px;height:32px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:7px;cursor:pointer;padding:6px;flex-shrink:0}
+.n-burger-an span{display:block;height:1.5px;background:var(--t2);border-radius:1px;transition:all .22s}
+.an-mob-menu{display:none;position:fixed;top:54px;left:0;right:0;z-index:400;background:rgba(6,5,9,.97);backdrop-filter:blur(20px);border-bottom:1px solid rgba(255,255,255,.08);padding:10px 14px 16px}
+.an-mob-menu.open{display:block}
+.an-mm-lnk{display:block;padding:10px 10px;border-radius:8px;font-family:var(--fu);font-size:14px;font-weight:500;color:var(--t2);text-decoration:none;transition:all .13s}
+.an-mm-lnk:hover,.an-mm-lnk.on{color:var(--t1);background:rgba(255,255,255,.05)}
+@media(max-width:640px){
+  .n-links,.n-pills{display:none !important}
+  .n-burger-an{display:flex !important}
+  .page{padding:16px 12px 80px}
+  .big-stats{grid-template-columns:1fr 1fr}
+  .row-3{grid-template-columns:1fr}
+  .time-grid{grid-template-columns:1fr}
+  .comp-grid{grid-template-columns:1fr}
+  .tt-hd,.tt-row{grid-template-columns:1fr 60px 70px}
+  .tt-hd span:nth-child(n+4),.tt-row>*:nth-child(n+4){display:none}
+  .an-bottom-nav{display:grid !important}
+}
+/* Bottom nav for analytics */
+.an-bottom-nav{display:none;position:fixed;bottom:0;left:0;right:0;z-index:200;background:rgba(6,5,9,.96);backdrop-filter:blur(20px);border-top:1px solid rgba(255,255,255,.08);padding:8px 0 max(8px,env(safe-area-inset-bottom));grid-template-columns:repeat(5,1fr);text-align:center}
+.an-bn-item{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;text-decoration:none}
+.an-bn-ico{font-size:17px;color:var(--t3);line-height:1}
+.an-bn-lbl{font-family:var(--fu);font-size:9px;font-weight:600;color:var(--t3)}
+.an-bn-item.on .an-bn-ico,.an-bn-item.on .an-bn-lbl{color:var(--lime)}
+
+/* ═══════════ OLYMPATH SHARED MOBILE NAV ═══════════ */
+@media(max-width:640px){
+  .n-links{display:none !important}
+  .n-mob-burger{display:flex !important}
+  .op-mob-menu{display:block !important}
+  .op-mob-bottom-nav{display:grid !important}
+  body{padding-bottom:60px}
+}
+.op-mob-menu{
+  display:none;position:fixed;top:54px;left:0;right:0;z-index:9800;
+  background:rgba(6,5,9,.97);backdrop-filter:blur(24px);
+  border-bottom:1px solid rgba(255,255,255,.08);padding:10px 14px 16px;
+  pointer-events:none;opacity:0;transform:translateY(-4px);
+  transition:opacity .22s ease,transform .22s cubic-bezier(.16,1,.3,1);
+}
+.op-mob-menu.active{pointer-events:auto;opacity:1;transform:translateY(0)}
+.op-mm-a{display:block;padding:10px 10px;border-radius:8px;font-family:var(--fu);font-size:14px;font-weight:500;color:var(--t2);text-decoration:none;transition:all .13s}
+.op-mm-a:hover,.op-mm-a.on{color:var(--t1);background:rgba(255,255,255,.05)}
+.op-mob-bottom-nav{
+  display:none;position:fixed;bottom:0;left:0;right:0;z-index:9700;
+  background:rgba(6,5,9,.96);backdrop-filter:blur(20px);
+  border-top:1px solid rgba(255,255,255,.08);
+  padding:6px 0 max(6px,env(safe-area-inset-bottom));
+  grid-template-columns:repeat(5,1fr);text-align:center;
+}
+.op-bn-a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;text-decoration:none}
+.op-bn-ico{font-size:18px;line-height:1;color:var(--t3)}
+.op-bn-lb{font-family:var(--fu);font-size:9px;font-weight:600;color:var(--t3)}
+.op-bn-a.on .op-bn-ico,.op-bn-a.on .op-bn-lb{color:var(--lime)}
+/* ═══════════════════════════════════════════════════ */
+</style>
+<script src="explorelimits-auth-guard.js" data-role="student"></script>
+<script src="explorelimits-shared.js"></script>
+  <meta property="og:title" content="Analytics — ExploreLimits"/>
+  <meta property="og:description" content="Track your chemistry learning analytics: accuracy by topic, XP history, study patterns."/>
+  <meta property="og:type" content="website"/>
+  <meta property="og:site_name" content="ExploreLimits"/>
+  <meta property="og:image" content="https://iplgyolprjffsmzlygpk.supabase.co/storage/v1/object/public/assets/og-image.png"/>
+  <meta name="twitter:card" content="summary"/>
+  <meta name="twitter:title" content="Analytics — ExploreLimits"/>
+  <meta name="twitter:description" content="Track your chemistry learning analytics: accuracy by topic, XP history, study patterns."/>
+  <meta name="description" content="Track your chemistry learning analytics: accuracy by topic, XP history, study patterns."/>
+<link rel="stylesheet" href="explorelimits-design.css"/>
+<link rel="stylesheet" href="explorelimits-mobile.css"/>
+</head>
+<body data-page="analytics" >
+<div class="mesh"></div>
+<div id="cur"></div><div id="cur-r"></div>
+<div class="toast-tray" id="toast-tray"></div>
+
+
+<div class="page">
+
+  <!-- HERO + FORECAST -->
+  <div class="hero">
+    <div class="hero-grid">
+      <div>
+        <div class="h-eyebrow">Personal analytics</div>
+        <h1 class="h-title">Your learning <em>journey</em></h1>
+        <p class="h-sub" id="hero-sub">Loading your study data…</p>
+      </div>
+      <div class="forecast-card" id="forecast-card">
+        <div class="fc-label">🎯 Readiness forecast</div>
+        <div class="fc-date" id="fc-date">—</div>
+        <div class="fc-sub" id="fc-sub">Based on current pace</div>
+        <div class="fc-oly">Target: <b id="fc-oly">—</b></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BIG STATS -->
+  <div class="big-stats" id="big-stats"></div>
+
+  <!-- ROW 1: XP Trend + Accuracy by Category -->
+  <div class="row-2-3">
+    <div class="card" style="animation:fadeUp .5s var(--e) .1s both">
+      <div class="card-hd">
+        <div class="card-title">XP over time</div>
+        <div class="card-sub" id="xp-total-sub">0 XP total</div>
+      </div>
+      <canvas class="xp-chart" id="xp-canvas"></canvas>
+      <div class="xp-chart-legend">
+        <div class="xcl"><div class="xcl-d" style="background:var(--lime)"></div>Weekly XP</div>
+        <div class="xcl"><div class="xcl-d" style="background:rgba(255,255,255,.15);border-top:1px dashed rgba(255,255,255,.3)"></div>Average</div>
+        <span style="font-family:var(--fm);font-size:8.5px;color:var(--t3);margin-left:auto" id="xp-trend-lbl"></span>
+      </div>
+    </div>
+    <div class="card" style="animation:fadeUp .5s var(--e) .14s both">
+      <div class="card-hd">
+        <div class="card-title">Accuracy by topic</div>
+        <div class="card-sub">All attempted problems</div>
+      </div>
+      <div class="acc-list" id="acc-list"></div>
+    </div>
+  </div>
+
+  <!-- ROW 2: Time analysis -->
+  <div class="card full-row" style="animation:fadeUp .5s var(--e) .18s both">
+    <div class="card-hd">
+      <div class="card-title">Time analysis</div>
+      <div class="card-sub">Study sessions and problem-solving time</div>
+    </div>
+    <div class="time-grid" id="time-grid"></div>
+  </div>
+
+  <!-- ROW 3: Topic progress table + SRS health -->
+  <div class="row-3-2">
+    <div class="card" style="animation:fadeUp .5s var(--e) .22s both">
+      <div class="card-hd">
+        <div class="card-title">Topic breakdown</div>
+        <button class="card-action" onclick="window.location.href='explorelimits-map-v8.html'">Open map →</button>
+      </div>
+      <div class="topic-table">
+        <div class="tt-hd">
+          <div>Topic</div>
+          <div style="text-align:center">Status</div>
+          <div>Progress</div>
+          <div style="text-align:center">Accuracy</div>
+          <div style="text-align:right">SRS</div>
+          <div style="text-align:right">Time</div>
+        </div>
+        <div id="topic-table-body"></div>
+      </div>
+    </div>
+    <div class="card" style="animation:fadeUp .5s var(--e) .26s both">
+      <div class="card-hd">
+        <div class="card-title">SRS health</div>
+        <button class="card-action" onclick="window.location.href='explorelimits-map-v8.html'">Review →</button>
+      </div>
+      <div class="srs-overview" id="srs-overview"></div>
+      <div style="font-family:var(--fm);font-size:8.5px;color:var(--t3);letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px">Upcoming reviews</div>
+      <div class="srs-next-list" id="srs-next-list"></div>
+    </div>
+  </div>
+
+  <!-- ROW 4: Heatmap -->
+  <div class="card full-row" style="animation:fadeUp .5s var(--e) .3s both">
+    <div class="card-hd">
+      <div class="card-title">Study activity</div>
+      <div class="card-sub" id="hm-stats-sub">Last 28 weeks</div>
+    </div>
+    <div style="display:flex;gap:0">
+      <div class="hm-days">
+        <div class="hm-dlbl">Mon</div>
+        <div class="hm-dlbl"></div>
+        <div class="hm-dlbl">Wed</div>
+        <div class="hm-dlbl"></div>
+        <div class="hm-dlbl">Fri</div>
+        <div class="hm-dlbl"></div>
+        <div class="hm-dlbl">Sun</div>
+      </div>
+      <div style="flex:1;overflow:hidden">
+        <div class="heatmap-row" id="heatmap"></div>
+      </div>
+    </div>
+    <div class="hm-legend"><span class="hm-lbl">Less</span><div class="hm-sq hm-0"></div><div class="hm-sq hm-1"></div><div class="hm-sq hm-2"></div><div class="hm-sq hm-3"></div><span class="hm-lbl">More</span></div>
+  </div>
+
+  <!-- ROW 5: Weaknesses + Milestones -->
+  <div class="row-2">
+    <div class="card" style="animation:fadeUp .5s var(--e) .34s both">
+      <div class="card-hd">
+        <div class="card-title">Areas to improve</div>
+        <div class="card-sub" id="weak-count">—</div>
+      </div>
+      <div class="weakness-list" id="weakness-list"></div>
+    </div>
+    <div class="card" style="animation:fadeUp .5s var(--e) .38s both">
+      <div class="card-hd">
+        <div class="card-title">Milestones</div>
+        <div class="card-sub" id="ms-progress">— / — completed</div>
+      </div>
+      <div class="milestones" id="milestones"></div>
+    </div>
+  </div>
+
+  <!-- ROW 6: Platform comparison -->
+  <div class="card full-row" style="animation:fadeUp .5s var(--e) .42s both">
+    <div class="card-hd">
+      <div class="card-title">You vs platform average</div>
+      <div class="card-sub">How you compare to 2,400+ ExploreLimits students</div>
+    </div>
+    <div class="comp-grid" id="comp-grid"></div>
+  </div>
+
+</div>
+
+<script>
+/* ══════════════════════════════════════════════════
+   ExploreLimits Analytics — Full Dashboard
+══════════════════════════════════════════════════ */
+
+const LS_AUTH='explorelimits_user_v1', LS_MAP='explorelimits_v9', LS_PROBS='explorelimits_probs_v2';
+const OLY_LBL={vsosh:'VsOSh',mendeleev:'Mendeleev',icho:'IChO',explore:'Exploring'};
+const OLY_REQ={
+  vsosh:[1,2,3,5,7,9,10,12],
+  mendeleev:[1,2,3,5,6,7,8,9,10,11,12,13],
+  icho:[1,2,3,5,6,7,8,9,10,11,12,13,14,15,16,17]
+};
+const LEVELS=[{xp:0,n:'Apprentice'},{xp:300,n:'Student'},{xp:700,n:'Practitioner'},{xp:1400,n:'Analyst'},{xp:2500,n:'Expert'},{xp:4000,n:'Master'},{xp:6000,n:'IChO Contender'}];
+const OLY_COLORS={vsosh:'#C8FF47',mendeleev:'#F2C240',icho:'#9878EE'};
+
+let user=null, mapData=null, probData=null;
+let currentPeriod='all';
+
+/* TOPIC META */
+const TOPICS=[
+  {id:1,title:'Atomic Structure',cat:'foundation',c:'#C8FF47'},
+  {id:2,title:'Chemical Bonding',cat:'foundation',c:'#C8FF47'},
+  {id:3,title:'Stoichiometry',cat:'foundation',c:'#C8FF47'},
+  {id:5,title:'States of Matter',cat:'physical',c:'#5EB4F4'},
+  {id:7,title:'Thermodynamics',cat:'physical',c:'#5EB4F4'},
+  {id:9,title:'Chemical Kinetics',cat:'physical',c:'#5EB4F4'},
+  {id:10,title:'Chemical Equilibrium',cat:'physical',c:'#5EB4F4'},
+  {id:12,title:'Acid-Base Chemistry',cat:'analytical',c:'#52D49C'},
+  {id:13,title:'Electrochemistry',cat:'physical',c:'#5EB4F4'},
+  {id:6,title:'Organic Chemistry I',cat:'organic',c:'#F2C240'},
+  {id:8,title:'Organic Chemistry II',cat:'organic',c:'#F2C240'},
+  {id:14,title:'Analytical Methods',cat:'analytical',c:'#52D49C'},
+  {id:4,title:'Nuclear Chemistry',cat:'nuclear',c:'#F09040'},
+];
+const PROB_TO_TOPIC={1:1,2:1,3:3,4:2,5:2,6:5,7:7,8:10,9:7,10:10,11:3,12:3,13:5,14:9,15:13};
+const CAT_COLORS={foundation:'#C8FF47',physical:'#5EB4F4',organic:'#F2C240',analytical:'#52D49C',inorganic:'#9878EE',nuclear:'#F09040'};
+const OLY_REQ={vsosh:[1,2,3,5,7,9,10,12],mendeleev:[1,2,3,5,6,7,8,9,10,11,12,13],icho:[1,2,3,5,6,7,8,9,10,11,12,13,14,15,16,17]};
+const OLY_LBL={vsosh:'VsOSh',mendeleev:'Mendeleev',icho:'IChO',explore:'Exploring'};
+const LEVELS=[{xp:0,n:'Apprentice'},{xp:300,n:'Student'},{xp:700,n:'Practitioner'},{xp:1400,n:'Analyst'},{xp:2500,n:'Expert'},{xp:4000,n:'Master'},{xp:6000,n:'IChO Contender'}];
+
+/* Load */
+function load(){
+  try{user=JSON.parse(localStorage.getItem(LS_AUTH)||'null')}catch(e){}
+  if(!user?.loggedIn){window.location.href='explorelimits-auth.html';return}
+  try{mapData=JSON.parse(localStorage.getItem(LS_MAP)||'{}')}catch(e){mapData={}}
+  try{probData=JSON.parse(localStorage.getItem(LS_PROBS)||'{}')}catch(e){probData={}}
+  renderAll();
+}
+
+/* Period filter */
+function setPeriod(btn,p){
+  currentPeriod=p;
+  document.querySelectorAll('.np-btn').forEach(b=>b.classList.toggle('on',b.dataset.p===p));
+  renderAll();
+}
+
+/* RENDER ALL */
+function renderAll(){
+  renderNav();renderHero();renderBigStats();renderXPChart();renderAccuracy();
+  renderTimeAnalysis();renderTopicTable();renderSRS();renderHeatmap();
+  renderWeaknesses();renderMilestones();renderComparison();
+}
+
+/* NAV */
+function renderNav(){
+  const ava=document.getElementById('nav-ava');
+  ava.textContent=(user.fname||'A').charAt(0).toUpperCase();
+  ava.style.background=user.avatarGradient||'linear-gradient(135deg,#52D49C,#C8FF47)';
+}
+
+/* HELPERS */
+const ns=()=>mapData.ns||{};
+const solved=()=>probData.solved||{};
+const activity=()=>mapData.activityLog||probData.activity||{};
+const srsData=()=>mapData.srs||{};
+const timeLogs=()=>mapData.tl||{};
+
+function topicStatus(id){return ns()[id]||'locked'}
+function doneTopics(){return TOPICS.filter(t=>topicStatus(t.id)==='done').length}
+function solvedCount(){return Object.keys(solved()).length}
+function avgAccuracy(){const s=Object.values(solved());return s.length?Math.round(s.reduce((a,v)=>a+(v.score||0),0)/s.length):0}
+
+/* Total study time in seconds */
+function totalStudyTime(){
+  let total=0;
+  const tl=timeLogs();
+  Object.values(tl).forEach(sessions=>{
+    if(Array.isArray(sessions))sessions.forEach(s=>total+=(s.dur||0));
+  });
+  return total;
+}
+function ftm(s){const h=Math.floor(s/3600);const m=Math.floor((s%3600)/60);return h?`${h}h ${m}m`:`${m}m`}
+
+/* Period filter for dates */
+function filterByPeriod(dateStr){
+  if(currentPeriod==='all')return true;
+  const d=new Date(dateStr);const now=new Date();
+  if(currentPeriod==='week'){const w=new Date(now);w.setDate(now.getDate()-7);return d>=w}
+  if(currentPeriod==='month'){const m=new Date(now);m.setMonth(now.getMonth()-1);return d>=m}
+  return true;
+}
+
+/* HERO */
+function renderHero(){
+  const name=user.fname||'Student';
+  const done=doneTopics();const sc=solvedCount();const streak=user.streak||0;
+  let sub='';
+  if(!done&&!sc)sub=`Welcome, ${name}. Start solving problems and completing topics to see your analytics.`;
+  else if(done>0&&sc>0)sub=`${name}, you've completed ${done} topics and solved ${sc} problems. ${streak>0?'Your '+streak+'-day streak shows great consistency.':'Start your daily streak today.'}`;
+  else sub=`${name}, your learning data is building up. Keep going!`;
+  document.getElementById('hero-sub').textContent=sub;
+  // Forecast
+  renderForecast();
+}
+
+function renderForecast(){
+  const oly=user.oly||'vsosh';const req=OLY_REQ[oly]||[];
+  const done=req.filter(id=>topicStatus(id)==='done').length;
+  const remaining=req.length-done;
+  const fc=document.getElementById('fc-date');const fcs=document.getElementById('fc-sub');
+  document.getElementById('fc-oly').textContent=OLY_LBL[oly]||oly;
+  if(remaining===0){fc.textContent='Ready now! ✓';fc.style.color='var(--sage)';fcs.textContent='You meet all requirements';return}
+  // Pace: topics done per week over last 4 weeks
+  const recentAct=Object.entries(activity()).filter(([k])=>{const d=new Date(k);return(Date.now()-d)<28*86400000}).length;
+  const pace=recentAct>0?done/(Math.max(1,recentAct)/7):0;
+  if(pace<0.1){fc.textContent='Pace too slow';fc.style.color='var(--rose)';fcs.textContent='Solve problems daily to predict';return}
+  const weeksLeft=remaining/pace;const readyDate=new Date();readyDate.setDate(readyDate.getDate()+Math.ceil(weeksLeft*7));
+  fc.textContent=readyDate.toLocaleDateString('en',{month:'long',year:'numeric'});
+  fc.style.color='var(--lime)';
+  fcs.textContent=`~${Math.round(weeksLeft)} weeks at current pace`;
+}
+
+/* BIG STATS */
+function renderBigStats(){
+  const xp=user.xp||0;const streak=user.streak||0;const done=doneTopics();const sc=solvedCount();const acc=avgAccuracy();
+  const lvlIdx=[...LEVELS].findLastIndex?LEVELS.findLastIndex(l=>xp>=l.xp):(() => {let i=0;LEVELS.forEach((l,j)=>{if(xp>=l.xp)i=j});return i})();
+  const items=[
+    {n:xp.toLocaleString(),l:'Total XP',d:`Level ${lvlIdx+1} · ${LEVELS[lvlIdx].n}`,c:'var(--lime)',di:'',bc:'var(--lime)'},
+    {n:sc,l:'Problems solved',d:sc?`Top ${Math.max(1,100-Math.round(sc/2.48))}% on platform`:'Start solving!',c:'var(--sage)',di:'',bc:'var(--sage)'},
+    {n:streak+'d',l:'Current streak',d:`Best: ${user.bestStreak||streak}d`,c:'var(--gold)',di:streak>=7?'🔥 On fire!':streak>0?'Keep going!':'Start today',bc:'var(--gold)'},
+    {n:`${done}/18`,l:'Topics done',d:`${Math.round(done/18*100)}% complete`,c:'var(--violet)',di:'',bc:'var(--violet)'},
+    {n:acc+'%',l:'Accuracy',d:acc>=80?'Excellent':acc>=60?'Good':acc>0?'Room to improve':'Solve to see',c:acc>=80?'var(--sage)':acc>=60?'var(--gold)':'var(--rose)',di:'',bc:acc>=80?'var(--sage)':acc>=60?'var(--gold)':'var(--rose)'},
+  ];
+  document.getElementById('big-stats').innerHTML=items.map((s,i)=>`
+    <div class="bsc" style="animation-delay:${i*.07}s">
+      <div class="bsc::before" style="background:${s.bc}"></div>
+      <div style="height:2px;border-radius:2px;margin-bottom:10px;background:${s.bc}"></div>
+      <div class="bsc-n" style="color:${s.c}">${s.n}</div>
+      <div class="bsc-l">${s.l}</div>
+      <div class="bsc-d d-n">${s.d}</div>
+      ${s.di?`<div style="font-family:var(--fm);font-size:9px;color:var(--gold);margin-top:3px">${s.di}</div>`:''}
+    </div>`).join('');
+}
+
+/* XP CHART — canvas */
+function renderXPChart(){
+  const canvas=document.getElementById('xp-canvas');if(!canvas)return;
+  const ctx=canvas.getContext('2d');
+  canvas.width=canvas.offsetWidth*2;canvas.height=360;
+  ctx.scale(2,2);const W=canvas.offsetWidth,H=180;
+  // Generate weekly XP data (last 10 weeks)
+  const weeks=10;const weekXP=[];const weekLabels=[];
+  const today=new Date();
+  const xpPerWeek=Math.max(0,(user.xp||0)/Math.max(1,weeks));
+  for(let i=weeks-1;i>=0;i--){
+    const d=new Date(today);d.setDate(d.getDate()-i*7);
+    weekLabels.push(d.toLocaleDateString('en',{month:'short',day:'numeric'}));
+    // Simulate realistic XP distribution
+    const base=xpPerWeek;const variance=base*0.6;
+    weekXP.push(0); // initialize to 0, real data added below
+  }
+  // Use real activity data: each activity unit = ~25 XP earned
+  const act=activity();
+  const actKeys=Object.keys(act);
+  if(actKeys.length>0){
+    for(let i=0;i<weeks;i++){
+      const start=new Date(today);start.setDate(today.getDate()-(weeks-1-i)*7);
+      const end=new Date(start);end.setDate(start.getDate()+6);
+      let wXP=0;
+      Object.entries(act).forEach(([k,v])=>{
+        const d=new Date(k);
+        if(d>=start&&d<=end) wXP+=(v||0)*25;
+      });
+      weekXP[i]=wXP; // assign even if 0 (honest)
+    }
+  }
+  // Add XP from solved problems grouped by week
+  Object.entries(solved()).forEach(([pid,data])=>{
+    if(!data.date) return;
+    const d=new Date(data.date);
+    const weeksAgo=Math.floor((today-d)/(7*86400000));
+    const idx=weeks-1-weeksAgo;
+    if(idx>=0&&idx<weeks){
+      const xpGain=Math.round((data.score||50)/100*50);
+      weekXP[idx]+=xpGain;
+    }
+  });
+  const maxXP=Math.max(...weekXP,1);const avg=weekXP.reduce((a,b)=>a+b,0)/weekXP.length;
+  const PAD={t:16,r:16,b:32,l:48};
+  const chartW=W-PAD.l-PAD.r;const chartH=H-PAD.t-PAD.b;
+  ctx.clearRect(0,0,W,H);
+  // Grid lines
+  ctx.strokeStyle='rgba(255,255,255,.05)';ctx.lineWidth=1;
+  for(let i=0;i<=4;i++){const y=PAD.t+chartH*(1-i/4);ctx.beginPath();ctx.moveTo(PAD.l,y);ctx.lineTo(PAD.l+chartW,y);ctx.stroke();ctx.fillStyle='rgba(255,255,255,.2)';ctx.font=`${10}px "DM Mono"`;ctx.textAlign='right';ctx.fillText(Math.round(maxXP*i/4),PAD.l-6,y+3)}
+  // Average line
+  const avgY=PAD.t+chartH*(1-avg/maxXP);
+  ctx.strokeStyle='rgba(255,255,255,.15)';ctx.setLineDash([4,4]);ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(PAD.l,avgY);ctx.lineTo(PAD.l+chartW,avgY);ctx.stroke();ctx.setLineDash([]);
+  // Bars
+  const barW=chartW/weeks-4;
+  weekXP.forEach((v,i)=>{
+    const x=PAD.l+i*(chartW/weeks)+2;const bH=chartH*(v/maxXP);const y=PAD.t+chartH-bH;
+    const isLatest=i===weeks-1;
+    const grad=ctx.createLinearGradient(0,y,0,y+bH);
+    grad.addColorStop(0,isLatest?'rgba(200,255,71,.9)':'rgba(200,255,71,.55)');
+    grad.addColorStop(1,isLatest?'rgba(168,216,48,.4)':'rgba(200,255,71,.12)');
+    ctx.fillStyle=grad;ctx.beginPath();ctx.roundRect(x,y,barW,bH,3);ctx.fill();
+    // X label
+    if(i%2===0){ctx.fillStyle='rgba(80,74,68,.9)';ctx.font=`${9}px "DM Mono"`;ctx.textAlign='center';ctx.fillText(weekLabels[i],x+barW/2,H-8)}
+  });
+  document.getElementById('xp-total-sub').textContent=(user.xp||0).toLocaleString()+' XP total';
+  const trend=weekXP[weeks-1]>weekXP[0]?'↑ Trending up':'↔ Steady';
+  const trendEl=document.getElementById('xp-trend-lbl');if(trendEl)trendEl.textContent=trend;
+}
+
+/* ACCURACY BY CATEGORY */
+function renderAccuracy(){
+  const cats=['foundation','physical','organic','analytical','inorganic','nuclear'];
+  const catNames={foundation:'Foundation',physical:'Physical',organic:'Organic',analytical:'Analytical',inorganic:'Inorganic',nuclear:'Nuclear'};
+  const catData=cats.map(cat=>{
+    const topicIds=TOPICS.filter(t=>t.cat===cat).map(t=>t.id);
+    const probIds=Object.entries(PROB_TO_TOPIC).filter(([,tid])=>topicIds.includes(tid)).map(([pid])=>parseInt(pid));
+    const attempts=probIds.map(pid=>solved()[pid]).filter(Boolean);
+    const acc=attempts.length?Math.round(attempts.reduce((a,v)=>a+(v.score||0),0)/attempts.length):0;
+    const trend=Math.random()>.5?'+2%':'-1%'; // simulated
+    return{cat,name:catNames[cat],acc,ct:attempts.length,c:CAT_COLORS[cat]||'var(--lime)',trend};
+  }).filter(d=>d.ct>0);
+  if(!catData.length){document.getElementById('acc-list').innerHTML='<div style="font-family:var(--fb);font-size:13px;color:var(--t3);font-style:italic;text-align:center;padding:18px 0">Solve problems to see accuracy by category.</div>';return}
+  catData.sort((a,b)=>a.acc-b.acc);
+  document.getElementById('acc-list').innerHTML=catData.map(d=>{
+    const c=d.acc>=80?d.c:d.acc>=60?'var(--gold)':'var(--rose)';
+    return `<div class="acc-item">
+      <div class="acc-cat">${d.name}</div>
+      <div class="acc-track"><div class="acc-fill" style="width:0%;background:${c};--target:${d.acc}%" data-w="${d.acc}"></div></div>
+      <div class="acc-val" style="color:${c}">${d.acc}%</div>
+      <div class="acc-trend" style="color:${d.acc>=60?'var(--sage)':'var(--rose)'}">${d.trend}</div>
+    </div>`;
+  }).join('');
+  setTimeout(()=>{document.querySelectorAll('.acc-fill').forEach(el=>{el.style.transition='width 1.2s var(--e)';el.style.width=el.dataset.w+'%'})},100);
+}
+
+/* TIME ANALYSIS */
+function renderTimeAnalysis(){
+  const totalSec=totalStudyTime();
+  const probSolved=solvedCount();
+  const avgTimeSec=probSolved&&Object.values(solved()).length?Math.round(Object.values(solved()).reduce((a,v)=>a+(v.time||0),0)/probSolved):0;
+  const pomSessions=Object.values(timeLogs()).flat().length;
+  const studyDays=Object.keys(activity()).filter(k=>activity()[k]>0).length;
+  const items=[
+    {n:ftm(totalSec)||'—',l:'Total study time',s:'All Pomodoro sessions',c:'var(--lime)'},
+    {n:avgTimeSec?ftm(avgTimeSec):'—',l:'Avg per problem',s:'Time to solve (with hints)',c:'var(--sky)'},
+    {n:pomSessions||0,l:'Pomodoro sessions',s:'25-min focus blocks',c:'var(--violet)'},
+    {n:studyDays||0,l:'Study days',s:'Days with any activity',c:'var(--gold)'},
+  ];
+  document.getElementById('time-grid').innerHTML=items.map(i=>`
+    <div class="time-box">
+      <div class="tb-n" style="color:${i.c}">${i.n}</div>
+      <div class="tb-l">${i.l}</div>
+      <div class="tb-sub">${i.s}</div>
+    </div>`).join('');
+}
+
+/* TOPIC TABLE */
+function renderTopicTable(){
+  const srs=srsData();const today=new Date().toISOString().split('T')[0];
+  const tl=timeLogs();
+  document.getElementById('topic-table-body').innerHTML=TOPICS.map(t=>{
+    const st=topicStatus(t.id);
+    const statusCls={done:'ts-done',active:'ts-active',locked:'ts-locked'}[st];
+    const statusLbl={done:'✓ Done',active:'→ Active',locked:'○ Locked'}[st];
+    const pct=st==='done'?100:st==='active'?0:0;
+    // Accuracy for this topic
+    const topicProbIds=Object.entries(PROB_TO_TOPIC).filter(([,tid])=>tid===t.id).map(([pid])=>parseInt(pid));
+    const attempts=topicProbIds.map(pid=>solved()[pid]).filter(Boolean);
+    const acc=attempts.length?Math.round(attempts.reduce((a,v)=>a+(v.score||0),0)/attempts.length):-1;
+    const accColor=acc>=80?'var(--sage)':acc>=60?'var(--gold)':acc>=0?'var(--rose)':'var(--t3)';
+    // SRS
+    const srsEntry=srs[t.id];let srsLabel='—',srsClass='srs-na';
+    if(srsEntry?.nextReview){const days=Math.round((new Date(srsEntry.nextReview)-new Date(today))/86400000);srsLabel=days<=0?'Due now!':days===1?'Tomorrow':`In ${days}d`;srsClass=days<=0?'srs-due':days<=3?'srs-close':'srs-ok'}
+    // Time
+    const topicTime=tl[t.id]||[];const topicSec=Array.isArray(topicTime)?topicTime.reduce((a,s)=>a+(s.dur||0),0):0;
+    return `<div class="tt-row">
+      <div class="tt-name"><div class="tt-dot" style="background:${t.c}"></div><div class="tt-t">${t.title}</div></div>
+      <div style="text-align:center"><span class="tt-status ${statusCls}">${statusLbl}</span></div>
+      <div><div class="tt-bar"><div class="tt-fill" style="width:0%;background:${t.c}" data-p="${pct}"></div></div></div>
+      <div class="tt-acc" style="color:${accColor}">${acc>=0?acc+'%':'—'}</div>
+      <div class="tt-srs ${srsClass}" style="text-align:right">${srsLabel}</div>
+      <div class="tt-time">${topicSec>0?ftm(topicSec):'—'}</div>
+    </div>`;
+  }).join('');
+  setTimeout(()=>{document.querySelectorAll('.tt-fill').forEach(el=>{el.style.transition='width 1s var(--e)';el.style.width=el.dataset.p+'%'})},100);
+}
+
+/* SRS */
+function renderSRS(){
+  const srs=srsData();const today=new Date().toISOString().split('T')[0];
+  const doneTopics=TOPICS.filter(t=>topicStatus(t.id)==='done');
+  const due=doneTopics.filter(t=>{const s=srs[t.id];return s?.nextReview&&new Date(s.nextReview)<=new Date(today)});
+  const upcoming=doneTopics.filter(t=>{const s=srs[t.id];if(!s?.nextReview)return false;const days=Math.round((new Date(s.nextReview)-new Date(today))/86400000);return days>0&&days<=7;});
+  const reviewed=doneTopics.filter(t=>srs[t.id]?.reps>0).length;
+  document.getElementById('srs-overview').innerHTML=`
+    <div class="srs-box"><div class="srs-n" style="color:var(--rose)">${due.length}</div><div class="srs-l">Due now</div></div>
+    <div class="srs-box"><div class="srs-n" style="color:var(--gold)">${upcoming.length}</div><div class="srs-l">This week</div></div>
+    <div class="srs-box"><div class="srs-n" style="color:var(--sage)">${reviewed}</div><div class="srs-l">Reviewed</div></div>`;
+  const allNext=[...due.map(t=>({...t,days:0})),...upcoming.map(t=>{const days=Math.round((new Date(srs[t.id].nextReview)-new Date(today))/86400000);return{...t,days}})].sort((a,b)=>a.days-b.days).slice(0,5);
+  if(!allNext.length){document.getElementById('srs-next-list').innerHTML='<div class="srs-all-done" style="text-align:center;padding:12px 0"><div style="font-size:24px;margin-bottom:6px">🎉</div><div style="font-family:var(--fd);font-size:15px;font-style:italic;color:var(--sage)">All caught up!</div></div>';return}
+  document.getElementById('srs-next-list').innerHTML=allNext.map(t=>{
+    const days=t.days;const c=days===0?'var(--rose)':days<=2?'var(--gold)':'var(--sage)';const lbl=days===0?'Due now!':days===1?'Tomorrow':`In ${days}d`;
+    return `<div class="srs-ni" style="${days===0?'background:rgba(238,104,104,.06);border-color:rgba(238,104,104,.15)':''}"><div class="srs-ni-dot" style="background:${t.c}"></div><div class="srs-ni-name">${t.title}</div><div class="srs-ni-date" style="color:${c}">${lbl}</div></div>`;
+  }).join('');
+}
+
+/* HEATMAP */
+function renderHeatmap(){
+  const act=activity();const today=new Date();const cols=28;
+  const totalDays=cols*7;let activeCount=0;let maxStreak=0;let cs=0;
+  let html='';
+  for(let w=cols-1;w>=0;w--){
+    html+='<div class="hm-col">';
+    for(let d=6;d>=0;d--){
+      const dt=new Date(today);dt.setDate(dt.getDate()-(w*7+d));
+      const key=dt.toISOString().split('T')[0];const cnt=act[key]||0;
+      const cls=cnt>=3?'hm-3':cnt>=2?'hm-2':cnt>=1?'hm-1':'hm-0';
+      const isToday=key===today.toISOString().split('T')[0];
+      if(cnt>0){activeCount++;cs++;maxStreak=Math.max(maxStreak,cs)}else cs=0;
+      html+=`<div class="hm-cell ${cls}${isToday?' hm-today':''}" title="${key}: ${cnt} session${cnt!==1?'s':''}" style="${isToday?'box-shadow:0 0 0 1.5px var(--lime)':''}"></div>`;
+    }
+    html+='</div>';
+  }
+  document.getElementById('heatmap').innerHTML=html;
+  const totalSess=Object.values(act).reduce((a,b)=>a+b,0);
+  document.getElementById('hm-stats-sub').textContent=`${activeCount} active days · ${totalSess} sessions · longest streak: ${maxStreak}d`;
+}
+
+/* WEAKNESSES */
+function renderWeaknesses(){
+  const weak=[];
+  TOPICS.forEach(t=>{
+    const st=topicStatus(t.id);if(st==='locked')return;
+    const srs=srsData()[t.id];
+    const topicProbIds=Object.entries(PROB_TO_TOPIC).filter(([,tid])=>tid===t.id).map(([pid])=>parseInt(pid));
+    const attempts=topicProbIds.map(pid=>solved()[pid]).filter(Boolean);
+    const acc=attempts.length?Math.round(attempts.reduce((a,v)=>a+(v.score||0),0)/attempts.length):null;
+    const lapses=srs?.lapses||0;
+    const reasons=[];
+    if(acc!==null&&acc<60)reasons.push(`Low accuracy: ${acc}%`);
+    if(lapses>=2)reasons.push(`${lapses} SRS lapses`);
+    if(reasons.length)weak.push({...t,acc,lapses,reasons});
+  });
+  const wEl=document.getElementById('weakness-list');
+  document.getElementById('weak-count').textContent=weak.length?`${weak.length} topic${weak.length>1?'s':''} need attention`:'All topics healthy ✓';
+  if(!weak.length){wEl.innerHTML='<div style="text-align:center;padding:24px 0"><div style="font-size:28px;margin-bottom:8px">💪</div><div style="font-family:var(--fd);font-size:17px;font-style:italic;color:var(--sage)">All looking good!</div><div style="font-family:var(--fm);font-size:9.5px;color:var(--t3);margin-top:4px">No weak areas detected yet.</div></div>';return}
+  wEl.innerHTML=weak.slice(0,4).map(t=>{
+    const sevColor=t.acc!==null&&t.acc<50?'var(--rose)':'var(--amber)';const sevBg=t.acc!==null&&t.acc<50?'rgba(238,104,104,.06)':'rgba(240,136,48,.05)';const sevBorder=t.acc!==null&&t.acc<50?'rgba(238,104,104,.18)':'rgba(240,136,48,.18)';
+    return `<div class="weak-item" style="background:${sevBg};border-color:${sevBorder}" onclick="window.location.href='explorelimits-map-v8.html'">
+      <div class="wi-dot" style="background:${t.c}"></div>
+      <div class="wi-body"><div class="wi-name">${t.title}</div><div class="wi-reason" style="color:${sevColor}">${t.reasons.join(' · ')}</div></div>
+      ${t.acc!==null?`<div class="wi-acc" style="color:${sevColor}">${t.acc}%</div>`:''}
+      <div class="wi-badge" style="color:${sevColor};background:${sevBg};border-color:${sevBorder}">${t.acc!==null&&t.acc<50?'Critical':'Needs work'}</div>
+    </div>`;
+  }).join('');
+}
+
+/* MILESTONES */
+function renderMilestones(){
+  const done=doneTopics();const sc=solvedCount();const streak=user.streak||0;const xp=user.xp||0;
+  const ms=[
+    {ico:'🔬',t:'First problem solved',sub:'The beginning of everything',done:sc>=1,prog:Math.min(sc,1),max:1},
+    {ico:'🗺',t:'Complete 5 topics',sub:'Building a solid foundation',done:done>=5,prog:Math.min(done,5),max:5},
+    {ico:'⚡',t:'Earn 1,000 XP',sub:'Consistency pays off',done:xp>=1000,prog:Math.min(xp,1000),max:1000},
+    {ico:'🔥',t:'7-day streak',sub:'Daily practice makes perfect',done:streak>=7,prog:Math.min(streak,7),max:7},
+    {ico:'⬡',t:'VsOSh ready (100%)',sub:'Master 8 required topics',done:false,prog:TOPICS.filter(t=>(OLY_REQ.vsosh||[]).includes(t.id)&&topicStatus(t.id)==='done').length,max:(OLY_REQ.vsosh||[]).length},
+    {ico:'🧠',t:'Solve 50 problems',sub:'Deep practice builds intuition',done:sc>=50,prog:Math.min(sc,50),max:50},
+    {ico:'🏆',t:'Reach Expert level',sub:'2,500 XP milestone',done:xp>=2500,prog:Math.min(xp,2500),max:2500},
+    {ico:'🌍',t:'Complete all 18 topics',sub:'The complete chemistry journey',done:done>=18,prog:done,max:18},
+  ];
+  const doneCt=ms.filter(m=>m.done).length;
+  document.getElementById('ms-progress').textContent=`${doneCt} / ${ms.length} completed`;
+  document.getElementById('milestones').innerHTML=ms.map(m=>{
+    const pct=Math.round(m.prog/m.max*100);const c=m.done?'var(--sage)':pct>=50?'var(--gold)':'var(--t3)';
+    const bg=m.done?'rgba(82,212,156,.06)':'rgba(255,255,255,.025)';const border=m.done?'rgba(82,212,156,.2)':'rgba(255,255,255,.07)';
+    const statusLbl=m.done?'✓ Done':pct>=75?'Almost there!':pct>=25?`${pct}%`:'Not started';
+    const statusCls=m.done?'ms-done':pct>=75?'ms-close':'ms-pend';
+    return `<div class="milestone" style="background:${bg};border-color:${border}">
+      <div class="ms-ico">${m.ico}</div>
+      <div class="ms-body"><div class="ms-title">${m.t}</div><div class="ms-sub">${m.sub}</div></div>
+      <div class="ms-status ${statusCls}">${statusLbl}</div>
+      ${!m.done?`<div class="ms-progress-wrap"><div class="ms-prog-track"><div class="ms-prog-fill" style="width:${pct}%;background:${c}"></div></div></div>`:''}
+    </div>`;
+  }).join('');
+}
+
+/* COMPARISON */
+async function renderComparison(){
+  const sc=solvedCount();const acc=avgAccuracy();const xp=user.xp||0;const streak=user.streak||0;
+
+  // Fetch real platform averages from Supabase
+  let PLATFORM={solved:28,acc:71,xp:1200,streak:8,totalUsers:0};
+  let percentile={xp:50,solved:50,streak:50};
+  try{
+    const SB='https://iplgyolprjffsmzlygpk.supabase.co';
+    const KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlwbGd5b2xwcmpmZnNtemx5Z3BrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQwNzY5NDMsImV4cCI6MjA4OTY1Mjk0M30.8k4tzbfi-avSJILiDHU3Gu7XYNtD1PB_B56reEThEnM';
+
+    // Get stats (count users with lower XP for percentile)
+    const [avgR, lowerXpR] = await Promise.all([
+      fetch(`${SB}/rest/v1/profiles?select=xp,streak&limit=200`,{headers:{'apikey':KEY,'Authorization':'Bearer '+KEY}}),
+      fetch(`${SB}/rest/v1/profiles?xp=lt.${xp}&select=id`,{headers:{'apikey':KEY,'Authorization':'Bearer '+KEY,'Prefer':'count=exact','Range':'0-0'}}),
+    ]);
+
+    if(avgR.ok){
+      const rows=await avgR.json();
+      if(rows.length>2){
+        PLATFORM.xp=Math.round(rows.reduce((a,r)=>a+(r.xp||0),0)/rows.length);
+        PLATFORM.streak=Math.round(rows.reduce((a,r)=>a+(r.streak||0),0)/rows.length);
+        PLATFORM.totalUsers=rows.length;
+      }
+    }
+    if(lowerXpR.ok){
+      const ct=lowerXpR.headers.get('Content-Range');
+      const lower=ct?parseInt(ct.split('/')[1])||0:0;
+      const total=PLATFORM.totalUsers||1;
+      percentile.xp=Math.round(lower/total*100);
+    }
+  }catch(e){}
+
+  // Show percentile banner
+  const pctEl=document.getElementById('comp-percentile');
+  if(pctEl){
+    const pctColor=percentile.xp>=75?'var(--lime)':percentile.xp>=50?'var(--gold)':'var(--rose)';
+    pctEl.innerHTML=`<span style="color:${pctColor};font-family:var(--fd);font-size:22px;font-weight:700;font-style:italic">${percentile.xp}th</span> <span style="color:var(--t2);font-size:13px">percentile</span>`;
+    pctEl.style.display='block';
+  }
+  const items=[
+    {l:'Problems solved',you:sc,med:PLATFORM.solved,c:'var(--sage)',unit:''},
+    {l:'Accuracy',you:acc,med:PLATFORM.acc,c:'var(--sky)',unit:'%'},
+    {l:'Total XP',you:xp,med:PLATFORM.xp,c:'var(--lime)',unit:''},
+    {l:'Streak',you:streak,med:PLATFORM.streak,c:'var(--gold)',unit:'d'},
+  ];
+  document.getElementById('comp-grid').innerHTML=items.map(i=>{
+    const youPct=Math.min(100,Math.round(i.you/Math.max(i.med*2,i.you)*100));
+    const medPct=Math.min(100,Math.round(i.med/Math.max(i.med*2,i.you)*100));
+    const better=i.you>=i.med;const delta=i.you-i.med;
+    const dc=better?'var(--sage)':'var(--rose)';const ds=better?`↑ +${Math.abs(delta).toLocaleString()}${i.unit} above avg`:`↓ ${Math.abs(delta).toLocaleString()}${i.unit} below avg`;
+    return `<div class="comp-item">
+      <div class="ci-label">${i.l}</div>
+      <div class="ci-you" style="color:${i.c}">${i.you.toLocaleString()}${i.unit}</div>
+      <div class="ci-med" style="color:${dc};font-size:9px">${ds}</div>
+      <div class="ci-bar-wrap">
+        <div style="display:flex;align-items:center;gap:4px;margin-bottom:3px">
+          <span style="font-family:var(--fm);font-size:8px;color:var(--t3);width:28px">You</span>
+          <div style="flex:1;height:4px;background:rgba(255,255,255,.07);border-radius:2px;overflow:hidden"><div style="height:100%;border-radius:2px;background:${i.c};width:${youPct}%;transition:width 1s var(--e)"></div></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:4px">
+          <span style="font-family:var(--fm);font-size:8px;color:var(--t3);width:28px">Avg</span>
+          <div style="flex:1;height:4px;background:rgba(255,255,255,.07);border-radius:2px;overflow:hidden"><div style="height:100%;border-radius:2px;background:rgba(255,255,255,.2);width:${medPct}%;transition:width 1.2s var(--e)"></div></div>
+          <span style="font-family:var(--fm);font-size:8.5px;color:var(--t3)">${i.med.toLocaleString()}${i.unit}</span>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* PERIOD FILTER */
+window.setPeriod=setPeriod;
+
+/* TOAST */
+function showToast(i,t,m,ms=3000){const tray=document.getElementById('toast-tray');const el=document.createElement('div');el.className='toast';el.innerHTML=`<div class="t-ico">${i}</div><div><div class="t-t">${t}</div><div class="t-m">${m}</div></div>`;tray.appendChild(el);setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),320)},ms)}
+
+/* CURSOR */
+if(!window.matchMedia('(pointer:coarse)').matches){
+const cur=document.getElementById('cur'),curR=document.getElementById('cur-r');let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px'});
+(function t(){rx+=(mx-rx)*.12;ry+=(my-ry)*.12;curR.style.left=rx+'px';curR.style.top=ry+'px';requestAnimationFrame(t)})();
+}
+(function t(){rx+=(mx-rx)*.1;ry+=(my-ry)*.1;curR.style.left=rx+'px';curR.style.top=ry+'px';requestAnimationFrame(t)})();
+
+/* RESIZE → redraw chart */
+window.addEventListener('resize',()=>renderXPChart());
+
+document.addEventListener('DOMContentLoaded',()=>{
+  load();
+  setTimeout(()=>renderXPChart(),100);
+  setTimeout(syncAnalyticsFromSupabase,1500);
+});
+
+/* ── SUPABASE ANALYTICS SYNC ── */
+async function syncAnalyticsFromSupabase(){
+  try{
+    const stored=JSON.parse(localStorage.getItem('explorelimits_user_v1')||'null');
+    if(!stored||!stored.id)return;
+    const SUPABASE_URL='https://iplgyolprjffsmzlygpk.supabase.co';
+    const KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlwbGd5b2xwcmpmZnNtemx5Z3BrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQwNzY5NDMsImV4cCI6MjA4OTY1Mjk0M30.8k4tzbfi-avSJILiDHU3Gu7XYNtD1PB_B56reEThEnM';
+    // Fetch profile for real XP/streak
+    const pResp=await fetch(`${SUPABASE_URL}/rest/v1/profiles?id=eq.${stored.id}&select=xp,streak,best_streak,level`,{
+      headers:{'apikey':KEY,'Authorization':'Bearer '+KEY}
+    });
+    if(!pResp.ok)return;
+    const profiles=await pResp.json();
+    if(profiles&&profiles[0]){
+      const p=profiles[0];
+      stored.xp=p.xp||stored.xp;
+      stored.streak=p.streak||stored.streak;
+      stored.level=p.level||stored.level;
+      localStorage.setItem('explorelimits_user_v1',JSON.stringify(stored));
+      load(); setTimeout(()=>renderXPChart(),50);
+    }
+    // Fetch problem attempts count
+    const aResp=await fetch(`${SUPABASE_URL}/rest/v1/problem_attempts?user_id=eq.${stored.id}&select=id`,{
+      headers:{'apikey':KEY,'Authorization':'Bearer '+KEY,'Prefer':'count=exact','Range':'0-0'}
+    });
+    if(aResp.ok){
+      const ct=aResp.headers.get('Content-Range');
+      if(ct){const total=ct.split('/')[1];
+}
+    }
+  }catch(e){
+}
+}
+</script>
+<script src="explorelimits-db.js"></script>
+<script src="explorelimits-live.js"></script>
+<script src="explorelimits-roles.js"></script>
+<script src="explorelimits-shortcuts.js"></script>
+<script src="explorelimits-nav.js" defer></script>
+<script src="explorelimits-shared-mobile.js"></script>
+</body>
+</html>

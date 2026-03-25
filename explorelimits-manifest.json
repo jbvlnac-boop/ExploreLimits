@@ -1,0 +1,50 @@
+{
+  "name": "ExploreLimits — Chemistry Olympiad Platform",
+  "short_name": "ExploreLimits",
+  "description": "Free chemistry olympiad preparation: knowledge map, problems, SRS, analytics.",
+  "start_url": "/index.html",
+  "display": "standalone",
+  "background_color": "#060509",
+  "theme_color": "#C8FF47",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' fill='%23060509' rx='32'/><circle cx='96' cy='96' r='72' fill='none' stroke='rgba(82,212,156,.25)' stroke-width='4'/><circle cx='96' cy='96' r='48' fill='none' stroke='rgba(200,255,71,.15)' stroke-width='2.5'/><polygon points='96,28 108,82 96,72 84,82' fill='%23C8FF47'/><polygon points='96,164 84,110 96,120 108,110' fill='%2352D49C' opacity='.5'/><circle cx='96' cy='96' r='10' fill='%23C8FF47'/><path d='M96 96L148 44' stroke='%23C8FF47' stroke-width='5' stroke-linecap='round'/><circle cx='148' cy='44' r='8' fill='%23C8FF47' opacity='.7'/></svg>",
+      "sizes": "192x192",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' fill='%23060509' rx='72'/><circle cx='256' cy='256' r='190' fill='none' stroke='rgba(82,212,156,.25)' stroke-width='8'/><circle cx='256' cy='256' r='128' fill='none' stroke='rgba(200,255,71,.15)' stroke-width='5'/><polygon points='256,76 288,216 256,192 224,216' fill='%23C8FF47'/><polygon points='256,436 224,296 256,320 288,296' fill='%2352D49C' opacity='.5'/><circle cx='256' cy='256' r='24' fill='%23C8FF47'/><path d='M256 256L392 120' stroke='%23C8FF47' stroke-width='12' stroke-linecap='round'/><circle cx='392' cy='120' r='20' fill='%23C8FF47' opacity='.7'/></svg>",
+      "sizes": "512x512",
+      "type": "image/svg+xml"
+    }
+  ],
+  "categories": [
+    "education",
+    "productivity"
+  ],
+  "screenshots": [],
+  "shortcuts": [
+    {
+      "name": "Knowledge Map",
+      "url": "/explorelimits-map-v8.html",
+      "description": "Open chemistry knowledge map"
+    },
+    {
+      "name": "Problems",
+      "url": "/explorelimits-problems-v2.html",
+      "description": "Solve olympiad problems"
+    },
+    {
+      "name": "Flashcards",
+      "url": "/explorelimits-flashcards.html",
+      "description": "Review flashcards"
+    },
+    {
+      "name": "Contests",
+      "url": "/explorelimits-contests.html",
+      "description": "Virtual contests"
+    }
+  ],
+  "prefer_related_applications": false
+}

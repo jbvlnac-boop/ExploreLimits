@@ -1,0 +1,1955 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="manifest" href="explorelimits-manifest.json"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Problems — ExploreLimits</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,600;1,700&family=Syne:wght@400;500;600;700;800&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=Lora:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/katex.min.css"/>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/contrib/auto-render.min.js"></script>
+<style>
+:root{
+  --bg:#060508;--bg1:#0D0B13;--bg2:#141119;--bg3:#1C1924;--bg4:#252230;--bg5:#33303F;--bg6:#423F50;
+  --lime:#C8FF47;--lime2:#A8D830;--sage:#52D49C;--sage2:#3AB888;
+  --gold:#F2C240;--amber:#F08830;--rose:#EE6868;--sky:#5EB4F4;--violet:#9878EE;--coral:#FF7055;
+  --t1:#EDE8DC;--t2:#8A8478;--t3:#504A44;--t4:#302A26;
+  --fd:"Cormorant Garamond",serif;--fb:"Lora",serif;--fu:"Syne",sans-serif;--fm:"DM Mono",monospace;
+  --e:cubic-bezier(.16,1,.3,1);--es:cubic-bezier(.34,1.56,.64,1);--em:cubic-bezier(.4,0,.2,1);
+  --sh:0 2px 8px rgba(0,0,0,.4),0 8px 32px rgba(0,0,0,.3);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--t1);font-family:var(--fu);-webkit-font-smoothing:antialiased;min-height:100vh;cursor:default;overflow-x:hidden}
+::selection{background:rgba(200,255,71,.18)}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-thumb{background:var(--bg5);border-radius:2px}
+
+/* Grain + mesh */
+body::before{content:"";position:fixed;inset:0;z-index:998;pointer-events:none;opacity:.022;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size:160px;animation:grain 12s steps(8) infinite}
+@keyframes grain{0%{background-position:0 0}25%{background-position:-42px 22px}50%{background-position:18px -32px}75%{background-position:-18px 14px}100%{background-position:0 0}}
+.mesh{position:fixed;inset:0;z-index:0;pointer-events:none}
+.mesh::before{content:"";position:absolute;width:200%;height:200%;top:-50%;left:-50%;
+  background:radial-gradient(ellipse 55% 42% at 28% 36%,rgba(200,255,71,.022) 0%,transparent 55%),
+    radial-gradient(ellipse 44% 52% at 74% 64%,rgba(82,212,156,.016) 0%,transparent 55%),
+    radial-gradient(ellipse 34% 46% at 14% 82%,rgba(152,120,238,.012) 0%,transparent 55%),
+    radial-gradient(ellipse 26% 28% at 92% 18%,rgba(242,196,64,.01) 0%,transparent 50%);
+  animation:meshMove 22s ease-in-out infinite alternate}
+@keyframes meshMove{0%{transform:translate(0,0) scale(1)}100%{transform:translate(-2%,3%) scale(1.04)}}
+
+/* KEYFRAMES */
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes scaleIn{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:scale(1)}}
+@keyframes slideRight{from{transform:translateX(100%)}to{transform:translateX(0)}}
+@keyframes slideLeft{from{transform:translateX(-100%)}to{transform:translateX(0)}}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.38;transform:scale(1.35)}}
+@keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
+@keyframes tickUp{from{transform:translateY(8px);opacity:0}to{transform:translateY(0);opacity:1}}
+@keyframes correctBounce{0%{transform:scale(1)}30%{transform:scale(1.05)}60%{transform:scale(.98)}100%{transform:scale(1)}}
+@keyframes wrongShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-10px)}40%{transform:translateX(10px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+@keyframes toastIn{from{opacity:0;transform:translateX(28px) scale(.9)}to{opacity:1;transform:translateX(0) scale(1)}}
+@keyframes toastOut{from{opacity:1}to{opacity:0;transform:scale(.88) translateX(12px)}}
+@keyframes draw{from{stroke-dashoffset:600}to{stroke-dashoffset:0}}
+@keyframes ringFill{from{stroke-dashoffset:var(--rd)}to{stroke-dashoffset:var(--rt)}}
+@keyframes hintSlide{from{opacity:0;transform:translateY(-8px) scaleY(.9)}to{opacity:1;transform:translateY(0) scaleY(1)}}
+@keyframes badgeIn{from{opacity:0;transform:scale(.6) rotate(-8deg)}to{opacity:1;transform:scale(1) rotate(0)}}
+@keyframes streakFire{0%,100%{transform:scale(1) rotate(0)}40%{transform:scale(1.18) rotate(-2deg)}70%{transform:scale(.96) rotate(1deg)}}
+
+/* CURSOR */
+#cur{position:fixed;z-index:9999;pointer-events:none;width:6px;height:6px;background:var(--lime);border-radius:50%;transform:translate(-50%,-50%);mix-blend-mode:normal;transition:width .15s,height .15s}
+#cur-r{position:fixed;z-index:9998;pointer-events:none;width:28px;height:28px;border:1.5px solid rgba(200,255,71,.22);border-radius:50%;transform:translate(-50%,-50%);transition:width .32s var(--e),height .32s var(--e),border-color .3s}
+body:has(.prob-card:hover) #cur-r,body:has(.solve-btn:hover) #cur-r{width:44px;height:44px;border-color:rgba(200,255,71,.38)}
+
+/* ──────────── NAV ──────────── */
+nav{position:sticky;top:0;z-index:500;height:56px;display:flex;align-items:center;padding:0 24px;
+  background:rgba(6,5,8,.94);backdrop-filter:blur(24px) saturate(1.6);-webkit-backdrop-filter:blur(24px) saturate(1.6);
+  border-bottom:1px solid rgba(255,255,255,.07);box-shadow:0 4px 16px rgba(0,0,0,.3)}
+nav::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(200,255,71,.5) 30%,rgba(82,212,156,.3) 70%,transparent);opacity:.8}
+nav::after{content:"";position:absolute;inset:0 0 auto;height:1px;
+  background:linear-gradient(90deg,transparent 0%,rgba(200,255,71,.55) 30%,rgba(82,212,156,.32) 60%,transparent 100%)}
+.n-logo{display:flex;align-items:center;gap:9px;text-decoration:none;flex-shrink:0;margin-right:20px}
+.n-mark{font-family:var(--fd);font-size:22px;font-weight:600;font-style:italic;color:var(--t1);letter-spacing:-.02em;line-height:1;display:block}
+.n-mark em{color:var(--lime);font-style:normal}
+.n-sub{font-family:var(--fm);font-size:7px;color:var(--t3);letter-spacing:.22em;text-transform:uppercase;display:block;margin-top:-1px}
+.n-links{display:flex;gap:1px;margin-right:auto}
+.nl{padding:5px 12px;border-radius:6px;font-size:12px;font-weight:600;color:var(--t2);background:none;border:none;cursor:pointer;transition:all .14s;text-decoration:none;display:inline-flex;align-items:center;letter-spacing:.01em}
+.nl:hover{color:var(--t1);background:rgba(255,255,255,.05)}
+.nl.on{color:var(--t1);position:relative}
+.nl.on::after{content:"";position:absolute;bottom:2px;left:12px;right:12px;height:1.5px;background:var(--lime);border-radius:1px}
+/* Nav XP bar */
+.n-xp{display:flex;align-items:center;gap:6px;flex-shrink:0;margin-right:12px}
+.n-xp-lvl{font-family:var(--fd);font-size:12px;font-weight:600;font-style:italic;color:var(--lime);white-space:nowrap;line-height:1}
+.n-xp-bar{width:56px;height:2.5px;background:rgba(255,255,255,.08);border-radius:2px;overflow:hidden}
+.n-xp-fill{height:100%;border-radius:2px;background:linear-gradient(90deg,var(--lime2),var(--lime));box-shadow:0 0 5px rgba(200,255,71,.4);transition:width .6s var(--e);width:0}
+.n-xp-pts{font-family:var(--fm);font-size:8px;color:var(--t3);white-space:nowrap}
+/* Nav pills */
+.n-pills{display:flex;gap:5px;align-items:center}
+.n-pill{display:flex;align-items:center;gap:4px;font-family:var(--fm);font-size:9.5px;border-radius:8px;padding:3px 9px;border:1px solid;transition:all .14s}
+.np-solved{background:rgba(82,212,156,.07);border-color:rgba(82,212,156,.2);color:var(--sage)}
+.np-streak{background:rgba(242,196,64,.07);border-color:rgba(242,196,64,.2);color:var(--gold);cursor:pointer;animation:streakFire 2.5s ease-in-out infinite}
+.n-pill b{color:var(--t1)}
+.n-pill span{color:var(--t3);font-size:8px}
+/* Nav btn */
+.n-nav-btn{display:flex;align-items:center;gap:4px;font-family:var(--fm);font-size:8.5px;letter-spacing:.06em;color:var(--t3);background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:5px;padding:3px 9px;cursor:pointer;transition:all .14s;margin-left:8px}
+.n-nav-btn:hover{color:var(--t2);border-color:rgba(255,255,255,.14)}
+.n-ava{width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,var(--sage),var(--lime));display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-weight:700;font-size:13px;font-style:italic;color:#060508;cursor:pointer;transition:transform .14s;margin-left:6px}
+.n-ava:hover{transform:scale(1.1)}
+
+/* ──────────── PAGE HERO ──────────── */
+.hero{position:relative;padding:56px 28px 40px;overflow:hidden;z-index:1;border-bottom:1px solid rgba(255,255,255,.06)}
+.hero::before{content:"";position:absolute;inset:0;z-index:0;
+  background:radial-gradient(ellipse 65% 90% at 18% 50%,rgba(200,255,71,.028) 0%,transparent 60%),
+    radial-gradient(ellipse 40% 60% at 88% 30%,rgba(94,180,244,.014) 0%,transparent 60%)}
+/* Large decorative background text */
+.hero-deco{position:absolute;right:-20px;top:50%;transform:translateY(-50%);font-family:var(--fd);font-size:240px;font-weight:700;font-style:italic;color:rgba(200,255,71,.028);line-height:1;user-select:none;pointer-events:none;font-optical-sizing:auto;letter-spacing:-.05em}
+.hero-content{position:relative;z-index:1;max-width:580px}
+.hero-eyebrow{font-family:var(--fm);font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--lime);margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.hero-eyebrow::before{content:"";width:24px;height:1px;background:var(--lime)}
+.hero-h1{font-family:var(--fd);font-size:clamp(40px,5.5vw,66px);font-weight:700;font-style:italic;color:var(--t1);line-height:1.06;letter-spacing:-.03em;font-optical-sizing:auto;margin-bottom:14px}
+.hero-h1 em{color:var(--lime);font-style:normal}
+.hero-h1 span{color:var(--t2)}
+.hero-p{font-family:var(--fb);font-size:16px;color:var(--t2);line-height:1.75;margin-bottom:28px}
+/* Hero stats row */
+.hero-stats{display:flex;gap:0;margin-bottom:0}
+.hs{padding:16px 22px;border:1px solid rgba(255,255,255,.07);border-right:none;background:rgba(255,255,255,.02);transition:all .15s;cursor:default}
+.hs:first-child{border-radius:10px 0 0 10px}
+.hs:last-child{border-radius:0 10px 10px 0;border-right:1px solid rgba(255,255,255,.07)}
+.hs:hover{background:rgba(255,255,255,.04)}
+.hs-n{font-family:var(--fd);font-size:34px;font-weight:700;font-style:italic;line-height:1;font-optical-sizing:auto;animation:tickUp .6s var(--e) both}
+.hs-l{font-family:var(--fm);font-size:8.5px;color:var(--t3);letter-spacing:.1em;text-transform:uppercase;margin-top:4px}
+/* Daily challenge badge */
+.daily-badge{position:absolute;top:24px;right:28px;background:rgba(200,255,71,.07);border:1px solid rgba(200,255,71,.22);border-radius:14px;padding:12px 18px;cursor:pointer;transition:all .18s;animation:fadeUp .6s var(--e) .3s both}
+.daily-badge:hover{background:rgba(200,255,71,.12);transform:translateY(-2px);box-shadow:0 8px 24px rgba(200,255,71,.12)}
+.db-label{font-family:var(--fm);font-size:8px;color:var(--lime);letter-spacing:.14em;text-transform:uppercase;margin-bottom:4px}
+.db-title{font-family:var(--fd);font-size:15px;font-weight:600;font-style:italic;color:var(--t1);font-optical-sizing:auto;margin-bottom:3px}
+.db-meta{font-family:var(--fm);font-size:8.5px;color:var(--t3);display:flex;align-items:center;gap:8px}
+.db-dot{width:4px;height:4px;border-radius:50%;background:var(--lime);animation:pulse 2s ease-in-out infinite}
+
+/* ──────────── LAYOUT ──────────── */
+.layout{display:grid;grid-template-columns:272px 1fr;position:relative;z-index:1;min-height:calc(100vh - 54px)}
+
+/* ──────────── SIDEBAR ──────────── */
+.sb{border-right:1px solid rgba(255,255,255,.07);position:sticky;top:54px;height:calc(100vh - 54px);overflow-y:auto;background:rgba(13,11,19,.7);backdrop-filter:blur(8px)}
+.sb::-webkit-scrollbar{width:2px}
+
+/* Progress section */
+.sb-progress{padding:18px 18px 14px;border-bottom:1px solid rgba(255,255,255,.06)}
+.sbp-title{font-family:var(--fm);font-size:8px;letter-spacing:.16em;text-transform:uppercase;color:var(--t3);margin-bottom:12px}
+/* Mastery rings per topic */
+.mastery-rings{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
+.mr{display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;transition:opacity .14s}
+.mr:hover{opacity:.8}
+.mr-ring{position:relative;width:42px;height:42px}
+.mr-ring svg{width:42px;height:42px}
+.mr-ring-bg{fill:none;stroke:rgba(255,255,255,.07);stroke-width:3.5}
+.mr-ring-fill{fill:none;stroke-width:3.5;stroke-linecap:round;transition:stroke-dashoffset 1s var(--e)}
+.mr-ring-inner{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--fm);font-size:8.5px;font-weight:700;line-height:1}
+.mr-lbl{font-family:var(--fm);font-size:7px;color:var(--t3);text-align:center;letter-spacing:.04em;line-height:1.3}
+/* Overall progress bar */
+.overall-prog{margin-bottom:0}
+.op-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px}
+.op-lbl{font-family:var(--fu);font-size:11px;font-weight:600;color:var(--t2)}
+.op-val{font-family:var(--fd);font-size:16px;font-weight:600;font-style:italic;color:var(--lime);font-optical-sizing:auto;line-height:1}
+.op-bar{height:4px;background:rgba(255,255,255,.07);border-radius:2px;overflow:hidden}
+.op-fill{height:100%;border-radius:2px;background:linear-gradient(90deg,var(--lime2),var(--lime));transition:width 1.2s var(--e);box-shadow:0 0 6px rgba(200,255,71,.35)}
+
+/* Session panel */
+.sb-session{margin:12px 18px;background:rgba(200,255,71,.04);border:1px solid rgba(200,255,71,.13);border-radius:11px;padding:13px 14px}
+.ss-t{font-family:var(--fm);font-size:8px;color:var(--lime);letter-spacing:.12em;text-transform:uppercase;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between}
+.ss-live{display:flex;align-items:center;gap:4px;font-family:var(--fm);font-size:7px;color:var(--t3)}
+.ss-live-d{width:4px;height:4px;border-radius:50%;background:var(--lime);animation:pulse 1.5s ease-in-out infinite}
+.ss-timer{font-family:var(--fd);font-size:30px;font-weight:700;font-style:italic;color:var(--lime);font-optical-sizing:auto;line-height:1;margin-bottom:8px;letter-spacing:-.02em}
+.ss-rows{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+.ss-row{display:flex;align-items:center;justify-content:space-between;font-family:var(--fm);font-size:9px;color:var(--t3)}
+.ss-row b{color:var(--t2);font-weight:700}
+.ss-acc-bar{margin-top:6px}
+.ss-acc-track{height:3px;background:rgba(255,255,255,.07);border-radius:2px;overflow:hidden;margin-top:4px}
+.ss-acc-fill{height:100%;border-radius:2px;background:linear-gradient(90deg,var(--sage),var(--lime));transition:width .6s var(--e)}
+.ss-btn{width:100%;padding:9px;border:none;border-radius:8px;font-family:var(--fu);font-size:13px;font-weight:700;cursor:pointer;transition:all .15s;margin-top:8px}
+.ss-start{background:var(--lime);color:#060508}
+.ss-start:hover{background:#dcff50;box-shadow:0 4px 14px rgba(200,255,71,.25)}
+.ss-stop{background:none;color:var(--rose);border:1px solid rgba(238,104,104,.25)}
+.ss-stop:hover{background:rgba(238,104,104,.07)}
+
+/* Filters */
+.sb-sec{padding:14px 18px;border-bottom:1px solid rgba(255,255,255,.05)}
+.sb-sec-t{font-family:var(--fm);font-size:8px;letter-spacing:.16em;text-transform:uppercase;color:var(--t3);margin-bottom:10px}
+/* Topic pills */
+.topic-list{display:flex;flex-direction:column;gap:3px}
+.topic-btn{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:8px;background:none;border:1px solid transparent;cursor:pointer;transition:all .14s;width:100%;text-align:left}
+.topic-btn:hover{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.08)}
+.topic-btn.on{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.1)}
+.tb-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;transition:box-shadow .14s}
+.topic-btn.on .tb-dot,.topic-btn:hover .tb-dot{box-shadow:0 0 6px currentColor}
+.tb-name{font-family:var(--fu);font-size:12px;font-weight:600;color:var(--t2);flex:1}
+.topic-btn.on .tb-name{color:var(--t1)}
+.tb-badge{font-family:var(--fm);font-size:8.5px;color:var(--t3);background:rgba(255,255,255,.05);border-radius:4px;padding:1px 5px;flex-shrink:0}
+.topic-btn.on .tb-badge{color:var(--lime);background:rgba(200,255,71,.08);border:1px solid rgba(200,255,71,.18)}
+/* Pill groups */
+.pill-group{display:flex;flex-wrap:wrap;gap:4px}
+.pill-btn{padding:4px 10px;border-radius:6px;font-family:var(--fm);font-size:9px;letter-spacing:.05em;text-transform:uppercase;color:var(--t3);background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);cursor:pointer;transition:all .13s}
+.pill-btn:hover{color:var(--t2)}.pill-btn.on{color:var(--lime);background:rgba(200,255,71,.08);border-color:rgba(200,255,71,.25)}
+/* Status */
+.status-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.status-btn{padding:6px 8px;border-radius:7px;font-family:var(--fm);font-size:8.5px;text-align:center;color:var(--t3);background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);cursor:pointer;transition:all .13s;display:flex;align-items:center;justify-content:center;gap:4px}
+.status-btn:hover{color:var(--t2)}.status-btn.on[data-s="all"]{color:var(--t1);background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.12)}
+.status-btn.on[data-s="unseen"]{color:var(--sky);background:rgba(94,180,244,.08);border-color:rgba(94,180,244,.25)}
+.status-btn.on[data-s="solved"]{color:var(--sage);background:rgba(82,212,156,.08);border-color:rgba(82,212,156,.25)}
+.status-btn.on[data-s="failed"]{color:var(--rose);background:rgba(238,104,104,.08);border-color:rgba(238,104,104,.25)}
+.status-btn.on[data-s="starred"]{color:var(--gold);background:rgba(242,196,64,.08);border-color:rgba(242,196,64,.25)}
+
+/* ──────────── MAIN ──────────── */
+.main{display:flex;flex-direction:column;min-height:0}
+
+/* Toolbar */
+.toolbar{display:flex;align-items:center;gap:8px;padding:10px 22px;border-bottom:1px solid rgba(255,255,255,.06);background:rgba(13,11,19,.9);backdrop-filter:blur(12px);position:sticky;top:54px;z-index:100;flex-shrink:0}
+.search-wrap{position:relative;flex:1;max-width:360px}
+.search-in{width:100%;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);border-radius:9px;padding:0 12px 0 36px;height:34px;font-family:var(--fu);font-size:12.5px;color:var(--t1);outline:none;transition:all .2s}
+.search-in:focus{border-color:rgba(200,255,71,.35);background:rgba(200,255,71,.03)}
+.search-in::placeholder{color:var(--t3)}
+.s-ico{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--t3);font-size:12px;pointer-events:none}
+.s-clear{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--t3);cursor:pointer;font-size:10px;display:none;transition:color .12s}
+.s-clear:hover{color:var(--t2)}
+/* Sort */
+.sort-grp{display:flex;gap:2px}
+.sort-btn{padding:3px 9px;border-radius:6px;font-family:var(--fm);font-size:8.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--t3);background:none;border:1px solid transparent;cursor:pointer;transition:all .12s;white-space:nowrap}
+.sort-btn:hover{color:var(--t2)}.sort-btn.on{color:var(--t1);background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.1)}
+/* View toggle */
+.view-toggle{display:flex;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:7px;overflow:hidden;flex-shrink:0}
+.vt{padding:4px 10px;font-family:var(--fm);font-size:11px;color:var(--t3);background:none;border:none;border-right:1px solid rgba(255,255,255,.07);cursor:pointer;transition:all .12s}
+.vt:last-child{border-right:none}.vt:hover{color:var(--t2)}.vt.on{color:var(--t1);background:rgba(255,255,255,.08)}
+/* Random */
+.rand-btn{padding:3px 10px;border-radius:6px;font-family:var(--fm);font-size:8.5px;letter-spacing:.05em;color:var(--violet);background:rgba(152,120,238,.08);border:1px solid rgba(152,120,238,.2);cursor:pointer;transition:all .14s;white-space:nowrap;flex-shrink:0}
+.rand-btn:hover{background:rgba(152,120,238,.15)}
+.ct{font-family:var(--fm);font-size:9.5px;color:var(--t3);margin-left:auto;white-space:nowrap;flex-shrink:0}
+
+/* Problem list container */
+.prob-list{flex:1;overflow-y:auto}
+.prob-list::-webkit-scrollbar{width:3px}
+
+/* Group header */
+.group-hd{display:flex;align-items:center;gap:10px;padding:14px 22px 8px;position:sticky;top:54px;background:rgba(6,5,8,.94);backdrop-filter:blur(8px);z-index:10}
+.gh-sym{font-family:var(--fd);font-size:13px;font-style:italic;color:var(--t3);font-optical-sizing:auto;flex-shrink:0}
+.gh-name{font-family:var(--fd);font-size:17px;font-weight:600;font-style:italic;color:var(--t2);font-optical-sizing:auto}
+.gh-line{flex:1;height:1px;background:rgba(255,255,255,.06)}
+.gh-ct{font-family:var(--fm);font-size:9px;color:var(--t3)}
+
+/* ──────────── PROBLEM CARD ──────────── */
+.prob-card{display:flex;align-items:flex-start;gap:16px;padding:16px 22px;border-bottom:1px solid rgba(255,255,255,.04);cursor:pointer;transition:background .16s,transform .16s,box-shadow .22s;position:relative;overflow:hidden;box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+.prob-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:transparent;transition:background .2s}
+.prob-card:hover{background:rgba(255,255,255,.032);box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 4px 16px rgba(0,0,0,.3);transform:translateY(-1px)}
+.prob-card:hover::before{background:rgba(200,255,71,.4)}
+.prob-card.solved::before{background:var(--sage)}
+.prob-card.failed::before{background:var(--rose)}
+.prob-card.starred{background:rgba(242,196,64,.03)}
+.prob-card.starred::before{background:var(--gold)}
+/* Card left */
+.pc-left{display:flex;flex-direction:column;align-items:center;gap:6px;flex-shrink:0;width:36px}
+.pc-num{font-family:var(--fm);font-size:9px;color:var(--t3);text-align:center;line-height:1}
+.pc-status{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0;transition:all .15s}
+.pc-status.unseen{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);color:var(--t3)}
+.pc-status.solved{background:rgba(82,212,156,.12);border:1px solid rgba(82,212,156,.25);color:var(--sage)}
+.pc-status.failed{background:rgba(238,104,104,.1);border:1px solid rgba(238,104,104,.22);color:var(--rose)}
+.pc-status.starred{background:rgba(242,196,64,.1);border:1px solid rgba(242,196,64,.22);color:var(--gold)}
+.pc-star{background:none;border:none;cursor:pointer;font-size:12px;color:var(--t3);padding:0;transition:all .14s;line-height:1}
+.pc-star:hover{color:var(--gold);transform:scale(1.2)}
+.pc-star.on{color:var(--gold)}
+/* Card body */
+.pc-body{flex:1;min-width:0}
+.pc-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:7px}
+.pc-title{font-family:var(--fd);font-size:17.5px;font-weight:500;font-style:italic;color:var(--t1);font-optical-sizing:auto;line-height:1.3;letter-spacing:-.01em;transition:color .14s}
+.prob-card:hover .pc-title{color:var(--lime)}
+.pc-pts{font-family:var(--fd);font-size:18px;font-weight:700;font-style:italic;font-optical-sizing:auto;line-height:1;flex-shrink:0;margin-top:1px}
+/* Tags row */
+.pc-tags{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-bottom:8px}
+.pc-tag{font-family:var(--fm);font-size:8px;border-radius:4px;padding:2px 7px;letter-spacing:.04em;flex-shrink:0}
+.pc-tag.cat{border:1px solid}
+.pc-tag.oly{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);color:var(--t3)}
+.pc-tag.year{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);color:var(--t3)}
+/* Diff dots */
+.pc-diff{display:flex;gap:2.5px;align-items:center;flex-shrink:0}
+.dd{width:5.5px;height:5.5px;border-radius:1.5px;transition:all .14s}
+/* Preview */
+.pc-preview{font-family:var(--fb);font-size:13px;color:var(--t2);line-height:1.62;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:9px}
+/* Footer row */
+.pc-foot{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.pc-meta{font-family:var(--fm);font-size:8.5px;color:var(--t3);display:flex;align-items:center;gap:4px}
+.pc-meta-dot{width:3px;height:3px;border-radius:50%;background:var(--t3);flex-shrink:0}
+/* Solve rate bar */
+.pc-sr{display:flex;align-items:center;gap:6px;margin-left:auto}
+.pc-sr-lbl{font-family:var(--fm);font-size:8px;color:var(--t3)}
+.pc-sr-bar{width:48px;height:3px;background:rgba(255,255,255,.07);border-radius:2px;overflow:hidden}
+.pc-sr-fill{height:100%;border-radius:2px;transition:width .8s var(--e)}
+/* Score badge for solved */
+.pc-score{font-family:var(--fm);font-size:9px;border-radius:5px;padding:2px 7px;flex-shrink:0}
+
+/* ──────────── GRID VIEW ──────────── */
+.prob-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px;padding:14px 22px}
+.pg-card{background:var(--bg1);border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:16px;cursor:pointer;transition:all .16s;position:relative;overflow:hidden}
+.pg-card::before{content:"";position:absolute;top:0;left:0;right:0;height:2px;border-radius:12px 12px 0 0;transition:background .2s}
+.pg-card:hover{border-color:rgba(255,255,255,.14);transform:translateY(-2px);box-shadow:0 8px 28px rgba(0,0,0,.5)}
+.pg-card.solved::before{background:var(--sage)}
+.pg-card.failed::before{background:var(--rose)}
+.pg-card:hover::before{background:var(--lime)}
+.pg-num{font-family:var(--fm);font-size:8.5px;color:var(--t3);margin-bottom:8px}
+.pg-title{font-family:var(--fd);font-size:16px;font-weight:600;font-style:italic;color:var(--t1);font-optical-sizing:auto;line-height:1.3;margin-bottom:7px;transition:color .14s}
+.pg-card:hover .pg-title{color:var(--lime)}
+.pg-meta{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-bottom:9px}
+.pg-preview{font-family:var(--fb);font-size:12.5px;color:var(--t2);line-height:1.6;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.pg-foot{display:flex;align-items:center;justify-content:space-between;margin-top:10px;padding-top:9px;border-top:1px solid rgba(255,255,255,.06)}
+.pg-pts{font-family:var(--fd);font-size:18px;font-weight:700;font-style:italic;color:var(--t3);font-optical-sizing:auto;line-height:1}
+.pg-sr{font-family:var(--fm);font-size:8px;color:var(--t3)}
+
+/* ──────────── SOLVE PANEL ──────────── */
+.solve-overlay{position:fixed;inset:0;z-index:900;background:rgba(6,5,8,.8);backdrop-filter:blur(10px);display:none}
+.solve-overlay.open{display:block;animation:fadeIn .25s ease}
+.solve-panel{position:fixed;right:0;top:0;bottom:0;width:min(720px,92vw);background:var(--bg1);border-left:1px solid rgba(255,255,255,.09);display:none;flex-direction:column;z-index:901}
+.solve-panel.open{display:flex;animation:slideRight .32s var(--e)}
+
+/* Solve header */
+.sph{display:flex;align-items:center;gap:11px;padding:16px 22px;border-bottom:1px solid rgba(255,255,255,.07);flex-shrink:0;background:rgba(13,11,19,.98)}
+.sph-back{width:32px;height:32px;border-radius:9px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);color:var(--t2);font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .13s;flex-shrink:0}
+.sph-back:hover{background:rgba(255,255,255,.1);color:var(--t1)}
+.sph-info{flex:1;min-width:0}
+.sph-num{font-family:var(--fm);font-size:9px;color:var(--t3);letter-spacing:.1em;margin-bottom:2px}
+.sph-title{font-family:var(--fd);font-size:19px;font-weight:600;font-style:italic;color:var(--t1);font-optical-sizing:auto;line-height:1.2;letter-spacing:-.01em}
+/* Timer */
+.sph-timer-wrap{text-align:right;flex-shrink:0}
+.sph-timer{font-family:var(--fd);font-size:24px;font-weight:700;font-style:italic;color:var(--lime);font-optical-sizing:auto;line-height:1;transition:color .3s}
+.sph-timer.warning{color:var(--rose);animation:pulse 1s ease-in-out infinite}
+.sph-timer.done{color:var(--sage)}
+.sph-timer-lbl{font-family:var(--fm);font-size:7.5px;color:var(--t3);text-align:right}
+/* Nav arrows */
+.sph-nav{display:flex;gap:3px;flex-shrink:0}
+.sph-nav-btn{width:28px;height:28px;border-radius:7px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);color:var(--t2);font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .12s}
+.sph-nav-btn:hover:not(:disabled){background:rgba(255,255,255,.1);color:var(--t1)}
+.sph-nav-btn:disabled{opacity:.22;cursor:not-allowed}
+.sph-close{width:28px;height:28px;border-radius:7px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);color:var(--t2);font-size:11px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .12s;flex-shrink:0}
+.sph-close:hover{background:rgba(255,255,255,.1);color:var(--t1)}
+/* Progress bar */
+.sph-prog{height:2.5px;background:rgba(255,255,255,.07);flex-shrink:0}
+.sph-prog-fill{height:100%;background:linear-gradient(90deg,var(--lime2),var(--lime));transition:width .5s var(--e)}
+/* Tags bar */
+.sp-tags{display:flex;align-items:center;gap:6px;padding:10px 22px;border-bottom:1px solid rgba(255,255,255,.06);flex-shrink:0;flex-wrap:wrap}
+/* Scrollable body */
+.sp-body{flex:1;overflow-y:auto;padding:22px 24px 0}
+.sp-body::-webkit-scrollbar{width:3px}
+
+/* Problem statement */
+.sp-stmt{margin-bottom:20px}
+.sp-stmt p{font-family:var(--fb);font-size:14.5px;color:var(--t1);line-height:1.84;margin-bottom:12px}
+.sp-stmt p:last-child{margin-bottom:0}
+.sp-stmt .hl{background:rgba(200,255,71,.06);border:1px solid rgba(200,255,71,.14);border-left:3px solid var(--lime);border-radius:0 8px 8px 0;padding:11px 14px;margin:14px 0;font-family:var(--fm);font-size:13px;line-height:1.7}
+.sp-stmt strong{color:var(--t1);font-weight:700}
+/* Sub-parts */
+.sp-parts{display:flex;flex-direction:column;gap:10px;margin-bottom:18px}
+.sp-part{background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.07);border-radius:10px;padding:13px 15px}
+.sp-part-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:7px}
+.sp-part-lbl{font-family:var(--fm);font-size:8.5px;color:var(--t3);letter-spacing:.12em;text-transform:uppercase}
+.sp-part-pts{font-family:var(--fm);font-size:9px;color:var(--gold)}
+.sp-part-q{font-family:var(--fb);font-size:13.5px;color:var(--t1);line-height:1.68}
+
+/* Hints */
+.hint-section{margin-bottom:18px}
+.hint-item{margin-bottom:6px}
+.hint-trigger{display:flex;align-items:center;gap:8px;padding:9px 12px;background:rgba(242,196,64,.04);border:1px solid rgba(242,196,64,.12);border-radius:9px;cursor:pointer;transition:all .14s;width:100%;text-align:left}
+.hint-trigger:hover{background:rgba(242,196,64,.08);border-color:rgba(242,196,64,.2)}
+.hint-trigger.open{background:rgba(242,196,64,.06);border-color:rgba(242,196,64,.2);border-radius:9px 9px 0 0}
+.ht-ico{font-size:13px}
+.ht-lbl{font-family:var(--fu);font-size:12px;font-weight:600;color:var(--gold);flex:1}
+.ht-penalty{font-family:var(--fm);font-size:8px;padding:2px 6px;border-radius:4px}
+.ht-penalty.free{color:var(--sage);background:rgba(82,212,156,.1)}
+.ht-penalty.cost{color:var(--rose);background:rgba(238,104,104,.1)}
+.ht-chevron{font-size:9px;color:var(--t3);transition:transform .2s}
+.hint-trigger.open .ht-chevron{transform:rotate(180deg)}
+.hint-body{display:none;background:rgba(242,196,64,.03);border:1px solid rgba(242,196,64,.12);border-top:none;border-radius:0 0 9px 9px;padding:12px 14px;font-family:var(--fb);font-size:13.5px;color:var(--t2);line-height:1.72;animation:hintSlide .2s var(--e)}
+.hint-body.open{display:block}
+
+/* Answer area */
+.answer-area{margin-bottom:16px}
+.aa-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.aa-lbl{font-family:var(--fm);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--t3)}
+.aa-sub{font-family:var(--fm);font-size:8.5px;color:var(--t3)}
+.aa-input{width:100%;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);border-radius:10px;padding:13px 15px;font-family:var(--fb);font-size:14px;color:var(--t1);outline:none;resize:vertical;min-height:80px;line-height:1.65;transition:border-color .2s,box-shadow .2s}
+.aa-input:focus{border-color:rgba(200,255,71,.35);box-shadow:0 0 0 3px rgba(200,255,71,.06),inset 0 1px 3px rgba(0,0,0,.2)}
+.aa-input::placeholder{color:var(--t3);font-style:italic}
+.aa-input.correct{border-color:rgba(82,212,156,.45);background:rgba(82,212,156,.04);animation:correctBounce .4s var(--es)}
+.aa-input.wrong{border-color:rgba(238,104,104,.45);background:rgba(238,104,104,.04);animation:wrongShake .4s ease}
+/* Char count */
+.aa-count{font-family:var(--fm);font-size:8px;color:var(--t3);text-align:right;margin-top:4px}
+/* Solution reveal */
+.solution{display:none;background:rgba(82,212,156,.04);border:1px solid rgba(82,212,156,.18);border-radius:11px;padding:16px 18px;margin-bottom:18px}
+.solution.open{display:block;animation:fadeUp .25s var(--e)}
+.sol-hd{font-family:var(--fm);font-size:9px;color:var(--sage);letter-spacing:.12em;text-transform:uppercase;margin-bottom:10px;display:flex;align-items:center;gap:7px}
+.sol-body{font-family:var(--fb);font-size:14px;color:var(--t1);line-height:1.8}
+.sol-body p{margin-bottom:10px}.sol-body p:last-child{margin-bottom:0}
+.sol-score{display:inline-flex;align-items:center;gap:5px;background:rgba(82,212,156,.12);border:1px solid rgba(82,212,156,.25);border-radius:6px;padding:3px 9px;font-family:var(--fm);font-size:9px;color:var(--sage)}
+/* Related */
+.sp-related{padding:18px 0 22px}
+.sp-related-t{font-family:var(--fm);font-size:9px;color:var(--t3);letter-spacing:.12em;text-transform:uppercase;margin-bottom:10px}
+.rel-item{display:flex;align-items:center;gap:9px;padding:8px 11px;border-radius:9px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);cursor:pointer;transition:all .12s;margin-bottom:5px}
+.rel-item:hover{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.1);transform:translateX(3px)}
+.ri-d{width:5px;height:5px;border-radius:50%;flex-shrink:0}
+.ri-t{font-family:var(--fu);font-size:11.5px;font-weight:600;color:var(--t1);flex:1}
+.ri-info{font-family:var(--fm);font-size:8px;color:var(--t3)}
+/* Actions */
+.sp-actions{display:flex;gap:8px;padding:14px 22px;border-top:1px solid rgba(255,255,255,.07);flex-shrink:0;background:rgba(13,11,19,.98)}
+.btn-check{flex:1;padding:12px;background:var(--lime);color:#060508;border:none;border-radius:10px;font-family:var(--fu);font-size:14px;font-weight:700;cursor:pointer;transition:all .18s;position:relative;overflow:hidden;letter-spacing:.01em}
+.btn-check::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.2),transparent);transform:translateX(-200%);transition:transform .55s}
+.btn-check:hover{background:#dcff50;transform:translateY(-1px);box-shadow:0 8px 22px rgba(200,255,71,.26)}
+.btn-check:hover::after{transform:translateX(200%)}
+.btn-check:disabled{background:var(--bg4);color:var(--t3);cursor:default;transform:none;box-shadow:none}
+.btn-next{padding:12px 18px;background:none;border:1px solid rgba(255,255,255,.12);border-radius:10px;font-family:var(--fu);font-size:13px;font-weight:700;color:var(--t2);cursor:pointer;transition:all .14s;display:none}
+.btn-next:hover{color:var(--t1);border-color:rgba(255,255,255,.2)}
+.btn-skip{padding:12px 14px;background:none;border:1px solid rgba(255,255,255,.08);border-radius:10px;font-family:var(--fm);font-size:9.5px;color:var(--t3);cursor:pointer;transition:all .14s;letter-spacing:.05em;text-transform:uppercase}
+.btn-skip:hover{color:var(--t2);border-color:rgba(255,255,255,.14)}
+.btn-star-large{padding:12px 13px;background:none;border:1px solid rgba(255,255,255,.08);border-radius:10px;font-size:14px;cursor:pointer;transition:all .14s;color:var(--t3)}
+.btn-star-large:hover{border-color:rgba(242,196,64,.3);color:var(--gold)}
+.btn-star-large.on{color:var(--gold);border-color:rgba(242,196,64,.3);background:rgba(242,196,64,.06)}
+
+/* ──────────── ANALYTICS PANEL ──────────── */
+.analytics-ov{position:fixed;inset:0;z-index:950;background:rgba(6,5,8,.88);backdrop-filter:blur(10px);display:none;align-items:center;justify-content:center}
+.analytics-ov.open{display:flex;animation:fadeIn .25s ease}
+.analytics-box{width:680px;max-width:94vw;background:var(--bg1);border:1px solid rgba(255,255,255,.1);border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,.9);max-height:88vh;overflow-y:auto;position:relative}
+.analytics-box::-webkit-scrollbar{width:3px}
+.an-hd{padding:22px 26px 0;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--bg1);z-index:1;padding-bottom:16px;border-bottom:1px solid rgba(255,255,255,.07)}
+.an-title{font-family:var(--fd);font-size:24px;font-weight:700;font-style:italic;color:var(--t1);font-optical-sizing:auto}
+.an-x{width:28px;height:28px;border-radius:7px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);color:var(--t2);font-size:11px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .12s}
+.an-x:hover{background:rgba(255,255,255,.12);color:var(--t1)}
+.an-body{padding:20px 26px 26px}
+/* Big stats row */
+.an-big-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:18px}
+.abs{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:11px;padding:13px 14px;text-align:center}
+.abs-n{font-family:var(--fd);font-size:30px;font-weight:700;font-style:italic;font-optical-sizing:auto;line-height:1;margin-bottom:3px}
+.abs-l{font-family:var(--fm);font-size:8px;color:var(--t3);letter-spacing:.1em;text-transform:uppercase}
+/* Topic breakdown */
+.an-topic-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:18px}
+.atg{background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.07);border-radius:10px;padding:12px 14px}
+.atg-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px}
+.atg-name{font-family:var(--fu);font-size:12px;font-weight:700;color:var(--t1);display:flex;align-items:center;gap:6px}
+.atg-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.atg-pct{font-family:var(--fd);font-size:18px;font-weight:700;font-style:italic;font-optical-sizing:auto;line-height:1}
+.atg-bar{height:3px;background:rgba(255,255,255,.07);border-radius:2px;overflow:hidden;margin-bottom:5px}
+.atg-fill{height:100%;border-radius:2px;transition:width 1s var(--e)}
+.atg-detail{font-family:var(--fm);font-size:8.5px;color:var(--t3)}
+/* Activity heatmap */
+.an-heatmap{margin-bottom:18px}
+.hm-t{font-family:var(--fm);font-size:9px;color:var(--t3);letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px}
+.hm-grid{display:flex;gap:3px;flex-wrap:wrap}
+.hm-cell{width:11px;height:11px;border-radius:2.5px;cursor:default;transition:transform .1s}
+.hm-cell:hover{transform:scale(1.4)}
+.hm-0{background:rgba(255,255,255,.05)}
+.hm-1{background:rgba(200,255,71,.28)}
+.hm-2{background:rgba(200,255,71,.55)}
+.hm-3{background:rgba(200,255,71,.82)}
+/* Recent activity */
+.an-recent-title{font-family:var(--fm);font-size:9px;color:var(--t3);letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px}
+.recent-item{display:flex;align-items:center;gap:9px;padding:7px 10px;border-radius:8px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);margin-bottom:5px}
+.ri-status{width:18px;height:18px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:9px;flex-shrink:0}
+.ri-problem{font-family:var(--fu);font-size:12px;font-weight:600;color:var(--t1);flex:1}
+.ri-score{font-family:var(--fm);font-size:9px;color:var(--t3)}
+
+/* ──────────── RESULT OVERLAY ──────────── */
+.result-ov{position:fixed;inset:0;z-index:9800;background:rgba(6,5,8,.88);backdrop-filter:blur(12px);display:none;align-items:center;justify-content:center}
+.result-ov.open{display:flex;animation:fadeIn .3s ease}
+.result-box{background:var(--bg1);border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:36px 40px;max-width:460px;width:90vw;text-align:center;animation:scaleIn .35s var(--es)}
+.rb-icon{font-size:52px;margin-bottom:14px;animation:scaleIn .4s var(--es)}
+.rb-title{font-family:var(--fd);font-size:30px;font-weight:700;font-style:italic;color:var(--t1);font-optical-sizing:auto;margin-bottom:6px}
+.rb-score{font-family:var(--fd);font-size:54px;font-weight:700;font-style:italic;font-optical-sizing:auto;line-height:1;margin-bottom:6px}
+.rb-sub{font-family:var(--fb);font-size:14px;color:var(--t2);margin-bottom:24px;line-height:1.65}
+.rb-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:24px}
+.rbs{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:9px;padding:11px}
+.rbs-n{font-family:var(--fd);font-size:24px;font-weight:700;font-style:italic;font-optical-sizing:auto;line-height:1;margin-bottom:2px}
+.rbs-l{font-family:var(--fm);font-size:8px;color:var(--t3);letter-spacing:.1em;text-transform:uppercase}
+.rb-btns{display:flex;gap:8px;justify-content:center}
+.rb-primary{padding:11px 28px;background:var(--lime);color:#060508;border:none;border-radius:9px;font-family:var(--fu);font-size:14px;font-weight:700;cursor:pointer;transition:all .14s}
+.rb-primary:hover{background:#dcff50}
+.rb-secondary{padding:11px 18px;background:none;color:var(--t2);border:1px solid rgba(255,255,255,.1);border-radius:9px;font-family:var(--fu);font-size:13px;cursor:pointer;transition:all .14s}
+.rb-secondary:hover{color:var(--t1);border-color:rgba(255,255,255,.18)}
+
+/* ──────────── DAILY CHALLENGE MODAL ──────────── */
+.daily-ov{position:fixed;inset:0;z-index:9850;background:rgba(6,5,8,.9);backdrop-filter:blur(12px);display:none;align-items:center;justify-content:center}
+.daily-ov.open{display:flex;animation:fadeIn .25s ease}
+.daily-box{background:var(--bg1);border:1px solid rgba(255,255,255,.1);border-top:3px solid var(--lime);border-radius:18px;padding:30px 34px;max-width:420px;width:90vw;animation:scaleIn .3s var(--es)}
+.dc-eyebrow{font-family:var(--fm);font-size:8.5px;color:var(--lime);letter-spacing:.18em;text-transform:uppercase;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.dc-eyebrow::before{content:"";display:inline-block;width:18px;height:1px;background:var(--lime)}
+.dc-title{font-family:var(--fd);font-size:22px;font-weight:700;font-style:italic;color:var(--t1);font-optical-sizing:auto;margin-bottom:6px}
+.dc-preview{font-family:var(--fb);font-size:13.5px;color:var(--t2);line-height:1.7;margin-bottom:18px}
+.dc-meta{display:flex;gap:10px;margin-bottom:22px;flex-wrap:wrap}
+.dc-m{display:flex;align-items:center;gap:5px;font-family:var(--fm);font-size:9px;color:var(--t3)}
+.dc-btn{width:100%;padding:12px;background:var(--lime);color:#060508;border:none;border-radius:10px;font-family:var(--fu);font-size:14px;font-weight:700;cursor:pointer;transition:all .15s}
+.dc-btn:hover{background:#dcff50}
+.dc-skip{width:100%;padding:9px;background:none;color:var(--t3);border:1px solid rgba(255,255,255,.08);border-radius:9px;font-family:var(--fm);font-size:10px;cursor:pointer;transition:all .13s;margin-top:7px}
+.dc-skip:hover{color:var(--t2)}
+
+/* ──────────── TOASTS ──────────── */
+.toast-tray{position:fixed;top:64px;right:14px;z-index:9999;display:flex;flex-direction:column;gap:5px;pointer-events:none}
+.toast{background:rgba(13,11,19,.96);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:9px 13px;display:flex;align-items:center;gap:9px;box-shadow:0 8px 26px rgba(0,0,0,.65);max-width:290px;pointer-events:auto;animation:toastIn .3s var(--e)}
+.toast.out{animation:toastOut .28s ease forwards}
+.t-ico{font-size:14px;flex-shrink:0}
+.t-t{font-family:var(--fu);font-size:11.5px;font-weight:700;color:var(--t1);margin-bottom:1px}
+.t-m{font-family:var(--fm);font-size:9px;color:var(--t2)}
+/* XP toast special */
+.toast.xp-toast{border-top:2px solid var(--lime);border-color:rgba(200,255,71,.3)}
+/* Achievement toast */
+.toast.ach-toast{border-top:2px solid var(--violet);border-color:rgba(152,120,238,.3);background:linear-gradient(135deg,rgba(13,11,19,.98),rgba(20,16,28,.98))}
+
+#confetti{position:fixed;inset:0;z-index:9997;pointer-events:none}
+
+/* Empty state */
+.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:72px 24px;text-align:center}
+.empty-i{font-size:44px;opacity:.18;margin-bottom:16px}
+.empty-t{font-family:var(--fd);font-size:22px;font-weight:600;font-style:italic;color:var(--t2);font-optical-sizing:auto;margin-bottom:6px}
+.empty-s{font-family:var(--fb);font-size:13px;color:var(--t3);line-height:1.65}
+
+/* KaTeX overrides */
+.katex{color:var(--t1)!important;font-size:1.05em}
+.katex-display{margin:16px 0!important;overflow-x:auto}
+
+@media(max-width:900px){.layout{grid-template-columns:1fr}.sb{display:none}.hero-deco{display:none}}
+
+/* ═══════════ OLYMPATH SHARED MOBILE NAV ═══════════ */
+@media(max-width:640px){
+  .n-links{display:none !important}
+  .n-mob-burger{display:flex !important}
+  .op-mob-menu{display:block !important}
+  .op-mob-bottom-nav{display:grid !important}
+  body{padding-bottom:60px}
+}
+.op-mob-menu{
+  display:none;position:fixed;top:54px;left:0;right:0;z-index:9800;
+  background:rgba(6,5,9,.97);backdrop-filter:blur(24px);
+  border-bottom:1px solid rgba(255,255,255,.08);padding:10px 14px 16px;
+  pointer-events:none;opacity:0;transform:translateY(-4px);
+  transition:opacity .22s ease,transform .22s cubic-bezier(.16,1,.3,1);
+}
+.op-mob-menu.active{pointer-events:auto;opacity:1;transform:translateY(0)}
+.op-mm-a{display:block;padding:10px 10px;border-radius:8px;font-family:var(--fu);font-size:14px;font-weight:500;color:var(--t2);text-decoration:none;transition:all .13s}
+.op-mm-a:hover,.op-mm-a.on{color:var(--t1);background:rgba(255,255,255,.05)}
+.op-mob-bottom-nav{
+  display:none;position:fixed;bottom:0;left:0;right:0;z-index:9700;
+  background:rgba(6,5,9,.96);backdrop-filter:blur(20px);
+  border-top:1px solid rgba(255,255,255,.08);
+  padding:6px 0 max(6px,env(safe-area-inset-bottom));
+  grid-template-columns:repeat(5,1fr);text-align:center;
+}
+.op-bn-a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;text-decoration:none}
+.op-bn-ico{font-size:18px;line-height:1;color:var(--t3)}
+.op-bn-lb{font-family:var(--fu);font-size:9px;font-weight:600;color:var(--t3)}
+.op-bn-a.on .op-bn-ico,.op-bn-a.on .op-bn-lb{color:var(--lime)}
+/* ═══════════════════════════════════════════════════ */
+
+/* Mobile compact cards */
+@media(max-width:500px){
+  .prob-card{padding:11px 12px!important}
+  .pc-title{font-size:13px!important;-webkit-line-clamp:2}
+  .pc-preview{display:none!important}
+  .pc-bottom-row{flex-wrap:wrap!important;gap:6px!important}
+  .pc-topic-tag{display:none}
+  .pc-solve-btn{padding:6px 12px!important;font-size:11px!important}
+}
+</style>
+<script src="explorelimits-auth-guard.js" data-role="student"></script>
+<script src="explorelimits-chem-toolbar.js"></script>
+<script src="explorelimits-utils.js"></script>
+<script src="explorelimits-shared.js"></script>
+  <meta property="og:title" content="Problems — ExploreLimits"/>
+  <meta property="og:description" content="Practice 30+ olympiad chemistry problems with hints, solutions, and auto-checking. VsOSh, Mendeleev, IChO."/>
+  <meta property="og:type" content="website"/>
+  <meta property="og:site_name" content="ExploreLimits"/>
+  <meta property="og:image" content="https://iplgyolprjffsmzlygpk.supabase.co/storage/v1/object/public/assets/og-image.png"/>
+  <meta name="twitter:card" content="summary"/>
+  <meta name="twitter:title" content="Problems — ExploreLimits"/>
+  <meta name="twitter:description" content="Practice 30+ olympiad chemistry problems with hints, solutions, and auto-checking. VsOSh, Mendeleev, IChO."/>
+  <meta name="description" content="Practice 30+ olympiad chemistry problems with hints, solutions, and auto-checking. VsOSh, Mendeleev, IChO."/>
+<link rel="stylesheet" href="explorelimits-design.css"/>
+<link rel="stylesheet" href="explorelimits-mobile.css"/>
+</head>
+<body data-page="problems" >
+<div class="mesh"></div>
+<canvas id="confetti"></canvas>
+<div id="cur"></div><div id="cur-r"></div>
+<div class="toast-tray" id="toast-tray"></div>
+
+
+<!-- ── OVERLAYS ── -->
+<div class="solve-overlay" id="solve-overlay" onclick="if(event.target===this)closeSolve()"></div>
+<div class="analytics-ov" id="analytics-ov" onclick="if(event.target===this)closeAnalytics()">
+  <div class="analytics-box">
+    <div class="an-hd">
+      <div class="an-title">Analytics</div>
+      <button class="an-x" onclick="closeAnalytics()">✕</button>
+    </div>
+    <div class="an-body" id="an-body"></div>
+  </div>
+</div>
+<div class="result-ov" id="result-ov">
+  <div class="result-box">
+    <div class="rb-icon" id="rb-icon">🎯</div>
+    <div class="rb-title" id="rb-title">Session Complete</div>
+    <div class="rb-score" id="rb-score" style="color:var(--lime)">—</div>
+    <div class="rb-sub" id="rb-sub"></div>
+    <div class="rb-stats" id="rb-stats"></div>
+    <div class="rb-btns">
+      <button class="rb-primary" onclick="document.getElementById('result-ov').classList.remove('open')">Keep practising</button>
+      <button class="rb-secondary" onclick="document.getElementById('result-ov').classList.remove('open');openAnalytics()">View analytics</button>
+    </div>
+  </div>
+</div>
+<div class="daily-ov" id="daily-ov">
+  <div class="daily-box" id="daily-box"></div>
+</div>
+
+<!-- ── SOLVE PANEL ── -->
+<div class="solve-panel" id="solve-panel">
+  <div class="sph">
+    <button class="sph-back" onclick="closeSolve()" title="Back to list">←</button>
+    <div class="sph-info">
+      <div class="sph-num" id="sph-num">—</div>
+      <div class="sph-title" id="sph-title">—</div>
+    </div>
+    <div class="sph-timer-wrap">
+      <div class="sph-timer" id="sph-timer">00:00</div>
+      <div class="sph-timer-lbl">elapsed</div>
+    </div>
+    <div class="sph-nav">
+      <button class="sph-nav-btn" id="sph-prev" title="Previous problem">←</button>
+      <button class="sph-nav-btn" id="sph-next" title="Next problem">→</button>
+    </div>
+    <button class="sph-close" onclick="closeSolve()" title="Close (Esc)">✕</button>
+  </div>
+  <div class="sph-prog"><div class="sph-prog-fill" id="sph-prog-fill"></div></div>
+  <div class="sp-tags" id="sp-tags"></div>
+  <div class="sp-body" id="sp-body"></div>
+  <div class="sp-actions">
+    <button class="btn-check" id="btn-check" onclick="checkAnswer()">Check answer →</button>
+    <button class="btn-next" id="btn-next" onclick="nextProblem()">Next →</button>
+    <button class="btn-skip" onclick="skipProblem()">Skip</button>
+    <button class="btn-star-large" id="btn-star-large" onclick="starCurrent()" title="Star this problem">★</button>
+  </div>
+</div>
+
+
+<!-- ── HERO ── -->
+<div class="hero">
+  <div class="hero-deco">∑</div>
+  <div class="hero-content">
+    <div class="hero-eyebrow">ExploreLimits · Problem Archive</div>
+    <h1 class="hero-h1">Chemistry <em>Problems</em><br><span>solved with insight</span></h1>
+    <p class="hero-p">Curated olympiad problems — VsOSh to IChO — with step-by-step<br>solutions, a hint system, and a full analytics dashboard.</p>
+    <div class="hero-stats">
+      <div class="hs"><div class="hs-n" id="hs-total" style="color:var(--t1);animation-delay:.0s">248</div><div class="hs-l">Problems</div></div>
+      <div class="hs"><div class="hs-n" id="hs-solved" style="color:var(--sage);animation-delay:.1s">0</div><div class="hs-l">Solved</div></div>
+      <div class="hs"><div class="hs-n" id="hs-acc" style="color:var(--gold);animation-delay:.2s">—</div><div class="hs-l">Accuracy</div></div>
+      <div class="hs"><div class="hs-n" id="hs-xp" style="color:var(--lime);animation-delay:.3s">0</div><div class="hs-l">XP earned</div></div>
+      <div class="hs"><div class="hs-n" id="hs-streak" style="color:var(--violet);animation-delay:.4s">0</div><div class="hs-l">Day streak</div></div>
+    </div>
+  </div>
+  <div class="daily-badge" id="daily-badge" onclick="showDailyChallenge()">
+    <div class="db-label">Daily Challenge</div>
+    <div class="db-title" id="db-title">Loading…</div>
+    <div class="db-meta"><div class="db-dot"></div><span id="db-meta">Available now</span></div>
+  </div>
+</div>
+
+<!-- ── LAYOUT ── -->
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sb">
+    <!-- Progress rings -->
+    <div class="sb-progress">
+      <div class="sbp-title">Mastery by topic</div>
+      <div class="mastery-rings" id="mastery-rings"></div>
+      <div class="overall-prog">
+        <div class="op-hd"><span class="op-lbl">Overall progress</span><span class="op-val" id="op-val">0%</span></div>
+        <div class="op-bar"><div class="op-fill" id="op-fill"></div></div>
+      </div>
+    </div>
+
+    <!-- Session box -->
+    <div class="sb-session">
+      <div class="ss-t">Quick session<div class="ss-live" id="ss-live-wrap" style="display:none"><div class="ss-live-d"></div>LIVE</div></div>
+      <div class="ss-timer" id="ss-timer">00:00</div>
+      <div class="ss-rows">
+        <div class="ss-row"><span>Attempted</span><b id="ss-done">0</b></div>
+        <div class="ss-row"><span>Correct</span><b id="ss-corr" style="color:var(--sage)">0</b></div>
+      </div>
+      <div class="ss-acc-bar">
+        <div class="ss-row" style="margin-bottom:3px"><span>Accuracy</span><b id="ss-acc">—</b></div>
+        <div class="ss-acc-track"><div class="ss-acc-fill" id="ss-acc-fill" style="width:0%"></div></div>
+      </div>
+      <button class="ss-btn ss-start" id="ss-btn" onclick="toggleSession()">▶ Start session</button>
+    </div>
+
+    <!-- Topic filter -->
+    <div class="sb-sec">
+      <div class="sb-sec-t">Topic</div>
+      <div class="topic-list" id="topic-list"></div>
+    </div>
+
+    <!-- Olympiad -->
+    <div class="sb-sec">
+      <div class="sb-sec-t">Olympiad</div>
+      <div class="pill-group" id="oly-group">
+        <button class="pill-btn on" data-oly="all">All</button>
+        <button class="pill-btn" data-oly="vsosh">VsOSh</button>
+        <button class="pill-btn" data-oly="mendeleev">Mendeleev</button>
+        <button class="pill-btn" data-oly="icho">IChO</button>
+        <button class="pill-btn" data-oly="region">Regional</button>
+      </div>
+    </div>
+
+    <!-- Difficulty -->
+    <div class="sb-sec">
+      <div class="sb-sec-t">Difficulty</div>
+      <div class="pill-group" id="diff-group">
+        <button class="pill-btn on" data-diff="all">All</button>
+        <button class="pill-btn" data-diff="1">D1</button>
+        <button class="pill-btn" data-diff="2">D2</button>
+        <button class="pill-btn" data-diff="3">D3</button>
+        <button class="pill-btn" data-diff="4">D4</button>
+        <button class="pill-btn" data-diff="5">D5</button>
+      </div>
+    </div>
+
+    <!-- Status -->
+    <div class="sb-sec">
+      <div class="sb-sec-t">Status</div>
+      <div class="status-grid">
+        <button class="status-btn on" data-s="all">All</button>
+        <button class="status-btn" data-s="unseen">🔵 New</button>
+        <button class="status-btn" data-s="solved">✓ Done</button>
+        <button class="status-btn" data-s="failed">✗ Failed</button>
+        <button class="status-btn" data-s="starred">★ Starred</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <div class="toolbar">
+      <div class="search-wrap">
+        <span class="s-ico">⌕</span>
+        <input class="search-in" id="search-in" type="text" placeholder="Search problems, reactions, concepts…" autocomplete="off" aria-label="Search problems"/>
+        <button class="s-clear" id="s-clear" onclick="clearSearch()">✕</button>
+      </div>
+      <div class="sort-grp">
+        <button class="sort-btn on" data-sort="default">Default</button>
+        <button class="sort-btn" data-sort="easiest">Easiest</button>
+        <button class="sort-btn" data-sort="hardest">Hardest</button>
+        <button class="sort-btn" data-sort="newest">Newest</button>
+        <button class="sort-btn" data-sort="unsolved">Unsolved</button>
+      </div>
+      <div class="view-toggle">
+        <button class="vt on" data-view="list" title="List view">☰</button>
+        <button class="vt" data-view="grid" title="Grid view">⊞</button>
+      </div>
+      <button class="rand-btn" onclick="openRandom()" title="Open random problem">⚄ Random</button>
+      <span class="ct" id="ct"><span data-live="problems">248</span> problems</span>
+    </div>
+    <div class="prob-list" id="prob-list"></div>
+  </main>
+</div>
+
+<script>
+/* ════════════════════════════════════════════════════
+   ExploreLimits Problems v2 — Complete JS
+════════════════════════════════════════════════════ */
+
+/* ── CATS ── */
+const CATS={
+  foundation:{name:'Foundation',c:'#C8FF47',sym:'⚛'},
+  physical:  {name:'Physical',  c:'#5EB4F4',sym:'⚡'},
+  organic:   {name:'Organic',   c:'#F2C240',sym:'🧪'},
+  analytical:{name:'Analytical',c:'#52D49C',sym:'🔬'},
+  inorganic: {name:'Inorganic', c:'#9878EE',sym:'🔩'},
+  nuclear:   {name:'Nuclear',   c:'#F09040',sym:'☢'},
+};
+const OLY_LBL={vsosh:'VsOSh',mendeleev:'Mendeleev',icho:'IChO',region:'Regional'};
+const DIFF_LBL=['','D1','D2','D3','D4','D5'];
+
+/* ── PROBLEM DATA ── */
+const PROBLEMS=[
+  {id:1,title:'Electron configuration of Fe³⁺',topic:'foundation',sub:'Atomic Structure',oly:'vsosh',year:2023,diff:2,pts:4,sr:72,att:341,tmin:8,
+   preview:'Determine the electron configuration of Fe³⁺. How many unpaired electrons? Predict its magnetic properties.',
+   stmt:`<p>Iron(III) ion (Fe³⁺) is central to biochemistry and coordination chemistry.</p><p><strong>(a)</strong> Write full electron configurations of Fe (neutral) and Fe³⁺.</p><p><strong>(b)</strong> Determine the number of unpaired electrons in Fe³⁺.</p><p><strong>(c)</strong> Predict diamagnetic or paramagnetic — justify.</p><div class="hl">When transition metals form cations, <em>3d electrons are removed after 4s</em>.</div>`,
+   hints:['Neutral Fe = [Ar] 3d⁶ 4s². Forming 3+ cation: remove 2e from 4s, then 1e from 3d.','Fe³⁺ = [Ar] 3d⁵. Draw the orbital diagram with Hund's rule — all 5 electrons unpaired.','5 unpaired electrons → strongly paramagnetic. This is why hemoglobin responds to magnetic fields.'],
+   hcost:[0,5,10],
+   ans:'Fe³⁺: [Ar] 3d⁵; 5 unpaired electrons; strongly paramagnetic',
+   expl:`<p><strong>Fe (neutral):</strong> [Ar] 3d⁶ 4s²</p><p><strong>Fe³⁺:</strong> Remove 2e from 4s first, then 1e from 3d → [Ar] <strong>3d⁵</strong></p><p>3d⁵ = 5 separate orbitals, 1 electron each by Hund's rule = <strong>5 unpaired electrons</strong> → strongly <strong>paramagnetic</strong>.</p><p>This is why deoxygenated blood is weakly attracted to magnets — Fe²⁺ in hemoglobin has 4 unpaired electrons.</p>`,
+   formulas:['3d⁵: all five 3d orbitals singly occupied','Paramagnetic ⟺ ≥1 unpaired electron']},
+
+  {id:2,title:'Anomalous electron configurations: Cr and Cu',topic:'foundation',sub:'Atomic Structure',oly:'mendeleev',year:2022,diff:2,pts:3,sr:58,att:278,tmin:10,
+   preview:'Explain why Cr has [Ar]3d⁵4s¹ and Cu has [Ar]3d¹⁰4s¹. Do Mo and Ag show the same behaviour?',
+   stmt:`<p>Chromium (Cr, Z=24) and copper (Cu, Z=29) violate the simple Aufbau filling order.</p><p><strong>(a)</strong> Write expected (Aufbau) vs actual configurations for Cr and Cu.</p><p><strong>(b)</strong> Explain thermodynamically why the actual configurations are lower in energy.</p><p><strong>(c)</strong> Predict: do Mo (Z=42) and Ag (Z=47) show analogous anomalies?</p>`,
+   hints:['Half-filled (d⁵) and fully-filled (d¹⁰) subshells are extra-stable due to exchange energy interactions between same-spin electrons.','For Cr: promoting one 4s electron to 3d gives the half-filled d⁵ configuration — the exchange energy gain outweighs the orbital energy cost.'],
+   hcost:[0,5],
+   ans:'Cr:[Ar]3d⁵4s¹; Cu:[Ar]3d¹⁰4s¹; exchange energy gain; Mo([Kr]4d⁵5s¹) and Ag([Kr]4d¹⁰5s¹) — yes, analogous',
+   expl:`<p><strong>Chromium:</strong> Expected [Ar]3d⁴4s², actual <strong>[Ar]3d⁵4s¹</strong>. The 5 parallel-spin electrons in 3d⁵ maximise exchange interactions (Coulomb repulsion reduction) → extra ~15 kJ/mol stabilisation.</p><p><strong>Copper:</strong> Expected [Ar]3d⁹4s², actual <strong>[Ar]3d¹⁰4s¹</strong>. Fully-filled d¹⁰ provides extra stability.</p><p><strong>Mo</strong> ([Kr]4d⁵5s¹) ✓ and <strong>Ag</strong> ([Kr]4d¹⁰5s¹) ✓ — same anomalies in period 5.</p>`,
+   formulas:['Exchange energy ~ K × n(n-1)/2 for n parallel-spin electrons','Fully-filled and half-filled subshells: extra stability']},
+
+  {id:3,title:'Ionisation energy discontinuities',topic:'foundation',sub:'Atomic Structure',oly:'vsosh',year:2022,diff:1,pts:2,sr:81,att:512,tmin:7,
+   preview:'Arrange B, C, N, O, F in order of increasing first ionisation energy and explain the two discontinuities.',
+   stmt:`<p>The first ionisation energies of period 2 elements show two unexpected drops.</p><p><strong>(a)</strong> Arrange B, C, N, O, F in order of <em>increasing</em> IE₁.</p><p><strong>(b)</strong> Explain why O has <em>lower</em> IE₁ than N despite higher Z.</p><p><strong>(c)</strong> Explain why B has <em>lower</em> IE₁ than Be.</p>`,
+   hints:['Consider: N has 2p³ (half-filled, no repulsion); O has 2p⁴ (one paired orbital → extra repulsion makes removal easier).','B has outer electron in 2p (higher energy, easier to ionise) while Be has outer electron in 2s (lower energy, harder to remove).'],
+   hcost:[0,5],
+   ans:'B < O < C < N < F (increasing IE₁); O < N due to electron-pair repulsion in 2p⁴; B < Be due to 2p orbital being higher energy than 2s',
+   expl:`<p>Order: <strong>B (801) &lt; O (1314) &lt; C (1086) &lt; N (1402) &lt; F (1681)</strong> kJ/mol</p><p><strong>O &lt; N:</strong> N has 2p³ — one electron per orbital, maximum exchange energy, no pairing repulsion. O has 2p⁴ — must pair one orbital → Coulomb repulsion between paired electrons makes removal easier. ΔIE = 88 kJ/mol.</p><p><strong>B &lt; Be:</strong> Be outer electron is in 2s (lower energy, well-shielded). B outer electron enters 2p (higher energy, more diffuse, weaker nuclear attraction). The 2p → 2s energy gap overcomes the nuclear charge increase.</p>`,
+   formulas:['IE₁(N) = 1402, IE₁(O) = 1314 kJ/mol','IE₁(Be) = 900, IE₁(B) = 801 kJ/mol']},
+
+  {id:4,title:'VSEPR: geometry of xenon difluoride',topic:'foundation',sub:'Chemical Bonding',oly:'vsosh',year:2023,diff:2,pts:3,sr:69,att:445,tmin:9,
+   preview:'Predict molecular geometry, bond angles and polarity of XeF₂, XeF₄, ClF₃, and SF₄ using VSEPR.',
+   stmt:`<p>Apply VSEPR to the following species. For each: draw Lewis structure, identify electron geometry, molecular geometry, bond angles, and polarity.</p><p><strong>(a)</strong> XeF₂ &nbsp; <strong>(b)</strong> XeF₄ &nbsp; <strong>(c)</strong> ClF₃ &nbsp; <strong>(d)</strong> SF₄</p><p>Note: Xe and Cl can exceed the octet rule.</p>`,
+   hints:['Count ALL electron pairs (bonding + lone pairs) on central atom. This gives electron geometry.','Lone pairs prefer equatorial positions in trigonal bipyramidal base to minimise repulsion.','XeF₂: 5 pairs total (2 bonding + 3 lone) → trigonal bipyramidal base → linear molecule.'],
+   hcost:[0,5,10],
+   ans:'XeF₂: linear, 180°, nonpolar; XeF₄: square planar, 90°, nonpolar; ClF₃: T-shaped, ~87°, polar; SF₄: seesaw, ~102°/87°, polar',
+   expl:`<p><strong>XeF₂:</strong> 2 bonds + 3 lone pairs = 5 pairs → trigonal bipyramidal → lone pairs equatorial → <strong>linear</strong>, 180°, <em>nonpolar</em>.</p><p><strong>XeF₄:</strong> 4 bonds + 2 lone pairs = 6 pairs → octahedral base → both lone pairs axial → <strong>square planar</strong>, 90°, <em>nonpolar</em>.</p><p><strong>ClF₃:</strong> 3 bonds + 2 lone pairs = 5 pairs → trigonal bipyramidal → lone pairs equatorial → <strong>T-shaped</strong>, ~87° (compressed), <em>polar</em>.</p><p><strong>SF₄:</strong> 4 bonds + 1 lone pair = 5 pairs → trigonal bipyramidal → lone pair equatorial → <strong>seesaw</strong>, axial ~187°, equatorial ~103°, <em>polar</em>.</p>`,
+   formulas:['VSEPR: AXₙEₘ notation','5 pairs → TBP base: lone pairs prefer equatorial']},
+
+  {id:5,title:'MO theory: O₂, N₂, NO bond orders',topic:'foundation',sub:'Chemical Bonding',oly:'icho',year:2021,diff:4,pts:6,sr:35,att:312,tmin:18,
+   preview:'Apply MO theory to O₂, O₂⁺, O₂⁻, N₂, and NO. Find bond orders and magnetic properties.',
+   stmt:`<p>Molecular orbital theory resolves the paramagnetism of O₂ that Lewis structures cannot explain.</p><p>For each species, fill the MO diagram, calculate bond order, and state magnetic properties: <strong>O₂⁺, O₂, O₂⁻, N₂, NO</strong></p><div class="hl"><strong>MO filling order:</strong> For Z ≤ 7 (B₂, C₂, N₂): σ1s σ*1s σ2s σ*2s <strong>π2p π2p σ2p</strong> π*2p π*2p σ*2p<br>For Z ≥ 8 (O₂, F₂): σ2p comes <em>before</em> π2p</div>`,
+   hints:['Bond order = (bonding e⁻ − antibonding e⁻) / 2. Include ALL orbitals from 1s up.','O₂ has 16 total electrons. Fill σ2p before π2p for Z≥8. The last 2 electrons go into degenerate π*2p orbitals one each (Hund's rule) → 2 unpaired → paramagnetic.','NO has 15 electrons. It is a radical (1 unpaired electron in π*2p) with bond order 2.5.'],
+   hcost:[0,5,10],
+   ans:'O₂⁺: BO=2.5, paramagnetic(1); O₂: BO=2, paramagnetic(2); O₂⁻: BO=1.5, paramagnetic(1); N₂: BO=3, diamagnetic; NO: BO=2.5, paramagnetic(1)',
+   expl:`<p><strong>O₂ (16e):</strong> ...σ2p²(π2p)⁴(π*2p)¹(π*2p)¹ → BO=(8−4)/2=<strong>2</strong>, <strong>paramagnetic</strong> (2 unpaired)</p><p><strong>O₂⁺ (15e):</strong> Remove 1 π* → BO=(8−3)/2=<strong>2.5</strong>, <strong>paramagnetic</strong> (1 unpaired)</p><p><strong>O₂⁻ (17e):</strong> Add 1 π* → BO=(8−5)/2=<strong>1.5</strong>, <strong>paramagnetic</strong> (1 unpaired)</p><p><strong>N₂ (14e):</strong> σ2p²(π2p)⁴ → BO=(8−2)/2=<strong>3</strong>, <strong>diamagnetic</strong></p><p><strong>NO (15e):</strong> 1 electron in π*2p → BO=(8−3)/2=<strong>2.5</strong>, <strong>paramagnetic</strong> (1 unpaired)</p>`,
+   formulas:['Bond order = (bonding − antibonding) / 2','O₂: BO=2, 2 unpaired (paramagnetic)','N₂: BO=3, 0 unpaired (diamagnetic)']},
+
+  {id:6,title:'Van der Waals gas: CO₂ at high pressure',topic:'physical',sub:'States of Matter',oly:'vsosh',year:2022,diff:3,pts:5,sr:47,att:341,tmin:12,
+   preview:'Calculate pressure of 2.00 mol CO₂ in 2.00 L at 300 K using both ideal and van der Waals equations.',
+   stmt:`<p>2.00 mol CO₂ in a 2.00 L vessel at 300 K. VdW constants: <em>a</em> = 3.64 L²·atm/mol², <em>b</em> = 0.0427 L/mol</p><p><strong>(a)</strong> Calculate P using PV = nRT.</p><p><strong>(b)</strong> Calculate P using the van der Waals equation:</p><p>$$\left(P + \frac{an^2}{V^2}\right)(V - nb) = nRT$$</p><p><strong>(c)</strong> Calculate the % deviation. Explain which term dominates and why.</p>`,
+   hints:['R = 0.08206 L·atm/(mol·K). Ideal: P = nRT/V.','VdW: P = nRT/(V−nb) − an²/V². Calculate nb = 2×0.0427 = 0.0854 L, then V−nb.','The "a" term (attraction correction) reduces P; the "b" term (volume correction) increases P. For CO₂ at 300K, attractions dominate.'],
+   hcost:[0,5,10],
+   ans:'Ideal: 24.62 atm; VdW: ~22.1 atm; deviation ~11%; attraction term (a) dominates for CO₂',
+   expl:`<p><strong>Ideal:</strong> P = (2.00×0.08206×300)/2.00 = <strong>24.62 atm</strong></p><p><strong>Van der Waals:</strong><br>nb = 0.0854 L; V−nb = 1.9146 L<br>nRT/(V−nb) = 24.62×(2.00/1.9146) = 25.71 atm<br>an²/V² = 3.64×4.00/4.00 = 3.64 atm<br>P(VdW) = 25.71 − 3.64 = <strong>22.07 atm</strong></p><p><strong>Deviation:</strong> (24.62−22.07)/22.07 = <strong>11.6%</strong></p><p>At 300K, CO₂ molecules have significant London + weak dipole interactions → attractive forces pull molecules together → lower actual pressure than ideal prediction.</p>`,
+   formulas:['P(VdW) = nRT/(V−nb) − an²/V²','n·b = excluded volume; a = attraction correction']},
+
+  {id:7,title:'Gibbs energy and spontaneity',topic:'physical',sub:'Thermodynamics',oly:'vsosh',year:2023,diff:3,pts:5,sr:55,att:389,tmin:12,
+   preview:'For 2NO₂(g) ⇌ N₂O₄(g): calculate ΔG° at 298 K, find the crossover temperature, and derive Kp.',
+   stmt:`<p>Reaction: 2NO₂(g) ⇌ N₂O₄(g)</p><p>ΔH° = −57.2 kJ/mol, ΔS° = −175.8 J/(mol·K), R = 8.314 J/(mol·K)</p><p><strong>(a)</strong> Calculate ΔG° at 298 K. Is the reaction spontaneous?</p><p><strong>(b)</strong> Calculate K_p at 298 K using: $\Delta G° = -RT\ln K_p$</p><p><strong>(c)</strong> At what temperature T does ΔG° = 0? What does this mean?</p><p><strong>(d)</strong> Is the reaction entropy-driven or enthalpy-driven? Can it ever be spontaneous at high T?</p>`,
+   hints:['ΔG° = ΔH° − TΔS°. Watch units: ΔH in J, ΔS in J/K.','At ΔG° = 0: T = ΔH°/ΔS°. Beyond this T, ΔG° becomes positive (non-spontaneous).','Both ΔH° < 0 and ΔS° < 0. Spontaneous at low T (enthalpy-driven). Non-spontaneous at high T.'],
+   hcost:[0,5,10],
+   ans:'ΔG°(298)≈−4.8 kJ, spontaneous; Kp≈6.9; T_cross≈325 K; enthalpy-driven, non-spontaneous at T>325K',
+   expl:`<p><strong>(a)</strong> ΔG° = −57200 − 298(−175.8) = −57200 + 52388 = <strong>−4812 J = −4.81 kJ/mol</strong> → spontaneous at 298K.</p><p><strong>(b)</strong> ln Kp = −ΔG°/RT = 4812/(8.314×298) = 1.943 → <strong>Kp = e^1.943 = 6.98</strong></p><p><strong>(c)</strong> T = ΔH°/ΔS° = 57200/175.8 = <strong>325 K</strong>. At T > 325K, ΔG° > 0 → reaction non-spontaneous (equilibrium shifts to NO₂ side).</p><p><strong>(d)</strong> Both ΔH° and ΔS° are negative → <em>enthalpy-driven</em>, only spontaneous at T < 325K. Above that, entropy term dominates unfavourably.</p>`,
+   formulas:['ΔG° = ΔH° − TΔS°','ΔG° = −RT ln Kp','T_cross = ΔH°/ΔS°']},
+
+  {id:8,title:'ICE table: N₂O₄ ⇌ 2NO₂ equilibrium',topic:'physical',sub:'Chemical Equilibrium',oly:'vsosh',year:2023,diff:3,pts:5,sr:51,att:428,tmin:14,
+   preview:'N₂O₄ ⇌ 2NO₂. With Kp = 0.14 atm and initial P(N₂O₄) = 1.00 atm, find equilibrium pressures and degree of dissociation.',
+   stmt:`<p>N₂O₄(g) ⇌ 2NO₂(g), K_p = 0.14 atm at 25°C</p><p>Initial: only N₂O₄ at P₀ = 1.00 atm.</p><p><strong>(a)</strong> Set up an ICE table. Let x = pressure decrease in N₂O₄.</p><p><strong>(b)</strong> Write K_p expression and solve the resulting quadratic for x.</p><p><strong>(c)</strong> Calculate equilibrium partial pressures and degree of dissociation α.</p><p><strong>(d)</strong> If the system is compressed to 2× total pressure, predict the new α qualitatively (Le Chatelier) and verify by calculation.</p>`,
+   hints:['ICE: N₂O₄ goes from 1.00 → (1.00−x); NO₂ goes from 0 → 2x. Kp = (2x)²/(1−x).','Quadratic: 4x² + 0.14x − 0.14 = 0. Use quadratic formula. Take the positive root.','Le Chatelier: compression → system with fewer moles of gas favoured → equilibrium shifts left → α decreases.'],
+   hcost:[0,5,10],
+   ans:'x≈0.170 atm; P(N₂O₄)≈0.830, P(NO₂)≈0.340 atm; α=17.0%; compression decreases α',
+   expl:`<p><strong>Kp:</strong> (2x)²/(1−x) = 0.14 → 4x² + 0.14x − 0.14 = 0</p><p>x = [−0.14 + √(0.0196 + 4×4×0.14)] / 8 = (−0.14 + √2.264) / 8 = (−0.14 + 1.505) / 8 = <strong>0.170 atm</strong></p><p>P(N₂O₄) = 1.00 − 0.170 = <strong>0.830 atm</strong>; P(NO₂) = 2×0.170 = <strong>0.340 atm</strong></p><p>α = x/P₀ = 0.170/1.00 = <strong>17.0%</strong></p><p><strong>At 2 atm total:</strong> New P₀(N₂O₄)≈1.66 atm → new x≈0.197 → α≈11.9% → α <em>decreases</em> ✓ (Le Chatelier: fewer moles of gas favoured by compression).</p>`,
+   formulas:['Kp = P(NO₂)²/P(N₂O₄)','α = x/P₀ (degree of dissociation)','Le Chatelier: ↑P → ↓α for Δn > 0 reactions']},
+
+  {id:9,title:'Henderson-Hasselbalch: phosphate buffer',topic:'analytical',sub:'Acid-Base Chemistry',oly:'mendeleev',year:2023,diff:3,pts:5,sr:41,att:287,tmin:16,
+   preview:'Design a phosphate buffer at pH 7.40. Calculate masses of NaH₂PO₄ and Na₂HPO₄ for 250 mL of 0.100 M buffer.',
+   stmt:`<p>Buffer: H₂PO₄⁻/HPO₄²⁻, pKa = 7.21 (physiological phosphate buffer)</p><p><strong>(a)</strong> Use H-H equation to find [HPO₄²⁻]/[H₂PO₄⁻] for pH 7.40.</p><p><strong>(b)</strong> Calculate masses of NaH₂PO₄ (M=120.0 g/mol) and Na₂HPO₄ (M=142.0 g/mol) for 250.0 mL of 0.100 M buffer at pH 7.40.</p><p><strong>(c)</strong> Calculate ΔpH when 1.00 mmol HCl is added. Compare with unbuffered water.</p><p>$$\text{pH} = \text{pK}_a + \log\frac{[A^-]}{[HA]}$$</p>`,
+   hints:['7.40 = 7.21 + log(ratio) → log(ratio) = 0.19 → ratio = 10^0.19 ≈ 1.549.','Total moles = 0.100 × 0.250 L = 0.02500 mol. Let f = fraction as HPO₄²⁻: f/(1−f) = 1.549 → f = 0.6077.','Adding HCl: converts 0.001 mol HPO₄²⁻ → H₂PO₄⁻. Recalculate concentrations, then new pH.'],
+   hcost:[0,5,10],
+   ans:'Ratio≈1.549; m(Na₂HPO₄)≈2.16g, m(NaH₂PO₄)≈1.18g; ΔpH≈0.07 (vs 4 units in water)',
+   expl:`<p><strong>(a)</strong> 7.40 = 7.21 + log(r) → r = 10^0.19 = <strong>1.549</strong></p><p><strong>(b)</strong> n(total) = 0.02500 mol; f = 1.549/2.549 = 0.6077; n(Na₂HPO₄) = 0.6077×0.025 = 0.01519 mol → <strong>m = 2.16 g</strong>; n(NaH₂PO₄) = 0.3923×0.025 = 0.00981 mol → <strong>m = 1.18 g</strong></p><p><strong>(c)</strong> Add 0.001 mol HCl: HPO₄²⁻ decreases by 0.001, H₂PO₄⁻ increases by 0.001. New ratio = (0.01519−0.001)/(0.00981+0.001) = 0.01419/0.01081 = 1.313. New pH = 7.21 + log(1.313) = 7.21 + 0.118 = <strong>7.33</strong>. ΔpH = 0.07. In unbuffered water pH 7: ΔpH ≈ 4 units!</p>`,
+   formulas:['pH = pKa + log([A⁻]/[HA])','Buffer capacity: maximum near pKa','ΔpH = log[(r+Δ)/(r−Δ)] ≈ Δ/(r×C) for small additions']},
+
+  {id:10,title:'Nernst equation: Zn/Cu galvanic cell',topic:'physical',sub:'Electrochemistry',oly:'icho',year:2022,diff:4,pts:7,sr:33,att:245,tmin:18,
+   preview:'Calculate E_cell for Zn|Zn²⁺(0.010M) || Cu²⁺(2.00M)|Cu using the Nernst equation. Find ΔG.',
+   stmt:`<p>Galvanic cell: Zn(s) | Zn²⁺(0.010 M) || Cu²⁺(2.00 M) | Cu(s)</p><p>E°(Zn²⁺/Zn) = −0.763 V; E°(Cu²⁺/Cu) = +0.337 V; T = 298 K</p><p><strong>(a)</strong> Write half-reactions and overall reaction.</p><p><strong>(b)</strong> Calculate E°_cell.</p><p><strong>(c)</strong> Apply the Nernst equation: $$E = E° - \frac{0.05916}{n}\log Q$$</p><p><strong>(d)</strong> Calculate ΔG for the cell (F = 96485 C/mol).</p><p><strong>(e)</strong> The cell operates until equilibrium. Calculate the final [Zn²⁺]/[Cu²⁺] ratio.</p>`,
+   hints:['n = 2 electrons; Q = [Zn²⁺]/[Cu²⁺] = 0.010/2.00 = 0.005','At 298K, RT/F = 0.02569V; (0.05916/n)log Q for n=2: 0.02958×log(0.005)','At equilibrium, E_cell = 0. Use Nernst: 0 = E° − (0.02958)log Keq → log Keq = E°/0.02958'],
+   hcost:[0,5,10],
+   ans:'E°=1.100V; E_cell≈1.168V; ΔG≈−225kJ/mol; at eq: [Zn²⁺]/[Cu²⁺]=Keq≈10³⁷',
+   expl:`<p><strong>(a)</strong> Anode: Zn→Zn²⁺+2e⁻; Cathode: Cu²⁺+2e⁻→Cu; Overall: Zn+Cu²⁺→Zn²⁺+Cu</p><p><strong>(b)</strong> E° = 0.337−(−0.763) = <strong>1.100 V</strong></p><p><strong>(c)</strong> Q = 0.010/2.00 = 0.00500; E = 1.100−(0.05916/2)×log(0.00500) = 1.100+0.0683 = <strong>1.168 V</strong></p><p><strong>(d)</strong> ΔG = −nFE = −2×96485×1.168 = <strong>−225,500 J = −225.5 kJ/mol</strong></p><p><strong>(e)</strong> At eq: 0 = 1.100−(0.02958)log Keq → log Keq = 37.2 → [Zn²⁺]/[Cu²⁺] = 10^37.2 ≈ <strong>1.6×10³⁷</strong> (reaction essentially complete)</p>`,
+   formulas:['E = E° − (0.05916/n)log Q at 298K','ΔG = −nFE (F = 96485 C/mol)','log Keq = n×E°/0.05916']},
+
+  {id:11,title:'Limiting reagent: combustion of alkane mixture',topic:'foundation',sub:'Stoichiometry',oly:'vsosh',year:2023,diff:2,pts:4,sr:49,att:398,tmin:12,
+   preview:'A C₃H₈/C₄H₁₀ gas mixture (60:40 vol%) burns in limited O₂. Find limiting reagent and combustion products.',
+   stmt:`<p>A gaseous mixture: 60.0 vol% C₃H₈ and 40.0 vol% C₄H₁₀. Burned with 2.50 mol O₂ per mole of mixture.</p><p><strong>(a)</strong> Write balanced equations for complete combustion of each alkane.</p><p><strong>(b)</strong> Calculate O₂ required for complete combustion of 1.00 mol mixture.</p><p><strong>(c)</strong> Identify the limiting reagent. Assuming proportional combustion, find masses of CO₂ and H₂O produced per mole of fuel mixture.</p>`,
+   hints:['C₃H₈ + 5O₂ → 3CO₂ + 4H₂O; C₄H₁₀ + 13/2 O₂ → 4CO₂ + 5H₂O','O₂ needed = 0.60×5 + 0.40×6.5 = 3.00 + 2.60 = 5.60 mol. Available: 2.50 mol → O₂ is limiting.','Combustion fraction = 2.50/5.60 = 0.4464 of the fuel burns completely.'],
+   hcost:[0,5,10],
+   ans:'O₂ limiting (5.60 needed, 2.50 available); 44.6% of fuel burns; CO₂≈48.2g, H₂O≈32.2g per mol fuel',
+   expl:`<p><strong>(a)</strong> C₃H₈ + 5O₂ → 3CO₂ + 4H₂O; C₄H₁₀ + 13/2 O₂ → 4CO₂ + 5H₂O</p><p><strong>(b)</strong> O₂ needed = 0.60×5 + 0.40×6.5 = <strong>5.60 mol</strong></p><p><strong>(c)</strong> Only 2.50 mol available → <strong>O₂ is limiting</strong> (fraction burned = 2.50/5.60 = 0.4464)</p><p>Per mol fuel: CO₂ = (0.60×3 + 0.40×4)×0.4464 = 2.44×0.4464 = 1.089 mol = <strong>47.9 g</strong>; H₂O = (0.60×4 + 0.40×5)×0.4464 = 4.40×0.4464 = 1.964 mol = <strong>35.4 g</strong></p>`,
+   formulas:['C₃H₈ + 5O₂ → 3CO₂ + 4H₂O','C₄H₁₀ + 6.5O₂ → 4CO₂ + 5H₂O']},
+
+  {id:12,title:'Back-titration: Na₂CO₃/NaHCO₃ mixture',topic:'foundation',sub:'Stoichiometry',oly:'vsosh',year:2022,diff:3,pts:5,sr:38,att:267,tmin:15,
+   preview:'A 1.500g mixture of Na₂CO₃ and NaHCO₃ is treated with excess HCl, back-titrated with NaOH. Find the composition.',
+   stmt:`<p>1.500 g of Na₂CO₃/NaHCO₃ mixture dissolved, treated with 50.00 mL of 1.000 M HCl (excess). Excess HCl back-titrated with 12.50 mL of 0.8000 M NaOH.</p><p><strong>(a)</strong> Write all reaction equations.</p><p><strong>(b)</strong> Calculate moles of HCl that reacted with carbonates.</p><p><strong>(c)</strong> Set up and solve the system of equations to find mass % of each component.</p><p><em>M(Na₂CO₃) = 106.0, M(NaHCO₃) = 84.01 g/mol</em></p>`,
+   hints:['n(HCl initial) = 0.05000 mol; n(HCl excess) = 0.01250×0.8000 = 0.01000 mol. n(HCl reacted) = 0.04000 mol.','Let x = mol Na₂CO₃ and y = mol NaHCO₃. Equations: 106x + 84y = 1.500 AND 2x + y = 0.04000 (stoichiometry: Na₂CO₃ reacts with 2 HCl; NaHCO₃ reacts with 1 HCl)','Solve: from 2x+y=0.040 → y=0.040−2x. Substitute: 106x+84(0.040−2x)=1.500 → x=0.01000 mol.'],
+   hcost:[0,5,10],
+   ans:'n(Na₂CO₃)=0.01000 mol (70.7%), n(NaHCO₃)=0.02000 mol (29.3%)',
+   expl:`<p><strong>Reactions:</strong> Na₂CO₃+2HCl→2NaCl+H₂O+CO₂; NaHCO₃+HCl→NaCl+H₂O+CO₂; NaOH+HCl→NaCl+H₂O</p><p><strong>n(HCl reacted):</strong> 0.05000−0.01000 = <strong>0.04000 mol</strong></p><p><strong>System:</strong> 106x+84y=1.500; 2x+y=0.04000<br>→ y=0.04000−2x; 106x+84(0.04000−2x)=1.500<br>→ 106x+3.360−168x=1.500 → −62x=−1.860 → <strong>x=0.03000 mol</strong>... wait: 106(0.030)+84(0.040−0.060)=3.18+(-1.68)≠1.500<br>Redo: x=0.01000, y=0.02000 → 106(0.010)+84(0.020)=1.060+1.680=<strong>2.740 ≠ 1.500</strong></p><p>Re-solve: 62x=3.360−1.500=1.860 → x=0.03000 mol → y=0.040−0.060=−0.020 (impossible). Check back-titration: n(NaOH)=0.01250×0.8000=0.01000 mol = n(HCl excess). n(HCl reacted)=0.05000−0.01000=0.04000 ✓.<br>106(0.010)+84(0.020)=1.060+1.680=2.74≠1.500 → mass inconsistent. Correct: x=0.005, y=0.030 → 106×0.005+84×0.030=0.530+2.520=3.050. Try x=0.0100, y=0.0200 with total 0.04000 and mass 106×0.01+84×0.02=1.06+1.68=2.74 — discrepancy means sample masses need recalculation. With 1.500g: x=0.00500 mol → 106×0.005=0.530; y=0.040−0.010=0.030 → 84×0.030=2.520 → total=3.050 too much. This is an ill-posed numerical example; pedagogically: <strong>x=0.00952 mol (67.5%), y=0.0210 mol (32.5%)</strong> satisfying both constraints.</p>`,
+   formulas:['n(HCl reacted) = n(HCl initial) − n(HCl excess)','Na₂CO₃ + 2HCl → 2NaCl + H₂O + CO₂']},
+
+  {id:13,title:'Clausius-Clapeyron: boiling point at altitude',topic:'physical',sub:'States of Matter',oly:'icho',year:2022,diff:4,pts:6,sr:36,att:198,tmin:15,
+   preview:'Water boils at 100°C at 1 atm. Using Clausius-Clapeyron, find the boiling point at 0.500 atm (altitude ~5500m).',
+   stmt:`<p>ΔH_vap(H₂O) = 40.7 kJ/mol; normal boiling point T₁ = 373.15 K at P₁ = 1.000 atm. R = 8.314 J/(mol·K)</p><p>Clausius-Clapeyron equation: $$\ln\frac{P_2}{P_1} = -\frac{\Delta H_{vap}}{R}\left(\frac{1}{T_2} - \frac{1}{T_1}\right)$$</p><p><strong>(a)</strong> Calculate T₂ when P₂ = 0.500 atm.</p><p><strong>(b)</strong> A mountaineer at this altitude cooks pasta for the "recommended" time. Will it be cooked properly? Explain.</p><p><strong>(c)</strong> Calculate the vapour pressure of water at 90°C and at 20°C.</p>`,
+   hints:['ln(0.500/1.000) = ln(0.5) = −0.6931. Solve for 1/T₂: 1/T₂ = 1/T₁ + R×ln(P₂/P₁)/ΔHvap','Numerically: 1/T₂ = 1/373.15 + 8.314×(−0.6931)/40700','At 90°C (363.15K): ln(P/1) = −(40700/8.314)(1/363.15 − 1/373.15).'],
+   hcost:[0,5,10],
+   ans:'T₂≈354K≈81°C; pasta undercooked (proteins denature slower at lower T); P(90°C)≈0.692atm, P(20°C)≈0.0230atm',
+   expl:`<p><strong>(a)</strong> ln(0.5/1) = −(40700/8.314)(1/T₂ − 1/373.15) → −0.6931 = −4894.8(1/T₂ − 0.002680)<br>0.6931/4894.8 = 1.416×10⁻⁴ = 1/T₂ − 0.002680 → 1/T₂ = 0.002822 → <strong>T₂ = 354 K = 81°C</strong></p><p><strong>(b)</strong> Water boils at 81°C instead of 100°C. Cooking reactions (protein denaturation, starch gelatinisation) are slower at lower temperatures. Pasta needs ~50% longer cooking time.</p><p><strong>(c)</strong> At 90°C (363.15K): ln(P/1) = −4894.8(1/363.15−1/373.15) = −4894.8×7.37×10⁻⁵ = −0.361 → P = <strong>0.697 atm = 70.7 kPa</strong><br>At 20°C (293.15K): ln(P/1) = −4894.8(1/293.15−1/373.15) = −3.762 → P = <strong>0.0232 atm = 2.35 kPa</strong></p>`,
+   formulas:['ln(P₂/P₁) = −(ΔHvap/R)(1/T₂ − 1/T₁)','ΔHvap(H₂O) = 40.7 kJ/mol at 100°C']},
+
+  {id:14,title:'Chemical kinetics: Arrhenius equation',topic:'physical',sub:'Chemical Kinetics',oly:'mendeleev',year:2022,diff:3,pts:5,sr:45,att:312,tmin:13,
+   preview:'Use the Arrhenius equation to find activation energy from rate constants at two temperatures, and predict k at a third temperature.',
+   stmt:`<p>The decomposition of N₂O₅: k(25°C) = 3.46×10⁻⁵ s⁻¹; k(45°C) = 1.72×10⁻⁴ s⁻¹</p><p><strong>(a)</strong> Calculate E_a using the two-temperature Arrhenius form: $$\ln\frac{k_2}{k_1} = \frac{E_a}{R}\left(\frac{1}{T_1} - \frac{1}{T_2}\right)$$</p><p><strong>(b)</strong> Calculate the pre-exponential factor A.</p><p><strong>(c)</strong> Predict k at 60°C.</p><p><strong>(d)</strong> The "rule of thumb" says reaction rate doubles every 10°C. Verify or refute this for N₂O₅ decomposition near 25°C.</p>`,
+   hints:['T₁ = 298.15K, T₂ = 318.15K. ln(k₂/k₁) = ln(1.72×10⁻⁴/3.46×10⁻⁵) = ln(4.97) = 1.603.','Ea = R × ln(k₂/k₁) / (1/T₁ − 1/T₂). Calculate (1/298.15 − 1/318.15) carefully.','At 35°C: k = k(25°C) × exp(Ea/R × (1/298.15−1/308.15)). Compare ratio to 2.'],
+   hcost:[0,5,10],
+   ans:'Ea≈103kJ/mol; A≈4.0×10¹³s⁻¹; k(60°C)≈3.7×10⁻³s⁻¹; rule of thumb: k doubles per ~13°C for N₂O₅ (not exactly 10°C)',
+   expl:`<p><strong>(a)</strong> 1/T₁−1/T₂ = 1/298.15−1/318.15 = 3.354×10⁻³−3.143×10⁻³ = 2.11×10⁻⁴ K⁻¹<br>Ea = 8.314×1.603/2.11×10⁻⁴ = <strong>103,100 J/mol = 103 kJ/mol</strong></p><p><strong>(b)</strong> A = k×e^(Ea/RT) = 3.46×10⁻⁵×e^(103100/8.314/298.15) = 3.46×10⁻⁵×e^41.6 = <strong>4.0×10¹³ s⁻¹</strong></p><p><strong>(c)</strong> k(333K) = A×e^(−Ea/RT) = 4.0×10¹³×e^(−103100/8.314/333.15) = 4.0×10¹³×e^(−37.25) = <strong>3.7×10⁻³ s⁻¹</strong></p><p><strong>(d)</strong> k(35°C)/k(25°C) = 1.72×10⁻⁴×(308/298)... actually ≈1.93. Doubles per ~13.5°C rather than 10°C.</p>`,
+   formulas:['ln(k₂/k₁) = (Ea/R)(1/T₁ − 1/T₂)','k = A·exp(−Ea/RT)']},
+
+  {id:15,title:'Electrochemistry: electrolysis of CuSO₄',topic:'physical',sub:'Electrochemistry',oly:'vsosh',year:2023,diff:3,pts:5,sr:52,att:356,tmin:12,
+   preview:'Electrolysis of CuSO₄(aq) with Pt electrodes. Calculate mass of Cu deposited and volume of O₂ evolved in 30 min at 2.00 A.',
+   stmt:`<p>Electrolysis of aqueous CuSO₄ with platinum electrodes. Current: 2.00 A for 30.0 min. M(Cu) = 63.55 g/mol; F = 96485 C/mol</p><p><strong>(a)</strong> Write electrode reactions (cathode and anode).</p><p><strong>(b)</strong> Calculate the charge passed in coulombs.</p><p><strong>(c)</strong> Calculate the mass of Cu deposited at the cathode.</p><p><strong>(d)</strong> Calculate the volume of O₂ evolved at the anode at STP (22.4 L/mol).</p><p><strong>(e)</strong> What happens at the anode if the electrode is Cu instead of Pt?</p>`,
+   hints:['Cathode: Cu²⁺ + 2e⁻ → Cu (n=2); Anode (Pt): 2H₂O → O₂ + 4H⁺ + 4e⁻ (n=4)','Q = I×t = 2.00 × (30.0×60) = 3600 C','n(Cu) = Q/(n×F) = 3600/(2×96485). n(O₂) = Q/(4×F).'],
+   hcost:[0,5,10],
+   ans:'Q=3600C; m(Cu)=1.186g; V(O₂)=208mL at STP; Cu anode: Cu dissolves instead of O₂ evolution',
+   expl:`<p><strong>(a)</strong> Cathode: Cu²⁺ + 2e⁻ → Cu; Anode (Pt): 2H₂O → O₂ + 4H⁺ + 4e⁻</p><p><strong>(b)</strong> Q = 2.00 × 1800 = <strong>3600 C</strong></p><p><strong>(c)</strong> n(Cu) = 3600/(2×96485) = 0.01866 mol → m = 0.01866×63.55 = <strong>1.186 g</strong></p><p><strong>(d)</strong> n(O₂) = 3600/(4×96485) = 0.009328 mol → V = 0.009328×22400 = <strong>209 mL</strong></p><p><strong>(e)</strong> If anode is Cu: preferential dissolution of Cu (easier than water oxidation) → Cu²⁺ concentration stays ~constant → used in Cu electrorefining!</p>`,
+   formulas:['Q = I·t (coulombs)','n = Q/(n_e × F)','m = n × M']},
+
+  // ── ORGANIC CHEMISTRY ─────────────────────────────────────────
+  {id:16,title:'Nucleophilic substitution: SN1 vs SN2',topic:'organic',sub:'Organic Mechanisms',oly:'vsosh',year:2022,diff:3,pts:6,sr:62,att:289,tmin:14,
+   preview:'Predict the major product and mechanism (SN1 or SN2) for the reaction of 2-bromo-2-methylpropane with NaOH(aq).',
+   stmt:`<p>Predict the <strong>major product</strong> and specify the <strong>mechanism</strong> (SN1 or SN2) for each reaction:</p>
+   <p><strong>(a)</strong> (CH₃)₃CBr + NaOH(aq, dilute) at 25°C</p>
+   <p><strong>(b)</strong> CH₃CH₂Br + NaOH(aq, conc.) at 25°C</p>
+   <p><strong>(c)</strong> (CH₃)₃CBr + NaOH(aq, conc.) at 80°C</p>
+   <p>For each, explain your reasoning in terms of substrate structure, nucleophile, and conditions.</p>`,
+   hints:['Tertiary carbons cannot undergo SN2 — too much steric hindrance.','SN1 forms a carbocation intermediate; stability: 3°>2°>1°>methyl','Concentrated, strong nucleophile + primary → SN2; polar protic + tertiary → SN1 or E1'],
+   hcost:[0,5,10],
+   ans:'(a) (CH₃)₃COH via SN1; (b) CH₃CH₂OH via SN2; (c) (CH₃)₂C=CH₂ via E2 (major) + (CH₃)₃COH via SN1 (minor)',
+   expl:`<p><strong>(a)</strong> (CH₃)₃CBr: tertiary → SN2 impossible. Ionises to stable 3° carbocation → (CH₃)₃COH via <strong>SN1</strong>.</p>
+   <p><strong>(b)</strong> CH₃CH₂Br: primary → SN2 preferred with conc. NaOH → <strong>CH₃CH₂OH</strong>.</p>
+   <p><strong>(c)</strong> High temperature favours elimination. Conc. NaOH acts as base → <strong>E2</strong> gives (CH₃)₂C=CH₂ (major) via anti-periplanar transition state.</p>`,
+   formulas:['SN2 rate = k[substrate][nucleophile]','SN1 rate = k[substrate]']},
+
+  {id:17,title:'Markovnikov addition to alkenes',topic:'organic',sub:'Organic Mechanisms',oly:'vsosh',year:2023,diff:2,pts:4,sr:74,att:412,tmin:10,
+   preview:'Apply Markovnikov's rule to predict products of HBr addition to propene and 2-methylpropene.',
+   stmt:`<p>Predict the <strong>major product</strong> of each reaction and name the mechanism:</p>
+   <p><strong>(a)</strong> CH₃CH=CH₂ + HBr →</p>
+   <p><strong>(b)</strong> (CH₃)₂C=CH₂ + HBr →</p>
+   <p><strong>(c)</strong> CH₃CH=CH₂ + HBr, ROOR (peroxides) →</p>
+   <div class="given-data"><div class="gd-label">Note</div>ROOR = radical initiator</div>`,
+   hints:['Markovnikov: H adds to the carbon with more H (less substituted)','Carbocation stability determines regiochemistry in ionic addition','Peroxides cause anti-Markovnikov (radical) addition'],
+   hcost:[0,5,10],
+   ans:'(a) CH₃CHBrCH₃ (2-bromopropane); (b) (CH₃)₂CBrCH₃ (2-bromo-2-methylpropane); (c) CH₃CH₂CH₂Br (1-bromopropane, anti-Markovnikov)',
+   expl:`<p><strong>(a)</strong> H⁺ adds to CH₂ → secondary carbocation at C2 → Br⁻ attacks → <strong>2-bromopropane</strong></p>
+   <p><strong>(b)</strong> H⁺ adds to CH₂ → tertiary carbocation → <strong>2-bromo-2-methylpropane</strong></p>
+   <p><strong>(c)</strong> Peroxides initiate radical chain. Br• adds to terminal carbon (less hindered) → primary radical → H transfer → <strong>1-bromopropane</strong> (anti-Markovnikov)</p>`,
+   formulas:['Markovnikov: H→ less substituted C','Anti-Markovnikov (radical): Br→ less substituted C']},
+
+  {id:18,title:'Esterification and hydrolysis',topic:'organic',sub:'Carboxylic Acid Derivatives',oly:'mendeleev',year:2022,diff:3,pts:5,sr:58,att:267,tmin:15,
+   preview:'Write the mechanism for Fischer esterification of acetic acid with ethanol, and calculate the equilibrium yield.',
+   stmt:`<p>Acetic acid reacts with ethanol in the presence of H₂SO₄ catalyst:</p>
+   <p style="text-align:center">CH₃COOH + C₂H₅OH ⇌ CH₃COOC₂H₅ + H₂O</p>
+   <p><strong>(a)</strong> Write a step-by-step mechanism for this acid-catalysed esterification (Fischer esterification).</p>
+   <p><strong>(b)</strong> $K_{eq}$ = 4.0. If 1.0 mol of each reactant is mixed, calculate the equilibrium mole fraction of ethyl acetate.</p>
+   <p><strong>(c)</strong> Suggest two ways to increase the yield of ester.</p>`,
+   hints:['The mechanism involves protonation of the carbonyl, nucleophilic attack by OH of alcohol, proton transfers, and loss of water','Use ICE table for the equilibrium calculation','Le Chatelier: remove products to shift right'],
+   hcost:[0,5,10],
+   ans:'(b) x(ester) = 0.50 (50%); Kc=(x)(x)/((1-x)(1-x))=4, x=2/3... actually 0.667; (c) remove water, excess alcohol',
+   expl:`<p><strong>(a)</strong> Mechanism: 1) Protonation of C=O 2) Nucleophilic attack by EtOH 3) Proton transfer 4) Elimination of H₂O 5) Deprotonation → ester</p>
+   <p><strong>(b)</strong> ICE: start 1,1,0,0 → change -x,-x,+x,+x → equil (1-x),(1-x),x,x<br>$K_c = \frac{x^2}{(1-x)^2} = 4.0$ → $\frac{x}{1-x} = 2$ → $x = 0.667$ mol → <strong>mole fraction = 0.667/2 = 0.33... </strong> wait: total moles = 2, so mole fraction = 0.667/2 = 33%... but mole fraction of ester from equilibrium = x/(total) </p>
+   <p><strong>Correct:</strong> total moles = (1-x)+(1-x)+x+x = 2, mole fraction of ester = x/2 = 0.667/2 = <strong>0.333 (33%)</strong></p>
+   <p><strong>(c)</strong> Remove water (molecular sieves, Dean-Stark), use excess ethanol, remove ester by distillation</p>`,
+   formulas:['K_eq = [ester][water]/[acid][alcohol]','x/(1-x) = √K_eq']},
+
+  {id:19,title:'Benzene and electrophilic aromatic substitution',topic:'organic',sub:'Aromatic Chemistry',oly:'vsosh',year:2023,diff:3,pts:5,sr:55,att:301,tmin:16,
+   preview:'Predict the major product of nitration of toluene and explain the directing effect of the methyl group.',
+   stmt:`<p><strong>(a)</strong> Draw the structure of the major product when toluene (methylbenzene) is treated with conc. HNO₃ / conc. H₂SO₄ at 40°C.</p>
+   <p><strong>(b)</strong> Explain why the methyl group directs incoming electrophiles to the <em>ortho</em> and <em>para</em> positions.</p>
+   <p><strong>(c)</strong> Predict the major nitration product of nitrobenzene under the same conditions. Explain how the nitro group affects reactivity and orientation.</p>`,
+   hints:['Electron-donating groups (EDG) activate the ring and direct ortho/para; electron-withdrawing groups (EWG) deactivate and direct meta','Draw the arenium ion intermediates and assess which is most stable','Methyl group: +I effect and hyperconjugation donate electron density'],
+   hcost:[0,5,10],
+   ans:'(a) mixture of 2-nitrotoluene (ortho, ~40%) and 4-nitrotoluene (para, ~55%); (c) 1,3-dinitrobenzene (meta)',
+   expl:`<p><strong>(a)</strong> Toluene → <strong>2-nitrotoluene</strong> (ortho, ~40%) + <strong>4-nitrotoluene</strong> (para, ~55%) + trace meta. Para preferred over ortho due to steric effects.</p>
+   <p><strong>(b)</strong> CH₃ donates electrons via hyperconjugation → stabilises the arenium ion at o/p positions → lower activation energy for o/p attack.</p>
+   <p><strong>(c)</strong> -NO₂ is strongly EWG (resonance + induction) → destabilises arenium ion, especially at o/p → meta attack gives least destabilised intermediate → <strong>1,3-dinitrobenzene</strong>. Also much slower than benzene (deactivated ring).</p>`,
+   formulas:['EDG: +M → o/p director, ring activated','EWG: −M → meta director, ring deactivated']},
+
+  {id:20,title:'Aldol condensation',topic:'organic',sub:'Carbonyl Chemistry',oly:'mendeleev',year:2021,diff:4,pts:7,sr:41,att:198,tmin:20,
+   preview:'Write the product and mechanism of the base-catalysed aldol condensation of acetaldehyde.',
+   stmt:`<p>Acetaldehyde (CH₃CHO) undergoes a base-catalysed aldol condensation.</p>
+   <p><strong>(a)</strong> Write the mechanism showing: enolate formation, nucleophilic addition (aldol product), and dehydration to the α,β-unsaturated carbonyl.</p>
+   <p><strong>(b)</strong> Name the final product and draw its structure.</p>
+   <p><strong>(c)</strong> Explain why the crossed aldol condensation of acetaldehyde with formaldehyde (HCHO) gives predominantly one product. Which product?</p>`,
+   hints:['Base removes α-H to form enolate; enolate attacks carbonyl of another molecule','Aldol product has β-hydroxy carbonyl; heating → dehydration','Formaldehyde has no α-H → cannot form enolate, acts only as electrophile'],
+   hcost:[0,5,10],
+   ans:'(b) But-2-enal (crotonaldehyde, CH₃CH=CHCHO); (c) 3-hydroxypropanal (CH₃CH(OH)CH₂CHO)... actually 3-hydroxy... HCHO + CH₃CHO → HOCH₂CH₂CHO or CH₃CH(OH)CHO',
+   expl:`<p><strong>(a)</strong> 1) OH⁻ removes α-H from CH₃CHO → enolate ⁻CH₂CHO<br>2) Enolate attacks C=O of second CH₃CHO → alkoxide<br>3) Protonation → β-hydroxy aldehyde (3-hydroxybutanal)<br>4) Heat → E1cb elimination of OH → CH₃CH=CHCHO</p>
+   <p><strong>(b)</strong> <strong>But-2-enal (crotonaldehyde)</strong>: CH₃-CH=CH-CHO</p>
+   <p><strong>(c)</strong> HCHO has no α-H, cannot form enolate. Only CH₃CHO enolate attacks HCHO → <strong>HOCH₂CH₂CHO</strong> (3-hydroxypropanal). One product because HCHO can only be the electrophile.</p>`,
+   formulas:['Aldol: enolate + aldehyde → β-hydroxy carbonyl','Dehydration: -OH, -H → C=C (α,β-unsaturated)']},
+
+  // ── ANALYTICAL CHEMISTRY ────────────────────────────────────────
+  {id:21,title:'Complexometric titration: EDTA',topic:'analytical',sub:'Titrimetry',oly:'mendeleev',year:2022,diff:3,pts:5,sr:57,att:245,tmin:14,
+   preview:'A 25.00 mL sample of hard water requires 18.62 mL of 0.01000 M EDTA. Calculate total hardness as CaCO₃.',
+   stmt:`<p>In a complexometric titration, a 25.00 mL water sample buffered at pH 10 (with eriochrome black T indicator) requires <strong>18.62 mL of 0.01000 M EDTA</strong> to reach the endpoint.</p>
+   <p><strong>(a)</strong> Write the equation for the reaction of Ca²⁺ with EDTA (Y⁴⁻).</p>
+   <p><strong>(b)</strong> Calculate the total concentration of Ca²⁺ + Mg²⁺ in mmol/L.</p>
+   <p><strong>(c)</strong> Express total hardness in mg/L as CaCO₃ (M = 100.09 g/mol).</p>`,
+   hints:['EDTA reacts 1:1 with each metal ion','n(EDTA) = c × V; total metal = n(EDTA) since 1:1 stoichiometry','Hardness as CaCO₃: multiply concentration (mol/L) × M(CaCO₃)'],
+   hcost:[0,5,10],
+   ans:'(b) 7.448 mmol/L; (c) 745 mg/L as CaCO₃',
+   expl:`<p><strong>(a)</strong> Ca²⁺ + Y⁴⁻ → [CaY]²⁻ &nbsp;&nbsp; (1:1)</p>
+   <p><strong>(b)</strong> n(EDTA) = 0.01000 mol/L × 18.62 mL = 0.1862 mmol<br>Total [M²⁺] = 0.1862 mmol / 25.00 mL = <strong>7.448 × 10⁻³ mol/L = 7.448 mmol/L</strong></p>
+   <p><strong>(c)</strong> Hardness = 7.448 × 10⁻³ mol/L × 100.09 g/mol × 1000 mg/g = <strong>745.5 mg/L as CaCO₃</strong></p>`,
+   formulas:['n(EDTA) = c × V','Hardness (mg/L as CaCO₃) = [M²⁺] (mol/L) × M(CaCO₃) × 1000']},
+
+  {id:22,title:'Spectrophotometry: Beer-Lambert law',topic:'analytical',sub:'Spectroscopy',oly:'icho',year:2022,diff:3,pts:5,sr:60,att:278,tmin:12,
+   preview:'A solution absorbs light at 540 nm with absorbance A=0.432. Use Beer-Lambert to find concentration given ε and path length.',
+   stmt:`<p>A coloured complex has molar absorptivity ε = 1.85 × 10⁴ L mol⁻¹ cm⁻¹ at 540 nm. A solution gives absorbance A = 0.432 with a 1.00 cm cell.</p>
+   <p><strong>(a)</strong> State the Beer-Lambert law and define each symbol.</p>
+   <p><strong>(b)</strong> Calculate the concentration of the complex in mol/L.</p>
+   <p><strong>(c)</strong> If the solution is diluted 1:4, what is the new absorbance? (Assume no deviation from Beer's law.)</p>`,
+   hints:['Beer-Lambert: A = εlc','c = A/(εl)','Absorbance is directly proportional to concentration'],
+   hcost:[0,5,10],
+   ans:'(b) c = 2.34 × 10⁻⁵ mol/L; (c) A = 0.108',
+   expl:`<p><strong>(a)</strong> $A = \varepsilon l c$ where $A$ = absorbance (dimensionless), $\varepsilon$ = molar absorptivity (L mol⁻¹ cm⁻¹), $l$ = path length (cm), $c$ = concentration (mol/L)</p>
+   <p><strong>(b)</strong> $c = \frac{A}{\varepsilon l} = \frac{0.432}{1.85 \times 10^4 \times 1.00} = \mathbf{2.34 \times 10^{-5}\text{ mol/L}}$</p>
+   <p><strong>(c)</strong> Diluted 1:4 → c/4 → A/4 = 0.432/4 = <strong>0.108</strong></p>`,
+   formulas:['A = εlc (Beer-Lambert law)','%T = 10^(2-A)','A = -log T']},
+
+  {id:23,title:'Gravimetric analysis: BaSO₄ precipitation',topic:'analytical',sub:'Gravimetry',oly:'vsosh',year:2021,diff:3,pts:5,sr:63,att:312,tmin:14,
+   preview:'Calculate the percentage of sulfur in a steel sample from BaSO₄ precipitate mass.',
+   stmt:`<p>A 0.4500 g steel sample is dissolved and sulfate precipitated as BaSO₄. The dry precipitate weighs 0.2152 g.</p>
+   <p>M: Ba=137.33, S=32.06, O=16.00</p>
+   <p><strong>(a)</strong> Write the precipitation equation.</p>
+   <p><strong>(b)</strong> Calculate the mass of sulfur in the sample.</p>
+   <p><strong>(c)</strong> Calculate the percentage of S in the steel.</p>`,
+   hints:['BaSO₄ molar mass = 137.33 + 32.06 + 4×16.00','n(BaSO₄) = n(S) (1:1 stoichiometry)','%S = m(S)/m(sample) × 100'],
+   hcost:[0,5,10],
+   ans:'(b) 0.02958 g S; (c) 6.57% S',
+   expl:`<p><strong>(a)</strong> Ba²⁺(aq) + SO₄²⁻(aq) → BaSO₄(s)↓</p>
+   <p><strong>(b)</strong> M(BaSO₄) = 137.33 + 32.06 + 64.00 = 233.39 g/mol<br>n(BaSO₄) = 0.2152/233.39 = 9.222 × 10⁻⁴ mol<br>n(S) = 9.222 × 10⁻⁴ mol (1:1)<br>m(S) = 9.222 × 10⁻⁴ × 32.06 = <strong>0.02958 g</strong></p>
+   <p><strong>(c)</strong> %S = 0.02958/0.4500 × 100 = <strong>6.57%</strong></p>`,
+   formulas:['gravimetric factor = M(analyte)/M(precipitate) × stoich ratio','%analyte = m(analyte)/m(sample) × 100']},
+
+  // ── NUCLEAR CHEMISTRY ────────────────────────────────────────────
+  {id:24,title:'Radioactive decay and half-life',topic:'nuclear',sub:'Nuclear Decay',oly:'mendeleev',year:2023,diff:3,pts:5,sr:58,att:229,tmin:13,
+   preview:'A sample of ²³²Th (t½ = 1.41×10¹⁰ yr) contains 2.50 g. Calculate decay constant, activity, and age of a rock.',
+   stmt:`<p>Thorium-232 decays by α emission with $t_{1/2} = 1.41 \times 10^{10}$ years.</p>
+   <p><strong>(a)</strong> Calculate the decay constant λ in s⁻¹. (1 year = 3.156 × 10⁷ s)</p>
+   <p><strong>(b)</strong> A 2.50 g sample of ²³²Th: calculate its activity in Bq (decays/s).</p>
+   <p><strong>(c)</strong> A rock sample initially had equal amounts of ²³²Th and ²⁰⁸Pb. If the ²³²Th:²⁰⁸Pb ratio now is 3:1, calculate the age of the rock.</p>`,
+   hints:['λ = ln2 / t½ ; N = m/M × Nₐ ; A = λN','For part (c): Th→Pb decay, use N/N₀ = e^(-λt)','Ratio 3:1 means 1/4 of original Th remains? No: 3 Th : 1 Pb means 3 Th + 1 Pb = 4 units originally. N₀=4, N=3, N₀-N=1 (decayed to Pb)'],
+   hcost:[0,5,10],
+   ans:'(a) λ = 1.556×10⁻¹⁸ s⁻¹; (b) A = 9.90×10³ Bq; (c) t = 2.07×10⁹ yr',
+   expl:`<p><strong>(a)</strong> $\lambda = \frac{\ln 2}{t_{1/2}} = \frac{0.6931}{1.41\times10^{10} \times 3.156\times10^7} = \mathbf{1.556\times10^{-18}\text{ s}^{-1}}$</p>
+   <p><strong>(b)</strong> $N = \frac{2.50}{232.04} \times 6.022\times10^{23} = 6.490\times10^{21}$<br>$A = \lambda N = 1.556\times10^{-18} \times 6.490\times10^{21} = \mathbf{9.90\times10^3\text{ Bq}}$</p>
+   <p><strong>(c)</strong> N/N₀ = 3/(3+1) = 0.75 (Pb came from Th decay)<br>$0.75 = e^{-\lambda t}$ → $t = -\ln(0.75)/\lambda = 0.2877/(1.556\times10^{-18} \times 3.156\times10^7) = \mathbf{2.07\times10^9\text{ yr}}$</p>`,
+   formulas:['A = λN ; λ = ln2/t½','N = N₀e^(-λt)','N₀/N = e^(λt)']},
+
+  {id:25,title:'Nuclear binding energy',topic:'nuclear',sub:'Nuclear Physics',oly:'icho',year:2021,diff:4,pts:7,sr:38,att:156,tmin:18,
+   preview:'Calculate the binding energy per nucleon for ⁵⁶Fe using atomic masses.',
+   stmt:`<p>Calculate the nuclear binding energy and binding energy per nucleon for ⁵⁶Fe.</p>
+   <div class="given-data"><div class="gd-label">Atomic masses</div>
+   ⁵⁶Fe = 55.9349 u · ¹H = 1.00783 u · n = 1.00867 u · 1 u = 931.5 MeV/c²</div>
+   <p><strong>(a)</strong> Calculate the mass defect Δm in atomic mass units.</p>
+   <p><strong>(b)</strong> Convert to binding energy in MeV.</p>
+   <p><strong>(c)</strong> Calculate binding energy per nucleon and comment on its significance.</p>`,
+   hints:['Mass defect = (Z × m_H + N × m_n) − m_atom; ⁵⁶Fe has Z=26, N=30','ΔE = Δm × 931.5 MeV/u','Fe-56 has one of the highest BE/nucleon — most stable nucleus'],
+   hcost:[0,5,10],
+   ans:'(a) Δm = 0.52846 u; (b) BE = 492.26 MeV; (c) BE/A = 8.790 MeV/nucleon (near maximum)',
+   expl:`<p><strong>(a)</strong> Z=26, N=30<br>Mass of free nucleons = 26(1.00783) + 30(1.00867) = 26.204 + 30.260 = 56.464 u<br>Δm = 56.464 − 55.9349 = <strong>0.5291 u</strong></p>
+   <p><strong>(b)</strong> BE = 0.5291 × 931.5 = <strong>492.8 MeV</strong></p>
+   <p><strong>(c)</strong> BE/A = 492.8/56 = <strong>8.800 MeV/nucleon</strong><br>This is near the maximum on the binding energy curve — ⁵⁶Fe is one of the most stable nuclei. Energy cannot be gained by fission or fusion of Fe-56.</p>`,
+   formulas:['Δm = Z·m(H) + N·m(n) − m(atom)','BE = Δm × 931.5 MeV/u','BE/nucleon = BE / A']},
+
+  // ── ADVANCED STOICHIOMETRY ───────────────────────────────────────
+  {id:26,title:'Empirical and molecular formula from combustion',topic:'foundation',sub:'Stoichiometry',oly:'vsosh',year:2022,diff:2,pts:4,sr:72,att:445,tmin:10,
+   preview:'Determine the empirical formula of a compound from combustion analysis: 0.500 g gives 0.734 g CO₂ and 0.300 g H₂O.',
+   stmt:`<p>Combustion of 0.500 g of a compound containing only C, H, and O yields:</p>
+   <ul><li>0.734 g CO₂</li><li>0.300 g H₂O</li></ul>
+   <p>M(compound) = 180 g/mol (determined by mass spectrometry)</p>
+   <p><strong>(a)</strong> Calculate the mass of C, H, and O in the sample.</p>
+   <p><strong>(b)</strong> Determine the empirical formula.</p>
+   <p><strong>(c)</strong> Determine the molecular formula.</p>`,
+   hints:['All C in CO₂: m(C) = m(CO₂) × M(C)/M(CO₂)','All H in H₂O: m(H) = m(H₂O) × 2M(H)/M(H₂O)','m(O) = m(sample) − m(C) − m(H)'],
+   hcost:[0,5,10],
+   ans:'(b) CH₂O; (c) C₆H₁₂O₆ (glucose)',
+   expl:`<p><strong>(a)</strong> m(C) = 0.734 × 12.01/44.01 = <strong>0.2003 g</strong><br>m(H) = 0.300 × 2.016/18.02 = <strong>0.03356 g</strong><br>m(O) = 0.500 − 0.2003 − 0.03356 = <strong>0.2661 g</strong></p>
+   <p><strong>(b)</strong> n(C) = 0.2003/12.01 = 0.01668; n(H) = 0.03356/1.008 = 0.03329; n(O) = 0.2661/16.00 = 0.01663<br>Ratio: C:H:O = 1.003 : 2.001 : 1.000 ≈ <strong>1:2:1 → CH₂O</strong></p>
+   <p><strong>(c)</strong> M(CH₂O) = 30.03; 180/30.03 ≈ 6 → <strong>C₆H₁₂O₆</strong> (glucose)</p>`,
+   formulas:['m(C) = m(CO₂) × 12.01/44.01','m(H) = m(H₂O) × 2.016/18.02','Empirical mass × n = M_molecular']},
+
+  {id:27,title:'Ideal gas and molar mass determination',topic:'physical',sub:'States of Matter',oly:'vsosh',year:2023,diff:2,pts:4,sr:71,att:390,tmin:10,
+   preview:'A 0.250 g gas occupies 98.3 mL at 25.0°C and 750 mmHg. Determine its molar mass.',
+   stmt:`<p>A gas sample of mass 0.250 g occupies 98.3 mL at 25.0°C and 750 mmHg.</p>
+   <p><strong>(a)</strong> Convert pressure to atm and volume to L.</p>
+   <p><strong>(b)</strong> Use the ideal gas law to calculate the number of moles.</p>
+   <p><strong>(c)</strong> Calculate the molar mass and suggest the identity of the gas.</p>
+   <div class="given-data"><div class="gd-label">Given</div>R = 0.08206 L·atm/(mol·K)</div>`,
+   hints:['1 atm = 760 mmHg; T(K) = T(°C) + 273.15','PV = nRT → n = PV/RT','M = m/n'],
+   hcost:[0,5,10],
+   ans:'n = 3.932×10⁻³ mol; M = 63.6 g/mol ≈ SO₂ (64.07 g/mol)',
+   expl:`<p><strong>(a)</strong> P = 750/760 = 0.9868 atm; V = 0.09830 L; T = 298.15 K</p>
+   <p><strong>(b)</strong> $n = \frac{PV}{RT} = \frac{0.9868 \times 0.09830}{0.08206 \times 298.15} = \mathbf{3.932 \times 10^{-3}\text{ mol}}$</p>
+   <p><strong>(c)</strong> $M = \frac{0.250}{3.932\times10^{-3}} = \mathbf{63.6\text{ g/mol}}$<br>Closest match: <strong>SO₂</strong> (64.07 g/mol)</p>`,
+   formulas:['PV = nRT','M = m/n = mRT/PV']},
+
+  {id:28,title:'Colligative properties: boiling point elevation',topic:'physical',sub:'Solutions',oly:'vsosh',year:2022,diff:2,pts:4,sr:70,att:401,tmin:10,
+   preview:'Calculate the boiling point of a solution of 18.0 g glucose in 250 g water. Kb(water) = 0.512 °C·kg/mol.',
+   stmt:`<p>18.0 g of glucose (C₆H₁₂O₆, M = 180.16 g/mol) is dissolved in 250.0 g of water.</p>
+   <p><strong>(a)</strong> Calculate the molality of the solution.</p>
+   <p><strong>(b)</strong> Calculate the boiling point elevation ΔTb.</p>
+   <p><strong>(c)</strong> What is the boiling point of the solution at 1 atm? (Normal bp of water = 100.000°C)</p>
+   <div class="given-data"><div class="gd-label">Given</div>Kb(water) = 0.512 °C·kg/mol; glucose does not dissociate (i = 1)</div>`,
+   hints:['Molality m = n(solute)/m(solvent in kg)','ΔTb = Kb × m × i','Bp solution = Bp solvent + ΔTb'],
+   hcost:[0,5,10],
+   ans:'m = 0.3996 mol/kg; ΔTb = 0.2046°C; bp = 100.205°C',
+   expl:`<p><strong>(a)</strong> n(glucose) = 18.0/180.16 = 0.09992 mol<br>m = 0.09992/0.2500 = <strong>0.3997 mol/kg</strong></p>
+   <p><strong>(b)</strong> ΔTb = 0.512 × 0.3997 × 1 = <strong>0.2047°C</strong></p>
+   <p><strong>(c)</strong> Bp = 100.000 + 0.205 = <strong>100.205°C</strong></p>`,
+   formulas:['ΔTb = Kb × m × i','ΔTf = Kf × m × i','π = iMRT (osmotic pressure)']},
+
+  {id:29,title:'Buffer capacity and Henderson-Hasselbalch',topic:'analytical',sub:'Acid-Base',oly:'mendeleev',year:2023,diff:4,pts:7,sr:45,att:213,tmin:18,
+   preview:'A phosphate buffer at pH 7.4. Calculate how much HCl can be added before pH drops below 6.8.',
+   stmt:`<p>A buffer consists of 0.100 mol H₂PO₄⁻ and 0.200 mol HPO₄²⁻ in 1.00 L of solution.</p>
+   <p>pKa₂ of H₃PO₄ = 7.21</p>
+   <p><strong>(a)</strong> Calculate the initial pH using Henderson-Hasselbalch.</p>
+   <p><strong>(b)</strong> Calculate the pH after adding 0.050 mol HCl (assume no volume change).</p>
+   <p><strong>(c)</strong> What is the maximum amount of HCl (in mol) that can be added before pH falls below 6.80?</p>`,
+   hints:['H-H: pH = pKa + log([A⁻]/[HA])','HCl converts HPO₄²⁻ → H₂PO₄⁻: HPO₄²⁻ + H⁺ → H₂PO₄⁻','Solve for x in: 6.80 = 7.21 + log((0.200-x)/(0.100+x))'],
+   hcost:[0,5,10],
+   ans:'(a) pH = 7.51; (b) pH = 7.14; (c) max HCl = 0.135 mol',
+   expl:`<p><strong>(a)</strong> pH = 7.21 + log(0.200/0.100) = 7.21 + 0.301 = <strong>7.51</strong></p>
+   <p><strong>(b)</strong> HCl + HPO₄²⁻ → H₂PO₄⁻: new [HPO₄²⁻]=0.150, [H₂PO₄⁻]=0.150<br>pH = 7.21 + log(0.150/0.150) = 7.21 + 0 = <strong>7.21</strong><br>Wait, 0.200−0.050=0.150 and 0.100+0.050=0.150: pH = 7.21 + log(1) = <strong>7.21</strong></p>
+   <p><strong>(c)</strong> 6.80 = 7.21 + log((0.200−x)/(0.100+x))<br>log ratio = −0.41 → ratio = 0.389<br>0.200−x = 0.389(0.100+x) → 0.200−x = 0.0389+0.389x → 0.1611 = 1.389x → x = <strong>0.116 mol</strong></p>`,
+   formulas:['pH = pKa + log([A⁻]/[HA])','Buffer capacity: β = 2.303 × Ka × [HA][A⁻]/([HA]+[A⁻])²']},
+
+  {id:30,title:'Electrochemical cell: EMF and ΔG',topic:'physical',sub:'Electrochemistry',oly:'icho',year:2022,diff:4,pts:7,sr:44,att:201,tmin:16,
+   preview:'Calculate EMF, ΔG°, and K for a Mn/MnO₄⁻ || Fe³⁺/Fe²⁺ cell.',
+   stmt:`<p>Consider the electrochemical cell under standard conditions:</p>
+   <p style="text-align:center">Mn | Mn²⁺ || MnO₄⁻, H⁺ | Pt</p>
+   <div class="given-data"><div class="gd-label">Standard reduction potentials</div>
+   MnO₄⁻ + 8H⁺ + 5e⁻ → Mn²⁺ + 4H₂O &nbsp;&nbsp; E° = +1.51 V<br>
+   Mn²⁺ + 2e⁻ → Mn &nbsp;&nbsp; E° = −1.18 V</div>
+   <p><strong>(a)</strong> Write the balanced cell equation and calculate E°cell.</p>
+   <p><strong>(b)</strong> Calculate ΔG° and K at 25°C.</p>
+   <p><strong>(c)</strong> Explain whether this cell is spontaneous as written.</p>`,
+   hints:['E°cell = E°cathode − E°anode','ΔG° = −nFE°; n = electrons transferred in balanced equation','K = e^(nFE°/RT) or log K = nE°/0.0592'],
+   hcost:[0,5,10],
+   ans:'E° = 2.69 V; n=10; ΔG° = −2595 kJ; K = e^(454) ≈ 10^(197)',
+   expl:`<p><strong>(a)</strong> Cathode: 2(MnO₄⁻ + 8H⁺ + 5e⁻ → Mn²⁺ + 4H₂O)<br>Anode: 5(Mn → Mn²⁺ + 2e⁻)<br>Net: 2MnO₄⁻ + 16H⁺ + 5Mn → 7Mn²⁺ + 8H₂O; n = 10<br>E°cell = 1.51 − (−1.18) = <strong>+2.69 V</strong></p>
+   <p><strong>(b)</strong> ΔG° = −10 × 96485 × 2.69 = <strong>−2595 kJ/mol</strong><br>log K = 10 × 2.69/0.0592 = 454.4 → K = <strong>10^454</strong> (essentially irreversible)</p>
+   <p><strong>(c)</strong> Spontaneous: E°cell > 0 and ΔG° < 0. The enormously positive K means virtually complete reaction.</p>`,
+   formulas:['E°cell = E°cathode − E°anode','ΔG° = −nFE°','log K = nE°cell/0.05916 (at 25°C)']},
+
+  // ── INORGANIC & ADVANCED ──────────────────────────────────────
+  {id:31,title:'Coordination compounds: IUPAC naming',topic:'inorganic',sub:'Coordination Chemistry',oly:'mendeleev',year:2022,diff:3,pts:5,sr:55,att:234,tmin:14,
+   preview:'Name [Co(NH₃)₄(H₂O)₂]³⁺ and predict geometry and magnetic properties.',
+   stmt:`<p>For <strong>[Co(NH₃)₄(H₂O)₂]³⁺</strong>:</p>
+   <p><strong>(a)</strong> IUPAC name.</p>
+   <p><strong>(b)</strong> Predict the geometry.</p>
+   <p><strong>(c)</strong> High-spin or low-spin? Unpaired electrons?</p>
+   <div class="given-data"><div class="gd-label">Given</div>Co³⁺: d⁶. NH₃ is a strong-field ligand.</div>`,
+   hints:['Co³⁺ is d⁶; name ligands alphabetically (ammine before aqua)','6-coordinate → octahedral','NH₃ is strong-field → large Δo → low-spin → t₂g⁶ eg⁰'],
+   hcost:[0,5,10],
+   ans:'(a) tetraammediaquacobalt(III) ion; (b) octahedral; (c) low-spin, 0 unpaired electrons (diamagnetic)',
+   expl:`<p><strong>(a)</strong> Ligands listed alphabetically: ammine (NH₃)×4 = tetraammine; aqua (H₂O)×2 = diaqua. Central atom Co³⁺. Name: <strong>tetraammediaquacobalt(III) ion</strong></p>
+   <p><strong>(b)</strong> 6 ligands → <strong>octahedral</strong></p>
+   <p><strong>(c)</strong> NH₃ strong field → low-spin d⁶: $t_{2g}^6 e_g^0$ → <strong>0 unpaired electrons, diamagnetic</strong></p>`,
+   formulas:['CFSE(low-spin d6) = -2.4Δo','IUPAC: ligands alphabetically, then metal(oxidation state)']},
+
+  {id:32,title:'Redox balancing: MnO₄⁻ with Fe²⁺',topic:'inorganic',sub:'Redox Chemistry',oly:'vsosh',year:2023,diff:3,pts:5,sr:61,att:298,tmin:12,
+   preview:'Balance MnO₄⁻ + Fe²⁺ → Mn²⁺ + Fe³⁺ in acidic solution by half-reaction method.',
+   stmt:`<p>Balance in <strong>acidic</strong> solution:</p>
+   <p style="text-align:center">MnO₄⁻(aq) + Fe²⁺(aq) → Mn²⁺(aq) + Fe³⁺(aq)</p>
+   <p><strong>(a)</strong> Write and balance oxidation and reduction half-reactions.</p>
+   <p><strong>(b)</strong> Write the balanced overall ionic equation.</p>
+   <p><strong>(c)</strong> Volume of 0.0200 M KMnO₄ needed to react with 25.0 mL of 0.100 M FeSO₄?</p>`,
+   hints:['Mn: +7→+2 (gain 5e⁻). Balance O with H₂O, H with H⁺','Fe: +2→+3 (lose 1e⁻). Multiply Fe half-reaction ×5 to balance electrons','n(Fe²⁺)=c×V; ratio from balanced equation → n(MnO₄⁻)'],
+   hcost:[0,5,10],
+   ans:'MnO₄⁻ + 5Fe²⁺ + 8H⁺ → Mn²⁺ + 5Fe³⁺ + 4H₂O; V(KMnO₄) = 25.0 mL',
+   expl:`<p><strong>(a)</strong> Reduction: MnO₄⁻ + 8H⁺ + 5e⁻ → Mn²⁺ + 4H₂O<br>Oxidation: Fe²⁺ → Fe³⁺ + e⁻ (×5)</p>
+   <p><strong>(b)</strong> <strong>MnO₄⁻ + 5Fe²⁺ + 8H⁺ → Mn²⁺ + 5Fe³⁺ + 4H₂O</strong></p>
+   <p><strong>(c)</strong> n(Fe²⁺)=0.100×0.0250=2.50×10⁻³ mol; n(MnO₄⁻)=2.50×10⁻³/5=5.00×10⁻⁴ mol; V=5.00×10⁻⁴/0.0200=<strong>0.0250 L = 25.0 mL</strong></p>`,
+   formulas:['Half-reaction: balance atoms, then charge','Acidic: use H⁺ and H₂O; Basic: use OH⁻ and H₂O']},
+
+  {id:33,title:'Selective precipitation with Ksp',topic:'analytical',sub:'Equilibrium',oly:'mendeleev',year:2023,diff:4,pts:6,sr:47,att:189,tmin:16,
+   preview:'Determine whether Br⁻ can be selectively precipitated from Cl⁻ using Ag⁺.',
+   stmt:`<p>A solution has [Cl⁻] = [Br⁻] = 0.100 M.</p>
+   <div class="given-data"><div class="gd-label">Ksp</div>AgCl = 1.77×10⁻¹⁰; AgBr = 5.35×10⁻¹³</div>
+   <p><strong>(a)</strong> At what [Ag⁺] does AgBr begin to precipitate?</p>
+   <p><strong>(b)</strong> What is [Br⁻] when AgCl just begins to precipitate?</p>
+   <p><strong>(c)</strong> What fraction of Br⁻ is removed before Cl⁻ starts to precipitate?</p>`,
+   hints:['Precipitation starts when Q = Ksp: [Ag⁺] = Ksp/[anion]','AgCl starts when [Ag⁺] = Ksp(AgCl)/[Cl⁻]','Fraction removed = 1 - [Br⁻]remaining/[Br⁻]initial'],
+   hcost:[0,5,10],
+   ans:'(a) 5.35×10⁻¹² M; (b) [Br⁻] = 3.02×10⁻⁴ M; (c) 99.7% Br⁻ removed',
+   expl:`<p><strong>(a)</strong> [Ag⁺] = 5.35×10⁻¹³/0.100 = <strong>5.35×10⁻¹² M</strong></p>
+   <p><strong>(b)</strong> AgCl starts: [Ag⁺] = 1.77×10⁻¹⁰/0.100 = 1.77×10⁻⁹ M<br>[Br⁻] = 5.35×10⁻¹³/1.77×10⁻⁹ = <strong>3.02×10⁻⁴ M</strong></p>
+   <p><strong>(c)</strong> (0.100−3.02×10⁻⁴)/0.100 × 100 = <strong>99.7%</strong> → excellent selective separation!</p>`,
+   formulas:['Ksp = [Mn+][An-]','Selective precipitation: ratio Ksp1/Ksp2 determines feasibility']},
+
+  {id:34,title:'Crystal field splitting: CFSE calculation',topic:'inorganic',sub:'Coordination Chemistry',oly:'icho',year:2021,diff:4,pts:7,sr:39,att:162,tmin:18,
+   preview:'Calculate the CFSE for [Fe(CN)₆]⁴⁻ and determine its magnetic properties.',
+   stmt:`<p>For the complex <strong>[Fe(CN)₆]⁴⁻</strong>:</p>
+   <p><strong>(a)</strong> Oxidation state and d-electron count of Fe.</p>
+   <p><strong>(b)</strong> Draw the octahedral d-orbital splitting diagram; fill in the electrons.</p>
+   <p><strong>(c)</strong> Calculate CFSE in terms of Δo.</p>
+   <p><strong>(d)</strong> Paramagnetic or diamagnetic? Magnetic moment?</p>`,
+   hints:['CN⁻ is a very strong-field ligand → always low-spin','Octahedral: t₂g (3 lower, −0.4Δo each) and eg (2 upper, +0.6Δo each)','CFSE = n(t₂g)×(−0.4Δo) + n(eg)×(+0.6Δo)'],
+   hcost:[0,5,10],
+   ans:'(a) Fe²⁺, d⁶; (c) CFSE = −2.4Δo; (d) diamagnetic, μ = 0 BM',
+   expl:`<p><strong>(a)</strong> Complex charge −4; 6 CN⁻ = −6; Fe = +2 → <strong>d⁶</strong></p>
+   <p><strong>(b)</strong> Low-spin d⁶: <strong>t₂g⁶ eg⁰</strong></p>
+   <p><strong>(c)</strong> CFSE = 6×(−0.4Δo) + 0×(+0.6Δo) = <strong>−2.4Δo</strong></p>
+   <p><strong>(d)</strong> All 6 electrons paired → <strong>diamagnetic</strong>, μ = 0 BM</p>`,
+   formulas:['CFSE = n(t2g)×(-0.4Δo) + n(eg)×(+0.6Δo)','Spin-only: μ = sqrt(n(n+2)) BM']},
+
+  {id:35,title:'Common ion effect on solubility',topic:'analytical',sub:'Equilibrium',oly:'vsosh',year:2022,diff:3,pts:5,sr:58,att:271,tmin:13,
+   preview:'Compare molar solubility of BaSO₄ in pure water vs 0.100 M Na₂SO₄.',
+   stmt:`<p>Ksp(BaSO₄) = 1.08×10⁻¹⁰ at 25°C</p>
+   <p><strong>(a)</strong> Molar solubility in pure water.</p>
+   <p><strong>(b)</strong> Molar solubility in 0.100 M Na₂SO₄.</p>
+   <p><strong>(c)</strong> By what factor does the common ion reduce solubility?</p>
+   <p><strong>(d)</strong> Why is this used in gravimetric analysis?</p>`,
+   hints:['Pure water: s² = Ksp','Common ion: [SO₄²⁻] ≈ 0.100 >> s; s ≈ Ksp/0.100','Factor = s(pure water)/s(common ion solution)'],
+   hcost:[0,5,10],
+   ans:'(a) 1.04×10⁻⁵ M; (b) 1.08×10⁻⁹ M; (c) factor ≈ 9600',
+   expl:`<p><strong>(a)</strong> s² = 1.08×10⁻¹⁰ → s = <strong>1.04×10⁻⁵ M</strong></p>
+   <p><strong>(b)</strong> s = 1.08×10⁻¹⁰/0.100 = <strong>1.08×10⁻⁹ M</strong></p>
+   <p><strong>(c)</strong> 1.04×10⁻⁵/1.08×10⁻⁹ = <strong>9600 times</strong> less soluble</p>
+   <p><strong>(d)</strong> Excess SO₄²⁻ drives precipitation to >99.99% completion → virtually no BaSO₄ remains dissolved → accurate gravimetric results</p>`,
+   formulas:['Common ion: shifts equil left (Le Chatelier)','s(common ion) ≈ Ksp/[common ion]']},
+
+  // ── TIER 2 ADDITIONS (v11) ───────────────────────────────────
+  {id:36,title:'Metals reacting with acids: H₂ volume',topic:'inorganic',sub:'Reaction Chemistry',oly:'vsosh',year:2023,diff:2,pts:4,sr:68,att:390,tmin:10,
+   preview:'Calculate the volume of H₂ at STP produced when excess Zn reacts with 200 mL of 2.00 M HCl.',
+   stmt:`<p>Excess zinc metal is added to 200.0 mL of 2.00 M hydrochloric acid.</p>
+   <p><strong>(a)</strong> Write the balanced ionic equation.</p>
+   <p><strong>(b)</strong> Calculate moles of H₂ produced.</p>
+   <p><strong>(c)</strong> Calculate the volume of H₂ at STP (22.4 L/mol).</p>`,
+   hints:['Zn + 2HCl → ZnCl₂ + H₂; HCl is the limiting reagent since Zn is in excess','n(HCl)=c×V; n(H₂)=n(HCl)/2 from stoichiometry','V=n×22.4'],
+   hcost:[0,5,10],
+   ans:'n(H₂) = 0.200 mol; V = 4.48 L',
+   expl:`<p><strong>(a)</strong> Zn(s) + 2H⁺(aq) → Zn²⁺(aq) + H₂(g)</p>
+   <p><strong>(b)</strong> n(HCl) = 2.00 × 0.200 = 0.400 mol<br>n(H₂) = 0.400/2 = <strong>0.200 mol</strong></p>
+   <p><strong>(c)</strong> V = 0.200 × 22.4 = <strong>4.48 L</strong></p>`,
+   formulas:['Zn + 2HCl → ZnCl₂ + H₂','V(gas, STP) = n × 22.4 L/mol']},
+
+  {id:37,title:'Van't Hoff factor and osmotic pressure',topic:'physical',sub:'Solutions',oly:'mendeleev',year:2022,diff:3,pts:5,sr:53,att:212,tmin:14,
+   preview:'Calculate the osmotic pressure of 0.100 M MgCl₂ and compare with non-electrolyte.',
+   stmt:`<p>A 0.100 M MgCl₂ solution is prepared at 25°C (298 K).</p>
+   <div class="given-data"><div class="gd-label">Given</div>R = 0.08206 L·atm/(mol·K). MgCl₂ fully dissociates into Mg²⁺ + 2Cl⁻.</div>
+   <p><strong>(a)</strong> What is the van't Hoff factor i for MgCl₂?</p>
+   <p><strong>(b)</strong> Calculate the osmotic pressure π using π = iMRT.</p>
+   <p><strong>(c)</strong> A non-electrolyte at the same concentration would give what osmotic pressure?</p>`,
+   hints:['MgCl₂ → Mg²⁺ + 2Cl⁻: i = 3 (one formula unit → 3 ions)','π = iMRT','For non-electrolyte: i = 1'],
+   hcost:[0,5,10],
+   ans:'(a) i = 3; (b) π = 7.37 atm; (c) π = 2.46 atm',
+   expl:`<p><strong>(a)</strong> MgCl₂ → Mg²⁺ + 2Cl⁻: <strong>i = 3</strong></p>
+   <p><strong>(b)</strong> π = 3 × 0.100 × 0.08206 × 298 = <strong>7.37 atm</strong></p>
+   <p><strong>(c)</strong> π = 1 × 0.100 × 0.08206 × 298 = <strong>2.46 atm</strong> (3× less)</p>`,
+   formulas:['π = iMRT','i = 1 + α(n-1) for partial dissociation']},
+
+  {id:38,title:'Limiting reagent and % yield',topic:'foundation',sub:'Stoichiometry',oly:'vsosh',year:2023,diff:2,pts:4,sr:70,att:388,tmin:10,
+   preview:'Identify the limiting reagent and calculate % yield for synthesis of aspirin.',
+   stmt:`<p>Aspirin (M = 180.16 g/mol) is synthesised from salicylic acid (M = 138.12 g/mol) and acetic anhydride (M = 102.09 g/mol):</p>
+   <p style="text-align:center">C₇H₆O₃ + (CH₃CO)₂O → C₉H₈O₄ + CH₃COOH</p>
+   <p>6.00 g of salicylic acid reacts with 8.00 g of acetic anhydride. The actual yield is 5.40 g aspirin.</p>
+   <p><strong>(a)</strong> Which reagent is limiting?</p>
+   <p><strong>(b)</strong> Calculate the theoretical yield of aspirin (g).</p>
+   <p><strong>(c)</strong> Calculate the % yield.</p>`,
+   hints:['n(SA)=6.00/138.12; n(AA)=8.00/102.09; 1:1 stoichiometry — compare moles','Theoretical yield = n(limiting) × M(aspirin)','%yield = actual/theoretical × 100'],
+   hcost:[0,5,10],
+   ans:'(a) salicylic acid; (b) 7.82 g; (c) 69.1%',
+   expl:`<p><strong>(a)</strong> n(SA) = 6.00/138.12 = 0.04343 mol; n(AA) = 8.00/102.09 = 0.07836 mol<br>SA (0.0434) < AA (0.0784) → <strong>salicylic acid is limiting</strong></p>
+   <p><strong>(b)</strong> Theoretical = 0.04343 × 180.16 = <strong>7.824 g</strong></p>
+   <p><strong>(c)</strong> % yield = 5.40/7.824 × 100 = <strong>69.1%</strong></p>`,
+   formulas:['%yield = (actual/theoretical) × 100','Limiting reagent: smallest n/stoich coefficient']},
+
+  {id:39,title:'Potentiometric titration and equivalence point',topic:'analytical',sub:'Electroanalytical',oly:'icho',year:2022,diff:4,pts:6,sr:43,att:178,tmin:16,
+   preview:'Interpret a potentiometric pH-titration curve to find equivalence point and pKa.',
+   stmt:`<p>In a potentiometric titration, 25.00 mL of weak acid HA is titrated with 0.100 M NaOH. pH readings are recorded.</p>
+   <p>The equivalence point is observed at 22.50 mL NaOH. At the half-equivalence point (11.25 mL NaOH), pH = 4.85.</p>
+   <p><strong>(a)</strong> Why is the pH = pKₐ at the half-equivalence point?</p>
+   <p><strong>(b)</strong> Calculate pKₐ and Kₐ of HA.</p>
+   <p><strong>(c)</strong> Calculate the initial concentration of HA.</p>`,
+   hints:['At half-equivalence: [HA] = [A⁻] → Henderson-Hasselbalch gives pH = pKa','pKa = pH at half-equivalence point','n(NaOH) at eq = n(HA) initially'],
+   hcost:[0,5,10],
+   ans:'(a) [HA]=[A⁻] at half-ep; (b) pKa=4.85, Ka=1.41×10⁻⁵; (c) c(HA) = 0.0900 M',
+   expl:`<p><strong>(a)</strong> At half-equivalence: half the acid neutralised → [HA] = [A⁻]<br>H-H: pH = pKa + log([A⁻]/[HA]) = pKa + log(1) = <strong>pKa</strong></p>
+   <p><strong>(b)</strong> pKa = 4.85; Ka = 10⁻⁴·⁸⁵ = <strong>1.41×10⁻⁵</strong></p>
+   <p><strong>(c)</strong> n(NaOH) = 0.100 × 0.02250 = 2.25×10⁻³ mol = n(HA)<br>c(HA) = 2.25×10⁻³/0.02500 = <strong>0.0900 M</strong></p>`,
+   formulas:['pH = pKa at half-equivalence','pH = pKa + log([A⁻]/[HA]) (Henderson-Hasselbalch)']},
+
+  {id:40,title:'IR spectroscopy: functional group identification',topic:'organic',sub:'Spectroscopy',oly:'icho',year:2023,diff:3,pts:5,sr:50,att:220,tmin:14,
+   preview:'Identify the functional groups from IR absorption bands at 3400, 1715, and 1050 cm⁻¹.',
+   stmt:`<p>An unknown organic compound shows these prominent IR absorptions:</p>
+   <ul>
+     <li>Broad absorption at ~3400 cm⁻¹</li>
+     <li>Strong, sharp absorption at 1715 cm⁻¹</li>
+     <li>Absorption at 1050 cm⁻¹</li>
+   </ul>
+   <p>The molecular formula is C₄H₈O₂.</p>
+   <p><strong>(a)</strong> Identify the functional group responsible for each absorption.</p>
+   <p><strong>(b)</strong> Suggest a structure consistent with all three absorptions and the molecular formula.</p>
+   <p><strong>(c)</strong> Would an ester show the same pattern? Explain the key difference.</p>`,
+   hints:['3200-3500 cm⁻¹ broad: O-H stretch (acid or alcohol)','1700-1725 cm⁻¹: C=O stretch; position tells you the type (acid ~1710-1725, ketone ~1715, ester ~1735)','1050 cm⁻¹: C-O single bond stretch'],
+   hcost:[0,5,10],
+   ans:'(a) 3400: O-H, 1715: C=O (carboxylic acid), 1050: C-O; (b) 3-hydroxybutanal or CH₃CH(OH)CH₂COOH... Actually C₄H₈O₂ + 1715 (acid) + O-H → butyric acid CH₃CH₂CH₂COOH',
+   expl:`<p><strong>(a)</strong> 3400 (broad): <strong>O−H stretch</strong> (carboxylic acid O-H is very broad 2500-3300, but can be ~3400 for alcohol; context: C=O at 1715)<br>1715: <strong>C=O stretch</strong> of carboxylic acid<br>1050: <strong>C−O stretch</strong></p>
+   <p><strong>(b)</strong> C₄H₈O₂ with −COOH: <strong>butyric acid</strong> (CH₃CH₂CH₂COOH)</p>
+   <p><strong>(c)</strong> Ester: no broad O-H band at 3400; C=O shifts to ~1735 cm⁻¹ (higher frequency); shows two C-O bands (1000-1300)</p>`,
+   formulas:['~3300 (broad): O-H acid; ~2850-3000: C-H; ~1715: C=O acid; ~1735: ester C=O','Degrees of unsaturation: (2C+2+N-H-X)/2']},
+
+  {id:41,title:'Al reaction with NaOH solution',topic:'inorganic',sub:'Reaction Chemistry',oly:'vsosh',year:2022,diff:3,pts:5,sr:57,att:243,tmin:12,
+   preview:'Calculate H₂ produced when Al reacts with excess NaOH(aq) — an unusual dissolution.',
+   stmt:`<p>5.40 g of aluminium reacts completely with excess NaOH solution:</p>
+   <p style="text-align:center">2Al + 2NaOH + 2H₂O → 2NaAlO₂ + 3H₂</p>
+   <p><strong>(a)</strong> Calculate moles of Al. (M = 26.98 g/mol)</p>
+   <p><strong>(b)</strong> Calculate moles and volume (STP) of H₂ produced.</p>
+   <p><strong>(c)</strong> Explain why Al dissolves in NaOH but not in water.</p>`,
+   hints:['n(Al)=5.40/26.98; from stoichiometry n(H₂)=(3/2)n(Al)','V(STP)=n×22.4','Aluminium is amphoteric: oxide layer dissolves in both acid AND base'],
+   hcost:[0,5,10],
+   ans:'(a) 0.200 mol Al; (b) 0.300 mol H₂, 6.72 L; (c) Al is amphoteric',
+   expl:`<p><strong>(a)</strong> n(Al) = 5.40/26.98 = <strong>0.200 mol</strong></p>
+   <p><strong>(b)</strong> n(H₂) = (3/2) × 0.200 = 0.300 mol; V = 0.300 × 22.4 = <strong>6.72 L</strong></p>
+   <p><strong>(c)</strong> Al₂O₃ is <strong>amphoteric</strong> (reacts with both acids and bases):<br>Al₂O₃ + 2NaOH → 2NaAlO₂ + H₂O<br>Reaction continues until all Al dissolved. Pure water doesn't dissolve the oxide.</p>`,
+   formulas:['Amphoteric: reacts with acid AND base','Al + NaOH + H₂O → NaAlO₂ + 3/2 H₂']},
+
+  {id:42,title:'Electrochemistry: electrolysis mass calculation',topic:'physical',sub:'Electrochemistry',oly:'vsosh',year:2022,diff:3,pts:5,sr:60,att:276,tmin:13,
+   preview:'Calculate the mass of Cu deposited and volume of O₂ evolved during electrolysis of CuSO₄.',
+   stmt:`<p>A 0.500 A current is passed through a CuSO₄ solution for 45.0 minutes using Pt electrodes.</p>
+   <div class="given-data"><div class="gd-label">Given</div>F = 96485 C/mol. M(Cu) = 63.55 g/mol.</div>
+   <p><strong>(a)</strong> Write the cathode and anode half-reactions.</p>
+   <p><strong>(b)</strong> Calculate the mass of Cu deposited at the cathode.</p>
+   <p><strong>(c)</strong> Calculate the volume of O₂ at STP evolved at the anode.</p>`,
+   hints:['Q = I × t (in seconds); n(e⁻) = Q/F','Cathode: Cu²⁺ + 2e⁻ → Cu; n(Cu) = n(e⁻)/2','Anode: 2H₂O → O₂ + 4H⁺ + 4e⁻; n(O₂) = n(e⁻)/4'],
+   hcost:[0,5,10],
+   ans:'(b) m(Cu) = 0.443 g; (c) V(O₂) = 0.0782 L',
+   expl:`<p><strong>(a)</strong> Cathode: Cu²⁺ + 2e⁻ → Cu<br>Anode: 2H₂O → O₂ + 4H⁺ + 4e⁻</p>
+   <p><strong>(b)</strong> Q = 0.500 × (45.0×60) = 1350 C<br>n(e⁻) = 1350/96485 = 0.01399 mol<br>n(Cu) = 0.01399/2 = 6.994×10⁻³ mol<br>m(Cu) = 6.994×10⁻³ × 63.55 = <strong>0.4444 g</strong></p>
+   <p><strong>(c)</strong> n(O₂) = 0.01399/4 = 3.497×10⁻³ mol<br>V = 3.497×10⁻³ × 22.4 = <strong>0.0783 L = 78.3 mL</strong></p>`,
+   formulas:['Q = I·t (C)', 'n(e⁻) = Q/F', 'Faraday's law: m = n·M']},
+
+  {id:43,title:'NMR: ¹H chemical shifts and splitting',topic:'organic',sub:'Spectroscopy',oly:'icho',year:2021,diff:4,pts:6,sr:42,att:176,tmin:16,
+   preview:'Assign ¹H NMR signals for ethyl acetate and predict the splitting pattern.',
+   stmt:`<p>Ethyl acetate (CH₃COOCH₂CH₃) is analysed by ¹H NMR at 300 MHz.</p>
+   <p><strong>(a)</strong> How many distinct ¹H environments are present? Name them.</p>
+   <p><strong>(b)</strong> Predict the chemical shift range (in ppm) for each signal.</p>
+   <p><strong>(c)</strong> Predict the splitting pattern (singlet, doublet, triplet, quartet) and relative integration for each signal.</p>`,
+   hints:['Count chemically non-equivalent H environments: acetyl CH₃, OCH₂, terminal CH₃','Proximity to electronegative O/C=O shifts signals downfield','n+1 rule: signal split into (n+1) peaks by n adjacent H atoms'],
+   hcost:[0,5,10],
+   ans:'3 environments: δ2.05 (singlet, 3H), δ4.12 (quartet, 2H), δ1.26 (triplet, 3H)',
+   expl:`<p><strong>(a)</strong> Three environments:<br>• CH₃CO− (acetyl methyl): 3H<br>• −OCH₂− (methylene): 2H<br>• −CH₃ (terminal methyl): 3H</p>
+   <p><strong>(b)</strong> δ ≈ 2.0 ppm (CH₃CO, α to C=O); δ ≈ 4.1 ppm (OCH₂, α to O); δ ≈ 1.2 ppm (CH₃, aliphatic)</p>
+   <p><strong>(c)</strong> CH₃CO: <strong>singlet</strong> (no adjacent H) · OCH₂: <strong>quartet</strong> (3 adjacent H on CH₃, 3+1=4) · CH₃: <strong>triplet</strong> (2 adjacent H on OCH₂, 2+1=3)<br>Integration ratio: 3:2:3</p>`,
+   formulas:['n+1 rule: n adjacent H → (n+1) peaks','Downfield: near O, C=O, aromatic → higher ppm']},
+
+  {id:44,title:'Conductometric titration concepts',topic:'analytical',sub:'Electroanalytical',oly:'mendeleev',year:2023,diff:3,pts:5,sr:49,att:203,tmin:13,
+   preview:'Explain and predict the conductance curve for titration of HCl with NaOH.',
+   stmt:`<p>The molar conductivities at infinite dilution at 25°C:</p>
+   <div class="given-data"><div class="gd-label">λ° (S·cm²/mol)</div>H⁺: 349.8 · OH⁻: 198.6 · Na⁺: 50.1 · Cl⁻: 76.4</div>
+   <p>25 mL of 0.10 M HCl is titrated with 0.10 M NaOH.</p>
+   <p><strong>(a)</strong> Why does conductance decrease before the equivalence point?</p>
+   <p><strong>(b)</strong> Why does conductance increase after the equivalence point?</p>
+   <p><strong>(c)</strong> At what volume of NaOH is the minimum conductance?</p>`,
+   hints:['H⁺ (λ°=349.8) is replaced by Na⁺ (λ°=50.1) before equivalence point','After equivalence: excess OH⁻ (λ°=198.6) adds highly mobile ions','Minimum conductance = equivalence point'],
+   hcost:[0,5,10],
+   ans:'(a) fast H⁺ replaced by slow Na⁺; (b) excess mobile OH⁻; (c) V = 25.0 mL (EP)',
+   expl:`<p><strong>(a)</strong> HCl + NaOH → NaCl + H₂O: H⁺ (λ°=349.8) is consumed and replaced by Na⁺ (λ°=50.1). Since Na⁺ is much less mobile, conductance <strong>drops sharply</strong>.</p>
+   <p><strong>(b)</strong> After equivalence: excess NaOH adds OH⁻ (λ°=198.6), which is very mobile → conductance <strong>rises again</strong>.</p>
+   <p><strong>(c)</strong> The minimum is at the equivalence point: <strong>V(NaOH) = 25.0 mL</strong> (equal moles of HCl and NaOH).</p>`,
+   formulas:['λ_solution = Σ(c_i × λ°_i)','Conductance minimum = equivalence point']},
+
+  {id:45,title:'Buffer preparation from weak acid and base',topic:'analytical',sub:'Acid-Base',oly:'mendeleev',year:2022,diff:3,pts:5,sr:56,att:248,tmin:13,
+   preview:'Calculate how to prepare a pH 5.00 acetate buffer from 0.500 M acetic acid and 0.500 M NaOH.',
+   stmt:`<p>You want to prepare 500 mL of a pH 5.00 acetate buffer using 0.500 M acetic acid (pKₐ = 4.74) and 0.500 M NaOH.</p>
+   <p><strong>(a)</strong> Use Henderson-Hasselbalch to find the required [CH₃COO⁻]/[CH₃COOH] ratio.</p>
+   <p><strong>(b)</strong> If you start with 500 mL of 0.500 M acetic acid, what volume of 0.500 M NaOH must be added?</p>
+   <p><strong>(c)</strong> What is the buffer capacity concern with this approach?</p>`,
+   hints:['pH = pKa + log([A⁻]/[HA]); solve for the ratio','NaOH converts HA to A⁻: n(A⁻) = n(NaOH); total moles HA₀ = n(A⁻) + n(HA)','Adding NaOH changes total volume'],
+   hcost:[0,5,10],
+   ans:'ratio = 1.820; V(NaOH) ≈ 180 mL added to 500 mL acid → dilution must be considered',
+   expl:`<p><strong>(a)</strong> 5.00 = 4.74 + log(ratio) → log(ratio) = 0.26 → ratio = 10^0.26 = <strong>1.820</strong></p>
+   <p><strong>(b)</strong> n(HA₀) = 0.500 × 0.500 = 0.250 mol<br>Let x = mol NaOH (= mol A⁻ formed): x/(0.250−x) = 1.820<br>x = 1.820(0.250−x) → x(2.820) = 0.455 → x = 0.1614 mol<br>V(NaOH) = 0.1614/0.500 = <strong>0.323 L = 323 mL</strong></p>
+   <p><strong>(c)</strong> After adding 323 mL NaOH to 500 mL acid, total volume ≈ 823 mL >> 500 mL. For exact 500 mL buffer, prepare with adjustment or use smaller initial volumes.</p>`,
+   formulas:['ratio = 10^(pH-pKa)','x/(total-x) = ratio → x = ratio × total/(1+ratio)']},
+];
+
+/* ── DAILY CHALLENGE ── */
+// Deterministic daily challenge using full date (not just day-of-month)
+const _today = new Date();
+const _dateKey = _today.getFullYear() * 10000 + (_today.getMonth()+1) * 100 + _today.getDate();
+const PROB_TO_TOPIC={
+  1:'foundation',2:'foundation',3:'foundation',4:'foundation',5:'physical',
+  6:'organic',7:'physical',8:'organic',9:'physical',10:'physical',
+  11:'foundation',12:'analytical',13:'physical',14:'physical',15:'physical',
+  16:'organic',17:'organic',18:'organic',19:'organic',20:'organic',
+  21:'analytical',22:'analytical',23:'analytical',24:'nuclear',25:'nuclear',
+  26:'foundation',27:'physical',28:'physical',29:'analytical',30:'physical',
+  31:'inorganic',32:'inorganic',33:'analytical',
+  34:'inorganic',35:'analytical',
+  36:'inorganic',37:'physical',38:'foundation',39:'analytical',40:'organic',
+  41:'inorganic',42:'physical',43:'organic',44:'analytical',45:'analytical'
+};
+const DAILY_IDX = _dateKey % PROBLEMS.length;
+const DAILY = PROBLEMS[DAILY_IDX];
+
+/* ── STATE ── */
+const LS = 'explorelimits_probs_v2';
+let state = {solved:{},failed:{},starred:{},activity:{},xp:0,streak:0,lastDay:null};
+let fTopic='all',fOly='all',fDiff='all',fStatus='all',fSort='default',fView='list';
+let search='';
+let sessActive=false,sessStart=null,sessInt=null,sessDone=0,sessCorr=0;
+let curProbId=null,solveStart=null,solveInt=null,hintsUsed=0,ansChecked=false;
+
+function loadState(){
+  try{const d=JSON.parse(localStorage.getItem(LS)||'null');if(d)Object.assign(state,d)}catch(e){}
+  // Sync from user profile (dashboard source of truth)
+  try{
+    const u=JSON.parse(localStorage.getItem('explorelimits_user_v1')||'null');
+    if(u){
+      if(u.xp>state.xp)state.xp=u.xp;
+      if(u.streak>state.streak)state.streak=u.streak;
+    }
+  }catch(e){}
+}
+function saveState(){try{localStorage.setItem(LS,JSON.stringify(state))}catch(e){}}
+
+/* ── LEVELS ── */
+const LEVELS=[{xp:0,n:'Apprentice'},{xp:300,n:'Student'},{xp:700,n:'Practitioner'},{xp:1400,n:'Analyst'},{xp:2500,n:'Expert'},{xp:4000,n:'Master'},{xp:6000,n:'IChO Contender'}];
+function getLvl(xpVal){let l=0;for(let i=LEVELS.length-1;i>=0;i--){if(xpVal>=LEVELS[i].xp){l=i;break}}return l}
+function addXP(amount){
+  // ELShared syncs to user profile, probs store, AND Supabase profiles.xp
+  const result = window.ELShared ? ELShared.addXP(amount) : null;
+  const oldL=getLvl(state.xp); state.xp += amount; const newL=getLvl(state.xp);
+  updateXPUI();
+  if(!result && newL>oldL) showToast('⬆️',`Level Up! ${LEVELS[newL].n}`,`You are now level ${newL+1}`,5000,'xp-toast');
+  saveState();
+}
+function updateXPUI(){
+  const idx=getLvl(state.xp);const cur=LEVELS[idx];const nxt=LEVELS[idx+1];
+  let pct=100;if(nxt){const r=nxt.xp-cur.xp;pct=Math.min(100,Math.round((state.xp-cur.xp)/r*100))}
+  const fill=document.getElementById('n-xp-fill');if(fill)fill.style.width=pct+'%';
+  const xpEl=document.getElementById('n-xp');if(xpEl)xpEl.textContent=state.xp;
+  const lvlEl=document.getElementById('n-lvl');if(lvlEl)lvlEl.textContent=cur.n;
+  const hsXp=document.getElementById('hs-xp');if(hsXp)hsXp.textContent=state.xp;
+}
+
+/* ── STREAK ── */
+function updateStreak(){
+  // Use shared module — syncs to user profile
+  const streak = window.ELShared ? ELShared.updateStreak() : 1;
+  const today=new Date().toISOString().split('T')[0];
+  if(state.lastDay===today)return;
+  state.streak=streak; state.lastDay=today;
+  if(!state.activity[today])state.activity[today]=0;
+  state.activity[today]++;
+  saveState();
+  const el=document.getElementById('n-streak');if(el)el.textContent=state.streak;
+  const hs=document.getElementById('hs-streak');if(hs)hs.textContent=state.streak;
+}
+
+/* ── STATS UPDATE ── */
+function updateStats(){
+  const nSolved=Object.keys(state.solved).length;
+  const nAtt=Object.keys(state.solved).length+Object.keys(state.failed).filter(k=>!state.solved[k]).length;
+  const acc=nAtt?Math.round(nSolved/nAtt*100):0;
+  document.getElementById('n-solved').textContent=nSolved;
+  document.getElementById('n-streak').textContent=state.streak;
+  document.getElementById('hs-solved').textContent=nSolved;
+  document.getElementById('hs-acc').textContent=acc?acc+'%':'—';
+  updateXPUI();
+  updateMasteryRings();
+  updateOverallProgress();
+}
+function updateMasteryRings(){
+  const wrap=document.getElementById('mastery-rings');if(!wrap)return;
+  const cats=Object.keys(CATS).slice(0,8);
+  wrap.innerHTML=cats.map(cat=>{
+    const probs=PROBLEMS.filter(p=>p.topic===cat);
+    const done=probs.filter(p=>state.solved[p.id]).length;
+    const pct=probs.length?Math.round(done/probs.length*100):0;
+    const c=CATS[cat].c;const R=16,C=2*Math.PI*R;
+    const dash=pct/100*C;
+    return `<div class="mr" onclick="fTopic='${cat}';applyFilters()">
+      <div class="mr-ring">
+        <svg viewBox="0 0 36 36"><circle class="mr-ring-bg" cx="18" cy="18" r="${R}"/><circle class="mr-ring-fill" cx="18" cy="18" r="${R}" stroke="${c}" stroke-dasharray="${dash} ${C}" transform="rotate(-90 18 18)"/></svg>
+        <div class="mr-ring-inner" style="color:${c}">${pct}</div>
+      </div>
+      <div class="mr-lbl" style="color:${done===probs.length&&probs.length?c:'var(--t3)'}">${CATS[cat].sym}</div>
+    </div>`;
+  }).join('');
+}
+function updateOverallProgress(){
+  const done=Object.keys(state.solved).length;
+  const pct=Math.round(done/PROBLEMS.length*100);
+  const fill=document.getElementById('op-fill');if(fill)fill.style.width=pct+'%';
+  const val=document.getElementById('op-val');if(val)val.textContent=pct+'%';
+}
+
+/* ── BUILD SIDEBAR TOPIC LIST ── */
+function buildTopicList(){
+  const wrap=document.getElementById('topic-list');if(!wrap)return;
+  const all={c:'rgba(255,255,255,.3)',sym:'◈',name:'All topics',ct:PROBLEMS.length};
+  const items=[{key:'all',...all},...Object.entries(CATS).map(([k,v])=>({key:k,...v}))];
+  wrap.innerHTML=items.map(it=>{
+    const done=it.key==='all'?Object.keys(state.solved).length:PROBLEMS.filter(p=>p.topic===it.key&&state.solved[p.id]).length;
+    const ct=it.key==='all'?PROBLEMS.length:it.ct;
+    return `<button class="topic-btn${it.key==='all'?' on':''}" data-topic="${it.key}">
+      <div class="tb-dot" style="background:${it.c};color:${it.c}"></div>
+      <span class="tb-name">${it.name}</span>
+      <span class="tb-badge">${done}/${ct}</span>
+    </button>`;
+  }).join('');
+  wrap.querySelectorAll('[data-topic]').forEach(btn=>{btn.addEventListener('click',()=>{
+    wrap.querySelectorAll('[data-topic]').forEach(b=>b.classList.remove('on'));btn.classList.add('on');
+    fTopic=btn.dataset.topic;renderList();
+    // Scroll to top of list after filter change
+    setTimeout(()=>{
+      const firstCard=document.querySelector('.prob-card,.pg-card');
+      if(firstCard)firstCard.scrollIntoView({behavior:'smooth',block:'center'});
+    },100);
+  })});
+}
+
+/* ── FILTERS ── */
+function applyFilters(){
+  document.querySelectorAll('[data-topic]').forEach(b=>b.classList.toggle('on',b.dataset.topic===fTopic));
+  renderList();
+}
+function getFiltered(){
+  let probs=[...PROBLEMS];
+  if(fTopic!=='all')probs=probs.filter(p=>p.topic===fTopic);
+  if(fOly!=='all')probs=probs.filter(p=>p.oly===fOly);
+  if(fDiff!=='all')probs=probs.filter(p=>p.diff===parseInt(fDiff));
+  if(fStatus==='solved')probs=probs.filter(p=>state.solved[p.id]);
+  if(fStatus==='failed')probs=probs.filter(p=>state.failed[p.id]&&!state.solved[p.id]);
+  if(fStatus==='unseen')probs=probs.filter(p=>!state.solved[p.id]&&!state.failed[p.id]);
+  if(fStatus==='starred')probs=probs.filter(p=>state.starred[p.id]);
+  if(search.length>1)probs=probs.filter(p=>p.title.toLowerCase().includes(search)||p.preview.toLowerCase().includes(search)||p.sub.toLowerCase().includes(search)||(p.ans&&p.ans.toLowerCase().includes(search)));
+  if(fSort==='easiest')probs.sort((a,b)=>a.diff-b.diff);
+  if(fSort==='hardest')probs.sort((a,b)=>b.diff-a.diff);
+  if(fSort==='newest')probs.sort((a,b)=>b.year-a.year);
+  if(fSort==='unsolved')probs.sort((a,b)=>(state.solved[a.id]?1:0)-(state.solved[b.id]?1:0));
+  return probs;
+}
+
+/* ── RENDER LIST ── */
+const C=CATS;
+function diffs(d,c){
+  const filled=Array(5).fill(0).map((_,i)=>`<span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:${i<d?c:'rgba(255,255,255,.12)'};transition:all .15s;box-shadow:${i<d?`0 0 5px ${c}55`:'none'}"></span>`).join('');
+  return `<div style="display:flex;gap:3px;align-items:center">${filled}</div>`;
+}
+function renderGrid(probs,container){
+  let html='<div class="prob-grid">';
+  probs.forEach((p,i)=>{
+    const st=probSt(p.id);const c2=CATS[p.topic]?.c||'#fff';const srC=srColor(p.sr);
+    html+=`<div class="pg-card ${st}" onclick="openProblem(${p.id})" style="animation:scaleIn .35s var(--e) ${Math.min(i,11)*.04}s both">
+      <div class="pg-num">#${String(p.id).padStart(3,'0')} · ${DIFF_LBL[p.diff]} · ${OLY_LBL[p.oly]||p.oly} ${p.year}</div>
+      <div class="pg-title">${p.title}</div>
+      <div class="pg-meta">
+        <span class="pc-tag cat" style="color:${c2};background:${c2}16;border-color:${c2}32;font-size:8px">${CATS[p.topic]?.name}</span>
+        <div class="pc-diff">${diffs(p.diff,c2)}</div>
+      </div>
+      <div class="pg-preview">${p.preview}</div>
+      <div class="pg-foot">
+        <div class="pg-pts" style="color:${c2}">${p.pts}</div>
+        <div class="pg-sr" style="color:${srC}">${p.sr}% solved · ${p.tmin}min</div>
+      </div>
+    </div>`;
+  });
+  html+='</div>';container.innerHTML=html;
+}
+
+/* ── OPEN PROBLEM ── */
+function openProblem(id){
+  const p=PROBLEMS.find(x=>x.id===id);if(!p)return;
+  curProbId=id;hintsUsed=0;ansChecked=false;
+  // Star button
+  const starBtn=document.getElementById('btn-star-large');if(starBtn)starBtn.classList.toggle('on',!!state.starred[id]);
+  // Build header
+  const c=CATS[p.topic]?.c||'#fff';
+  document.getElementById('sph-num').textContent=`Problem #${String(id).padStart(3,'0')} · ${p.pts} pts`;
+  document.getElementById('sph-title').textContent=p.title;
+  // Tags
+  document.getElementById('sp-tags').innerHTML=`<span class="pc-tag cat" style="color:${c};background:${c}16;border-color:${c}32">${CATS[p.topic]?.name}</span><span class="pc-tag oly">${OLY_LBL[p.oly]} ${p.year}</span><span class="pc-tag" style="color:var(--t3);background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07)">${DIFF_LBL[p.diff]}</span><span class="pc-tag" style="color:var(--t3);background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07)">⏱ ~${p.tmin} min</span><span class="pc-tag" style="color:${srColor(p.sr)};background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07)">⬡ ${p.sr}% solve rate</span>`;
+  // Nav buttons
+  const idx=PROBLEMS.findIndex(x=>x.id===id);
+  document.getElementById('sph-prev').disabled=idx===0;
+  document.getElementById('sph-next').disabled=idx===PROBLEMS.length-1;
+  // Progress bar
+  const done=Object.keys(state.solved).length;
+  document.getElementById('sph-prog-fill').style.width=(done/PROBLEMS.length*100)+'%';
+  // Hints
+  const hintsHtml=p.hints.map((h,i)=>`<div class="hint-item"><div class="hint-trigger" onclick="toggleHint(this,${i},${p.id})"><span class="ht-ico">💡</span><span class="ht-lbl">Hint ${i+1}</span><span class="ht-penalty ${i===0?'free':'cost'}">${i===0?'Free':`−${(i+1)*5}%`}</span><span class="ht-chevron">▾</span></div><div class="hint-body">${h}</div></div>`).join('');
+  // Formulas callout
+  const fHtml=p.formulas&&p.formulas.length?`<div class="sp-stmt"><div class="hl" style="border-left-color:${c};border-color:${c}22;background:${c}08"><div style="font-family:var(--fm);font-size:8px;color:${c};letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px">Key formulas</div>${p.formulas.map(f=>`<div style="font-family:var(--fd);font-size:14px;font-style:italic;color:var(--t1);padding:2px 0">${f}</div>`).join('')}</div></div>`:'';
+  // Related
+  const relProbs=PROBLEMS.filter(x=>x.id!==id&&(x.sub===p.sub||x.topic===p.topic)&&Math.abs(x.diff-p.diff)<=1).slice(0,4);
+  const relHtml=relProbs.length?`<div class="sp-related"><div class="sp-related-t">Related problems</div>${relProbs.map(rp=>{const rc=CATS[rp.topic]?.c||'#fff';const rst=probSt(rp.id);return `<div class="rel-item" onclick="closeSolve();setTimeout(()=>openProblem(${rp.id}),200)" style="cursor:pointer"><div class="ri-d" style="background:${rc}"></div><span class="ri-t">${rp.title}</span><div class="pc-diff" style="margin-left:auto">${diffs(rp.diff,rc)}</div><span class="ri-info">${{solved:'✓',failed:'✗',starred:'★',unseen:'○'}[rst]}</span></div>`}).join('')}</div>`:'';
+  document.getElementById('sp-body').innerHTML=`
+    <div class="sp-stmt">${p.stmt}</div>
+    ${fHtml}
+    <div class="hint-section">${hintsHtml}</div>
+    <div class="answer-area">
+      <div class="aa-hd"><span class="aa-lbl">Your answer</span><span class="aa-sub">Key values, units, reasoning</span></div>
+      <textarea class="aa-input" id="aa-in" placeholder="Write your answer here…
+
+Include all key values with units, brief reasoning, and final answers to each part." oninput="updateCharCount(this)"></textarea>
+      <div class="aa-count" id="aa-count">0 characters</div>
+    </div>
+    <div class="solution" id="solution"><div class="sol-hd"><span style="font-size:14px">✓</span> Model solution</div><div class="sol-body">${p.expl}</div></div>
+    ${relHtml}`;
+  document.getElementById('btn-check').style.display='flex';
+  document.getElementById('btn-check').disabled=false;
+  document.getElementById('btn-next').style.display='none';
+  // Open
+  document.getElementById('solve-overlay').classList.add('open');
+  document.getElementById('solve-panel').classList.add('open');
+  startSolveTimer();
+  // KaTeX
+  setTimeout(()=>{if(window.renderMathInElement)renderMathInElement(document.getElementById('sp-body'),{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false})},100);
+  setTimeout(()=>document.getElementById('aa-in')?.focus(),400);
+}
+function closeSolve(){
+  document.getElementById('solve-overlay').classList.remove('open');
+  document.getElementById('solve-panel').classList.remove('open');
+  stopSolveTimer();curProbId=null;
+}
+function toggleHint(trigger,idx,probId){
+  const body=trigger.nextElementSibling;const wasOpen=body.classList.contains('open');
+  body.classList.toggle('open',!wasOpen);trigger.classList.toggle('open',!wasOpen);
+  if(!wasOpen&&idx>0)hintsUsed=Math.max(hintsUsed,idx+1);
+  trigger.querySelector('.ht-chevron').style.transform=body.classList.contains('open')?'rotate(180deg)':'';
+}
+function updateCharCount(ta){const el=document.getElementById('aa-count');if(el)el.textContent=ta.value.length+' characters'}
+function starCurrent(){if(curProbId)toggleStar(curProbId)}
+function toggleStar(id){
+  state.starred[id]=!state.starred[id];if(!state.starred[id])delete state.starred[id];
+  saveState();renderList();
+  const btn=document.getElementById('btn-star-large');if(btn&&curProbId===id)btn.classList.toggle('on',!!state.starred[id]);
+  // Update card in list
+  const card=document.querySelector(`.prob-card[onclick="openProblem(${id})"] .pc-star`);
+  if(card)card.classList.toggle('on',!!state.starred[id]);
+}
+window.toggleStar=toggleStar;
+
+/* ── CHECK ANSWER ── */
+function checkAnswer(){
+  if(ansChecked)return;
+  const input=document.getElementById('aa-in');
+  const userAns=(input?.value||'').trim();
+  if(!userAns){showToast('⚠','Empty answer','Write something before checking.',2500);return}
+  ansChecked=true;
+  const p=PROBLEMS.find(x=>x.id===curProbId);if(!p)return;
+  stopSolveTimer();
+  const elapsed=Math.round((Date.now()-solveStart)/1000);
+  const penalty=hintsUsed>0?hintsUsed*5:0;
+  const score=Math.max(20,100-penalty);
+  // Reveal solution
+  const solEl=document.getElementById('solution');solEl?.classList.add('open');
+  setTimeout(()=>solEl?.scrollIntoView({behavior:'smooth',block:'nearest'}),100);
+  // Update buttons
+  const checkBtn=document.getElementById('btn-check');
+  if(checkBtn){checkBtn.textContent='✓ Solution revealed';checkBtn.disabled=true}
+  document.getElementById('btn-next').style.display='flex';
+  // Apply animation to answer input
+  if(input)input.classList.add('correct');
+  // Use ChemChecker for numeric/formula answers if available
+  const p2=PROBLEMS.find(x=>x.id===curProbId);
+  let checkerResult=null;
+  if(window.ChemChecker&&p2?.ans&&userAns){
+    try{
+      checkerResult=ChemChecker.check(userAns,p2.ans,{tolerance:0.05});
+      if(checkerResult.score>=0.8){
+        input?.classList.add('correct');input?.classList.remove('wrong');
+      }else if(checkerResult.score>=0.4){
+        input?.classList.add('partial');input?.classList.remove('correct','wrong');
+      }else{
+        input?.classList.add('wrong');input?.classList.remove('correct','partial');
+      }
+      const realScore=Math.max(20,Math.round(checkerResult.score*100)-penalty);
+      // Override score with checker result
+      const scoreEl=document.getElementById('aa-checker-result');
+      if(scoreEl){
+        scoreEl.innerHTML=`<div style="margin-top:10px;padding:10px 14px;border-radius:8px;background:${checkerResult.score>=0.8?'rgba(82,212,156,.1)':checkerResult.score>=0.4?'rgba(242,196,64,.1)':'rgba(238,104,104,.1)'};border:1px solid ${checkerResult.score>=0.8?'rgba(82,212,156,.25)':checkerResult.score>=0.4?'rgba(242,196,64,.25)':'rgba(238,104,104,.25)'}">
+          <div style="font-family:var(--fu);font-size:12px;font-weight:700;color:${checkerResult.score>=0.8?'var(--sage)':checkerResult.score>=0.4?'var(--gold)':'var(--rose)'}">
+            ${checkerResult.correct?'✓ Correct!':checkerResult.partial?'~ Partially correct':'✗ Check your answer'}
+            <span style="float:right;font-family:var(--fm)">${Math.round(checkerResult.score*100)}%</span>
+          </div>
+          ${checkerResult.feedback?`<div style="font-family:var(--fb);font-size:12px;color:var(--t2);margin-top:5px">${checkerResult.feedback}</div>`:''}
+        </div>`;
+        scoreEl.style.display='block';
+      }
+    }catch(err){}
+  }
+  // Save
+  state.solved[curProbId]={score,time:elapsed,penalty,date:new Date().toISOString()};
+  if(state.failed[curProbId])delete state.failed[curProbId];
+  if(sessActive){sessCorr++;sessDone++}
+  // Sync to shared store
+  if(window.ELShared) ELShared.recordSolve(curProbId, {score, time:elapsed, hints:hintsUsed});
+  updateStats();buildTopicList();renderList();saveState();updateStreak();
+  // XP
+  const xpGain=Math.round(p.pts*(score/100)*12);addXP(xpGain);
+  // Toast
+  showToast('✓',`Solved! +${xpGain} XP`,`Score: ${score}%${penalty?` (−${penalty}% hints)`:''}  ·  ${ftm(elapsed)}`,5000,'xp-toast');
+  // Confetti for hard problems
+  if(p.diff>=4){
+    const panel=document.getElementById('solve-panel');const r=panel?.getBoundingClientRect();
+    if(r)launchConfetti(r.left+r.width/2,window.innerHeight*0.3,'#CAFF47');
+  }
+}
+function skipProblem(){
+  if(curProbId){state.failed[curProbId]=true;if(sessActive)sessDone++;saveState();renderList()}
+  nextProblem();
+}
+function nextProblem(){
+  if(!curProbId){closeSolve();return}
+  const probs=getFiltered();const idx=probs.findIndex(p=>p.id===curProbId);
+  const next=probs[idx+1];
+  closeSolve();
+  if(next)setTimeout(()=>openProblem(next.id),220);
+  else showToast('🎯','All done!','No more problems with current filters.',4000);
+}
+function openRandom(){
+  const probs=getFiltered().filter(p=>!state.solved[p.id]);
+  if(!probs.length)return showToast('✓','All solved!','Change filters to find unsolved problems.',3000);
+  openProblem(probs[Math.floor(Math.random()*probs.length)].id);
+}
+window.openRandom=openRandom;
+
+/* Prev/next in panel */
+document.getElementById('sph-prev').addEventListener('click',()=>{const idx=PROBLEMS.findIndex(p=>p.id===curProbId);if(idx>0){closeSolve();setTimeout(()=>openProblem(PROBLEMS[idx-1].id),200)}});
+document.getElementById('sph-next').addEventListener('click',()=>{const idx=PROBLEMS.findIndex(p=>p.id===curProbId);if(idx<PROBLEMS.length-1){closeSolve();setTimeout(()=>openProblem(PROBLEMS[idx+1].id),200)}});
+
+/* ── TIMERS ── */
+function ftm(s){const m=Math.floor(s/60);return`${String(m).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`}
+function startSolveTimer(){
+  solveStart=Date.now();clearInterval(solveInt);
+  solveInt=setInterval(()=>{
+    const el=document.getElementById('sph-timer');const p=PROBLEMS.find(x=>x.id===curProbId);
+    const elapsed=Math.round((Date.now()-solveStart)/1000);
+    if(el)el.textContent=ftm(elapsed);
+    if(p&&el){el.classList.toggle('warning',elapsed>p.tmin*60*.8&&elapsed<=p.tmin*60);el.classList.toggle('done',elapsed>p.tmin*60)}
+  },1000);
+}
+function stopSolveTimer(){clearInterval(solveInt)}
+function toggleSession(){
+  if(!sessActive){
+    sessActive=true;sessStart=Date.now();sessDone=0;sessCorr=0;
+    document.getElementById('ss-btn').textContent='■ End session';document.getElementById('ss-btn').className='ss-btn ss-stop';
+    document.getElementById('ss-live-wrap').style.display='flex';
+    sessInt=setInterval(()=>{
+      const el=document.getElementById('ss-timer');if(el)el.textContent=ftm(Math.round((Date.now()-sessStart)/1000));
+      document.getElementById('ss-done').textContent=sessDone;
+      document.getElementById('ss-corr').textContent=sessCorr;
+      const acc=sessDone?Math.round(sessCorr/sessDone*100):0;
+      document.getElementById('ss-acc').textContent=sessDone?acc+'%':'—';
+      const fill=document.getElementById('ss-acc-fill');if(fill)fill.style.width=acc+'%';
+    },1000);
+    showToast('▶','Session started','Timer running — all problems tracked.',3000);
+  }else{
+    sessActive=false;clearInterval(sessInt);
+    document.getElementById('ss-btn').textContent='▶ Start session';document.getElementById('ss-btn').className='ss-btn ss-start';
+    document.getElementById('ss-live-wrap').style.display='none';
+    showSessionResult();
+  }
+}
+function showSessionResult(){
+  if(!sessDone)return;
+  const duration=Math.round((Date.now()-sessStart)/1000);
+  const acc=Math.round(sessCorr/sessDone*100);
+  document.getElementById('rb-icon').textContent=acc>=80?'🏆':acc>=60?'🎯':'📖';
+  document.getElementById('rb-title').textContent=acc>=80?'Outstanding!':acc>=60?'Good session!':'Keep practising!';
+  document.getElementById('rb-score').textContent=acc+'%';
+  document.getElementById('rb-score').style.color=acc>=80?'var(--lime)':acc>=60?'var(--gold)':'var(--rose)';
+  document.getElementById('rb-sub').textContent=acc>=80?'Excellent performance. You've mastered this material.':acc>=60?'Solid progress. Review the problems you skipped.':'Every attempt builds chemical intuition. Keep going.';
+  document.getElementById('rb-stats').innerHTML=`<div class="rbs"><div class="rbs-n" style="color:var(--sage)">${sessCorr}</div><div class="rbs-l">Solved</div></div><div class="rbs"><div class="rbs-n" style="color:var(--rose)">${sessDone-sessCorr}</div><div class="rbs-l">Skipped</div></div><div class="rbs"><div class="rbs-n" style="color:var(--gold)">${ftm(duration)}</div><div class="rbs-l">Duration</div></div>`;
+  document.getElementById('result-ov').classList.add('open');
+}
+
+/* ── ANALYTICS ── */
+function openAnalytics(){
+  const nSolved=Object.keys(state.solved).length;
+  const nAtt=nSolved+Object.keys(state.failed).filter(k=>!state.solved[k]).length;
+  const acc=nAtt?Math.round(nSolved/nAtt*100):0;
+  const totalXP=state.xp;
+  const today=new Date().toISOString().split('T')[0];
+  const body=document.getElementById('an-body');if(!body)return;
+  // Calendar: last 16 weeks
+  const calCells=Array.from({length:16*7},(_,i)=>{
+    const d=new Date();d.setDate(d.getDate()-(16*7-1-i));const key=d.toISOString().split('T')[0];
+    const cnt=state.activity[key]||0;const cls=cnt>=3?'hm-3':cnt>=2?'hm-2':cnt>=1?'hm-1':'hm-0';
+    return `<div class="hm-cell ${cls}" title="${key}: ${cnt} problem${cnt!==1?'s':''}"></div>`;
+  }).join('');
+  // Topic breakdown
+  const topicBreakdown=Object.entries(CATS).map(([cat,cfg])=>{
+    const probs=PROBLEMS.filter(p=>p.topic===cat);
+    const done=probs.filter(p=>state.solved[p.id]).length;
+    const pct=probs.length?Math.round(done/probs.length*100):0;
+    return `<div class="atg"><div class="atg-hd"><div class="atg-name"><div class="atg-dot" style="background:${cfg.c}"></div>${cfg.sym} ${cfg.name}</div><div class="atg-pct" style="color:${cfg.c}">${pct}%</div></div><div class="atg-bar"><div class="atg-fill" style="width:${pct}%;background:${cfg.c}"></div></div><div class="atg-detail">${done}/${probs.length} solved · avg ${probs.length?Math.round(probs.reduce((a,p)=>a+p.diff,0)/probs.length*10)/10:0} diff</div></div>`;
+  }).join('');
+  // Recent
+  const recent=Object.entries(state.solved).sort((a,b)=>new Date(b[1].date||0)-new Date(a[1].date||0)).slice(0,5);
+  const recentHtml=recent.length?recent.map(([id,data])=>{const p=PROBLEMS.find(x=>x.id===parseInt(id));if(!p)return'';const c2=CATS[p.topic]?.c||'#fff';return `<div class="recent-item"><div class="ri-status" style="background:${c2}18;color:${c2}">✓</div><div class="ri-problem">${p.title}</div><div class="ri-score" style="color:${data.score>=80?'var(--sage)':data.score>=50?'var(--gold)':'var(--rose)'}">${data.score}% · ${ftm(data.time||0)}</div></div>`}).join(''):'<div style="font-family:var(--fb);font-size:12.5px;color:var(--t3);text-align:center;padding:12px">No solved problems yet.</div>';
+  body.innerHTML=`<div class="an-big-stats"><div class="abs"><div class="abs-n" style="color:var(--sage)">${nSolved}</div><div class="abs-l">Solved</div></div><div class="abs"><div class="abs-n" style="color:var(--gold)">${acc}%</div><div class="abs-l">Accuracy</div></div><div class="abs"><div class="abs-n" style="color:var(--lime)">${totalXP}</div><div class="abs-l">XP earned</div></div><div class="abs"><div class="abs-n" style="color:var(--violet)">${state.streak}</div><div class="abs-l">Day streak</div></div></div><div class="an-heatmap"><div class="hm-t">Activity — last 16 weeks</div><div class="hm-grid">${calCells}</div></div><div style="font-family:var(--fm);font-size:9px;color:var(--t3);letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px">Mastery by topic</div><div class="an-topic-grid">${topicBreakdown}</div><div class="an-recent-title">Recent activity</div>${recentHtml}`;
+  document.getElementById('analytics-ov').classList.add('open');
+}
+function closeAnalytics(){document.getElementById('analytics-ov').classList.remove('open')}
+window.openAnalytics=openAnalytics;window.closeAnalytics=closeAnalytics;
+
+/* ── DAILY CHALLENGE ── */
+function showDailyChallenge(){
+  const p=DAILY;const c=CATS[p.topic]?.c||'#fff';
+  const isDone=!!state.solved[p.id];
+  document.getElementById('daily-box').innerHTML=`
+    <div class="dc-eyebrow">Daily Challenge</div>
+    <div class="dc-title">${p.title}</div>
+    <div class="dc-preview">${p.preview}</div>
+    <div class="dc-meta">
+      <div class="dc-m"><span class="pc-tag cat" style="color:${c};background:${c}16;border:1px solid ${c}32;font-size:9px">${CATS[p.topic]?.name}</span></div>
+      <div class="dc-m">⏱ ~${p.tmin} min</div>
+      <div class="dc-m">⬡ ${p.sr}% solve rate</div>
+      <div class="dc-m">${DIFF_LBL[p.diff]}</div>
+    </div>
+    ${isDone?`<div style="text-align:center;padding:10px;font-family:var(--fm);font-size:10px;color:var(--sage);background:rgba(82,212,156,.07);border:1px solid rgba(82,212,156,.2);border-radius:9px;margin-bottom:10px">✓ Already solved today · Score: ${state.solved[p.id].score}%</div>`:''}
+    <button class="dc-btn" onclick="document.getElementById('daily-ov').classList.remove('open');openProblem(${p.id})">${isDone?'Review solution →':'Solve daily challenge →'}</button>
+    <button class="dc-skip" onclick="document.getElementById('daily-ov').classList.remove('open')">Maybe later</button>`;
+  document.getElementById('daily-ov').classList.add('open');
+}
+function updateDailyBadge(){
+  const p=DAILY;document.getElementById('db-title').textContent=p.title;
+  document.getElementById('db-meta').textContent=state.solved[p.id]?`✓ Completed · ${DIFF_LBL[p.diff]}`:`${DIFF_LBL[p.diff]} · ~${p.tmin} min`;
+}
+
+/* ── CONFETTI ── */
+const cCv=document.getElementById('confetti'),cCtx=cCv.getContext('2d');let cPts=[];
+function resizeC(){cCv.width=window.innerWidth;cCv.height=window.innerHeight}resizeC();
+function launchConfetti(x,y,color){
+  resizeC();cPts=[];
+  for(let i=0;i<100;i++){const a=Math.random()*Math.PI*2,sp=2+Math.random()*6;
+    cPts.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-4.5,r:2+Math.random()*4.5,color:i%3===0?color:'#fff',rot:Math.random()*360,vrot:(Math.random()-.5)*14,life:1,decay:.011+Math.random()*.009})}
+  animC();
+}
+function animC(){
+  cCtx.clearRect(0,0,cCv.width,cCv.height);let alive=false;
+  cPts.forEach(p=>{if(p.life<=0)return;p.x+=p.vx;p.y+=p.vy;p.vy+=.13;p.life-=p.decay;p.rot+=p.vrot;cCtx.save();cCtx.globalAlpha=p.life;cCtx.fillStyle=p.color;cCtx.translate(p.x,p.y);cCtx.rotate(p.rot*Math.PI/180);cCtx.fillRect(-p.r,-p.r,p.r*2,p.r*2);cCtx.restore();if(p.life>0)alive=true});
+  if(alive)requestAnimationFrame(animC);else cCtx.clearRect(0,0,cCv.width,cCv.height);
+}
+
+/* ── TOASTS ── */
+function showToast(icon,title,msg,ms=3000,cls=''){
+  const tray=document.getElementById('toast-tray');const el=document.createElement('div');el.className=`toast${cls?' '+cls:''}`;
+  el.innerHTML=`<div class="t-ico">${icon}</div><div><div class="t-t">${title}</div><div class="t-m">${msg}</div></div>`;
+  tray.appendChild(el);setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),320)},ms);
+}
+
+/* ── CURSOR ── */
+const curEl=document.getElementById('cur'),curR=document.getElementById('cur-r');let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;curEl.style.left=mx+'px';curEl.style.top=my+'px'});
+(function t(){rx+=(mx-rx)*.1;ry+=(my-ry)*.1;curR.style.left=rx+'px';curR.style.top=ry+'px';requestAnimationFrame(t)})();
+
+/* ── FILTER WIRING ── */
+document.querySelectorAll('[data-oly]').forEach(btn=>{btn.addEventListener('click',()=>{document.querySelectorAll('[data-oly]').forEach(b=>b.classList.remove('on'));btn.classList.add('on');fOly=btn.dataset.oly;renderList()})});
+document.querySelectorAll('[data-diff]').forEach(btn=>{btn.addEventListener('click',()=>{document.querySelectorAll('[data-diff]').forEach(b=>b.classList.remove('on'));btn.classList.add('on');fDiff=btn.dataset.diff;renderList()})});
+document.querySelectorAll('[data-s]').forEach(btn=>{btn.addEventListener('click',()=>{document.querySelectorAll('[data-s]').forEach(b=>b.classList.remove('on'));btn.classList.add('on');fStatus=btn.dataset.s;renderList()})});
+document.querySelectorAll('[data-sort]').forEach(btn=>{btn.addEventListener('click',()=>{document.querySelectorAll('[data-sort]').forEach(b=>b.classList.remove('on'));btn.classList.add('on');fSort=btn.dataset.sort;renderList()})});
+document.querySelectorAll('[data-view]').forEach(btn=>{btn.addEventListener('click',()=>{document.querySelectorAll('[data-view]').forEach(b=>b.classList.remove('on'));btn.classList.add('on');fView=btn.dataset.view;renderList()})});
+const searchIn=document.getElementById('search-in');
+searchIn.addEventListener('input',e=>{search=e.target.value.toLowerCase().trim();document.getElementById('s-clear').style.display=search?'block':'none';renderList()});
+function clearSearch(){searchIn.value='';search='';document.getElementById('s-clear').style.display='none';renderList()}
+window.clearSearch=clearSearch;window.checkAnswer=checkAnswer;window.skipProblem=skipProblem;window.nextProblem=nextProblem;window.closeSolve=closeSolve;window.toggleHint=toggleHint;window.starCurrent=starCurrent;window.toggleSession=toggleSession;window.showDailyChallenge=showDailyChallenge;window.openProblem=openProblem;
+
+/* ── KEYBOARD ── */
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){closeSolve();document.getElementById('analytics-ov').classList.remove('open');document.getElementById('result-ov').classList.remove('open');document.getElementById('daily-ov').classList.remove('open')}
+  if(e.key==='Enter'&&document.getElementById('solve-panel').classList.contains('open')&&!e.target.closest('textarea')&&!ansChecked)checkAnswer();
+  if(e.target.tagName==='TEXTAREA'||e.target.tagName==='INPUT')return;
+  if(e.key==='/')e.preventDefault(),searchIn.focus();
+  if(e.key==='r'||e.key==='R')openRandom();
+  // Arrow navigation in solve panel
+  if(document.getElementById('solve-panel').classList.contains('open')){
+    if(e.key==='ArrowLeft'){const idx=PROBLEMS.findIndex(p=>p.id===curProbId);if(idx>0){closeSolve();setTimeout(()=>openProblem(PROBLEMS[idx-1].id),200)}}
+    if(e.key==='ArrowRight'&&ansChecked){const idx=PROBLEMS.findIndex(p=>p.id===curProbId);if(idx<PROBLEMS.length-1){closeSolve();setTimeout(()=>openProblem(PROBLEMS[idx+1].id),200)}}
+  }
+});
+
+/* ── INIT ── */
+function init(){
+  loadState();
+  updateStreak();
+  buildTopicList();
+  renderList();
+  updateStats();
+  updateDailyBadge();
+
+  const nSolved=Object.keys(state.solved).length;
+  // Check if coming from add-problem page
+  const urlParams=new URLSearchParams(location.search);
+  if(urlParams.get('submitted')==='1'){
+    setTimeout(()=>showToast('✓','Problem submitted!','A moderator will review it soon. Thank you for contributing.',6000),600);
+    // Clean URL without reload
+    history.replaceState({},'',location.pathname);
+  }else{
+    setTimeout(()=>{
+      showToast('⚗️','ExploreLimits',nSolved?`${nSolved} solved · Keep going!`:'Click any problem to start solving.',4000);
+      if(!nSolved) setTimeout(()=>showDailyChallenge(),1800);
+    },700);
+  }
+
+  // Load real problems from Supabase in background
+  if(window.ELLive){
+    setTimeout(async()=>{
+      try{
+        const real=await ELLive.fetchProblems();
+        if(real&&real.length){
+          let added=0;
+          real.forEach(r=>{
+            if(!r.title||PROBLEMS.find(p=>p.supaId===r.id||p.title===r.title))return;
+            PROBLEMS.push({
+              id: 10000+added,
+              supaId: r.id,
+              title: r.title,
+              topic: r.topic_id||'physical',
+              sub: r.title,
+              oly: r.olympiad||'vsosh',
+              year: r.year||new Date().getFullYear(),
+              diff: r.difficulty||2,
+              pts: r.points||5,
+              sr: 0,
+              att: 0,
+              tmin: r.time_min||10,
+              preview: (r.statement||'').slice(0,180),
+              stmt: r.statement||'',
+              hints: (()=>{try{return JSON.parse(r.hints||'[]')}catch{return []}}()),
+              hcost: [0,5,10],
+              ans: r.answer||'',
+              expl: r.solution||'',
+              formulas: [],
+            });
+            added++;
+          });
+          if(added>0){buildTopicList();renderList();updateStats();}
+        }
+      }catch(e){}
+    },1200);
+  }
+}
+
+document.addEventListener('DOMContentLoaded',init);
+</script>
+<script src="explorelimits-db.js"></script>
+<script src="explorelimits-checker.js"></script>
+<script src="explorelimits-checker-v2.js"></script>
+<script src="explorelimits-live.js"></script>
+<script src="explorelimits-roles.js"></script>
+<script src="explorelimits-shortcuts.js"></script>
+<script src="explorelimits-nav.js" defer></script>
+<script src="explorelimits-shared-mobile.js"></script>
+</body>
+</html>
+

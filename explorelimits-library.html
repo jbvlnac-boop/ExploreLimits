@@ -1,0 +1,714 @@
+const BOOK_LINKS={1: "https://www.labirint.ru/books/388060/", 2: "https://www.amazon.com/Physical-Chemistry-Peter-Atkins/dp/0199543372", 3: "https://www.labirint.ru/books/487290/", 4: "https://www.icho-official.org/problems/index.html", 5: "https://www.libex.ru/detail/book840001.html", 6: "https://www.olymp.viniti.ru/chemistry/", 7: "https://www.amazon.com/Fundamentals-Analytical-Chemistry-Douglas-Skoog/dp/0495558281", 8: "https://www.libex.ru/detail/book233556.html", 9: "https://www.amazon.com/Electrochemistry-Chemists-Donald-Crow/dp/0748741895", 10: "https://www.labirint.ru/books/232710/", 11: "https://www.amazon.com/Marchs-Advanced-Organic-Chemistry-Reactions/dp/0470462590", 12: "https://explorelimits.io/resources/acid-base-mastery", 13: "https://www.libex.ru/detail/book210834.html", 14: "https://www.amazon.com/Nuclear-Radiochemistry-Walter-Loveland/dp/0471115495", 15: "https://explorelimits.io/resources/stoichiometry", 16: "https://www.labirint.ru/books/764289/", 17: "https://www.amazon.com/Spectrometric-Identification-Organic-Compounds-Silverstein/dp/0470616377", 18: "https://explorelimits.io/resources/equilibrium", 19: "https://www.libex.ru/detail/book614752.html", 20: "https://www.amazon.com/Introduction-Chemical-Engineering-Thermodynamics-Smith/dp/0073383134"};
+const BOOK_SEARCH_LINKS={2: "https://libgen.is/search.php?req=Atkins+Physical+Chemistry", 7: "https://libgen.is/search.php?req=Skoog+Analytical+Chemistry", 9: "https://libgen.is/search.php?req=Electrochemistry+Chemists", 11: "https://libgen.is/search.php?req=March+Advanced+Organic+Chemistry", 14: "https://libgen.is/search.php?req=Nuclear+Radiochemistry+Loveland", 17: "https://libgen.is/search.php?req=Silverstein+Spectrometric", 20: "https://libgen.is/search.php?req=Smith+Chemical+Engineering+Thermodynamics"};
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="manifest" href="explorelimits-manifest.json"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Library — ExploreLimits</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,600;1,700&family=Syne:wght@400;500;600;700;800&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=Lora:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#060509;--bg1:#0D0B13;--bg2:#141119;--bg3:#1C1924;--bg4:#252230;--bg5:#33303F;--bg6:#433F52;
+  --lime:#C8FF47;--lime2:#A8D830;--sage:#52D49C;--gold:#F2C240;--amber:#F08830;
+  --rose:#EE6868;--sky:#5EB4F4;--violet:#9878EE;
+  --t1:#EDE8DC;--t2:#8A8478;--t3:#504A44;
+  --fd:"Cormorant Garamond",serif;--fb:"Lora",serif;--fu:"Syne",sans-serif;--fm:"DM Mono",monospace;
+  --e:cubic-bezier(.16,1,.3,1);--es:cubic-bezier(.34,1.56,.64,1);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--t1);font-family:var(--fu);-webkit-font-smoothing:antialiased;min-height:100vh;cursor:default}
+::selection{background:rgba(200,255,71,.18)}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-thumb{background:var(--bg5);border-radius:2px}
+body::before{content:"";position:fixed;inset:0;z-index:9;pointer-events:none;opacity:.02;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size:160px;animation:grain 12s steps(8) infinite}
+@keyframes grain{0%{background-position:0 0}25%{background-position:-42px 22px}50%{background-position:18px -32px}75%{background-position:-18px 14px}100%{background-position:0 0}}
+.mesh{position:fixed;inset:0;z-index:0;pointer-events:none}
+.mesh::before{content:"";position:absolute;width:200%;height:200%;top:-50%;left:-50%;
+  background:radial-gradient(ellipse 55% 42% at 28% 36%,rgba(200,255,71,.022) 0%,transparent 55%),
+    radial-gradient(ellipse 44% 52% at 74% 64%,rgba(82,212,156,.016) 0%,transparent 55%),
+    radial-gradient(ellipse 34% 46% at 14% 82%,rgba(152,120,238,.012) 0%,transparent 55%);
+  animation:meshMove 22s ease-in-out infinite alternate}
+@keyframes meshMove{0%{transform:translate(0,0)}100%{transform:translate(-2%,3%) scale(1.04)}}
+#cur{position:fixed;z-index:9999;pointer-events:none;width:6px;height:6px;background:var(--lime);border-radius:50%;transform:translate(-50%,-50%);mix-blend-mode:normal}
+#cur-r{position:fixed;z-index:9998;pointer-events:none;width:28px;height:28px;border:1.5px solid rgba(200,255,71,.22);border-radius:50%;transform:translate(-50%,-50%);transition:width .32s var(--e),height .32s var(--e)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes scaleIn{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:scale(1)}}
+@keyframes draw{from{stroke-dashoffset:600}to{stroke-dashoffset:0}}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.38;transform:scale(1.35)}}
+@keyframes toastIn{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:translateX(0)}}
+@keyframes toastOut{from{opacity:1}to{opacity:0;transform:scale(.88) translateX(12px)}}
+@keyframes slideUp{from{opacity:0;transform:translateY(100%)}to{opacity:1;transform:translateY(0)}}
+@keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
+
+/* NAV */
+nav{position:sticky;top:0;z-index:500;height:56px;display:flex;align-items:center;padding:0 24px;
+  background:rgba(6,5,9,.94);backdrop-filter:blur(24px) saturate(1.6);-webkit-backdrop-filter:blur(24px) saturate(1.6);border-bottom:1px solid rgba(255,255,255,.07);box-shadow:0 4px 16px rgba(0,0,0,.3)}
+nav::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(200,255,71,.5) 30%,rgba(82,212,156,.3) 70%,transparent);opacity:.8}
+nav::after{content:"";position:absolute;inset:0 0 auto;height:1px;background:linear-gradient(90deg,transparent,rgba(200,255,71,.55) 30%,rgba(82,212,156,.32) 60%,transparent)}
+.n-logo{display:flex;align-items:center;gap:9px;text-decoration:none;flex-shrink:0;margin-right:20px}
+.nm{font-family:var(--fd);font-size:22px;font-weight:700;font-style:italic;color:var(--t1);letter-spacing:-.02em;line-height:1;display:block}.nm em{color:var(--lime);font-style:normal}
+.ns{font-family:var(--fm);font-size:7px;color:var(--t3);letter-spacing:.22em;text-transform:uppercase;display:block;margin-top:-1px}
+.n-links{display:flex;gap:1px;margin-right:auto}
+.nl{padding:5px 12px;border-radius:6px;font-size:12px;font-weight:600;color:var(--t2);background:none;border:none;cursor:pointer;transition:all .14s;text-decoration:none}
+.nl:hover{color:var(--t1);background:rgba(255,255,255,.05)}
+.nl.on{color:var(--t1);position:relative}.nl.on::after{content:"";position:absolute;bottom:2px;left:12px;right:12px;height:1.5px;background:var(--lime);border-radius:1px}
+.n-ava{width:28px;height:28px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-weight:700;font-size:13px;font-style:italic;color:#060509;cursor:pointer;transition:transform .14s;margin-left:8px}
+.n-ava:hover{transform:scale(1.1)}
+
+/* PAGE */
+.page{max-width:1180px;margin:0 auto;padding:36px 24px 80px;position:relative;z-index:1}
+
+/* HERO */
+.lib-hero{margin-bottom:36px;animation:fadeUp .6s var(--e) both}
+.lh-eyebrow{font-family:var(--fm);font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--lime);margin-bottom:9px;display:flex;align-items:center;gap:8px}
+.lh-eyebrow::before{content:"";width:22px;height:1px;background:var(--lime)}
+.lh-title{font-family:var(--fd);font-size:clamp(38px,5vw,60px);font-weight:700;font-style:italic;color:var(--t1);font-optical-sizing:auto;letter-spacing:-.03em;line-height:1.06;margin-bottom:10px}
+.lh-title em{color:var(--lime);font-style:normal}
+.lh-sub{font-family:var(--fb);font-size:15px;color:var(--t2);line-height:1.72;max-width:520px;margin-bottom:20px}
+/* Stats pills */
+.lh-stats{display:flex;gap:10px;flex-wrap:wrap}
+.lh-pill{display:flex;align-items:center;gap:6px;font-family:var(--fm);font-size:9px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);border-radius:8px;padding:4px 12px}
+.lhp-n{font-weight:700;font-size:13px;font-family:var(--fd);font-style:italic;font-optical-sizing:auto}
+
+/* CONTROLS */
+.controls{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;margin-bottom:24px;animation:fadeUp .5s var(--e) .08s both}
+.ctrl-left{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+/* Search */
+.search-wrap{position:relative;flex-shrink:0}
+.s-ico{position:absolute;left:11px;top:50%;transform:translateY(-50%);font-size:12px;color:var(--t3);pointer-events:none}
+.search-in{width:240px;background:rgba(255,255,255,.04);border:1.5px solid rgba(255,255,255,.09);border-radius:9px;padding:0 12px 0 36px;height:36px;font-family:var(--fu);font-size:13px;color:var(--t1);outline:none;transition:all .2s}
+.search-in:focus{border-color:rgba(200,255,71,.4);background:rgba(200,255,71,.025)}
+.search-in::placeholder{color:var(--t3)}
+/* Filter chips */
+.chips{display:flex;gap:5px;flex-wrap:wrap}
+.chip{padding:5px 11px;border-radius:7px;font-family:var(--fm);font-size:9px;letter-spacing:.04em;color:var(--t3);background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);cursor:pointer;transition:all .12s;white-space:nowrap}
+.chip:hover{color:var(--t2)}.chip.on{color:var(--lime);background:rgba(200,255,71,.08);border-color:rgba(200,255,71,.25)}
+/* View toggle */
+.view-toggle{display:flex;gap:2px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:8px;padding:3px}
+.vt-btn{width:30px;height:26px;border-radius:5px;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--t3);background:none;transition:all .13s}
+.vt-btn:hover{color:var(--t2)}.vt-btn.on{background:rgba(255,255,255,.09);color:var(--t1)}
+/* Sort */
+.sort-sel{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);border-radius:8px;padding:0 10px;height:36px;font-family:var(--fm);font-size:10px;color:var(--t2);outline:none;cursor:pointer;color-scheme:dark}
+.result-ct{font-family:var(--fm);font-size:9px;color:var(--t3);white-space:nowrap;align-self:center}
+
+/* MAIN LAYOUT */
+.lib-layout{display:grid;grid-template-columns:240px 1fr;gap:20px}
+
+/* SIDEBAR FILTERS */
+.lib-sidebar{position:sticky;top:72px;height:fit-content;animation:fadeUp .5s var(--e) .1s both}
+.sf-section{margin-bottom:22px}
+.sf-title{font-family:var(--fm);font-size:8.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--t3);margin-bottom:10px;padding-bottom:7px;border-bottom:1px solid rgba(255,255,255,.07)}
+.sf-option{display:flex;align-items:center;gap:9px;padding:7px 10px;border-radius:8px;cursor:pointer;transition:all .12s;margin-bottom:3px}
+.sf-option:hover{background:rgba(255,255,255,.05)}
+.sf-option.on{background:rgba(200,255,71,.06)}
+.sf-cb{width:16px;height:16px;border-radius:4px;border:1.5px solid rgba(255,255,255,.15);background:rgba(255,255,255,.04);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .13s}
+.sf-option.on .sf-cb{background:var(--lime);border-color:var(--lime)}
+.sf-cb-check{width:8px;height:8px;display:none}
+.sf-option.on .sf-cb-check{display:block;fill:none;stroke:#060509;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sf-lbl{font-family:var(--fu);font-size:12.5px;font-weight:600;color:var(--t2);flex:1;transition:color .12s}
+.sf-option.on .sf-lbl{color:var(--t1)}
+.sf-ct{font-family:var(--fm);font-size:9px;color:var(--t3)}
+/* Difficulty range */
+.diff-range{padding:0 2px}
+.diff-row{display:flex;gap:5px}
+.diff-cb{flex:1;padding:5px 0;border-radius:6px;font-family:var(--fm);font-size:9px;font-weight:700;text-align:center;cursor:pointer;border:1.5px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03);color:var(--t3);transition:all .13s;letter-spacing:.04em}
+.diff-cb:hover{border-color:rgba(255,255,255,.2);color:var(--t2)}
+.diff-cb.on[data-d="Beg"]{background:rgba(82,212,156,.1);border-color:rgba(82,212,156,.35);color:var(--sage)}
+.diff-cb.on[data-d="Int"]{background:rgba(242,196,64,.1);border-color:rgba(242,196,64,.35);color:var(--gold)}
+.diff-cb.on[data-d="Adv"]{background:rgba(238,104,104,.1);border-color:rgba(238,104,104,.35);color:var(--rose)}
+
+/* BOOK GRID */
+.book-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;animation:fadeUp .5s var(--e) .14s both}
+.book-grid.list-view{grid-template-columns:1fr}
+
+/* BOOK CARD */
+.book-card{background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.08);border-radius:14px;overflow:hidden;cursor:pointer;transition:all .18s;display:flex;flex-direction:column;position:relative}
+.book-card:hover{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.14);transform:translateY(-3px);box-shadow:0 12px 28px rgba(0,0,0,.45)}
+.book-card.saved{border-color:rgba(200,255,71,.25)}
+/* Cover */
+.book-cover{height:160px;display:flex;align-items:flex-end;padding:14px;position:relative;overflow:hidden;flex-shrink:0}
+.bc-gradient{position:absolute;inset:0;transition:opacity .2s}
+.book-card:hover .bc-gradient{opacity:.85}
+.bc-deco{position:absolute;top:12px;right:12px;font-size:26px;opacity:.22}
+.bc-symbol{position:absolute;bottom:0;right:-6px;font-family:var(--fd);font-size:80px;font-weight:700;font-style:italic;color:rgba(255,255,255,.06);font-optical-sizing:auto;line-height:1;pointer-events:none;user-select:none}
+.bc-badges{display:flex;gap:5px;position:relative;z-index:1;flex-wrap:wrap}
+.bc-badge{font-family:var(--fm);font-size:7.5px;border-radius:4px;padding:2px 7px;border:1px solid;backdrop-filter:blur(6px)}
+/* Body */
+.book-body{padding:14px 16px;flex:1;display:flex;flex-direction:column}
+.bk-title{font-family:var(--fd);font-size:17px;font-weight:600;font-style:italic;color:var(--t1);font-optical-sizing:auto;letter-spacing:-.01em;line-height:1.25;margin-bottom:4px}
+.bk-author{font-family:var(--fb);font-size:11.5px;color:var(--t3);font-style:italic;margin-bottom:8px}
+.bk-desc{font-family:var(--fb);font-size:12.5px;color:var(--t2);line-height:1.65;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;flex:1}
+.bk-footer{display:flex;align-items:center;gap:8px;margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.06)}
+.bk-topics{display:flex;gap:4px;flex:1;flex-wrap:wrap;overflow:hidden}
+.bk-topic{font-family:var(--fm);font-size:7.5px;border-radius:3px;padding:2px 5px;border:1px solid;white-space:nowrap}
+.bk-save{width:28px;height:28px;border-radius:7px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;font-size:12px;cursor:pointer;transition:all .13s;flex-shrink:0}
+.bk-save:hover{background:rgba(200,255,71,.1);border-color:rgba(200,255,71,.3)}
+.bk-save.saved-ico{background:rgba(200,255,71,.12);border-color:rgba(200,255,71,.3);color:var(--lime)}
+/* List view */
+.book-grid.list-view .book-card{flex-direction:row;height:auto}
+.book-grid.list-view .book-cover{width:140px;height:auto;flex-shrink:0}
+.book-grid.list-view .bc-symbol{font-size:60px}
+
+/* BOOK MODAL */
+.book-modal-ov{position:fixed;inset:0;z-index:9900;background:rgba(6,5,9,.82);backdrop-filter:blur(10px);display:none;align-items:center;justify-content:center;padding:24px}
+.book-modal-ov.open{display:flex;animation:scaleIn .2s var(--e)}
+.book-modal{background:var(--bg1);border:1px solid rgba(255,255,255,.1);border-radius:18px;max-width:680px;width:100%;box-shadow:0 28px 70px rgba(0,0,0,.9);display:grid;grid-template-columns:200px 1fr;overflow:hidden;max-height:90vh}
+.bm-cover{display:flex;align-items:center;justify-content:center;padding:28px;position:relative;overflow:hidden}
+.bm-cover-inner{width:140px;height:200px;border-radius:8px;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 28px rgba(0,0,0,.6);position:relative;overflow:hidden}
+.bm-cover-symbol{font-family:var(--fd);font-size:72px;font-weight:700;font-style:italic;color:rgba(255,255,255,.1);font-optical-sizing:auto;position:absolute}
+.bm-cover-deco{font-size:38px;position:relative;z-index:1}
+.bm-body{padding:28px 28px 20px;overflow-y:auto;display:flex;flex-direction:column;gap:14px}
+.bm-body::-webkit-scrollbar{width:3px}
+.bm-header{}
+.bm-oly-tags{display:flex;gap:5px;margin-bottom:10px;flex-wrap:wrap}
+.bm-oly-tag{font-family:var(--fm);font-size:8px;border-radius:4px;padding:2px 8px;border:1px solid}
+.bm-title{font-family:var(--fd);font-size:26px;font-weight:700;font-style:italic;color:var(--t1);font-optical-sizing:auto;letter-spacing:-.02em;line-height:1.15;margin-bottom:5px}
+.bm-author{font-family:var(--fb);font-size:14px;color:var(--t2);font-style:italic;margin-bottom:10px}
+.bm-meta-row{display:flex;gap:8px;flex-wrap:wrap}
+.bm-m{font-family:var(--fm);font-size:9px;color:var(--t3);background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:5px;padding:2px 8px}
+.bm-desc{font-family:var(--fb);font-size:13.5px;color:var(--t2);line-height:1.75}
+.bm-topics-section .sf-title{margin-bottom:8px;padding-bottom:6px}
+.bm-topics{display:flex;gap:5px;flex-wrap:wrap}
+.bm-topic-chip{font-family:var(--fm);font-size:9px;border-radius:5px;padding:3px 9px;border:1px solid}
+.bm-actions{display:flex;gap:8px;margin-top:4px}
+.bm-btn{flex:1;padding:10px;border-radius:9px;font-family:var(--fu);font-size:13px;font-weight:700;cursor:pointer;transition:all .15s;display:flex;align-items:center;justify-content:center;gap:7px;border:1px solid}
+.bm-btn-primary{background:var(--lime);color:#060509;border-color:var(--lime)}
+.bm-btn-primary:hover{background:#dcff50}
+.bm-btn-sec{background:none;color:var(--t2);border-color:rgba(255,255,255,.12)}
+.bm-btn-sec:hover{color:var(--t1);border-color:rgba(255,255,255,.22)}
+.bm-close{position:absolute;top:14px;right:14px;width:28px;height:28px;border-radius:7px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);color:var(--t2);font-size:11px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .12s}
+.bm-close:hover{background:rgba(255,255,255,.12);color:var(--t1)}
+
+/* EMPTY STATE */
+.empty{text-align:center;padding:60px 24px;animation:fadeUp .5s var(--e)}
+.empty-ico{font-size:44px;opacity:.18;display:block;margin-bottom:16px}
+.empty-title{font-family:var(--fd);font-size:24px;font-weight:600;font-style:italic;color:var(--t2);font-optical-sizing:auto;margin-bottom:6px}
+.empty-sub{font-family:var(--fb);font-size:13.5px;color:var(--t3);line-height:1.7}
+
+/* READING LIST PANEL */
+.reading-panel{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(100px);z-index:800;background:rgba(13,11,19,.96);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:10px 16px;display:flex;align-items:center;gap:14px;box-shadow:0 12px 32px rgba(0,0,0,.8);transition:transform .3s var(--e);pointer-events:none}
+.reading-panel.show{transform:translateX(-50%) translateY(0);pointer-events:auto}
+.rp-count{font-family:var(--fd);font-size:22px;font-weight:700;font-style:italic;color:var(--lime);font-optical-sizing:auto;line-height:1}
+.rp-lbl{font-family:var(--fm);font-size:9px;color:var(--t3);letter-spacing:.1em;text-transform:uppercase}
+.rp-view{padding:8px 14px;background:var(--lime);color:#060509;border:none;border-radius:8px;font-family:var(--fu);font-size:12.5px;font-weight:700;cursor:pointer;transition:all .14s}
+.rp-view:hover{background:#dcff50}
+
+/* Toast */
+.toast-tray{position:fixed;top:64px;right:14px;z-index:9999;display:flex;flex-direction:column;gap:5px;pointer-events:none}
+.toast{background:rgba(13,11,19,.96);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:9px 13px;display:flex;align-items:center;gap:9px;box-shadow:0 8px 26px rgba(0,0,0,.65);max-width:290px;pointer-events:auto;animation:toastIn .3s var(--e)}
+.toast.out{animation:toastOut .28s ease forwards}
+.t-ico{font-size:14px;flex-shrink:0}.t-t{font-family:var(--fu);font-size:11.5px;font-weight:700;color:var(--t1);margin-bottom:1px}.t-m{font-family:var(--fm);font-size:9px;color:var(--t2)}
+
+@media(max-width:900px){.lib-layout{grid-template-columns:1fr}.lib-sidebar{position:static}.book-grid{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}.book-modal{grid-template-columns:1fr}.bm-cover{display:none}}
+
+/* ═══════════ OLYMPATH SHARED MOBILE NAV ═══════════ */
+@media(max-width:640px){
+  .n-links{display:none !important}
+  .n-mob-burger{display:flex !important}
+  .op-mob-menu{display:block !important}
+  .op-mob-bottom-nav{display:grid !important}
+  body{padding-bottom:60px}
+}
+.op-mob-menu{
+  display:none;position:fixed;top:54px;left:0;right:0;z-index:9800;
+  background:rgba(6,5,9,.97);backdrop-filter:blur(24px);
+  border-bottom:1px solid rgba(255,255,255,.08);padding:10px 14px 16px;
+  pointer-events:none;opacity:0;transform:translateY(-4px);
+  transition:opacity .22s ease,transform .22s cubic-bezier(.16,1,.3,1);
+}
+.op-mob-menu.active{pointer-events:auto;opacity:1;transform:translateY(0)}
+.op-mm-a{display:block;padding:10px 10px;border-radius:8px;font-family:var(--fu);font-size:14px;font-weight:500;color:var(--t2);text-decoration:none;transition:all .13s}
+.op-mm-a:hover,.op-mm-a.on{color:var(--t1);background:rgba(255,255,255,.05)}
+.op-mob-bottom-nav{
+  display:none;position:fixed;bottom:0;left:0;right:0;z-index:9700;
+  background:rgba(6,5,9,.96);backdrop-filter:blur(20px);
+  border-top:1px solid rgba(255,255,255,.08);
+  padding:6px 0 max(6px,env(safe-area-inset-bottom));
+  grid-template-columns:repeat(5,1fr);text-align:center;
+}
+.op-bn-a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;text-decoration:none}
+.op-bn-ico{font-size:18px;line-height:1;color:var(--t3)}
+.op-bn-lb{font-family:var(--fu);font-size:9px;font-weight:600;color:var(--t3)}
+.op-bn-a.on .op-bn-ico,.op-bn-a.on .op-bn-lb{color:var(--lime)}
+/* ═══════════════════════════════════════════════════ */
+</style>
+<script src="explorelimits-auth-guard.js" data-role="student"></script>
+<script src="explorelimits-shared.js"></script>
+  <meta property="og:title" content="Library — ExploreLimits"/>
+  <meta property="og:description" content="Curated chemistry olympiad resources: books, past papers, online tools for VsOSh, Mendeleev, IChO."/>
+  <meta property="og:type" content="website"/>
+  <meta property="og:site_name" content="ExploreLimits"/>
+  <meta property="og:image" content="https://iplgyolprjffsmzlygpk.supabase.co/storage/v1/object/public/assets/og-image.png"/>
+  <meta name="twitter:card" content="summary"/>
+  <meta name="twitter:title" content="Library — ExploreLimits"/>
+  <meta name="twitter:description" content="Curated chemistry olympiad resources: books, past papers, online tools for VsOSh, Mendeleev, IChO."/>
+  <meta name="description" content="Curated chemistry olympiad resources: books, past papers, online tools for VsOSh, Mendeleev, IChO."/>
+<link rel="stylesheet" href="explorelimits-design.css"/>
+<link rel="stylesheet" href="explorelimits-mobile.css"/>
+</head>
+<body data-page="library" >
+<div class="mesh"></div>
+<div id="cur"></div><div id="cur-r"></div>
+<div class="toast-tray" id="toast-tray"></div>
+<div class="reading-panel" id="reading-panel">
+  <div><div class="rp-count" id="rp-count">0</div><div class="rp-lbl">Saved books</div></div>
+  <button class="rp-view" onclick="filterSaved()">View reading list →</button>
+  <button style="background:none;border:none;color:var(--t3);cursor:pointer;font-size:13px;padding:4px" onclick="closeReadingPanel()">✕</button>
+</div>
+
+<!-- BOOK MODAL -->
+<div class="book-modal-ov" id="book-modal-ov" onclick="if(event.target===this)closeModal()">
+  <div class="book-modal" id="book-modal">
+    <button class="bm-close" onclick="closeModal()">✕</button>
+    <div class="bm-cover" id="bm-cover"></div>
+    <div class="bm-body" id="bm-body"></div>
+  </div>
+</div>
+
+
+<div class="page">
+  <!-- HERO -->
+  <div class="lib-hero">
+    <div class="lh-eyebrow">Resource Library</div>
+    <h1 class="lh-title">Chemistry <em>books</em><br>for olympiad prep</h1>
+    <p class="lh-sub">Curated textbooks, problem collections, and reference materials. Filtered by your level and target olympiad.</p>
+    <div class="lh-stats">
+      <div class="lh-pill"><span class="lhp-n" style="color:var(--lime)" id="stat-total">—</span><span style="font-family:var(--fm);font-size:9px;color:var(--t3)">books total</span></div>
+      <div class="lh-pill"><span class="lhp-n" style="color:var(--sage)" id="stat-free">—</span><span style="font-family:var(--fm);font-size:9px;color:var(--t3)">free / open access</span></div>
+      <div class="lh-pill"><span class="lhp-n" style="color:var(--violet)" id="stat-saved">—</span><span style="font-family:var(--fm);font-size:9px;color:var(--t3)">in your reading list</span></div>
+    </div>
+  </div>
+
+  <!-- CONTROLS BAR -->
+  
+  <!-- Library section tabs -->
+  <div style="display:flex;gap:6px;padding:0 20px 12px;flex-shrink:0">
+    <button class="lib-sec-btn on" onclick="switchLibSection('books',this)" style="padding:7px 16px;border-radius:8px;font-family:var(--fu);font-size:12px;font-weight:700;cursor:pointer;border:1.5px solid;transition:all .15s;background:rgba(200,255,71,.07);border-color:rgba(200,255,71,.25);color:var(--lime)">📚 Books</button>
+    <button class="lib-sec-btn" onclick="switchLibSection('papers',this)" style="padding:7px 16px;border-radius:8px;font-family:var(--fu);font-size:12px;font-weight:700;cursor:pointer;border:1.5px solid;transition:all .15s;background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.1);color:var(--t2)">📋 Past Papers</button>
+    <button class="lib-sec-btn" onclick="switchLibSection('resources',this)" style="padding:7px 16px;border-radius:8px;font-family:var(--fu);font-size:12px;font-weight:700;cursor:pointer;border:1.5px solid;transition:all .15s;background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.1);color:var(--t2)">🔗 Online Resources</button>
+  </div>
+<div class="controls" id="lib-controls">
+    <div class="ctrl-left">
+      <div class="search-wrap"><span class="s-ico">⌕</span><input class="search-in" id="lib-search" placeholder="Search books, authors…" oninput="renderBooks()" aria-label="Search library"/></div>
+      <div class="chips" id="oly-chips"></div>
+      <select class="sort-sel" id="lib-sort" onchange="renderBooks()" aria-label="Sort by">
+        <option value="rec">Recommended first</option>
+        <option value="az">A → Z</option>
+        <option value="year">Newest first</option>
+        <option value="diff">Easiest first</option>
+      </select>
+      <span class="result-ct" id="result-ct">— books</span>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <div class="view-toggle">
+        <button class="vt-btn on" id="vt-grid" onclick="setView('grid')">⊞</button>
+        <button class="vt-btn" id="vt-list" onclick="setView('list')">☰</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="lib-layout">
+    <!-- SIDEBAR -->
+    <div class="lib-sidebar">
+      <div class="sf-section">
+        <div class="sf-title">Category</div>
+        <div id="cat-filters"></div>
+      </div>
+      <div class="sf-section">
+        <div class="sf-title">Level</div>
+        <div class="diff-range"><div class="diff-row" id="diff-filters"></div></div>
+      </div>
+      <div class="sf-section">
+        <div class="sf-title">Access</div>
+        <div id="access-filters"></div>
+      </div>
+      <div class="sf-section">
+        <div class="sf-title">Status</div>
+        <div id="status-filters"></div>
+      </div>
+    </div>
+    <!-- GRID -->
+    <div class="book-grid" id="book-grid"></div>
+  </div>
+</div>
+
+<script>
+/* ══════════════════════════════════════════════
+   ExploreLimits Library
+══════════════════════════════════════════════ */
+const LS_AUTH='explorelimits_user_v1', LS_LIB='explorelimits_library_v1';
+let user=null, saved=new Set(), currentView='grid', activeOly='all', activeCat='all', activeDiff='all', activeAccess='all', activeStatus='all', showSavedOnly=false;
+
+/* BOOK DATA — 20 curated titles */
+const BOOKS=[
+  {id:1,title:'Краткий справочник по химии',author:'Марченко З.В.',year:2019,cats:['foundation'],oly:['vsosh','mendeleev'],diff:'Beg',access:'free',desc:'Фундаментальный справочник химика: константы, уравнения, таблицы. Незаменим для олимпиадной подготовки.',topics:[1,2,3],deco:'⚗',symbol:'Хим',color:'linear-gradient(135deg,#1C1924,#252230)',accent:'#C8FF47',pages:312,lang:'RU',isbn:''},
+  {id:2,title:'Physical Chemistry',author:'Atkins P., de Paula J.',year:2023,cats:['physical'],oly:['mendeleev','icho'],diff:'Adv',access:'paid',desc:'The gold standard of physical chemistry textbooks. Covers thermodynamics, kinetics, quantum mechanics, and spectroscopy with mathematical rigor.',topics:[5,7,9,10],deco:'⚡',symbol:'ΔG',color:'linear-gradient(135deg,#141119,#1C2028)',accent:'#5EB4F4',pages:972,lang:'EN',isbn:'978-0199543373'},
+  {id:3,title:'Органическая химия',author:'Нечаев А.П., Еременко Т.В.',year:2018,cats:['organic'],oly:['vsosh','mendeleev'],diff:'Int',access:'free',desc:'Строение, классификация и химические свойства органических соединений. Механизмы реакций с примерами задач VsOSh.',topics:[6,8],deco:'🧪',symbol:'CH₂',color:'linear-gradient(135deg,#1A1508,#26200C)',accent:'#F2C240',pages:448,lang:'RU',isbn:''},
+  {id:4,title:'IChO Problems & Solutions',author:'IChO Committee',year:2024,cats:['competition'],oly:['icho'],diff:'Adv',access:'free',desc:'Official IChO preparatory problems from 2010–2023 with complete solutions and marking schemes. The definitive IChO prep resource.',topics:[1,2,3,5,6,7,8,9,10,12,13],deco:'🏆',symbol:'IChO',color:'linear-gradient(135deg,#0A0614,#160E24)',accent:'#9878EE',pages:524,lang:'EN',isbn:''},
+  {id:5,title:'Химическая термодинамика',author:'Краснов К.С.',year:2020,cats:['physical'],oly:['mendeleev','icho'],diff:'Int',access:'free',desc:'Второй закон термодинамики, функции Гиббса и Гельмгольца. Химическое равновесие. Задачи с решениями.',topics:[7,10],deco:'🌡',symbol:'ΔH',color:'linear-gradient(135deg,#0C1318,#14202C)',accent:'#5EB4F4',pages:286,lang:'RU',isbn:''},
+  {id:6,title:'Задачи Всероссийской олимпиады',author:'Еремин В.В. и др.',year:2023,cats:['competition'],oly:['vsosh'],diff:'Int',access:'free',desc:'Сборник задач VsOSh с 2005 по 2022 год. Задачи отборочного, муниципального, регионального и заключительного этапов с решениями.',topics:[1,2,3,5,7,9,10,12],deco:'🎯',symbol:'VsO',color:'linear-gradient(135deg,#0F1408,#1A2010)',accent:'#C8FF47',pages:640,lang:'RU',isbn:''},
+  {id:7,title:'Analytical Chemistry',author:'Skoog, West, Holler',year:2021,cats:['analytical'],oly:['mendeleev','icho'],diff:'Adv',access:'paid',desc:'Comprehensive analytical chemistry: spectrophotometry, chromatography, electroanalysis, and titrations with real-world applications.',topics:[12,14],deco:'🔬',symbol:'pKa',color:'linear-gradient(135deg,#081810,#102618)',accent:'#52D49C',pages:834,lang:'EN',isbn:'978-0495558286'},
+  {id:8,title:'Неорганическая химия',author:'Ахметов Н.С.',year:2017,cats:['inorganic'],oly:['vsosh','mendeleev'],diff:'Int',access:'free',desc:'Свойства элементов и их соединений. D- и f-элементы, координационные соединения. Классический советский учебник.',topics:[1,2],deco:'🔩',symbol:'d-эл',color:'linear-gradient(135deg,#120C1A,#1C1426)',accent:'#9878EE',pages:752,lang:'RU',isbn:''},
+  {id:9,title:'Electrochemistry for Chemists',author:'Crow D.R.',year:2019,cats:['physical'],oly:['icho'],diff:'Adv',access:'paid',desc:'Fundamental electrochemistry: Nernst equation, electrode kinetics, electrolysis, corrosion, and fuel cells with problem sets.',topics:[13],deco:'⚡',symbol:'E°',color:'linear-gradient(135deg,#100816,#1A1022)',accent:'#9878EE',pages:326,lang:'EN',isbn:'978-0748741892'},
+  {id:10,title:'Задачи по химической кинетике',author:'Еременко Т.В.',year:2018,cats:['physical'],oly:['vsosh','mendeleev'],diff:'Int',access:'free',desc:'600 задач по кинетике химических реакций: порядок реакции, константа скорости, уравнение Аррениуса.',topics:[9],deco:'⏱',symbol:'k',color:'linear-gradient(135deg,#0A1218,#121E26)',accent:'#5EB4F4',pages:234,lang:'RU',isbn:''},
+  {id:11,title:'March\'s Advanced Organic Chemistry',author:'Smith M.B.',year:2020,cats:['organic'],oly:['icho'],diff:'Adv',access:'paid',desc:'The definitive reference for organic reaction mechanisms. Named reactions, stereochemistry, and synthesis planning for advanced study.',topics:[6,8],deco:'🔗',symbol:'→',color:'linear-gradient(135deg,#1A1508,#28220C)',accent:'#F2C240',pages:2374,lang:'EN',isbn:'978-0470462591'},
+  {id:12,title:'Olimp Chemistry: Acid-Base Mastery',author:'ExploreLimits Contributors',year:2024,cats:['analytical','competition'],oly:['vsosh','mendeleev'],diff:'Int',access:'free',desc:'Comprehensive guide to acid-base chemistry for olympiad students. Buffer calculations, polyprotic acids, titration curves, and 80 practice problems.',topics:[12],deco:'🧮',symbol:'pH',color:'linear-gradient(135deg,#081810,#122010)',accent:'#52D49C',pages:128,lang:'EN/RU',isbn:''},
+  {id:13,title:'Сборник задач по физической химии',author:'Стромберг А.Г., Семченко Д.П.',year:2019,cats:['physical'],oly:['mendeleev','icho'],diff:'Adv',access:'free',desc:'1500 задач с решениями по всем разделам физической химии. Стандарт для подготовки к Менделеевской олимпиаде.',topics:[5,7,9,10,13],deco:'📐',symbol:'∂G',color:'linear-gradient(135deg,#0C1318,#14202C)',accent:'#5EB4F4',pages:496,lang:'RU',isbn:''},
+  {id:14,title:'Nuclear and Radiochemistry',author:'Loveland W. et al.',year:2017,cats:['nuclear'],oly:['icho'],diff:'Adv',access:'paid',desc:'Radioactive decay, nuclear reactions, fission and fusion. Radiochemical methods and applications in medicine and energy.',topics:[4],deco:'☢',symbol:'t½',color:'linear-gradient(135deg,#141008,#201A0E)',accent:'#F09040',pages:468,lang:'EN',isbn:'978-0471115496'},
+  {id:15,title:'Stoichiometry & Calculations',author:'ExploreLimits Team',year:2024,cats:['foundation','competition'],oly:['vsosh'],diff:'Beg',access:'free',desc:'Master stoichiometric calculations step by step: mole concept, limiting reagents, percent yield, solution chemistry. 200 graded problems.',topics:[3],deco:'⚖',symbol:'mol',color:'linear-gradient(135deg,#0F1408,#1A2010)',accent:'#C8FF47',pages:96,lang:'EN',isbn:''},
+  {id:16,title:'Химия. ЕГЭ → Олимпиада',author:'Доронькин В.Н.',year:2023,cats:['foundation'],oly:['vsosh'],diff:'Beg',access:'paid',desc:'Мост от школьной химии к олимпиадному уровню. Разбор типичных ошибок и методика решения нестандартных задач.',topics:[1,2,3],deco:'🎓',symbol:'→',color:'linear-gradient(135deg,#1C1924,#252230)',accent:'#C8FF47',pages:384,lang:'RU',isbn:''},
+  {id:17,title:'Spectroscopic Methods',author:'Silverstein R.M. et al.',year:2022,cats:['analytical'],oly:['icho'],diff:'Adv',access:'paid',desc:'NMR, IR, mass spectrometry, and UV-Vis. Structure determination problems with full worked solutions. Essential for IChO preparatory problems.',topics:[14],deco:'📡',symbol:'δ',color:'linear-gradient(135deg,#081810,#102618)',accent:'#52D49C',pages:464,lang:'EN',isbn:'978-0471393627'},
+  {id:18,title:'Chemical Equilibrium: Deep Dive',author:'ExploreLimits Contributors',year:2024,cats:['physical','competition'],oly:['vsosh','mendeleev','icho'],diff:'Int',access:'free',desc:'From Le Chatelier to Kp and Kc. Covers ICE tables, solubility equilibria, complex ion formation, and 100 olympiad-style problems.',topics:[10],deco:'⇌',symbol:'Keq',color:'linear-gradient(135deg,#0A1218,#121E26)',accent:'#5EB4F4',pages:144,lang:'EN',isbn:''},
+  {id:19,title:'Задачи Менделеевской олимпиады',author:'Лунин В.В. и др.',year:2022,cats:['competition'],oly:['mendeleev'],diff:'Adv',access:'free',desc:'Официальный сборник задач Менделеевской олимпиады с 2000 по 2021 год с полными решениями и разбором.',topics:[1,2,3,5,6,7,8,9,10,12,13],deco:'🏅',symbol:'Mnd',color:'linear-gradient(135deg,#12100A,#1E1C12)',accent:'#F2C240',pages:580,lang:'RU',isbn:''},
+  {id:20,title:'Thermodynamics of Chemical Processes',author:'Smith J.M. et al.',year:2018,cats:['physical'],oly:['icho'],diff:'Adv',access:'paid',desc:'Chemical engineering thermodynamics with rigorous treatment of phase equilibria, chemical reaction equilibria, and solution thermodynamics.',topics:[7],deco:'♨',symbol:'S',color:'linear-gradient(135deg,#0C1318,#14202C)',accent:'#5EB4F4',pages:742,lang:'EN',isbn:'978-0073383132'},
+];
+
+const CATS=['foundation','organic','physical','analytical','inorganic','nuclear','competition'];
+const CAT_LABELS={foundation:'Foundation',organic:'Organic',physical:'Physical',analytical:'Analytical',inorganic:'Inorganic',nuclear:'Nuclear',competition:'Olympiad problems'};
+const CAT_COLORS={foundation:'#C8FF47',organic:'#F2C240',physical:'#5EB4F4',analytical:'#52D49C',inorganic:'#9878EE',nuclear:'#F09040',competition:'#EE6868'};
+const OLY_LABELS={vsosh:'VsOSh',mendeleev:'Mendeleev',icho:'IChO'};
+const OLY_COLORS={vsosh:'#C8FF47',mendeleev:'#F2C240',icho:'#9878EE'};
+const TOPIC_NAMES={1:'Atomic',2:'Bonding',3:'Stoich',4:'Nuclear',5:'States',6:'Org I',7:'Thermo',8:'Org II',9:'Kinetics',10:'Equilib',12:'Acid-Base',13:'Electro',14:'Analytical'};
+
+
+/* ════════════════════════════════════════════════
+   PAST PAPERS & ONLINE RESOURCES
+════════════════════════════════════════════════ */
+const PAST_PAPERS = [
+  // VsOSh
+  {id:'pp1',title:'VsOSh 2024 Chemistry — Federal Stage',org:'Министерство просвещения РФ',year:2024,oly:'vsosh',stages:['federal'],lang:'RU',url:'https://olimpiada.ru/activity/5/tasks',desc:'Official problems and solutions from the All-Russian Olympiad federal stage 2024. Grades 9, 10, 11.'},
+  {id:'pp2',title:'VsOSh 2023 Chemistry — Federal Stage',org:'Министерство просвещения РФ',year:2023,oly:'vsosh',stages:['federal'],lang:'RU',url:'https://olimpiada.ru/activity/5/tasks',desc:'Complete set of VsOSh 2023 federal problems with official solutions.'},
+  {id:'pp3',title:'VsOSh 2022 Chemistry — Federal Stage',org:'Министерство просвещения РФ',year:2022,oly:'vsosh',stages:['federal'],lang:'RU',url:'https://olimpiada.ru/activity/5/tasks',desc:'VsOSh 2022 federal stage problems, all grades.'},
+  {id:'pp4',title:'VsOSh Archive 2000–2023',org:'olimpiada.ru',year:2000,oly:'vsosh',stages:['municipal','regional','federal'],lang:'RU',url:'https://olimpiada.ru/activity/5/tasks',desc:'Full archive of VsOSh chemistry problems from all stages and years. Invaluable for systematic preparation.'},
+  // Mendeleev
+  {id:'pp5',title:'Mendeleev Olympiad 2024 — Problems & Solutions',org:'ХФ МГУ',year:2024,oly:'mendeleev',stages:['main'],lang:'RU',url:'https://www.chem.msu.ru/rus/olimp/mendeleev/',desc:'Official Mendeleev Olympiad 2024 problems with detailed solutions.'},
+  {id:'pp6',title:'Mendeleev Olympiad 2023',org:'ХФ МГУ',year:2023,oly:'mendeleev',stages:['main'],lang:'RU',url:'https://www.chem.msu.ru/rus/olimp/mendeleev/',desc:'Complete set of Mendeleev 2023 problems, all grades.'},
+  {id:'pp7',title:'Mendeleev Olympiad Archive 1993–2023',org:'ХФ МГУ',year:1993,oly:'mendeleev',stages:['main'],lang:'RU',url:'https://www.chem.msu.ru/rus/olimp/mendeleev/welcome.html',desc:'30-year archive of all Mendeleev Olympiad problems with solutions. Organised by year and grade.'},
+  // IChO
+  {id:'pp8',title:'IChO 2024 — Baku (Problems & Solutions)',org:'IChO Committee',year:2024,oly:'icho',stages:['main'],lang:'EN',url:'https://www.icho-official.org/problems/index.html',desc:'Official IChO 2024 preparatory and competition problems from the Baku International Chemistry Olympiad.'},
+  {id:'pp9',title:'IChO 2023 — Zurich',org:'IChO Committee',year:2023,oly:'icho',stages:['main'],lang:'EN',url:'https://www.icho-official.org/problems/index.html',desc:'IChO 2023 Zurich preparatory problems and solutions.'},
+  {id:'pp10',title:'IChO Problems Archive 1968–2023',org:'IChO',year:1968,oly:'icho',stages:['main'],lang:'EN',url:'https://www.icho-official.org/problems/index.html',desc:'Complete IChO problem archive from 1968 to 2023. Every preparatory problem and solution, every year, organized and searchable.'},
+  {id:'pp11',title:'IChO Preparatory Problems 2024',org:'IChO',year:2024,oly:'icho',stages:['prep'],lang:'EN',url:'https://www.icho-official.org/problems/prep.html',desc:'Official preparatory problem sets for IChO 2024, released to all participating countries.'},
+  // KZ-specific
+  {id:'pp12',title:'Казахстанская олимпиада по химии 2024',org:'НЦОКОиМ',year:2024,oly:'vsosh',stages:['republican'],lang:'RU',url:'https://www.nkoo.kz/',desc:'Задания республиканской олимпиады по химии Казахстана 2024.'},
+  {id:'pp13',title:'Олимпиада НИШ по химии — сборник задач',org:'НИШ',year:2023,oly:'vsosh',stages:['school'],lang:'RU',url:'https://nis.edu.kz/',desc:'Задачи олимпиады Назарбаев Интеллектуальных Школ. Ориентация на международный уровень.'},
+];
+
+const ONLINE_RESOURCES = [
+  {id:'or1',name:'Khan Academy Chemistry',type:'video',lang:'EN/RU',url:'https://www.khanacademy.org/science/chemistry',icon:'🎬',desc:'Free video lessons covering all high school and olympiad chemistry topics. Available in Russian.'},
+  {id:'or2',name:'ChemLibreTexts',type:'reference',lang:'EN',url:'https://chem.libretexts.org/',icon:'📖',desc:'Open-access chemistry textbook covering undergraduate and olympiad topics. Excellent reference for physical chemistry.'},
+  {id:'or3',name:'IUPAC Nomenclature',type:'reference',lang:'EN',url:'https://iupac.org/what-we-do/nomenclature/',icon:'🏷',desc:'Official IUPAC nomenclature recommendations — essential for coordination chemistry and organic naming problems.'},
+  {id:'or4',name:'NIST WebBook',type:'data',lang:'EN',url:'https://webbook.nist.gov/chemistry/',icon:'🗂',desc:'National Institute of Standards and Technology thermochemical data. Look up ΔHf°, bond energies, vapor pressures.'},
+  {id:'or5',name:'CAS SciFinder',type:'database',lang:'EN',url:'https://scifinder.cas.org/',icon:'🔬',desc:'Chemical Abstracts Service database. Comprehensive chemical structure and literature search (requires access).'},
+  {id:'or6',name:'Wolfram Alpha Chemistry',type:'calculator',lang:'EN',url:'https://www.wolframalpha.com/',icon:'🧮',desc:'Powerful computational engine. Solve stoichiometry, calculate thermodynamic properties, balance equations.'},
+  {id:'or7',name:'ChemDraw Online',type:'tool',lang:'EN',url:'https://chemdrawdirect.perkinelmer.cloud/js/sample/',icon:'✏️',desc:'Free online structure drawing tool. Useful for organic chemistry problems and naming.'},
+  {id:'or8',name:'Periodic Table (WebElements)',type:'reference',lang:'EN',url:'https://www.webelements.com/',icon:'⚗️',desc:'Comprehensive periodic table with detailed property data for every element.'},
+  {id:'or9',name:'ORСHEM — база задач по органике',type:'problems',lang:'RU',url:'https://www.chem.msu.ru/rus/olimp/',icon:'🧪',desc:'База задач по органической химии от МГУ. Подборки по механизмам, синтезу, стереохимии.'},
+  {id:'or10',name:'Mendeleev.info',type:'reference',lang:'RU',url:'https://mendeleev.info/',icon:'📊',desc:'Русскоязычный справочник по химии. Константы, формулы, таблицы для подготовки к олимпиадам.'},
+];
+
+let activePaperOly = 'all';
+let activeResourceType = 'all';
+
+function load(){
+  try{user=JSON.parse(localStorage.getItem(LS_AUTH)||'null')}catch(e){}
+  if(!user?.loggedIn){window.location.href='explorelimits-auth.html';return}
+  try{const s=JSON.parse(localStorage.getItem(LS_LIB)||'[]');saved=new Set(s)}catch(e){}
+  const ava=document.getElementById('nav-ava');if(ava){ava.textContent=(user.fname||'A').charAt(0).toUpperCase();ava.style.background=user.avatarGradient||'linear-gradient(135deg,#52D49C,#C8FF47)'}
+  buildFilters(); renderBooks(); updateStats();
+}
+
+function buildFilters(){
+  // Olympiad chips
+  document.getElementById('oly-chips').innerHTML=
+    `<div class="chip on" data-oly="all" onclick="setOly(this,'all')">All olympiads</div>`+
+    ['vsosh','mendeleev','icho'].map(k=>`<div class="chip" data-oly="${k}" onclick="setOly(this,'${k}')" style="">${OLY_LABELS[k]}</div>`).join('');
+
+  // Category sidebar
+  const catCts={}; CATS.forEach(c=>{catCts[c]=BOOKS.filter(b=>b.cats.includes(c)).length});
+  document.getElementById('cat-filters').innerHTML=
+    makeFilter('all','All categories',BOOKS.length,'cat')+
+    CATS.map(c=>makeFilter(c,CAT_LABELS[c],catCts[c],'cat')).join('');
+
+  // Difficulty
+  document.getElementById('diff-filters').innerHTML=
+    ['Beg','Int','Adv'].map(d=>`<div class="diff-cb" data-d="${d}" onclick="setDiff(this,'${d}')">${{Beg:'Beginner',Int:'Intermediate',Adv:'Advanced'}[d]}</div>`).join('');
+
+  // Access
+  document.getElementById('access-filters').innerHTML=
+    makeFilter('all','All',BOOKS.length,'access')+
+    makeFilter('free','Free / Open access',BOOKS.filter(b=>b.access==='free').length,'access')+
+    makeFilter('paid','Paid / Purchase',BOOKS.filter(b=>b.access==='paid').length,'access');
+
+  // Status
+  document.getElementById('status-filters').innerHTML=
+    makeFilter('all','All books',BOOKS.length,'status')+
+    makeFilter('saved','My reading list',saved.size,'status');
+}
+
+function makeFilter(val,label,ct,group){
+  const field={cat:'activeCat',access:'activeAccess',status:'activeStatus'}[group];
+  const fn=`setFilter('${group}','${val}')`;
+  const on=window[field]===val;
+  return `<div class="sf-option${on?' on':''}" data-f="${group}" data-v="${val}" onclick="${fn}">
+    <div class="sf-cb"><svg class="sf-cb-check" viewBox="0 0 8 8"><polyline points="1,4 3,6 7,2"/></svg></div>
+    <span class="sf-lbl">${label}</span><span class="sf-ct">${ct}</span>
+  </div>`;
+}
+
+/* FILTER SETTERS */
+function setOly(btn,v){activeOly=v;document.querySelectorAll('[data-oly]').forEach(b=>b.classList.toggle('on',b.dataset.oly===v));renderBooks()}
+function setDiff(btn,v){if(activeDiff===v){activeDiff='all';document.querySelectorAll('.diff-cb').forEach(b=>b.classList.remove('on'))}else{activeDiff=v;document.querySelectorAll('.diff-cb').forEach(b=>b.classList.toggle('on',b.dataset.d===v))}renderBooks()}
+function setFilter(group,val){
+  if(group==='cat')activeCat=val;
+  if(group==='access')activeAccess=val;
+  if(group==='status'){activeStatus=val;showSavedOnly=val==='saved'}
+  document.querySelectorAll(`[data-f="${group}"]`).forEach(el=>el.classList.toggle('on',el.dataset.v===val));
+  renderBooks();
+}
+function filterSaved(){setFilter('status','saved');document.getElementById('reading-panel').classList.remove('show')}
+function closeReadingPanel(){document.getElementById('reading-panel').classList.remove('show')}
+
+/* VIEW */
+function setView(v){currentView=v;document.getElementById('vt-grid').classList.toggle('on',v==='grid');document.getElementById('vt-list').classList.toggle('on',v==='list');document.getElementById('book-grid').className=`book-grid${v==='list'?' list-view':''}`}
+
+/* RENDER */
+function renderBooks(){
+  const q=document.getElementById('lib-search').value.toLowerCase().trim();
+  const sort=document.getElementById('lib-sort').value;
+  let books=[...BOOKS];
+  if(q)books=books.filter(b=>b.title.toLowerCase().includes(q)||b.author.toLowerCase().includes(q)||b.desc.toLowerCase().includes(q));
+  if(activeOly!=='all')books=books.filter(b=>b.oly.includes(activeOly));
+  if(activeCat!=='all')books=books.filter(b=>b.cats.includes(activeCat));
+  if(activeDiff!=='all')books=books.filter(b=>b.diff===activeDiff);
+  if(activeAccess!=='all')books=books.filter(b=>b.access===activeAccess);
+  if(showSavedOnly)books=books.filter(b=>saved.has(b.id));
+  // Sort
+  if(sort==='az')books.sort((a,b)=>a.title.localeCompare(b.title));
+  else if(sort==='year')books.sort((a,b)=>b.year-a.year);
+  else if(sort==='diff')books.sort((a,b)=>['Beg','Int','Adv'].indexOf(a.diff)-['Beg','Int','Adv'].indexOf(b.diff));
+  else books.sort((a,b)=>(b.access==='free'?1:0)-(a.access==='free'?1:0));
+  document.getElementById('result-ct').textContent=books.length+' books';
+  if(!books.length){
+    document.getElementById('book-grid').innerHTML=`<div class="empty"><span class="empty-ico">📚</span><div class="empty-title">No books found</div><div class="empty-sub">Try different filters or search terms.</div></div>`;
+    return;
+  }
+  document.getElementById('book-grid').innerHTML=books.map(b=>{
+    const isSaved=saved.has(b.id);const mainCat=b.cats[0];const catC=CAT_COLORS[mainCat]||'var(--lime)';
+    const diffMap={Beg:{c:'var(--sage)',bg:'rgba(82,212,156,.1)',bc:'rgba(82,212,156,.25)'},Int:{c:'var(--gold)',bg:'rgba(242,196,64,.08)',bc:'rgba(242,196,64,.22)'},Adv:{c:'var(--rose)',bg:'rgba(238,104,104,.08)',bc:'rgba(238,104,104,.22)'}};
+    const dc=diffMap[b.diff]||diffMap.Int;
+    const olyBadges=b.oly.slice(0,2).map(k=>`<span class="bc-badge" style="color:${OLY_COLORS[k]};background:rgba(0,0,0,.5);border-color:${OLY_COLORS[k]}40">${OLY_LABELS[k]}</span>`).join('');
+    return `<div class="book-card${isSaved?' saved':''}" onclick="openBook(${b.id})">
+      <div class="book-cover" style="background:${b.color}">
+        <div class="bc-gradient" style="background:${b.color}"></div>
+        <div class="bc-deco">${b.deco}</div>
+        <div class="bc-symbol">${b.symbol}</div>
+        <div class="bc-badges">
+          <span class="bc-badge" style="color:${catC};background:rgba(0,0,0,.5);border-color:${catC}50">${CAT_LABELS[mainCat]}</span>
+          ${olyBadges}
+        </div>
+      </div>
+      <div class="book-body">
+        <div class="bk-title">${b.title}</div>
+        <div class="bk-author">${b.author}, ${b.year}</div>
+        <div class="bk-desc">${b.desc}</div>
+        <div class="bk-footer">
+          <div class="bk-topics">${b.topics.slice(0,3).map(tid=>`<span class="bk-topic" style="color:var(--t3);background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.07)">${TOPIC_NAMES[tid]||'#'+tid}</span>`).join('')}</div>
+          <div style="display:flex;align-items:center;gap:5px">
+            <span style="font-family:var(--fm);font-size:8px;padding:2px 6px;border-radius:4px;color:${dc.c};background:${dc.bg};border:1px solid ${dc.bc}">${b.diff}</span>
+            <span style="font-family:var(--fm);font-size:8px;color:${b.access==='free'?'var(--sage)':'var(--t3)'}">${b.access==='free'?'Free':'Paid'}</span>
+            <div class="bk-save${isSaved?' saved-ico':''}" onclick="event.stopPropagation();toggleSave(${b.id})" title="${isSaved?'Remove from list':'Save to reading list'}">${isSaved?'★':'☆'}</div>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* OPEN BOOK MODAL */
+function openBook(id){
+  const b=BOOKS.find(x=>x.id===id);if(!b)return;
+  const mainCat=b.cats[0];const catC=CAT_COLORS[mainCat]||'var(--lime)';
+  const isSaved=saved.has(b.id);
+  const diffMap={Beg:{c:'var(--sage)'},Int:{c:'var(--gold)'},Adv:{c:'var(--rose)'}};
+  document.getElementById('bm-cover').innerHTML=`
+    <div style="background:${b.color};position:absolute;inset:0;opacity:.4;border-radius:0"></div>
+    <div class="bm-cover-inner" style="background:${b.color}">
+      <div class="bm-cover-symbol">${b.symbol}</div>
+      <div class="bm-cover-deco">${b.deco}</div>
+    </div>`;
+  document.getElementById('bm-body').innerHTML=`
+    <div class="bm-header">
+      <div class="bm-oly-tags">${b.oly.map(k=>`<span class="bm-oly-tag" style="color:${OLY_COLORS[k]};background:${OLY_COLORS[k]}14;border-color:${OLY_COLORS[k]}30">${OLY_LABELS[k]}</span>`).join('')}</div>
+      <div class="bm-title">${b.title}</div>
+      <div class="bm-author">${b.author}</div>
+      <div class="bm-meta-row">
+        <span class="bm-m">📅 ${b.year}</span>
+        <span class="bm-m">📄 ${b.pages}p</span>
+        <span class="bm-m">🌐 ${b.lang}</span>
+        <span class="bm-m" style="color:${b.access==='free'?'var(--sage)':'var(--t3)'}">${b.access==='free'?'✓ Free':'💰 Paid'}</span>
+        <span class="bm-m" style="color:${(diffMap[b.diff]||diffMap.Int).c}">${b.diff}</span>
+      </div>
+    </div>
+    <div class="bm-desc">${b.desc}</div>
+    <div class="bm-topics-section">
+      <div class="sf-title">Relevant topics</div>
+      <div class="bm-topics">${b.topics.map(tid=>`<span class="bm-topic-chip" style="color:var(--t2);background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.1)">${TOPIC_NAMES[tid]||'Topic '+tid}</span>`).join('')}</div>
+    </div>
+    ${b.isbn?`<div style="font-family:var(--fm);font-size:9px;color:var(--t3)">ISBN: ${b.isbn}</div>`:''}
+    <div class="bm-actions">
+      ${b.access==='free'?`<button class="bm-btn bm-btn-primary" onclick="openLink(${b.id})">📖 Open / Download</button>`:`<button class="bm-btn bm-btn-primary" onclick="openLink(${b.id})">🔍 Find this book</button>`}
+      <button class="bm-btn bm-btn-sec" id="modal-save-btn" onclick="toggleSave(${b.id});updateModalSave(${b.id})">${isSaved?'★ Saved':'☆ Save'}</button>
+    </div>`;
+  document.getElementById('book-modal-ov').classList.add('open');
+}
+function updateModalSave(id){const btn=document.getElementById('modal-save-btn');if(btn)btn.textContent=saved.has(id)?'★ Saved':'☆ Save'}
+function closeModal(){document.getElementById('book-modal-ov').classList.remove('open')}
+function openLink(id){
+  const b=BOOKS.find(x=>x.id===id);if(!b)return;
+  const url=BOOK_LINKS[id];
+  const searchUrl=BOOK_SEARCH_LINKS[id];
+  if(url){
+    window.open(url,'_blank');
+    showToast('📚','Opening',b.title,2500);
+  }else if(searchUrl){
+    window.open(searchUrl,'_blank');
+    showToast('🔍','Search results',b.title,2500);
+  }else{
+    // Fallback to Google Scholar search
+    const q=encodeURIComponent(b.title+' '+b.author);
+    window.open('https://scholar.google.com/scholar?q='+q,'_blank');
+    showToast('🔍','Searching Google Scholar',b.title,2500);
+  }
+}
+
+/* TOGGLE SAVE */
+function toggleSave(id){
+  if(saved.has(id)){saved.delete(id);showToast('☆','Removed',BOOKS.find(b=>b.id===id)?.title||'',2000)}
+  else{saved.add(id);showToast('★','Saved to reading list',BOOKS.find(b=>b.id===id)?.title||'',2500)}
+  try{localStorage.setItem(LS_LIB,JSON.stringify([...saved]))}catch(e){}
+  updateStats(); renderBooks();
+  const panel=document.getElementById('reading-panel');
+  document.getElementById('rp-count').textContent=saved.size;
+  if(saved.size>0)panel.classList.add('show'); else panel.classList.remove('show');
+  setTimeout(()=>panel.classList.remove('show'),4000);
+}
+
+function updateStats(){
+  const freeCount=BOOKS.filter(b=>b.access==='free').length;
+  document.getElementById('stat-total').textContent=BOOKS.length;
+  document.getElementById('stat-free').textContent=freeCount;
+  document.getElementById('stat-saved').textContent=saved.size;
+}
+
+/* TOAST */
+function showToast(ico,t,m,ms=3000){const tray=document.getElementById('toast-tray');const el=document.createElement('div');el.className='toast';el.innerHTML=`<div class="t-ico">${ico}</div><div><div class="t-t">${t}</div><div class="t-m">${m}</div></div>`;tray.appendChild(el);setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),320)},ms)}
+
+/* CURSOR */
+if(!window.matchMedia('(pointer:coarse)').matches){
+const cur=document.getElementById('cur'),curR=document.getElementById('cur-r');let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px'});
+(function t(){rx+=(mx-rx)*.12;ry+=(my-ry)*.12;curR.style.left=rx+'px';curR.style.top=ry+'px';requestAnimationFrame(t)})();
+}
+(function t(){rx+=(mx-rx)*.1;ry+=(my-ry)*.1;curR.style.left=rx+'px';curR.style.top=ry+'px';requestAnimationFrame(t)})();
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+document.addEventListener('DOMContentLoaded',load);
+
+/* ── PAST PAPERS TAB ── */
+function renderPastPapers(){
+  let papers = [...PAST_PAPERS];
+  if(activePaperOly !== 'all') papers = papers.filter(p => p.oly === activePaperOly);
+  const q = document.getElementById('lib-search')?.value.toLowerCase()||'';
+  if(q) papers = papers.filter(p => p.title.toLowerCase().includes(q)||p.desc.toLowerCase().includes(q));
+  papers.sort((a,b) => b.year - a.year);
+
+  const container = document.getElementById('book-grid');
+  if(!container) return;
+  container.innerHTML = papers.map(p => {
+    const olyColors = {vsosh:'#C8FF47',mendeleev:'#F2C240',icho:'#9878EE'};
+    const c = olyColors[p.oly] || '#C8FF47';
+    const stagesText = p.stages.join(', ');
+    return `<div class="book-card" onclick="window.open('${p.url}','_blank')" style="min-height:auto">
+      <div class="bc-gradient" style="background:${p.oly==='icho'?'linear-gradient(135deg,#0A0614,#160E24)':p.oly==='mendeleev'?'linear-gradient(135deg,#12100A,#1E1C12)':'linear-gradient(135deg,#0F1408,#1A2010)'}"></div>
+      <div style="padding:16px 15px;position:relative;z-index:2">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap">
+          <span style="font-family:var(--fm);font-size:9px;color:${c};background:${c}14;border:1px solid ${c}30;border-radius:5px;padding:2px 8px">${{vsosh:'VsOSh',mendeleev:'Mendeleev',icho:'IChO'}[p.oly]||p.oly}</span>
+          <span style="font-family:var(--fm);font-size:9px;color:var(--t3);background:rgba(255,255,255,.05);border-radius:5px;padding:2px 8px">${p.year===1968||p.year===2000||p.year===1993?'Archive':p.year}</span>
+          <span style="font-family:var(--fm);font-size:9px;color:var(--t3)">${p.lang}</span>
+        </div>
+        <div style="font-family:var(--fu);font-size:13.5px;font-weight:700;color:var(--t1);margin-bottom:5px;line-height:1.4">${p.title}</div>
+        <div style="font-family:var(--fm);font-size:9.5px;color:var(--t3);margin-bottom:8px">${p.org}</div>
+        <div style="font-family:var(--fb);font-size:12px;color:var(--t2);line-height:1.6;margin-bottom:12px">${p.desc}</div>
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <span style="font-family:var(--fm);font-size:8.5px;color:var(--t3)">📋 ${stagesText}</span>
+          <span style="font-family:var(--fu);font-size:11px;font-weight:700;color:${c}">Open →</span>
+        </div>
+      </div>
+    </div>`;
+  }).join('') || '<div style="text-align:center;padding:40px;color:var(--t3);font-family:var(--fb);font-style:italic">No past papers match your filters.</div>';
+}
+
+/* ── ONLINE RESOURCES TAB ── */
+function renderOnlineResources(){
+  let res = [...ONLINE_RESOURCES];
+  const q = document.getElementById('lib-search')?.value.toLowerCase()||'';
+  if(q) res = res.filter(r => r.name.toLowerCase().includes(q)||r.desc.toLowerCase().includes(q)||r.type.includes(q));
+
+  const container = document.getElementById('book-grid');
+  if(!container) return;
+  container.innerHTML = res.map(r => `
+    <div class="book-card" onclick="window.open('${r.url}','_blank')" style="min-height:auto">
+      <div style="padding:16px 15px">
+        <div style="display:flex;align-items:flex-start;gap:12px">
+          <div style="font-size:26px;flex-shrink:0">${r.icon}</div>
+          <div style="flex:1;min-width:0">
+            <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;flex-wrap:wrap">
+              <span style="font-family:var(--fu);font-size:13.5px;font-weight:700;color:var(--t1)">${r.name}</span>
+              <span style="font-family:var(--fm);font-size:9px;color:var(--sky);background:rgba(94,180,244,.08);border:1px solid rgba(94,180,244,.2);border-radius:4px;padding:1px 6px">${r.type}</span>
+            </div>
+            <div style="font-family:var(--fm);font-size:9px;color:var(--t3);margin-bottom:6px">${r.lang}</div>
+            <div style="font-family:var(--fb);font-size:12.5px;color:var(--t2);line-height:1.65">${r.desc}</div>
+          </div>
+        </div>
+        <div style="margin-top:10px;text-align:right">
+          <span style="font-family:var(--fu);font-size:11px;font-weight:700;color:var(--lime)">Visit →</span>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+/* ── SECTION SWITCHER ── */
+let activeLibSection = 'books';
+
+function switchLibSection(section, btn){
+  activeLibSection = section;
+  document.querySelectorAll('.lib-sec-btn').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+  const sidebar = document.getElementById('lib-sidebar');
+  if(sidebar) sidebar.style.display = (section==='books') ? '' : 'none';
+  if(section === 'books') renderBooks();
+  else if(section === 'papers') renderPastPapers();
+  else if(section === 'resources') renderOnlineResources();
+}
+window.switchLibSection = switchLibSection;
+
+window.setOly=setOly;window.setDiff=setDiff;window.setFilter=setFilter;window.setView=setView;window.openBook=openBook;window.closeModal=closeModal;window.toggleSave=toggleSave;window.filterSaved=filterSaved;window.closeReadingPanel=closeReadingPanel;
+</script>
+<script src="explorelimits-db.js"></script>
+<script src="explorelimits-live.js"></script>
+<script src="explorelimits-roles.js"></script>
+<script src="explorelimits-shortcuts.js"></script>
+<script src="explorelimits-nav.js" defer></script>
+<script src="explorelimits-shared-mobile.js"></script>
+</body>
+</html>

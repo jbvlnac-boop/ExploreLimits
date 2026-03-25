@@ -1,0 +1,1524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="manifest" href="explorelimits-manifest.json"/>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Upload Problem — ExploreLimits Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,600;1,700&family=Syne:wght@400;500;600;700;800&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=Lora:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="explorelimits-checker-v2.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/katex.min.css"/>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/contrib/auto-render.min.js"></script>
+
+<style>
+:root{
+  --bg:#060509;--bg1:#0D0B13;--bg2:#141119;--bg3:#1C1924;--bg4:#252230;--bg5:#33303F;
+  --lime:#C8FF47;--lime2:#A8D830;--sage:#52D49C;--gold:#F2C240;--amber:#F08830;
+  --rose:#EE6868;--sky:#5EB4F4;--violet:#9878EE;
+  --t1:#EDE8DC;--t2:#8A8478;--t3:#504A44;
+  --fd:"Cormorant Garamond",serif;--fb:"Lora",serif;--fu:"Syne",sans-serif;--fm:"DM Mono",monospace;
+  --e:cubic-bezier(.16,1,.3,1);--es:cubic-bezier(.34,1.56,.64,1);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--t1);font-family:var(--fu);-webkit-font-smoothing:antialiased;cursor:none}
+::selection{background:rgba(200,255,71,.2)}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-thumb{background:var(--bg5);border-radius:2px}
+body::before{content:"";position:fixed;inset:0;z-index:9;pointer-events:none;opacity:.018;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");background-size:160px;animation:grain 12s steps(8) infinite}
+@keyframes grain{0%{background-position:0 0}25%{background-position:-42px 22px}50%{background-position:18px -32px}75%{background-position:-18px 14px}100%{background-position:0 0}}
+#cur{position:fixed;z-index:9999;pointer-events:none;width:6px;height:6px;background:var(--lime);border-radius:50%;transform:translate(-50%,-50%);mix-blend-mode:normal}
+#cur-r{position:fixed;z-index:9998;pointer-events:none;width:28px;height:28px;border:1.5px solid rgba(200,255,71,.22);border-radius:50%;transform:translate(-50%,-50%);transition:width .32s var(--e),height .32s var(--e)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes scaleIn{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:scale(1)}}
+@keyframes draw{from{stroke-dashoffset:600}to{stroke-dashoffset:0}}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.38;transform:scale(1.35)}}
+@keyframes toastIn{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:translateX(0)}}
+@keyframes toastOut{from{opacity:1}to{opacity:0;transform:scale(.88) translateX(12px)}}
+@keyframes uploadPulse{0%,100%{border-color:rgba(200,255,71,.25)}50%{border-color:rgba(200,255,71,.6)}}
+@keyframes progressBar{from{width:0}to{width:100%}}
+@keyframes pageFlip{from{opacity:0;transform:translateX(16px) rotateY(-8deg)}to{opacity:1;transform:translateX(0) rotateY(0)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── MAIN SHELL ── */
+.shell{display:grid;grid-template-rows:auto auto 1fr auto;height:100vh}
+
+/* ── TOP NAV ── */
+.nav{height:50px;display:flex;align-items:center;padding:0 20px;background:rgba(6,5,9,.96);backdrop-filter:blur(20px);border-bottom:1px solid rgba(255,255,255,.07);position:relative;z-index:200;flex-shrink:0}
+.nav::after{content:"";position:absolute;inset:0 0 auto;height:1px;background:linear-gradient(90deg,transparent,rgba(200,255,71,.5) 30%,transparent)}
+.nav-logo{display:flex;align-items:center;gap:8px;text-decoration:none;flex-shrink:0}
+.nl-m{font-family:var(--fd);font-size:19px;font-weight:700;font-style:italic;color:var(--t1);letter-spacing:-.02em;line-height:1}
+.nl-m em{color:var(--lime);font-style:normal}
+.nl-s{font-family:var(--fm);font-size:7px;color:var(--t3);letter-spacing:.22em;text-transform:uppercase;display:block;margin-top:-1px}
+.nav-center{flex:1;text-align:center}
+.nav-paper-title{font-family:var(--fd);font-size:18px;font-weight:600;font-style:italic;color:var(--t1);font-optical-sizing:auto}
+.nav-right{display:flex;gap:8px;align-items:center}
+.nav-btn{padding:6px 13px;border-radius:7px;font-family:var(--fu);font-size:12px;font-weight:700;cursor:pointer;border:1px solid;transition:all .14s}
+.nb-ghost{background:none;color:var(--t2);border-color:rgba(255,255,255,.1)}.nb-ghost:hover{color:var(--t1)}
+.nb-lime{background:var(--lime);color:#060509;border-color:var(--lime)}.nb-lime:hover{background:#dcff50}
+.nb-rose{background:none;color:var(--rose);border-color:rgba(238,104,104,.3)}.nb-rose:hover{background:rgba(238,104,104,.08)}
+
+/* ── STEPPER ── */
+.stepper{display:flex;align-items:center;padding:12px 24px;background:rgba(13,11,19,.9);border-bottom:1px solid rgba(255,255,255,.07);flex-shrink:0;gap:0;overflow-x:auto}
+.step{display:flex;align-items:center;gap:0;flex-shrink:0}
+.step-item{display:flex;align-items:center;gap:8px;padding:6px 14px;border-radius:9px;cursor:pointer;transition:all .16s;position:relative}
+.step-item:hover{background:rgba(255,255,255,.04)}
+.step-item.active{background:rgba(200,255,71,.08)}
+.step-num{width:26px;height:26px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-family:var(--fm);font-size:10px;font-weight:700;border:1.5px solid;flex-shrink:0;transition:all .2s}
+.sn-todo{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.12);color:var(--t3)}
+.sn-active{background:rgba(200,255,71,.12);border-color:rgba(200,255,71,.5);color:var(--lime)}
+.sn-done{background:rgba(82,212,156,.12);border-color:rgba(82,212,156,.4);color:var(--sage)}
+.step-label{font-family:var(--fu);font-size:12px;font-weight:600;color:var(--t3);transition:color .2s;white-space:nowrap}
+.step-item.active .step-label{color:var(--t1)}
+.step-connector{width:28px;height:1px;background:rgba(255,255,255,.1);flex-shrink:0;margin:0 2px}
+.step-connector.done{background:rgba(82,212,156,.3)}
+
+/* ── CONTENT AREA ── */
+.content-area{display:grid;grid-template-columns:1fr 1fr;height:100%;overflow:hidden}
+
+/* ── PDF VIEWER PANE ── */
+.pdf-pane{background:rgba(8,7,12,.8);border-right:1px solid rgba(255,255,255,.08);display:flex;flex-direction:column;overflow:hidden;position:relative}
+.pdf-toolbar{display:flex;align-items:center;gap:6px;padding:8px 14px;background:rgba(6,5,9,.9);border-bottom:1px solid rgba(255,255,255,.07);flex-shrink:0;flex-wrap:wrap}
+.pt-label{font-family:var(--fm);font-size:8.5px;color:var(--t3);letter-spacing:.1em;text-transform:uppercase;margin-right:4px}
+.pt-btn{width:28px;height:28px;border-radius:6px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);color:var(--t2);font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .12s}
+.pt-btn:hover{background:rgba(255,255,255,.1);color:var(--t1)}
+.pt-page-info{font-family:var(--fm);font-size:10px;color:var(--t2);padding:0 6px;display:flex;align-items:center;gap:5px}
+.pt-page-in{width:36px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:5px;padding:3px 6px;font-family:var(--fm);font-size:10px;color:var(--t1);outline:none;text-align:center}
+.pt-zoom-val{font-family:var(--fm);font-size:10px;color:var(--t2);min-width:36px;text-align:center}
+.pt-sep{width:1px;height:18px;background:rgba(255,255,255,.08);margin:0 4px}
+/* PDF selector tabs */
+.pdf-tabs{display:flex;gap:2px;margin-left:auto;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:7px;padding:2px}
+.pdf-tab{padding:4px 10px;border-radius:5px;font-family:var(--fm);font-size:9px;color:var(--t3);background:none;border:none;cursor:pointer;transition:all .12s;white-space:nowrap}
+.pdf-tab:hover{color:var(--t2)}.pdf-tab.on{background:rgba(255,255,255,.09);color:var(--t1)}
+/* Canvas area */
+.pdf-canvas-wrap{flex:1;overflow:auto;display:flex;justify-content:center;align-items:flex-start;padding:16px;background:rgba(5,4,8,.9)}
+.pdf-canvas-wrap::-webkit-scrollbar{width:4px}
+#pdf-canvas{box-shadow:0 8px 32px rgba(0,0,0,.8);border-radius:2px;max-width:100%;display:block}
+/* Problem overlay markers */
+.pdf-markers{position:absolute;top:0;left:0;right:0;bottom:0;pointer-events:none;overflow:hidden}
+.pdf-marker{position:absolute;border-left:3px solid var(--lime);background:rgba(200,255,71,.04);pointer-events:auto;cursor:pointer;transition:all .14s}
+.pdf-marker:hover{background:rgba(200,255,71,.08)}
+.pm-label{font-family:var(--fm);font-size:9px;color:var(--lime);background:rgba(6,5,9,.9);border:1px solid rgba(200,255,71,.3);border-radius:4px;padding:2px 7px;position:absolute;top:4px;left:6px;white-space:nowrap}
+/* Empty state */
+.pdf-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:14px}
+.pe-ico{font-size:48px;opacity:.15}
+.pe-title{font-family:var(--fd);font-size:22px;font-style:italic;color:var(--t2);font-optical-sizing:auto}
+.pe-sub{font-family:var(--fb);font-size:13.5px;color:var(--t3);text-align:center;line-height:1.65}
+
+/* ── FORM PANE ── */
+.form-pane{display:flex;flex-direction:column;overflow:hidden;background:var(--bg1)}
+.form-pane-inner{flex:1;overflow-y:auto;padding:22px 24px}
+.form-pane-inner::-webkit-scrollbar{width:3px}
+
+/* Step views */
+.step-view{display:none}
+.step-view.active{display:block;animation:fadeUp .4s var(--e)}
+
+/* ── UPLOAD ZONE ── */
+.drop-zone{border:2px dashed rgba(255,255,255,.12);border-radius:14px;padding:28px;text-align:center;cursor:pointer;transition:all .2s;position:relative;overflow:hidden;margin-bottom:14px}
+.drop-zone:hover,.drop-zone.drag-over{border-color:rgba(200,255,71,.45);background:rgba(200,255,71,.03)}
+.drop-zone.drag-over{animation:uploadPulse 1s ease-in-out infinite}
+.drop-zone.has-file{border-color:rgba(82,212,156,.4);background:rgba(82,212,156,.03)}
+.dz-icon{font-size:32px;margin-bottom:10px;opacity:.5;display:block}
+.dz-title{font-family:var(--fd);font-size:20px;font-weight:600;font-style:italic;color:var(--t1);font-optical-sizing:auto;margin-bottom:5px}
+.dz-sub{font-family:var(--fb);font-size:13px;color:var(--t2);line-height:1.6;font-style:italic;margin-bottom:10px}
+.dz-constraints{font-family:var(--fm);font-size:9px;color:var(--t3);letter-spacing:.06em}
+.dz-input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+/* File preview */
+.dz-preview{display:flex;align-items:center;gap:12px;padding:10px 14px;background:rgba(255,255,255,.03);border-radius:8px;margin-top:8px;border:1px solid rgba(255,255,255,.07)}
+.dz-file-ico{font-size:22px;flex-shrink:0}
+.dz-file-name{font-family:var(--fu);font-size:13px;font-weight:600;color:var(--t1);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dz-file-size{font-family:var(--fm);font-size:9px;color:var(--t3)}
+.dz-remove{background:none;border:none;color:var(--rose);cursor:pointer;font-size:13px;padding:4px;transition:opacity .12s}
+.dz-remove:hover{opacity:.7}
+/* Upload progress */
+.upload-progress{margin-top:10px;display:none}
+.up-bar-track{height:4px;background:rgba(255,255,255,.07);border-radius:2px;overflow:hidden;margin-bottom:5px}
+.up-bar-fill{height:100%;background:linear-gradient(90deg,var(--lime2),var(--lime));border-radius:2px;transition:width .3s var(--e);width:0}
+.up-label{font-family:var(--fm);font-size:9px;color:var(--t3);display:flex;justify-content:space-between}
+
+/* ── FORM FIELDS ── */
+.form-section{margin-bottom:20px}
+.fs-title{font-family:var(--fm);font-size:8.5px;color:var(--t3);letter-spacing:.16em;text-transform:uppercase;margin-bottom:12px;padding-bottom:7px;border-bottom:1px solid rgba(255,255,255,.07)}
+.form-grid{display:grid;gap:12px}
+.form-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.form-field{}
+.ff-label{font-family:var(--fm);font-size:9px;color:var(--t3);letter-spacing:.08em;text-transform:uppercase;margin-bottom:5px}
+.ff-label .req{color:var(--rose);margin-left:2px}
+.ff-input{width:100%;background:rgba(255,255,255,.04);border:1.5px solid rgba(255,255,255,.09);border-radius:9px;padding:10px 13px;font-family:var(--fu);font-size:13.5px;color:var(--t1);outline:none;transition:all .18s}
+.ff-input:focus{border-color:rgba(200,255,71,.4);background:rgba(200,255,71,.025);box-shadow:0 0 0 3px rgba(200,255,71,.06)}
+.ff-input::placeholder{color:var(--t3);font-size:13px;font-style:italic}
+.ff-input.error{border-color:rgba(238,104,104,.5);background:rgba(238,104,104,.04)}
+.ff-select{width:100%;background:rgba(255,255,255,.04);border:1.5px solid rgba(255,255,255,.09);border-radius:9px;padding:10px 13px;font-family:var(--fu);font-size:13px;color:var(--t1);outline:none;cursor:pointer;color-scheme:dark;transition:all .18s}
+.ff-select:focus{border-color:rgba(200,255,71,.35)}
+.ff-textarea{width:100%;background:rgba(255,255,255,.04);border:1.5px solid rgba(255,255,255,.09);border-radius:9px;padding:10px 13px;font-family:var(--fb);font-size:13.5px;color:var(--t1);outline:none;resize:vertical;min-height:80px;line-height:1.65;transition:all .18s}
+.ff-textarea:focus{border-color:rgba(200,255,71,.35)}
+.ff-error{font-family:var(--fm);font-size:9px;color:var(--rose);margin-top:4px;display:none}
+.ff-error.show{display:block}
+.ff-hint{font-family:var(--fb);font-size:11.5px;color:var(--t3);margin-top:4px;font-style:italic;line-height:1.5}
+/* Difficulty selector */
+.diff-row{display:flex;gap:5px}
+.diff-btn{flex:1;padding:8px 0;border-radius:7px;font-family:var(--fm);font-size:10px;font-weight:700;text-align:center;cursor:pointer;border:1.5px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03);color:var(--t3);transition:all .13s;letter-spacing:.04em}
+.diff-btn:hover{border-color:rgba(255,255,255,.2);color:var(--t2)}
+.diff-btn.on[data-d="1"]{background:rgba(82,212,156,.1);border-color:rgba(82,212,156,.35);color:var(--sage)}
+.diff-btn.on[data-d="2"]{background:rgba(200,255,71,.1);border-color:rgba(200,255,71,.35);color:var(--lime)}
+.diff-btn.on[data-d="3"]{background:rgba(242,196,64,.1);border-color:rgba(242,196,64,.35);color:var(--gold)}
+.diff-btn.on[data-d="4"]{background:rgba(240,136,48,.1);border-color:rgba(240,136,48,.35);color:var(--amber)}
+.diff-btn.on[data-d="5"]{background:rgba(238,104,104,.1);border-color:rgba(238,104,104,.35);color:var(--rose)}
+
+/* ── PROBLEM LIST (step 3) ── */
+.problem-list{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+.problem-item{background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.07);border-radius:12px;overflow:hidden;transition:border-color .15s}
+.problem-item.active{border-color:rgba(200,255,71,.3)}
+.pi-header{display:flex;align-items:center;gap:10px;padding:11px 14px;cursor:pointer;transition:background .12s}
+.pi-header:hover{background:rgba(255,255,255,.04)}
+.pi-num{font-family:var(--fd);font-size:22px;font-weight:700;font-style:italic;color:var(--t3);font-optical-sizing:auto;line-height:1;width:28px;text-align:center;flex-shrink:0;transition:color .2s}
+.problem-item.active .pi-num{color:var(--lime)}
+.pi-info{flex:1;min-width:0}
+.pi-title{font-family:var(--fu);font-size:13px;font-weight:600;color:var(--t1);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pi-meta{font-family:var(--fm);font-size:9px;color:var(--t3)}
+.pi-pts{font-family:var(--fd);font-size:20px;font-weight:700;font-style:italic;color:var(--lime);font-optical-sizing:auto;line-height:1;flex-shrink:0}
+.pi-pts-l{font-family:var(--fm);font-size:7.5px;color:var(--t3);text-align:right}
+.pi-collapse-btn{width:22px;height:22px;border-radius:5px;background:rgba(255,255,255,.05);border:none;color:var(--t3);font-size:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .12s}
+.pi-collapse-btn:hover{background:rgba(255,255,255,.1);color:var(--t1)}
+.pi-body{display:none;border-top:1px solid rgba(255,255,255,.07);padding:14px}
+.problem-item.active .pi-body{display:block}
+/* Add problem button */
+.add-problem-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:12px;border:2px dashed rgba(200,255,71,.2);border-radius:11px;background:rgba(200,255,71,.025);color:var(--lime);font-family:var(--fu);font-size:13px;font-weight:600;cursor:pointer;transition:all .15s}
+.add-problem-btn:hover{border-color:rgba(200,255,71,.5);background:rgba(200,255,71,.05)}
+
+/* ── ANSWER CONFIG (step 4) ── */
+.part-answers-grid{display:flex;flex-direction:column;gap:12px}
+.part-answer-card{background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.08);border-radius:12px;overflow:hidden}
+.pac-header{display:flex;align-items:center;gap:10px;padding:11px 14px;background:rgba(255,255,255,.02)}
+.pac-label{font-family:var(--fd);font-size:20px;font-weight:700;font-style:italic;color:var(--lime);font-optical-sizing:auto;line-height:1;width:28px}
+.pac-title{font-family:var(--fu);font-size:13px;font-weight:600;color:var(--t1);flex:1}
+.pac-pts{font-family:var(--fm);font-size:10px;color:var(--t3)}
+.pac-body{padding:14px;display:flex;flex-direction:column;gap:11px}
+/* Answer type chips */
+.type-chips{display:flex;gap:5px;flex-wrap:wrap}
+.type-chip{padding:5px 11px;border-radius:7px;font-family:var(--fm);font-size:9px;font-weight:700;letter-spacing:.04em;cursor:pointer;border:1.5px solid;transition:all .13s}
+.tc-numeric{color:var(--lime);background:rgba(200,255,71,.06);border-color:rgba(200,255,71,.2)}
+.tc-formula{color:var(--gold);background:rgba(242,196,64,.06);border-color:rgba(242,196,64,.2)}
+.tc-equation{color:var(--sky);background:rgba(94,180,244,.06);border-color:rgba(94,180,244,.2)}
+.tc-config{color:var(--violet);background:rgba(152,120,238,.06);border-color:rgba(152,120,238,.2)}
+.tc-text{color:var(--sage);background:rgba(82,212,156,.06);border-color:rgba(82,212,156,.2)}
+.tc-multi{color:var(--amber);background:rgba(240,136,48,.06);border-color:rgba(240,136,48,.2)}
+.type-chip.on{opacity:1;box-shadow:0 0 12px rgba(0,0,0,.3)}
+.type-chip:not(.on){opacity:.45}
+/* Expected answer field */
+.expected-wrap{position:relative}
+.ea-input{width:100%;background:rgba(255,255,255,.06);border:2px solid rgba(200,255,71,.3);border-radius:9px;padding:11px 14px;font-family:var(--fu);font-size:14px;color:var(--t1);outline:none;transition:all .18s}
+.ea-input:focus{border-color:rgba(200,255,71,.6);background:rgba(200,255,71,.04)}
+.ea-input::placeholder{color:var(--t3);font-size:13px;font-style:italic}
+.ea-badge{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-family:var(--fm);font-size:8px;color:var(--t3);background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);border-radius:4px;padding:2px 6px}
+/* Hints builder */
+.hints-list{display:flex;flex-direction:column;gap:7px}
+.hint-item{display:grid;grid-template-columns:1fr 100px 28px;gap:7px;align-items:center}
+.hint-text-in{background:rgba(255,255,255,.04);border:1.5px solid rgba(255,255,255,.09);border-radius:7px;padding:8px 11px;font-family:var(--fb);font-size:13px;color:var(--t1);outline:none;transition:border-color .18s;width:100%}
+.hint-text-in:focus{border-color:rgba(242,196,64,.4)}
+.hint-penalty-in{background:rgba(255,255,255,.04);border:1.5px solid rgba(255,255,255,.09);border-radius:7px;padding:8px 11px;font-family:var(--fm);font-size:12px;color:var(--t1);outline:none;text-align:center;width:100%}
+.hint-remove{width:28px;height:28px;border-radius:7px;background:none;border:1px solid rgba(238,104,104,.2);color:var(--rose);cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;transition:all .12s}
+.hint-remove:hover{background:rgba(238,104,104,.08)}
+.add-hint-btn{display:flex;align-items:center;gap:6px;background:none;border:1px dashed rgba(242,196,64,.2);border-radius:7px;padding:7px 13px;color:var(--gold);font-family:var(--fu);font-size:12px;font-weight:600;cursor:pointer;transition:all .13s}
+.add-hint-btn:hover{border-color:rgba(242,196,64,.45);background:rgba(242,196,64,.05)}
+
+/* ── PREVIEW (step 5) ── */
+.preview-card{background:rgba(13,11,19,.9);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:20px;margin-bottom:14px}
+.pv-header{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.pv-prob-num{font-family:var(--fd);font-size:30px;font-weight:700;font-style:italic;color:var(--t2);font-optical-sizing:auto;line-height:1}
+.pv-title{font-family:var(--fd);font-size:20px;font-weight:600;font-style:italic;color:var(--t1);font-optical-sizing:auto;flex:1}
+.pv-pts-tag{font-family:var(--fm);font-size:9px;border-radius:5px;padding:3px 9px;border:1px solid rgba(200,255,71,.3);color:var(--lime);background:rgba(200,255,71,.08)}
+.pv-parts{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.pv-part{display:flex;align-items:center;gap:10px;padding:9px 12px;background:rgba(255,255,255,.03);border-radius:8px;border:1px solid rgba(255,255,255,.07)}
+.pvp-label{font-family:var(--fm);font-size:10px;font-weight:700;color:var(--lime);width:18px;flex-shrink:0}
+.pvp-type{font-family:var(--fm);font-size:8.5px;border-radius:4px;padding:2px 7px;border:1px solid;flex-shrink:0}
+.pvp-desc{font-family:var(--fb);font-size:12.5px;color:var(--t2);flex:1;font-style:italic}
+.pvp-pts{font-family:var(--fd);font-size:17px;font-weight:700;font-style:italic;font-optical-sizing:auto;color:var(--t3);line-height:1;flex-shrink:0}
+/* Publish button */
+.publish-btn{width:100%;padding:14px;background:var(--lime);color:#060509;border:none;border-radius:12px;font-family:var(--fu);font-size:15px;font-weight:700;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:9px;position:relative;overflow:hidden}
+.publish-btn::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.2),transparent);transform:translateX(-200%);transition:transform .5s}
+.publish-btn:hover{background:#dcff50;transform:translateY(-1px);box-shadow:0 8px 24px rgba(200,255,71,.3)}
+.publish-btn:hover::before{transform:translateX(200%)}
+.publish-btn:disabled{opacity:.5;pointer-events:none}
+.publishing-spinner{width:16px;height:16px;border:2px solid rgba(6,5,9,.3);border-top-color:#060509;border-radius:50%;animation:spin .7s linear infinite;display:none}
+
+/* ── BOTTOM BAR ── */
+.bottom-bar{height:60px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;background:rgba(6,5,9,.95);border-top:1px solid rgba(255,255,255,.07);flex-shrink:0;gap:12px}
+.bb-info{font-family:var(--fm);font-size:10px;color:var(--t3);display:flex;align-items:center;gap:8px}
+.bb-step-ct{font-family:var(--fd);font-size:17px;font-style:italic;color:var(--t2);font-optical-sizing:auto;line-height:1}
+.bb-nav{display:flex;gap:8px}
+.bb-btn{padding:9px 22px;border-radius:9px;font-family:var(--fu);font-size:13.5px;font-weight:700;cursor:pointer;border:1px solid;transition:all .15s}
+.bb-prev{background:none;color:var(--t2);border-color:rgba(255,255,255,.12)}.bb-prev:hover{color:var(--t1)}
+.bb-next{background:var(--lime);color:#060509;border-color:var(--lime)}.bb-next:hover{background:#dcff50;transform:translateY(-1px)}
+.bb-next:disabled{opacity:.4;pointer-events:none}
+/* Save status */
+.save-status{display:flex;align-items:center;gap:5px;font-family:var(--fm);font-size:9px}
+.ss-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.ss-saved{color:var(--sage)}.ss-saved .ss-dot{background:var(--sage)}
+.ss-saving{color:var(--gold)}.ss-saving .ss-dot{background:var(--gold);animation:pulse 1s ease-in-out infinite}
+.ss-unsaved{color:var(--t3)}.ss-unsaved .ss-dot{background:var(--t3)}
+.ss-error{color:var(--rose)}.ss-error .ss-dot{background:var(--rose)}
+
+/* Toast */
+.toast-tray{position:fixed;top:60px;right:14px;z-index:9999;display:flex;flex-direction:column;gap:5px;pointer-events:none}
+.toast{background:rgba(13,11,19,.96);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:9px 13px;display:flex;align-items:center;gap:9px;box-shadow:0 8px 26px rgba(0,0,0,.65);max-width:300px;pointer-events:auto;animation:toastIn .3s var(--e)}
+.toast.out{animation:toastOut .28s ease forwards}
+.t-ico{font-size:14px;flex-shrink:0}.t-t{font-family:var(--fu);font-size:11.5px;font-weight:700;color:var(--t1);margin-bottom:1px}.t-m{font-family:var(--fm);font-size:9px;color:var(--t2)}
+
+/* Supabase connection banner */
+.supabase-banner{background:rgba(255,165,0,.08);border:1px solid rgba(255,165,0,.25);border-radius:8px;padding:9px 13px;display:flex;align-items:center;gap:9px;margin-bottom:16px;font-family:var(--fm);font-size:9.5px;color:rgba(255,165,0,.9);line-height:1.55}
+
+@media(max-width:900px){.content-area{grid-template-columns:1fr}.pdf-pane{display:none}}
+/* Test answer button */
+.test-answer-wrap{margin-top:10px;padding:12px 14px;background:rgba(94,180,244,.05);border:1px solid rgba(94,180,244,.18);border-radius:10px}
+.test-answer-header{display:flex;align-items:center;gap:8px;margin-bottom:8px;cursor:pointer}
+.ta-lbl{font-family:var(--fm);font-size:8.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--sky);flex:1}
+.test-in-row{display:flex;gap:7px}
+.test-in{flex:1;background:rgba(255,255,255,.05);border:1.5px solid rgba(94,180,244,.22);border-radius:8px;padding:9px 12px;font-family:var(--fu);font-size:13.5px;color:var(--t1);outline:none;transition:all .18s}
+.test-in:focus{border-color:rgba(94,180,244,.5)}
+.test-btn{padding:9px 14px;background:rgba(94,180,244,.12);color:var(--sky);border:1px solid rgba(94,180,244,.3);border-radius:8px;font-family:var(--fu);font-size:12.5px;font-weight:700;cursor:pointer;transition:all .14s}
+.test-btn:hover{background:rgba(94,180,244,.22)}
+.test-result{margin-top:8px;padding:8px 11px;border-radius:7px;font-family:var(--fm);font-size:11px;line-height:1.6;display:none}
+.test-result.show{display:block}
+/* Upload progress bar */
+.upload-prog-wrap{display:none;margin-top:10px}
+.upload-prog-wrap.show{display:block}
+.upw-label{font-family:var(--fm);font-size:9px;color:var(--t3);display:flex;justify-content:space-between;margin-bottom:5px}
+.upw-track{height:5px;background:rgba(255,255,255,.07);border-radius:3px;overflow:hidden}
+.upw-fill{height:100%;background:linear-gradient(90deg,var(--lime2),var(--lime));border-radius:3px;transition:width .3s ease;width:0%}
+/* Page highlight on PDF */
+.page-highlight{position:absolute;border:2px solid rgba(200,255,71,.6);background:rgba(200,255,71,.08);pointer-events:none;transition:all .3s;border-radius:2px}
+/* Supabase status in nav */
+.supa-status{font-family:var(--fm);font-size:8.5px;padding:3px 9px;border-radius:5px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
+</style>
+
+<link rel="stylesheet" href="explorelimits-design.css"/>
+<link rel="stylesheet" href="explorelimits-mobile.css"/>
+</head>
+<body>
+<div id="cur"></div><div id="cur-r"></div>
+<div class="toast-tray" id="toast-tray"></div>
+
+<div class="shell">
+
+  <!-- NAV -->
+  <nav class="nav">
+    <a class="nav-logo" href="explorelimits-dashboard.html">
+      <svg width="22" height="22" viewBox="0 0 64 64" fill="none">
+        <defs><filter id="gla"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+        <path d="M14 46C20 38,30 28,34 26" stroke="rgba(82,212,156,.6)" stroke-width="1.8" stroke-linecap="round" style="stroke-dasharray:60;animation:draw 1.2s ease .2s both"/>
+        <path d="M34 26C42 22,46 18,50 14" stroke="#C8FF47" stroke-width="1.8" stroke-linecap="round" style="stroke-dasharray:40;animation:draw .8s ease .9s both"/>
+        <circle cx="34" cy="26" r="7" fill="#060509" stroke="#52D49C" stroke-width="1.5"/>
+        <circle cx="34" cy="26" r="3" fill="#52D49C" style="animation:pulse 2s ease-in-out 1s infinite"/>
+        <circle cx="50" cy="14" r="9" fill="#060509" stroke="#C8FF47" stroke-width="2"/>
+        <circle cx="50" cy="14" r="4.5" fill="#C8FF47" filter="url(#gla)"/>
+        <path d="M47.5 14L49.5 16.2L53 11.5" stroke="#060509" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <div><span class="nl-m">Explore<em>Limits</em></span><span class="nl-s">Admin</span></div>
+    </a>
+    <div class="nav-center">
+      <div class="nav-paper-title" id="nav-paper-title">Upload new olympiad paper</div>
+    </div>
+    <div class="nav-right">
+      <div class="save-status ss-unsaved" id="save-status">
+        <div class="ss-dot"></div><span id="ss-text">Not saved</span>
+      </div>
+      <button class="nav-btn nb-ghost" onclick="saveDraft()">💾 Save draft</button>
+      <div class="supa-status" id="supa-status-badge">● Loading…</div>
+      <button class="nav-btn nb-ghost" onclick="saveDraft()">💾 Save draft</button>
+      <button class="nav-btn nb-ghost" onclick="window.location.href='explorelimits-admin.html'">← Admin panel</button>
+    </div>
+  </nav>
+
+  <!-- STEPPER -->
+  <div class="stepper" id="stepper"></div>
+
+  <!-- CONTENT -->
+  <div class="content-area">
+
+    <!-- LEFT: PDF VIEWER -->
+    <div class="pdf-pane">
+      <div class="pdf-toolbar">
+        <span class="pt-label">PDF</span>
+        <div class="pdf-tabs">
+          <button class="pdf-tab on" id="tab-paper" onclick="switchPdfTab('paper')">📄 Question paper</button>
+          <button class="pdf-tab" id="tab-marks" onclick="switchPdfTab('marks')">📋 Markscheme</button>
+        </div>
+        <div class="pt-sep"></div>
+        <button class="pt-btn" onclick="changePage(-1)" title="Previous page">‹</button>
+        <div class="pt-page-info">
+          <input class="pt-page-in" id="page-in" value="1" onchange="goToPage(parseInt(this.value))"/>
+          <span style="color:var(--t3)">of</span>
+          <span id="page-total" style="font-family:var(--fm);font-size:10px;color:var(--t2)">—</span>
+        </div>
+        <button class="pt-btn" onclick="changePage(1)" title="Next page">›</button>
+        <div class="pt-sep"></div>
+        <button class="pt-btn" onclick="changeZoom(-0.2)" title="Zoom out">−</button>
+        <span class="pt-zoom-val" id="zoom-val">100%</span>
+        <button class="pt-btn" onclick="changeZoom(0.2)" title="Zoom in">+</button>
+        <button class="pt-btn" onclick="fitToWidth()" title="Fit to width">⊡</button>
+      </div>
+      <div class="pdf-canvas-wrap" id="pdf-canvas-wrap">
+        <div class="pdf-empty" id="pdf-empty">
+          <span class="pe-ico">📄</span>
+          <div class="pe-title">No PDF loaded</div>
+          <div class="pe-sub">Upload a question paper in Step 1<br>to preview it here</div>
+        </div>
+        <canvas id="pdf-canvas" style="display:none"></canvas>
+      </div>
+    </div>
+
+    <!-- RIGHT: FORM WIZARD -->
+    <div class="form-pane">
+      <div class="form-pane-inner" id="form-pane-inner">
+
+        <!-- STEP 1: Upload PDFs -->
+        <div class="step-view active" id="step-1">
+          <div class="form-section">
+            <div class="fs-title">📄 Question paper PDF</div>
+            <div class="drop-zone" id="dz-paper" onclick="document.getElementById('fi-paper').click()">
+              <input type="file" id="fi-paper" accept=".pdf" class="dz-input" style="display:none" onchange="handleFileSelect('paper', this.files[0])"/>
+              <span class="dz-icon">📄</span>
+              <div class="dz-title">Drop question paper here</div>
+              <div class="dz-sub">The olympiad question booklet with all problems.<br>Multiple problems per PDF is fully supported.</div>
+              <div class="dz-constraints">PDF only · Max 50MB · Any page count</div>
+            </div>
+            <div class="dz-preview" id="preview-paper" style="display:none">
+              <span class="dz-file-ico">📄</span>
+              <div>
+                <div class="dz-file-name" id="fn-paper">—</div>
+                <div class="dz-file-size" id="fs-paper">—</div>
+              </div>
+              <button class="dz-remove" onclick="removeFile('paper')" title="Remove">✕</button>
+            </div>
+            <div class="upload-progress" id="up-paper">
+              <div class="up-bar-track"><div class="up-bar-fill" id="upb-paper"></div></div>
+              <div class="up-label"><span id="up-paper-label">Uploading…</span><span id="up-paper-pct">0%</span></div>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <div class="fs-title">📋 Markscheme / Solution PDF</div>
+            <div class="drop-zone" id="dz-marks" onclick="document.getElementById('fi-marks').click()">
+              <input type="file" id="fi-marks" accept=".pdf" class="dz-input" style="display:none" onchange="handleFileSelect('marks', this.files[0])"/>
+              <span class="dz-icon">📋</span>
+              <div class="dz-title">Drop markscheme here</div>
+              <div class="dz-sub">Official solutions with point allocations.<br>Students see this only after submission.</div>
+              <div class="dz-constraints">PDF only · Max 50MB · Optional (can add later)</div>
+            </div>
+            <div class="dz-preview" id="preview-marks" style="display:none">
+              <span class="dz-file-ico">📋</span>
+              <div>
+                <div class="dz-file-name" id="fn-marks">—</div>
+                <div class="dz-file-size" id="fs-marks">—</div>
+              </div>
+              <button class="dz-remove" onclick="removeFile('marks')" title="Remove">✕</button>
+            </div>
+          </div>
+
+          <div class="supabase-banner" id="supabase-banner" style="display:none">
+            ⚠ <div>Supabase not configured. PDFs will be stored locally (demo mode). <a href="OLYMPATH_ROADMAP_V1.md" style="color:inherit;text-decoration:underline">Configure Supabase</a> for production upload.</div>
+          </div>
+        </div>
+
+        <!-- STEP 2: Metadata -->
+        <div class="step-view" id="step-2">
+          <div class="form-section">
+            <div class="fs-title">📋 Paper information</div>
+            <div class="form-grid">
+              <div class="form-field">
+                <div class="ff-label">Paper title <span class="req">*</span></div>
+                <input class="ff-input" type="text" id="f-title" placeholder="e.g. VsOSh 2024 Chemistry Regional"/>
+                <div class="ff-error" id="e-title">Title is required</div>
+              </div>
+              <div class="form-grid-3">
+                <div class="form-field">
+                  <div class="ff-label">Year</div>
+                  <input class="ff-input" type="number" id="f-year" value="2024" min="1990" max="2030"/>
+                </div>
+                <div class="form-field">
+                  <div class="ff-label">Olympiad type</div>
+                  <select class="ff-select" id="f-oly-type">
+                    <option value="vsosh">VsOSh</option>
+                    <option value="mendeleev">Mendeleev</option>
+                    <option value="icho">IChO</option>
+                    <option value="custom">Other</option>
+                  </select>
+                </div>
+                <div class="form-field">
+                  <div class="ff-label">Stage</div>
+                  <select class="ff-select" id="f-stage">
+                    <option value="school">School (ш.э.)</option>
+                    <option value="district">District (м.э.)</option>
+                    <option value="regional" selected>Regional (р.э.)</option>
+                    <option value="national">National (з.э.)</option>
+                    <option value="international">International</option>
+                    <option value="prep">Preparatory</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-grid-2">
+                <div class="form-field">
+                  <div class="ff-label">Duration (minutes)</div>
+                  <input class="ff-input" type="number" id="f-duration" value="240" min="10" max="480"/>
+                </div>
+                <div class="form-field">
+                  <div class="ff-label">Language</div>
+                  <select class="ff-select" id="f-lang">
+                    <option value="ru">Russian / Русский</option>
+                    <option value="en">English</option>
+                    <option value="kk">Kazakh / Қазақша</option>
+                    <option value="ru+en">RU + EN</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-field">
+                <div class="ff-label">Overall difficulty</div>
+                <div class="diff-row">
+                  <div class="diff-btn" data-d="1" onclick="setDiff(1)">D1 Easy</div>
+                  <div class="diff-btn" data-d="2" onclick="setDiff(2)">D2</div>
+                  <div class="diff-btn on" data-d="3" onclick="setDiff(3)">D3 Mid</div>
+                  <div class="diff-btn" data-d="4" onclick="setDiff(4)">D4</div>
+                  <div class="diff-btn" data-d="5" onclick="setDiff(5)">D5 Hard</div>
+                </div>
+              </div>
+              <div class="form-field">
+                <div class="ff-label">Description / notes</div>
+                <textarea class="ff-textarea" id="f-desc" placeholder="Optional notes about this paper, what topics it covers, etc."></textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 3: Split into problems -->
+        <div class="step-view" id="step-3">
+          <div class="form-section">
+            <div class="fs-title" style="display:flex;align-items:center;justify-content:space-between">
+              <span>🔢 Problems in this paper</span>
+              <span style="font-family:var(--fm);font-size:9px;color:var(--t3)" id="prob-count-lbl">0 problems · 0 pts</span>
+            </div>
+            <div style="font-family:var(--fb);font-size:13px;color:var(--t3);font-style:italic;margin-bottom:14px;line-height:1.65">
+              Add each problem in the paper. Use the PDF viewer on the left to find page numbers. Each problem can have multiple parts (a, b, c...).
+            </div>
+            <div class="problem-list" id="problem-list"></div>
+            <button class="add-problem-btn" onclick="addProblem()">
+              + Add problem
+            </button>
+          </div>
+        </div>
+
+        <!-- STEP 4: Answer keys per part -->
+        <div class="step-view" id="step-4">
+          <div class="form-section">
+            <div class="fs-title">🔑 Answer keys (secure)</div>
+            <div style="font-family:var(--fb);font-size:13px;color:var(--t3);font-style:italic;margin-bottom:16px;line-height:1.65;background:rgba(238,104,104,.05);border:1px solid rgba(238,104,104,.2);border-radius:9px;padding:11px 14px">
+              🔒 Expected answers are stored encrypted server-side. Students can never see them — only the checking algorithm (Edge Function) accesses them via service role.
+            </div>
+            <div id="answer-config-area"></div>
+          </div>
+        </div>
+
+        <!-- STEP 5: Preview & Publish -->
+        <div class="step-view" id="step-5">
+          <div class="form-section">
+            <div class="fs-title">✅ Review & publish</div>
+            <div id="preview-area"></div>
+            <div style="margin-top:20px">
+              <div style="font-family:var(--fm);font-size:9px;color:var(--t3);letter-spacing:.1em;text-transform:uppercase;margin-bottom:10px">Publication status</div>
+              <div style="display:flex;gap:8px;margin-bottom:16px">
+                <div class="diff-btn on" data-pub="draft" onclick="setPubStatus(this,'draft')" style="background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.2);color:var(--t1)">📝 Save as draft</div>
+                <div class="diff-btn" data-pub="review" onclick="setPubStatus(this,'review')" style="background:rgba(242,196,64,.06);border-color:rgba(242,196,64,.2);color:var(--gold)">🔍 Submit for review</div>
+                <div class="diff-btn" data-pub="published" onclick="setPubStatus(this,'published')" style="background:rgba(82,212,156,.06);border-color:rgba(82,212,156,.2);color:var(--sage)">🚀 Publish now</div>
+              </div>
+              <button class="publish-btn" id="publish-btn" onclick="publishPaper()">
+                <div class="publishing-spinner" id="pub-spinner"></div>
+                <span id="pub-btn-text">📤 Upload & publish</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /form-pane-inner -->
+    </div><!-- /form-pane -->
+  </div><!-- /content-area -->
+
+  <!-- BOTTOM BAR -->
+  <div class="bottom-bar">
+    <div class="bb-info">
+      <span class="bb-step-ct" id="bb-step-ct">Step 1</span>
+      <span id="bb-step-label" style="color:var(--t3)">Upload PDFs</span>
+    </div>
+    <div class="bb-nav">
+      <button class="bb-btn bb-prev" id="bb-prev" onclick="prevStep()" style="display:none">← Back</button>
+      <button class="bb-btn bb-next" id="bb-next" onclick="nextStep()">Continue →</button>
+    </div>
+  </div>
+</div>
+
+
+<script>
+/* ══════════════════════════════════════════════════════════════════
+   ExploreLimits Problem Upload — Full Admin Wizard
+══════════════════════════════════════════════════════════════════ */
+
+const LS_AUTH = 'explorelimits_user_v1';
+const LS_DRAFT = 'explorelimits_upload_draft_v1';
+const SUPABASE_URL = 'YOUR_SUPABASE_URL';
+const SUPABASE_KEY = 'YOUR_SUPABASE_ANON_KEY';
+
+/* ── TYPES ── */
+const ANSWER_TYPES = [
+  { id:'numeric',  label:'Numeric',   color:'var(--lime)',   hint:'e.g. 1.234 kJ/mol, -273.15 °C, 6.022e23' },
+  { id:'formula',  label:'Formula',   color:'var(--gold)',   hint:'e.g. H₂O, CuSO₄, [Cu(NH₃)₄]²⁺' },
+  { id:'equation', label:'Equation',  color:'var(--sky)',    hint:'e.g. 2H₂ + O₂ → 2H₂O' },
+  { id:'config',   label:'Config',    color:'var(--violet)', hint:'e.g. [Ar] 3d⁶ 4s² or 1s² 2s² 2p⁶...' },
+  { id:'text',     label:'Text/KW',   color:'var(--sage)',   hint:'Keyword-matched explanation' },
+  { id:'multi',    label:'Multi',     color:'var(--amber)',  hint:'Multiple values separated by ; e.g. 1.23; 6.84' },
+];
+
+const TOPIC_LIST = [
+  [1,'Atomic Structure'],[2,'Chemical Bonding'],[3,'Stoichiometry'],
+  [4,'Nuclear Chemistry'],[5,'States of Matter'],[6,'Organic Chemistry I'],
+  [7,'Thermodynamics'],[8,'Organic Chemistry II'],[9,'Chemical Kinetics'],
+  [10,'Chemical Equilibrium'],[11,'Advanced Inorganic'],[12,'Acid-Base Chemistry'],
+  [13,'Electrochemistry'],[14,'Analytical Methods'],[15,'Spectroscopy'],
+  [16,'Industrial Chemistry'],[17,'Stereochemistry'],[18,'IChO Strategy'],
+];
+
+const STEPS = [
+  { label:'Upload PDFs', icon:'📄' },
+  { label:'Paper info',  icon:'📋' },
+  { label:'Problems',    icon:'🔢' },
+  { label:'Answers',     icon:'🔑' },
+  { label:'Publish',     icon:'🚀' },
+];
+
+/* ── STATE ── */
+let currentStep = 1;
+let pubStatus = 'draft';
+let selectedDiff = 3;
+let pdfDoc = null;
+let pdfDocMarks = null;
+let currentPdfTab = 'paper';
+let currentPage = 1;
+let currentZoom = 1.0;
+let renderTask = null;
+let user = null;
+
+const state = {
+  paperFile: null,
+  marksFile: null,
+  paperUrl: null,
+  marksUrl: null,
+  title: '',
+  year: new Date().getFullYear(),
+  olyType: 'vsosh',
+  stage: 'regional',
+  duration: 240,
+  lang: 'ru',
+  difficulty: 3,
+  desc: '',
+  problems: [],
+};
+
+/* ── INIT ── */
+function init() {
+  try { user = JSON.parse(localStorage.getItem(LS_AUTH) || 'null'); } catch(e) {}
+  if (!user?.loggedIn) { window.location.href = 'explorelimits-auth.html'; return; }
+  if (!['admin','moderator','contributor'].includes(user.role || 'student')) {
+    window.location.href = 'explorelimits-dashboard.html?error=forbidden';
+    return;
+  }
+  // Check Supabase config
+  if (SUPABASE_URL === 'YOUR_SUPABASE_URL') {
+    document.getElementById('supabase-banner').style.display = 'flex';
+  }
+  // Load draft
+  loadDraft();
+  renderStepper();
+  renderStep();
+  setupDragDrop();
+  // PDF.js worker
+  if (window.pdfjsLib) {
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  }
+}
+
+/* ── STEPPER ── */
+function renderStepper() {
+  const cont = document.getElementById('stepper');
+  cont.innerHTML = STEPS.map((s, i) => {
+    const n = i + 1;
+    const isDone = n < currentStep;
+    const isActive = n === currentStep;
+    const numCls = isDone ? 'sn-done' : isActive ? 'sn-active' : 'sn-todo';
+    const conn = i < STEPS.length - 1 ?
+      `<div class="step-connector${isDone ? ' done' : ''}"></div>` : '';
+    return `<div class="step">
+      <div class="step-item${isActive?' active':''}" onclick="goToStep(${n})">
+        <div class="step-num ${numCls}">${isDone ? '✓' : n}</div>
+        <div class="step-label">${s.icon} ${s.label}</div>
+      </div>${conn}</div>`;
+  }).join('');
+}
+
+function renderStep() {
+  document.querySelectorAll('.step-view').forEach((el, i) =>
+    el.classList.toggle('active', i + 1 === currentStep)
+  );
+  document.getElementById('bb-prev').style.display = currentStep > 1 ? '' : 'none';
+  document.getElementById('bb-next').textContent = currentStep === 5 ? 'Publish' : 'Continue →';
+  document.getElementById('bb-step-ct').textContent = `Step ${currentStep} of 5`;
+  document.getElementById('bb-step-label').textContent = STEPS[currentStep - 1].label;
+  // Scroll to top
+  document.getElementById('form-pane-inner').scrollTop = 0;
+
+  // Step-specific rendering
+  if (currentStep === 3) renderProblemList();
+  if (currentStep === 4) renderAnswerConfig();
+  if (currentStep === 5) renderPreview();
+}
+
+function goToStep(n) {
+  if (n > currentStep && !validateCurrentStep()) return;
+  currentStep = Math.max(1, Math.min(5, n));
+  renderStepper();
+  renderStep();
+}
+function nextStep() { goToStep(currentStep + 1); }
+function prevStep() { goToStep(currentStep - 1); }
+
+function validateCurrentStep() {
+  if (currentStep === 1) {
+    if (!state.paperFile && !state.paperUrl) {
+      showToast('⚠', 'Missing question paper', 'Please upload a PDF before continuing.', 3000);
+      return false;
+    }
+    return true;
+  }
+  if (currentStep === 2) {
+    const title = document.getElementById('f-title').value.trim();
+    if (!title) {
+      document.getElementById('f-title').classList.add('error');
+      document.getElementById('e-title').classList.add('show');
+      showToast('⚠', 'Missing title', 'Please enter a paper title.', 2500);
+      return false;
+    }
+    syncMetadataFromForm();
+    return true;
+  }
+  if (currentStep === 3) {
+    if (state.problems.length === 0) {
+      showToast('⚠', 'No problems', 'Add at least one problem before continuing.', 2500);
+      return false;
+    }
+    return true;
+  }
+  return true;
+}
+
+/* ── FILE HANDLING ── */
+function handleFileSelect(type, file) {
+  if (!file) return;
+  if (file.type !== 'application/pdf') {
+    showToast('❌', 'Wrong file type', 'Only PDF files are accepted.', 3000);
+    return;
+  }
+  if (file.size > 50 * 1024 * 1024) {
+    showToast('❌', 'File too large', 'Maximum file size is 50MB.', 3000);
+    return;
+  }
+  if (type === 'paper') {
+    state.paperFile = file;
+    document.getElementById('fn-paper').textContent = file.name;
+    document.getElementById('fs-paper').textContent = formatBytes(file.size) + ' · ' + file.name.slice(-4).toUpperCase();
+    document.getElementById('preview-paper').style.display = 'flex';
+    document.getElementById('dz-paper').classList.add('has-file');
+    loadPdfPreview(file, 'paper');
+    // Auto-fill title from filename
+    if (!state.title) {
+      const autoTitle = file.name.replace(/\.pdf$/i,'').replace(/[-_]/g,' ').replace(/\b\w/g, c=>c.toUpperCase());
+      document.getElementById('f-title').value = autoTitle;
+      state.title = autoTitle;
+    }
+  } else {
+    state.marksFile = file;
+    document.getElementById('fn-marks').textContent = file.name;
+    document.getElementById('fs-marks').textContent = formatBytes(file.size) + ' · PDF';
+    document.getElementById('preview-marks').style.display = 'flex';
+    document.getElementById('dz-marks').classList.add('has-file');
+    loadPdfPreview(file, 'marks');
+  }
+  setSaveStatus('saving');
+  setTimeout(saveDraft, 500);
+  showToast('✓', `${type === 'paper' ? 'Question paper' : 'Markscheme'} loaded`, file.name, 2500);
+}
+
+function removeFile(type) {
+  if (type === 'paper') {
+    state.paperFile = null;
+    document.getElementById('preview-paper').style.display = 'none';
+    document.getElementById('dz-paper').classList.remove('has-file');
+    document.getElementById('fi-paper').value = '';
+    pdfDoc = null;
+    hidePdfCanvas();
+  } else {
+    state.marksFile = null;
+    document.getElementById('preview-marks').style.display = 'none';
+    document.getElementById('dz-marks').classList.remove('has-file');
+    document.getElementById('fi-marks').value = '';
+    pdfDocMarks = null;
+  }
+}
+
+function setupDragDrop() {
+  ['paper', 'marks'].forEach(type => {
+    const dz = document.getElementById('dz-' + type);
+    dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('drag-over'); });
+    dz.addEventListener('dragleave', () => dz.classList.remove('drag-over'));
+    dz.addEventListener('drop', e => {
+      e.preventDefault();
+      dz.classList.remove('drag-over');
+      const file = e.dataTransfer.files[0];
+      if (file) handleFileSelect(type, file);
+    });
+    dz.addEventListener('click', () => document.getElementById('fi-' + type).click());
+  });
+}
+
+/* ── PDF VIEWER ── */
+async function loadPdfPreview(file, type) {
+  const url = URL.createObjectURL(file);
+  try {
+    const doc = await pdfjsLib.getDocument(url).promise;
+    if (type === 'paper') {
+      pdfDoc = doc;
+      document.getElementById('page-total').textContent = doc.numPages;
+      if (currentPdfTab === 'paper') {
+        currentPage = 1;
+        await renderCurrentPage();
+      }
+    } else {
+      pdfDocMarks = doc;
+      if (currentPdfTab === 'marks') {
+        currentPage = 1;
+        await renderCurrentPage();
+      }
+    }
+  } catch (err) {
+    showToast('⚠', 'PDF render error', err.message, 3000);
+  }
+}
+
+async function renderCurrentPage() {
+  const doc = currentPdfTab === 'paper' ? pdfDoc : pdfDocMarks;
+  if (!doc) return;
+  const page = await doc.getPage(currentPage);
+  const canvas = document.getElementById('pdf-canvas');
+  const ctx = canvas.getContext('2d');
+  const viewport = page.getViewport({ scale: currentZoom });
+  canvas.width = viewport.width;
+  canvas.height = viewport.height;
+  document.getElementById('pdf-empty').style.display = 'none';
+  canvas.style.display = 'block';
+  if (renderTask) renderTask.cancel();
+  renderTask = page.render({ canvasContext: ctx, viewport });
+  try { await renderTask.promise; } catch(e) {}
+  document.getElementById('page-in').value = currentPage;
+  document.getElementById('zoom-val').textContent = Math.round(currentZoom * 100) + '%';
+  document.getElementById('page-total').textContent = doc.numPages;
+}
+
+function hidePdfCanvas() {
+  document.getElementById('pdf-canvas').style.display = 'none';
+  document.getElementById('pdf-empty').style.display = 'flex';
+}
+
+function changePage(delta) {
+  const doc = currentPdfTab === 'paper' ? pdfDoc : pdfDocMarks;
+  if (!doc) return;
+  const newPage = Math.max(1, Math.min(doc.numPages, currentPage + delta));
+  if (newPage !== currentPage) { currentPage = newPage; renderCurrentPage(); }
+}
+
+function goToPage(n) {
+  const doc = currentPdfTab === 'paper' ? pdfDoc : pdfDocMarks;
+  if (!doc) return;
+  currentPage = Math.max(1, Math.min(doc.numPages, n));
+  renderCurrentPage();
+}
+
+function changeZoom(delta) {
+  currentZoom = Math.max(0.4, Math.min(3.0, currentZoom + delta));
+  renderCurrentPage();
+}
+
+function fitToWidth() {
+  const wrap = document.getElementById('pdf-canvas-wrap');
+  currentZoom = Math.max(0.5, (wrap.offsetWidth - 40) / 600);
+  renderCurrentPage();
+}
+
+function switchPdfTab(tab) {
+  currentPdfTab = tab;
+  document.getElementById('tab-paper').classList.toggle('on', tab === 'paper');
+  document.getElementById('tab-marks').classList.toggle('on', tab === 'marks');
+  currentPage = 1;
+  const doc = tab === 'paper' ? pdfDoc : pdfDocMarks;
+  if (doc) renderCurrentPage(); else hidePdfCanvas();
+}
+
+/* ── METADATA ── */
+function syncMetadataFromForm() {
+  state.title = document.getElementById('f-title').value.trim();
+  state.year = parseInt(document.getElementById('f-year').value) || 2024;
+  state.olyType = document.getElementById('f-oly-type').value;
+  state.stage = document.getElementById('f-stage').value;
+  state.duration = parseInt(document.getElementById('f-duration').value) || 240;
+  state.lang = document.getElementById('f-lang').value;
+  state.desc = document.getElementById('f-desc').value.trim();
+  document.getElementById('nav-paper-title').textContent = state.title || 'Upload new olympiad paper';
+}
+
+function setDiff(d) {
+  selectedDiff = d;
+  state.difficulty = d;
+  document.querySelectorAll('.diff-btn[data-d]').forEach(b => b.classList.toggle('on', parseInt(b.dataset.d) === d));
+}
+
+/* ── PROBLEMS (Step 3) ── */
+function addProblem() {
+  const n = state.problems.length + 1;
+  state.problems.push({
+    id: 'prob_' + Date.now(),
+    number: n,
+    title: `Problem ${n}`,
+    topic_id: null,
+    page_start: 1,
+    page_end: 2,
+    max_points: 10,
+    difficulty: state.difficulty,
+    num_parts: 1,
+    time_estimate_min: 20,
+    parts: [{ label: 'a', points: 10, description: '' }],
+  });
+  renderProblemList();
+  // Expand the new problem
+  setTimeout(() => {
+    const items = document.querySelectorAll('.problem-item');
+    if (items.length > 0) {
+      items[items.length - 1].classList.add('active');
+    }
+  }, 50);
+  saveDraft();
+}
+
+function removeProblem(id) {
+  state.problems = state.problems.filter(p => p.id !== id);
+  state.problems.forEach((p, i) => { p.number = i + 1; });
+  renderProblemList();
+  saveDraft();
+}
+
+function toggleProblem(id) {
+  const item = document.querySelector(`[data-prob="${id}"]`);
+  if (item) item.classList.toggle('active');
+}
+
+function renderProblemList() {
+  const topicOptions = TOPIC_LIST.map(([id, name]) =>
+    `<option value="${id}">${id}. ${name}</option>`
+  ).join('');
+
+  const container = document.getElementById('problem-list');
+  container.innerHTML = state.problems.map((p, pi) => {
+    const partsHtml = p.parts.map((pt, pti) => `
+      <div class="form-grid-2" style="margin-bottom:8px">
+        <div class="form-field">
+          <div class="ff-label">Part (${pt.label}) description</div>
+          <input class="ff-input" type="text" value="${pt.description||''}"
+            placeholder="What does this part ask?"
+            onchange="updatePart('${p.id}',${pti},'description',this.value)"/>
+        </div>
+        <div class="form-field">
+          <div class="ff-label">Points for part (${pt.label})</div>
+          <input class="ff-input" type="number" value="${pt.points}" min="1" max="100"
+            onchange="updatePart('${p.id}',${pti},'points',parseInt(this.value)||1)"/>
+        </div>
+      </div>`).join('');
+
+    return `<div class="problem-item" data-prob="${p.id}">
+      <div class="pi-header" onclick="toggleProblem('${p.id}')">
+        <div class="pi-num">${p.number}</div>
+        <div class="pi-info">
+          <div class="pi-title">${p.title}</div>
+          <div class="pi-meta">pp. ${p.page_start}–${p.page_end} · ${p.parts.length} part${p.parts.length!==1?'s':''} · Topic: ${p.topic_id ? TOPIC_LIST.find(t=>t[0]==p.topic_id)?.[1]||'—' : '—'}</div>
+        </div>
+        <div style="text-align:right;flex-shrink:0">
+          <div class="pi-pts">${p.max_points}</div>
+          <div class="pi-pts-l">pts</div>
+        </div>
+        <button class="pi-collapse-btn" onclick="event.stopPropagation();toggleProblem('${p.id}')">⌄</button>
+      </div>
+      <div class="pi-body">
+        <div class="form-grid-2" style="margin-bottom:12px">
+          <div class="form-field">
+            <div class="ff-label">Problem title</div>
+            <input class="ff-input" type="text" value="${p.title}"
+              onchange="updateProblem('${p.id}','title',this.value)"/>
+          </div>
+          <div class="form-field">
+            <div class="ff-label">Topic</div>
+            <select class="ff-select" onchange="updateProblem('${p.id}','topic_id',parseInt(this.value)||null)">
+              <option value="">— Select topic</option>
+              ${topicOptions}
+            </select>
+          </div>
+        </div>
+        <div class="form-grid-3" style="margin-bottom:12px">
+          <div class="form-field">
+            <div class="ff-label">Page start</div>
+            <input class="ff-input" type="number" value="${p.page_start}" min="1"
+              onchange="updateProblem('${p.id}','page_start',parseInt(this.value)||1);jumpToProblemPage(${p.page_start})"/>
+          </div>
+          <div class="form-field">
+            <div class="ff-label">Page end</div>
+            <input class="ff-input" type="number" value="${p.page_end}" min="1"
+              onchange="updateProblem('${p.id}','page_end',parseInt(this.value)||1)"/>
+          </div>
+          <div class="form-field">
+            <div class="ff-label">Time estimate</div>
+            <input class="ff-input" type="number" value="${p.time_estimate_min}" min="1" max="180" placeholder="min"
+              onchange="updateProblem('${p.id}','time_estimate_min',parseInt(this.value)||15)"/>
+          </div>
+        </div>
+        <div style="font-family:var(--fm);font-size:9px;color:var(--t3);letter-spacing:.1em;text-transform:uppercase;margin-bottom:10px">Parts</div>
+        ${partsHtml}
+        <div style="display:flex;gap:8px;margin-top:10px">
+          <button style="padding:7px 13px;background:rgba(200,255,71,.06);border:1px solid rgba(200,255,71,.2);border-radius:7px;color:var(--lime);font-family:var(--fu);font-size:12px;font-weight:600;cursor:pointer;transition:all .12s" onclick="addPart('${p.id}')">+ Part</button>
+          <button style="padding:7px 13px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.09);border-radius:7px;color:var(--t2);font-family:var(--fu);font-size:12px;font-weight:600;cursor:pointer" onclick="jumpToProblemPage(${p.page_start})">📄 Jump to page ${p.page_start}</button>
+          <button style="margin-left:auto;padding:7px 12px;background:none;border:1px solid rgba(238,104,104,.2);border-radius:7px;color:var(--rose);font-family:var(--fu);font-size:12px;cursor:pointer;transition:all .12s" onclick="if(confirm('Remove problem ${p.number}?'))removeProblem('${p.id}')">Remove</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+
+  // Update count label
+  const totalPts = state.problems.reduce((s, p) => s + (p.max_points || 0), 0);
+  document.getElementById('prob-count-lbl').textContent =
+    `${state.problems.length} problem${state.problems.length !== 1 ? 's' : ''} · ${totalPts} pts total`;
+}
+
+function updateProblem(id, field, value) {
+  const p = state.problems.find(p => p.id === id);
+  if (p) {
+    p[field] = value;
+    if (field === 'parts') {
+      p.max_points = p.parts.reduce((s, pt) => s + (pt.points || 0), 0);
+    }
+    // Update total points display
+    const totalPts = state.problems.reduce((s, p) => s + (p.max_points || 0), 0);
+    document.getElementById('prob-count-lbl').textContent =
+      `${state.problems.length} problems · ${totalPts} pts`;
+    saveDraft();
+  }
+}
+
+function addPart(probId) {
+  const p = state.problems.find(p => p.id === probId);
+  if (!p) return;
+  const labels = ['a','b','c','d','e','f','g','h','i'];
+  const label = labels[p.parts.length] || String.fromCharCode(97 + p.parts.length);
+  p.parts.push({ label, points: 5, description: '' });
+  p.num_parts = p.parts.length;
+  renderProblemList();
+  // Keep expanded
+  setTimeout(() => {
+    const item = document.querySelector(`[data-prob="${probId}"]`);
+    if (item) item.classList.add('active');
+  }, 20);
+}
+
+function updatePart(probId, partIdx, field, value) {
+  const p = state.problems.find(p => p.id === probId);
+  if (p && p.parts[partIdx]) {
+    p.parts[partIdx][field] = value;
+    if (field === 'points') {
+      p.max_points = p.parts.reduce((s, pt) => s + (pt.points || 0), 0);
+    }
+    saveDraft();
+  }
+}
+
+function jumpToProblemPage(page) {
+  currentPdfTab = 'paper';
+  document.getElementById('tab-paper').classList.add('on');
+  document.getElementById('tab-marks').classList.remove('on');
+  if (pdfDoc) {
+    currentPage = Math.max(1, Math.min(pdfDoc.numPages, page));
+    renderCurrentPage();
+  }
+}
+
+/* ── ANSWER CONFIG (Step 4) ── */
+function renderAnswerConfig() {
+  const container = document.getElementById('answer-config-area');
+  if (state.problems.length === 0) {
+    container.innerHTML = '<div style="text-align:center;padding:40px;font-family:var(--fb);font-size:14px;color:var(--t3);font-style:italic">No problems to configure. Go back to Step 3.</div>';
+    return;
+  }
+  container.innerHTML = state.problems.map((p, pi) => `
+    <div style="margin-bottom:20px">
+      <div style="font-family:var(--fd);font-size:20px;font-weight:700;font-style:italic;color:var(--t1);font-optical-sizing:auto;margin-bottom:12px;display:flex;align-items:center;gap:10px">
+        <span style="color:var(--t3)">Problem ${p.number}.</span> ${p.title}
+        <span style="font-family:var(--fm);font-size:9px;color:var(--t3);background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:5px;padding:2px 8px;margin-left:auto">${p.max_points} pts total</span>
+      </div>
+      <div class="part-answers-grid">${p.parts.map((pt, pti) => buildPartAnswerCard(p, pi, pt, pti)).join('')}</div>
+    </div>`).join('');
+}
+
+function buildPartAnswerCard(p, pi, pt, pti) {
+  const ptKey = `${p.id}_${pti}`;
+  if (!pt.answerType) pt.answerType = 'numeric';
+  if (!pt.hints) pt.hints = [];
+
+  const typeChips = ANSWER_TYPES.map(t => `
+    <div class="type-chip tc-${t.id}${pt.answerType === t.id ? ' on' : ''}"
+         onclick="setPartAnswerType('${p.id}',${pti},'${t.id}')">${t.label}</div>`).join('');
+
+  const hintsHtml = pt.hints.map((h, hi) => `
+    <div class="hint-item">
+      <input class="hint-text-in" type="text" value="${h.text||''}" placeholder="Hint ${hi+1} text…"
+        onchange="updateHint('${p.id}',${pti},${hi},'text',this.value)"/>
+      <input class="hint-penalty-in" type="number" value="${h.penalty_pct||0}" min="0" max="50" placeholder="−%"
+        onchange="updateHint('${p.id}',${pti},${hi},'penalty_pct',parseInt(this.value)||0)"
+        title="Score penalty when this hint is used"/>
+      <button class="hint-remove" onclick="removeHint('${p.id}',${pti},${hi})">✕</button>
+    </div>`).join('');
+
+  const ansType = ANSWER_TYPES.find(t => t.id === pt.answerType) || ANSWER_TYPES[0];
+
+  return `<div class="part-answer-card">
+    <div class="pac-header">
+      <div class="pac-label">(${pt.label})</div>
+      <div class="pac-title">${pt.description || 'Part ' + pt.label}</div>
+      <div class="pac-pts">${pt.points} pts</div>
+    </div>
+    <div class="pac-body">
+      <!-- Answer type -->
+      <div>
+        <div class="ff-label" style="margin-bottom:8px">Answer type</div>
+        <div class="type-chips">${typeChips}</div>
+      </div>
+      <!-- Expected answer -->
+      <div>
+        <div class="ff-label">Expected answer <span class="req">*</span>
+          <span style="font-family:var(--fb);font-size:11px;color:var(--t3);font-weight:400;font-style:italic;margin-left:6px;letter-spacing:0">${ansType.hint}</span>
+        </div>
+        <div class="expected-wrap">
+          <input class="ea-input" type="text" placeholder="${ansType.hint}"
+            value="${pt.expectedAnswer||''}"
+            onchange="updatePartAnswer('${p.id}',${pti},'expectedAnswer',this.value)"
+            autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"/>
+          <span class="ea-badge">${pt.answerType}</span>
+        </div>
+      </div>
+      <!-- Tolerance (numeric only) -->
+      ${pt.answerType === 'numeric' ? `
+      <div class="form-grid-2">
+        <div>
+          <div class="ff-label">Tolerance (%)</div>
+          <input class="ff-input" type="number" value="${pt.tolerance_pct||2}" min="0" max="20" step="0.5"
+            placeholder="2"
+            onchange="updatePartAnswer('${p.id}',${pti},'tolerance_pct',parseFloat(this.value)||2)"/>
+          <div class="ff-hint">±${pt.tolerance_pct||2}% acceptable deviation</div>
+        </div>
+        <div>
+          <div class="ff-label">Require units?</div>
+          <div style="display:flex;gap:8px;margin-top:8px">
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-family:var(--fm);font-size:11px;color:var(--t2)">
+              <input type="radio" name="req-units-${ptKey}" value="yes" ${pt.require_units?'checked':''}
+                onchange="updatePartAnswer('${p.id}',${pti},'require_units',true)"/> Yes
+            </label>
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-family:var(--fm);font-size:11px;color:var(--t2)">
+              <input type="radio" name="req-units-${ptKey}" value="no" ${!pt.require_units?'checked':''}
+                onchange="updatePartAnswer('${p.id}',${pti},'require_units',false)"/> No
+            </label>
+          </div>
+        </div>
+      </div>` : ''}
+      <!-- Accepted forms -->
+      <div>
+        <div class="ff-label">Accepted alternative forms</div>
+        <input class="ff-input" type="text"
+          placeholder='Comma-separated, e.g. "6.84, 6.8, ≈6.8 atm"'
+          value="${(pt.accepted_forms||[]).join(', ')}"
+          onchange="updatePartAnswer('${p.id}',${pti},'accepted_forms',this.value.split(',').map(s=>s.trim()).filter(Boolean))"/>
+        <div class="ff-hint">These strings are also accepted as correct answers.</div>
+      </div>
+      ${pt.answerType === 'text' ? `
+      <!-- Keywords -->
+      <div>
+        <div class="ff-label">Required keywords (comma-separated)</div>
+        <input class="ff-input" type="text"
+          placeholder='e.g. "Le Chatelier, equilibrium, shifts right"'
+          value="${(pt.keywords||[]).join(', ')}"
+          onchange="updatePartAnswer('${p.id}',${pti},'keywords',this.value.split(',').map(s=>s.trim()).filter(Boolean))"/>
+        <div class="ff-hint">Student must mention ALL keywords to get full credit.</div>
+      </div>` : ''}
+      <!-- Model solution -->
+      <div>
+        <div class="ff-label">Model solution (shown after submission)</div>
+        <textarea class="ff-textarea" style="min-height:70px"
+          placeholder="Step-by-step solution. Use LaTeX: $\\Delta G = \\Delta H - T\\Delta S$&#10;Students see this after submitting."
+          onchange="updatePartAnswer('${p.id}',${pti},'solution_text',this.value)"
+          >${pt.solution_text||''}</textarea>
+      </div>
+      <!-- Test your answer -->
+      <div class="test-answer-wrap">
+        <div class="test-answer-header">
+          <span style="font-size:13px">🧪</span>
+          <span class="ta-lbl">Test your answer key</span>
+          <span style="font-family:var(--fm);font-size:9px;color:var(--t3)">Verify checker works</span>
+        </div>
+        <div class="test-in-row">
+          <input class="test-in" type="text" placeholder="Enter a correct answer to test…"
+            onkeydown="if(event.key==='Enter')testAnswer(this, '${p.id}', ${pti})"/>
+          <button class="test-btn" onclick="testAnswer(this.previousElementSibling, '${p.id}', ${pti})">Test</button>
+        </div>
+        <div class="test-result" id="test-result-${p.id}-${pti}"></div>
+      </div>
+      <!-- Hints -->
+      <div>
+        <div class="ff-label">Hints (optional)</div>
+        <div class="hints-list" id="hints-${p.id}-${pti}">${hintsHtml}</div>
+        <button class="add-hint-btn" onclick="addHint('${p.id}',${pti})" style="margin-top:8px">
+          + Add hint
+        </button>
+        <div class="ff-hint" style="margin-top:6px">Penalty % = score deducted when hint is revealed. 0 = free.</div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function setPartAnswerType(probId, partIdx, type) {
+  const p = state.problems.find(p => p.id === probId);
+  if (p && p.parts[partIdx]) {
+    p.parts[partIdx].answerType = type;
+    renderAnswerConfig();
+    saveDraft();
+  }
+}
+
+function updatePartAnswer(probId, partIdx, field, value) {
+  const p = state.problems.find(p => p.id === probId);
+  if (p && p.parts[partIdx]) {
+    p.parts[partIdx][field] = value;
+    saveDraft();
+  }
+}
+
+function addHint(probId, partIdx) {
+  const p = state.problems.find(p => p.id === probId);
+  if (p && p.parts[partIdx]) {
+    if (!p.parts[partIdx].hints) p.parts[partIdx].hints = [];
+    if (p.parts[partIdx].hints.length >= 3) {
+      showToast('⚠', 'Max 3 hints', 'Each part supports up to 3 hints.', 2000);
+      return;
+    }
+    p.parts[partIdx].hints.push({ text: '', penalty_pct: 0 });
+    renderAnswerConfig();
+    saveDraft();
+  }
+}
+
+function removeHint(probId, partIdx, hintIdx) {
+  const p = state.problems.find(p => p.id === probId);
+  if (p && p.parts[partIdx]) {
+    p.parts[partIdx].hints.splice(hintIdx, 1);
+    renderAnswerConfig();
+    saveDraft();
+  }
+}
+
+function updateHint(probId, partIdx, hintIdx, field, value) {
+  const p = state.problems.find(p => p.id === probId);
+  if (p?.parts[partIdx]?.hints[hintIdx] !== undefined) {
+    p.parts[partIdx].hints[hintIdx][field] = value;
+    saveDraft();
+  }
+}
+
+/* ── PREVIEW (Step 5) ── */
+function renderPreview() {
+  // Render KaTeX after preview is built
+  syncMetadataFromForm();
+  const area = document.getElementById('preview-area');
+  const totalPts = state.problems.reduce((s, p) => s + (p.max_points || 0), 0);
+  const completeParts = state.problems.flatMap(p => p.parts).filter(pt => pt.expectedAnswer).length;
+  const totalParts = state.problems.flatMap(p => p.parts).length;
+  const typeColors = { numeric:'var(--lime)', formula:'var(--gold)', equation:'var(--sky)', config:'var(--violet)', text:'var(--sage)', multi:'var(--amber)' };
+
+  const problemsHtml = state.problems.map(p => `
+    <div class="preview-card">
+      <div class="pv-header">
+        <div class="pv-prob-num">${p.number}.</div>
+        <div class="pv-title">${p.title || 'Problem ' + p.number}</div>
+        <div class="pv-pts-tag">${p.max_points} pts</div>
+      </div>
+      <div style="font-family:var(--fm);font-size:9px;color:var(--t3);margin-bottom:10px">
+        Topic: ${TOPIC_LIST.find(t => t[0] == p.topic_id)?.[1] || '—'} ·
+        Pages ${p.page_start}–${p.page_end} ·
+        ${p.parts.length} part${p.parts.length !== 1 ? 's' : ''}
+      </div>
+      <div class="pv-parts">
+        ${p.parts.map(pt => `
+          <div class="pv-part">
+            <div class="pvp-label">(${pt.label})</div>
+            <div class="pvp-type" style="color:${typeColors[pt.answerType]||'var(--t3)'};background:${typeColors[pt.answerType]||'var(--t3)'}14;border-color:${typeColors[pt.answerType]||'var(--t3)'}30">
+              ${pt.answerType || '?'}
+            </div>
+            <div class="pvp-desc">${pt.description || 'Part ' + pt.label}${pt.expectedAnswer ? ' ✓' : ' ⚠ no answer'}</div>
+            <div class="pvp-pts">${pt.points}</div>
+          </div>`).join('')}
+      </div>
+    </div>`).join('');
+
+  area.innerHTML = `
+    <div style="background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:16px 18px;margin-bottom:16px">
+      <div style="font-family:var(--fd);font-size:24px;font-weight:700;font-style:italic;color:var(--t1);font-optical-sizing:auto;margin-bottom:6px">${state.title || 'Untitled paper'}</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;font-family:var(--fm);font-size:9.5px;color:var(--t3)">
+        <span>${({vsosh:'VsOSh',mendeleev:'Mendeleev',icho:'IChO',custom:'Custom'}[state.olyType]||'')} ${state.year}</span>
+        <span>·</span><span>${state.stage}</span>
+        <span>·</span><span>${state.duration} min</span>
+        <span>·</span><span>${state.problems.length} problems · ${totalPts} pts</span>
+        <span>·</span><span style="color:${completeParts === totalParts ? 'var(--sage)' : 'var(--gold)'}">${completeParts}/${totalParts} answers configured</span>
+      </div>
+    </div>
+    ${problemsHtml}`;
+}
+
+/* ── PUBLISH ── */
+let pubStatusVal = 'draft';
+function setPubStatus(el, val) {
+  pubStatusVal = val;
+  document.querySelectorAll('[data-pub]').forEach(b => b.classList.remove('on'));
+  el.classList.add('on');
+  document.getElementById('pub-btn-text').textContent =
+    val === 'published' ? '🚀 Upload & publish now' :
+    val === 'review' ? '🔍 Submit for review' : '💾 Save as draft';
+}
+
+async function renderKatex(el) {
+  if (!window.renderMathInElement || !el) return;
+  try {
+    renderMathInElement(el, {
+      delimiters: [{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],
+      throwOnError: false
+    });
+  } catch(e) {}
+}
+
+function publishPaper() {
+  const btn = document.getElementById('publish-btn');
+  const spinner = document.getElementById('publishing-spinner');
+  const label = document.getElementById('pub-btn-text');
+  btn.disabled = true;
+  spinner.style.display = 'block';
+  label.textContent = 'Uploading…';
+
+  try {
+    // In production: upload PDFs to Supabase Storage, save to DB
+    // For demo mode: save to localStorage
+    const paperId = 'paper_' + Date.now();
+    const paperData = {
+      id: paperId,
+      ...state,
+      status: pubStatusVal,
+      uploaded_by: user.id || user.email,
+      created_at: new Date().toISOString(),
+    };
+
+    syncMetadataFromForm();
+
+    // ── 1. Upload PDFs to Supabase Storage ──
+    const contestId = state.id || ('paper_' + Date.now());
+    state.id = contestId;
+    let paperUrl = state.paperUrl || null, marksUrl = state.marksUrl || null;
+
+    if (state.paperFile && window.SupaStorage) {
+      label.textContent = 'Uploading question paper…';
+      const progWrap = document.getElementById('up-paper'); if(progWrap) progWrap.style.display='block';
+      const result = await window.SupaStorage.uploadWithProgress(
+        state.paperFile, `${contestId}/paper.pdf`,
+        (pct, url) => {
+          const fill = document.getElementById('upb-paper'); if(fill) fill.style.width=pct+'%';
+          if (url) paperUrl = url;
+        }
+      );
+      if (result.error && !result.offline) throw new Error('PDF upload: ' + result.error);
+      paperUrl = result.url || paperUrl;
+      state.paperUrl = paperUrl;
+      const progWrapFin = document.getElementById('up-paper'); if(progWrapFin) progWrapFin.style.display='none';
+    }
+
+    if (state.marksFile && window.SupaStorage) {
+      label.textContent = 'Uploading markscheme…';
+      const result = await window.SupaStorage.uploadWithProgress(
+        state.marksFile, `${contestId}/markscheme.pdf`, () => {}
+      );
+      marksUrl = result.url;
+      state.marksUrl = marksUrl;
+    }
+
+    // ── 2. Save to DB or localStorage ──
+    label.textContent = 'Saving to database…';
+    const paperRecord = {
+      id: contestId, title: state.title || 'Untitled', year: state.year || new Date().getFullYear(),
+      olympiad_type: state.olyType || 'vsosh', stage: state.stage || 'regional',
+      duration_min: state.duration || 240, language: state.lang || 'ru',
+      difficulty: state.difficulty || 3, description: state.desc || '',
+      paper_pdf_url: paperUrl, markscheme_pdf_url: marksUrl,
+      status: pubStatusVal, uploaded_by: user?.id,
+    };
+
+    if (window.SupaProblems && !window.SUPA_OFFLINE) {
+      const { error } = await window.SupaProblems.saveFullPaper(paperRecord, state.problems);
+      if (error) throw new Error('DB: ' + error);
+    } else {
+      const existing = JSON.parse(localStorage.getItem('explorelimits_papers') || '[]');
+      const idx = existing.findIndex(p => p.id === contestId);
+      const full = { ...paperRecord, problems: state.problems, created_at: new Date().toISOString() };
+      if (idx >= 0) existing[idx] = full; else existing.push(full);
+      localStorage.setItem('explorelimits_papers', JSON.stringify(existing));
+    }
+
+    try { localStorage.removeItem(LS_DRAFT); } catch(e) {}
+    spinner.style.display = 'none';
+    label.textContent = '✓ Done!';
+    setSaveStatus('saved');
+    showToast('🎉', pubStatusVal === 'published' ? 'Paper published!' : 'Draft saved!',
+      `${state.title || 'Paper'} · ${state.problems.length} problems · ${window.SUPA_OFFLINE ? 'localStorage' : 'Supabase'}`, 5000);
+    setTimeout(() => {
+      if (confirm('Upload complete! Go to Admin panel?')) window.location.href = 'explorelimits-admin.html';
+    }, 2000);
+  } catch (err) {
+    console.error(err);
+    btn.disabled = false;
+    spinner.style.display = 'none';
+    label.textContent = '📤 Try again';
+    showToast('❌', 'Upload failed', err.message || 'Check your connection.', 4000);
+  }
+}
+
+/* ── PERSISTENCE ── */
+let saveTimeout = null;
+function saveDraft() {
+  setSaveStatus('saving');
+  clearTimeout(saveTimeout);
+  saveTimeout = setTimeout(() => {
+    try {
+      const draft = { ...state, step: currentStep };
+      localStorage.setItem(LS_DRAFT, JSON.stringify(draft));
+      setSaveStatus('saved');
+    } catch(e) {
+      setSaveStatus('error');
+    }
+  }, 800);
+}
+
+function loadDraft() {
+  try {
+    const d = JSON.parse(localStorage.getItem(LS_DRAFT) || 'null');
+    if (d) {
+      Object.assign(state, d);
+      // Restore form fields
+      setTimeout(() => {
+        if (document.getElementById('f-title')) {
+          document.getElementById('f-title').value = state.title || '';
+          document.getElementById('f-year').value = state.year || 2024;
+          document.getElementById('f-oly-type').value = state.olyType || 'vsosh';
+          document.getElementById('f-stage').value = state.stage || 'regional';
+          document.getElementById('f-duration').value = state.duration || 240;
+          document.getElementById('f-lang').value = state.lang || 'ru';
+          document.getElementById('f-desc').value = state.desc || '';
+        }
+        setDiff(state.difficulty || 3);
+        document.getElementById('nav-paper-title').textContent = state.title || 'Upload new olympiad paper';
+      }, 50);
+      if (state.problems.length > 0) {
+        showToast('💾', 'Draft restored', `${state.problems.length} problems loaded from your previous session.`, 4000);
+      }
+    }
+  } catch(e) {}
+}
+
+function setSaveStatus(status) {
+  const el = document.getElementById('save-status');
+  const txt = document.getElementById('ss-text');
+  el.className = 'save-status ss-' + status;
+  txt.textContent = { saved: '✓ Saved', saving: 'Saving…', unsaved: 'Unsaved', error: 'Save failed' }[status] || status;
+}
+
+/* ── UTILS ── */
+function formatBytes(bytes) {
+  if (bytes < 1024) return bytes + ' B';
+  if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB';
+  return (bytes / 1048576).toFixed(1) + ' MB';
+}
+
+function showToast(ico, t, m, ms = 3000) {
+  const tray = document.getElementById('toast-tray');
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.innerHTML = `<div class="t-ico">${ico}</div><div><div class="t-t">${t}</div><div class="t-m">${m}</div></div>`;
+  tray.appendChild(el);
+  setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 320); }, ms);
+}
+
+/* CURSOR */
+const cur = document.getElementById('cur'), curR = document.getElementById('cur-r');
+let mx = 0, my = 0, rx = 0, ry = 0;
+document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; cur.style.left = mx + 'px'; cur.style.top = my + 'px'; });
+(function t() { rx += (mx - rx) * .1; ry += (my - ry) * .1; curR.style.left = rx + 'px'; curR.style.top = ry + 'px'; requestAnimationFrame(t); })();
+
+/* Keyboard */
+document.addEventListener('keydown', e => {
+  if (e.ctrlKey && e.key === 's') { e.preventDefault(); saveDraft(); }
+  if (e.key === 'ArrowLeft' && e.ctrlKey && currentStep > 1) prevStep();
+  if (e.key === 'ArrowRight' && e.ctrlKey && currentStep < 5) nextStep();
+});
+
+/* Form listeners for autosave */
+['f-title','f-year','f-duration','f-desc'].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) el.addEventListener('input', () => { setSaveStatus('unsaved'); saveDraft(); });
+});
+['f-oly-type','f-stage','f-lang'].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) el.addEventListener('change', () => saveDraft());
+});
+
+document.addEventListener('DOMContentLoaded', () => {
+  init();
+  // Supabase init
+  if(window.SupaStatus){
+    window.SupaStatus.check().then(online=>{
+      const sb=document.getElementById('supabase-banner');
+      if(online&&sb)sb.style.display='none';
+      if(online)showToast('✓','Supabase connected','Cloud upload enabled.',2500);
+    });
+  }
+});
+
+async function initSupabase(){
+  if(window.SupaStatus)await window.SupaStatus.check();
+}
+</script>
+
+</body></html>

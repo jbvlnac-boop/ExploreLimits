@@ -1,0 +1,79 @@
+{
+  "version": 2,
+  "name": "explorelimits",
+  "public": true,
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "X-Frame-Options", "value": "DENY" },
+        { "key": "X-XSS-Protection", "value": "1; mode=block" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+        { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=()" }
+      ]
+    },
+    {
+      "source": "/explorelimits-design.css",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+      ]
+    },
+    {
+      "source": "/explorelimits-mobile.css",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+      ]
+    },
+    {
+      "source": "/(explorelimits-.*\\.js)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" }
+      ]
+    },
+    {
+      "source": "/(explorelimits-.*\\.html)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }
+      ]
+    }
+  ],
+  "rewrites": [
+    { "source": "/", "destination": "/explorelimits-landing-v4.html" },
+    { "source": "/dashboard", "destination": "/explorelimits-dashboard.html" },
+    { "source": "/problems", "destination": "/explorelimits-problems-v2.html" },
+    { "source": "/map", "destination": "/explorelimits-map-v8.html" },
+    { "source": "/auth", "destination": "/explorelimits-auth.html" },
+    { "source": "/about", "destination": "/explorelimits-about.html" },
+    { "source": "/profile", "destination": "/explorelimits-profile.html" },
+    { "source": "/contests", "destination": "/explorelimits-contests.html" },
+    { "source": "/forum", "destination": "/explorelimits-forum.html" },
+    { "source": "/analytics", "destination": "/explorelimits-analytics.html" },
+    { "source": "/library", "destination": "/explorelimits-library.html" },
+    { "source": "/leaderboard", "destination": "/explorelimits-leaderboard.html" },
+    { "source": "/search", "destination": "/explorelimits-search.html" },
+    { "source": "/flashcards", "destination": "/explorelimits-flashcards.html" },
+    { "source": "/notebook", "destination": "/explorelimits-notebook.html" },
+    { "source": "/progress", "destination": "/explorelimits-progress.html" },
+    { "source": "/study-plan", "destination": "/explorelimits-study-plan.html" },
+    { "source": "/solver", "destination": "/explorelimits-solver.html" },
+    { "source": "/onboarding", "destination": "/explorelimits-onboarding.html" },
+    { "source": "/blog", "destination": "/explorelimits-blog.html" },
+    { "source": "/study", "destination": "/explorelimits-blog.html" },
+    { "source": "/article", "destination": "/explorelimits-article.html" },
+    { "source": "/write", "destination": "/explorelimits-write.html" },
+    { "source": "/rankings", "destination": "/explorelimits-leaderboard.html" },
+    { "source": "/pdf-solver", "destination": "/explorelimits-pdf-solver.html" },
+    { "source": "/add-problem", "destination": "/explorelimits-add-problem.html" },
+    { "source": "/upload", "destination": "/explorelimits-problem-upload.html" },
+    { "source": "/admin", "destination": "/explorelimits-admin.html" },
+    { "source": "/u/:path*", "destination": "/explorelimits-public-profile.html" }
+  ],
+  "redirects": [
+    { "source": "/index.html", "destination": "/", "statusCode": 301 },
+    { "source": "/landing", "destination": "/", "statusCode": 301 },
+    { "source": "/v4r", "destination": "/", "statusCode": 301 }
+  ]
+}

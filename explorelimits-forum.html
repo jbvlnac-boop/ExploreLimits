@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="manifest" href="explorelimits-manifest.json"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Forum — ExploreLimits</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,600;1,700&family=Syne:wght@400;500;600;700;800&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=Lora:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/katex.min.css"/>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/contrib/auto-render.min.js"></script>
+<style>
+:root{
+  --bg:#060509;--bg1:#0D0B13;--bg2:#141119;--bg3:#1C1924;--bg4:#252230;--bg5:#33303F;
+  --lime:#C8FF47;--sage:#52D49C;--gold:#F2C240;--amber:#F08830;
+  --rose:#EE6868;--sky:#5EB4F4;--violet:#9878EE;
+  --t1:#EDE8DC;--t2:#8A8478;--t3:#504A44;
+  --fd:"Cormorant Garamond",serif;--fb:"Lora",serif;--fu:"Syne",sans-serif;--fm:"DM Mono",monospace;
+  --e:cubic-bezier(.16,1,.3,1);--es:cubic-bezier(.34,1.56,.64,1);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--t1);font-family:var(--fu);-webkit-font-smoothing:antialiased;min-height:100vh;cursor:default}
+::selection{background:rgba(200,255,71,.18)}
+::-webkit-scrollbar{width:4px;height:4px}::-webkit-scrollbar-thumb{background:var(--bg5);border-radius:2px}
+body::before{content:"";position:fixed;inset:0;z-index:9;pointer-events:none;opacity:.02;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");background-size:160px;animation:grain 12s steps(8) infinite}
+@keyframes grain{0%{background-position:0 0}25%{background-position:-42px 22px}50%{background-position:18px -32px}75%{background-position:-18px 14px}100%{background-position:0 0}}
+.mesh{position:fixed;inset:0;z-index:0;pointer-events:none}
+.mesh::before{content:"";position:absolute;width:200%;height:200%;top:-50%;left:-50%;
+  background:radial-gradient(ellipse 55% 42% at 28% 36%,rgba(200,255,71,.018) 0%,transparent 55%),
+    radial-gradient(ellipse 44% 52% at 74% 64%,rgba(82,212,156,.014) 0%,transparent 55%),
+    radial-gradient(ellipse 34% 46% at 14% 82%,rgba(152,120,238,.01) 0%,transparent 55%);
+  animation:meshMove 22s ease-in-out infinite alternate}
+@keyframes meshMove{0%{transform:translate(0,0)}100%{transform:translate(-2%,3%) scale(1.04)}}
+#cur{position:fixed;z-index:9999;pointer-events:none;width:6px;height:6px;background:var(--lime);border-radius:50%;transform:translate(-50%,-50%);mix-blend-mode:normal}
+#cur-r{position:fixed;z-index:9998;pointer-events:none;width:28px;height:28px;border:1.5px solid rgba(200,255,71,.22);border-radius:50%;transform:translate(-50%,-50%);transition:width .32s var(--e),height .32s var(--e)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes scaleIn{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:scale(1)}}
+@keyframes draw{from{stroke-dashoffset:600}to{stroke-dashoffset:0}}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.38;transform:scale(1.35)}}
+@keyframes toastIn{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:translateX(0)}}
+@keyframes toastOut{from{opacity:1}to{opacity:0;transform:scale(.88) translateX(12px)}}
+@keyframes votePop{0%{transform:scale(1)}40%{transform:scale(1.4)}100%{transform:scale(1)}}
+@keyframes postSlide{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+
+/* NAV */
+nav{position:sticky;top:0;z-index:500;height:56px;display:flex;align-items:center;padding:0 24px;background:rgba(6,5,9,.94);backdrop-filter:blur(24px) saturate(1.6);-webkit-backdrop-filter:blur(24px) saturate(1.6);border-bottom:1px solid rgba(255,255,255,.07);box-shadow:0 4px 16px rgba(0,0,0,.3)}
+nav::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(200,255,71,.5) 30%,rgba(82,212,156,.3) 70%,transparent);opacity:.8}
+nav::after{content:"";position:absolute;inset:0 0 auto;height:1px;background:linear-gradient(90deg,transparent,rgba(200,255,71,.55) 30%,rgba(82,212,156,.32) 60%,transparent)}
+.n-logo{display:flex;align-items:center;gap:9px;text-decoration:none;flex-shrink:0;margin-right:20px}
+.nm{font-family:var(--fd);font-size:22px;font-weight:700;font-style:italic;color:var(--t1);letter-spacing:-.02em;line-height:1;display:block}.nm em{color:var(--lime);font-style:normal}
+.ns{font-family:var(--fm);font-size:7px;color:var(--t3);letter-spacing:.22em;text-transform:uppercase;display:block;margin-top:-1px}
+.n-links{display:flex;gap:1px;margin-right:auto}
+.nl{padding:5px 12px;border-radius:6px;font-size:12px;font-weight:600;color:var(--t2);background:none;border:none;cursor:pointer;transition:all .14s;text-decoration:none}
+.nl:hover{color:var(--t1);background:rgba(255,255,255,.05)}.nl.on{color:var(--t1);position:relative}.nl.on::after{content:"";position:absolute;bottom:2px;left:12px;right:12px;height:1.5px;background:var(--lime);border-radius:1px}
+.n-search{display:flex;align-items:center;gap:8px;margin-right:10px}
+.ns-in{width:200px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);border-radius:8px;padding:0 10px 0 30px;height:32px;font-family:var(--fu);font-size:12.5px;color:var(--t1);outline:none;transition:all .18s}
+.ns-in:focus{border-color:rgba(200,255,71,.4);width:260px}
+.ns-in::placeholder{color:var(--t3)}
+.ns-ico{position:absolute;left:38px;font-size:12px;color:var(--t3);pointer-events:none;z-index:1}
+.n-post-btn{padding:6px 14px;background:var(--lime);color:#060509;border:none;border-radius:7px;font-family:var(--fu);font-size:12.5px;font-weight:700;cursor:pointer;transition:all .14s}
+.n-post-btn:hover{background:#dcff50;transform:translateY(-1px)}
+.n-ava{width:28px;height:28px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-weight:700;font-size:13px;font-style:italic;color:#060509;cursor:pointer;margin-left:8px}
+
+/* LAYOUT */
+.forum-shell{display:grid;grid-template-columns:260px 1fr 280px;gap:0;max-width:1280px;margin:0 auto;padding:24px 20px 80px;position:relative;z-index:1}
+
+/* ═══ LEFT SIDEBAR ═══ */
+.forum-sidebar{padding-right:20px}
+/* Categories */
+.fs-section{margin-bottom:22px}
+.fs-section-lbl{font-family:var(--fm);font-size:8.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--t3);margin-bottom:10px;padding-left:4px}
+.cat-item{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:9px;cursor:pointer;transition:all .13s;margin-bottom:2px;border:1px solid transparent;text-decoration:none}
+.cat-item:hover{background:rgba(255,255,255,.05)}
+.cat-item.active{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.1)}
+.cat-item.active .cat-name{color:var(--t1)}
+.cat-ico{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.cat-name{font-family:var(--fu);font-size:13px;font-weight:600;color:var(--t2);flex:1}
+.cat-ct{font-family:var(--fm);font-size:9px;color:var(--t3)}
+/* Tags cloud */
+.tags-cloud{display:flex;gap:5px;flex-wrap:wrap}
+.tag-pill{font-family:var(--fm);font-size:8.5px;border-radius:6px;padding:3px 9px;border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.04);color:var(--t2);cursor:pointer;transition:all .12s}
+.tag-pill:hover{color:var(--t1);background:rgba(255,255,255,.08)}
+.tag-pill.active{color:var(--lime);background:rgba(200,255,71,.08);border-color:rgba(200,255,71,.25)}
+/* Online users */
+.online-list{display:flex;flex-direction:column;gap:6px}
+.online-user{display:flex;align-items:center;gap:8px}
+.ou-ava{width:24px;height:24px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-size:11px;font-weight:700;font-style:italic;color:#060509;flex-shrink:0;position:relative}
+.ou-ava::after{content:"";position:absolute;bottom:-1px;right:-1px;width:7px;height:7px;border-radius:50%;background:var(--sage);border:1.5px solid var(--bg1)}
+.ou-name{font-family:var(--fu);font-size:11.5px;font-weight:600;color:var(--t2)}
+.ou-stat{font-family:var(--fm);font-size:8.5px;color:var(--t3);margin-left:auto}
+
+/* ═══ MAIN FEED ═══ */
+.forum-main{padding:0 16px;border-left:1px solid rgba(255,255,255,.06);border-right:1px solid rgba(255,255,255,.06)}
+/* Feed header */
+.feed-header{display:flex;align-items:center;gap:10px;margin-bottom:18px;animation:fadeUp .5s var(--e) both}
+.feed-title{font-family:var(--fd);font-size:26px;font-weight:700;font-style:italic;color:var(--t1);font-optical-sizing:auto;letter-spacing:-.02em;flex:1}
+.feed-sort{display:flex;gap:3px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:8px;padding:3px}
+.sort-btn{padding:4px 10px;border-radius:5px;font-family:var(--fm);font-size:9px;color:var(--t3);background:none;border:none;cursor:pointer;transition:all .12s}
+.sort-btn:hover{color:var(--t2)}.sort-btn.on{background:rgba(255,255,255,.09);color:var(--t1)}
+/* Post cards */
+.post-card{background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.07);border-radius:14px;overflow:hidden;margin-bottom:10px;transition:all .18s;animation:postSlide .4s var(--e) both}
+.post-card:hover{background:rgba(255,255,255,.042);border-color:rgba(255,255,255,.12);transform:translateY(-1px)}
+.post-card.pinned{border-color:rgba(200,255,71,.2);background:rgba(200,255,71,.02)}
+.post-card.solved{border-color:rgba(82,212,156,.2)}
+.pc-main{display:grid;grid-template-columns:48px 1fr;gap:0}
+/* Vote column */
+.pc-vote{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:16px 8px;gap:4px;background:rgba(255,255,255,.02);border-right:1px solid rgba(255,255,255,.06)}
+.vote-btn{width:28px;height:28px;border-radius:7px;border:none;background:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--t3);transition:all .15s}
+.vote-btn:hover{background:rgba(255,255,255,.08);color:var(--t1)}
+.vote-btn.voted-up{color:var(--lime);animation:votePop .3s var(--es)}
+.vote-btn.voted-down{color:var(--rose);animation:votePop .3s var(--es)}
+.vote-ct{font-family:var(--fd);font-size:18px;font-weight:700;font-style:italic;font-optical-sizing:auto;color:var(--t2);line-height:1;text-align:center}
+/* Post body */
+.pc-body{padding:14px 16px}
+.pc-top-row{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.pc-cat-tag{font-family:var(--fm);font-size:8px;border-radius:5px;padding:2px 8px;border:1px solid;flex-shrink:0}
+.pc-solved-tag{font-family:var(--fm);font-size:8px;color:var(--sage);background:rgba(82,212,156,.1);border:1px solid rgba(82,212,156,.25);border-radius:5px;padding:2px 8px;flex-shrink:0}
+.pc-pinned-tag{font-family:var(--fm);font-size:8px;color:var(--lime);background:rgba(200,255,71,.08);border:1px solid rgba(200,255,71,.2);border-radius:5px;padding:2px 8px;flex-shrink:0}
+.pc-title{font-family:var(--fd);font-size:20px;font-weight:600;font-style:italic;color:var(--t1);font-optical-sizing:auto;letter-spacing:-.01em;margin-bottom:7px;cursor:pointer;line-height:1.25;transition:color .14s}
+.pc-title:hover{color:var(--lime)}
+.pc-preview{font-family:var(--fb);font-size:13.5px;color:var(--t2);line-height:1.68;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:10px}
+/* Tags */
+.pc-tags{display:flex;gap:5px;margin-bottom:10px;flex-wrap:wrap}
+.pc-tag{font-family:var(--fm);font-size:8px;border-radius:4px;padding:2px 7px;border:1px solid rgba(255,255,255,.08);color:var(--t3);background:rgba(255,255,255,.04)}
+/* Footer */
+.pc-footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.pc-author{display:flex;align-items:center;gap:6px}
+.pca-ava{width:20px;height:20px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-size:10px;font-weight:700;font-style:italic;color:#060509;flex-shrink:0}
+.pca-name{font-family:var(--fu);font-size:11.5px;font-weight:600;color:var(--t2)}
+.pca-badge{font-family:var(--fm);font-size:7.5px;border-radius:4px;padding:1px 6px;border:1px solid}
+.pc-stat{font-family:var(--fm);font-size:9px;color:var(--t3);display:flex;align-items:center;gap:4px}
+.pc-time{font-family:var(--fm);font-size:9px;color:var(--t3);margin-left:auto}
+.pc-action-btn{font-family:var(--fm);font-size:9px;color:var(--t3);background:none;border:none;cursor:pointer;transition:color .12s;padding:3px 7px;border-radius:5px}
+.pc-action-btn:hover{color:var(--t1);background:rgba(255,255,255,.06)}
+
+/* ═══ POST DETAIL VIEW ═══ */
+.post-detail{display:none;animation:fadeUp .4s var(--e)}
+.post-detail.active{display:block}
+.pd-back{display:flex;align-items:center;gap:8px;font-family:var(--fu);font-size:13px;font-weight:600;color:var(--t2);cursor:pointer;margin-bottom:16px;transition:color .13s;width:fit-content}
+.pd-back:hover{color:var(--t1)}
+.pd-header{background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:20px 22px;margin-bottom:12px}
+.pd-title{font-family:var(--fd);font-size:28px;font-weight:700;font-style:italic;color:var(--t1);font-optical-sizing:auto;letter-spacing:-.025em;line-height:1.12;margin-bottom:12px}
+.pd-meta{display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.pd-body{font-family:var(--fb);font-size:15px;color:var(--t1);line-height:1.84;margin-bottom:16px}
+.pd-body p{margin-bottom:12px}
+.pd-body .katex-display{margin:16px 0}
+.pd-vote-row{display:flex;align-items:center;gap:10px;padding-top:12px;border-top:1px solid rgba(255,255,255,.07)}
+.pd-vote-btn{display:flex;align-items:center;gap:5px;padding:7px 13px;border-radius:8px;border:1px solid;font-family:var(--fu);font-size:12px;font-weight:600;cursor:pointer;transition:all .15s}
+.pd-vote-up{background:rgba(200,255,71,.06);color:var(--lime);border-color:rgba(200,255,71,.25)}
+.pd-vote-up:hover{background:rgba(200,255,71,.12)}
+.pd-vote-up.voted{background:rgba(200,255,71,.18);box-shadow:0 0 10px rgba(200,255,71,.2)}
+.pd-vote-dn{background:rgba(255,255,255,.04);color:var(--t3);border-color:rgba(255,255,255,.1)}
+.pd-vote-dn:hover{background:rgba(255,255,255,.08);color:var(--t2)}
+/* Comments */
+.comments-section{margin-top:12px}
+.cs-header{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.cs-title{font-family:var(--fd);font-size:22px;font-weight:600;font-style:italic;color:var(--t1);font-optical-sizing:auto}
+.comment-card{background:rgba(255,255,255,.022);border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:14px 16px;margin-bottom:8px;transition:all .14s}
+.comment-card:hover{background:rgba(255,255,255,.04)}
+.comment-card.best{border-color:rgba(82,212,156,.3);background:rgba(82,212,156,.04)}
+.comment-card.best::before{content:"✓ Best answer";font-family:var(--fm);font-size:8px;color:var(--sage);letter-spacing:.1em;text-transform:uppercase;display:block;margin-bottom:8px}
+.cc-header{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.cc-ava{width:26px;height:26px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-size:12px;font-weight:700;font-style:italic;color:#060509;flex-shrink:0}
+.cc-name{font-family:var(--fu);font-size:12.5px;font-weight:700;color:var(--t1)}
+.cc-time{font-family:var(--fm);font-size:9px;color:var(--t3);margin-left:auto}
+.cc-body{font-family:var(--fb);font-size:13.5px;color:var(--t2);line-height:1.72}
+.cc-footer{display:flex;align-items:center;gap:8px;margin-top:8px}
+.cc-vote{display:flex;align-items:center;gap:4px;font-family:var(--fm);font-size:9.5px;color:var(--t3);cursor:pointer;padding:3px 7px;border-radius:5px;transition:all .12s;border:none;background:none}
+.cc-vote:hover{background:rgba(255,255,255,.06);color:var(--t1)}
+.cc-vote.up{color:var(--lime)}
+/* New comment composer */
+.comment-composer{background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.1);border-radius:12px;overflow:hidden;margin-top:14px}
+.composer-toolbar{display:flex;gap:3px;padding:8px 12px;background:rgba(255,255,255,.025);border-bottom:1px solid rgba(255,255,255,.07)}
+.ct-btn{height:24px;padding:0 7px;border-radius:4px;font-family:var(--fm);font-size:10px;color:var(--t3);background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);cursor:pointer;transition:all .12s}
+.ct-btn:hover{color:var(--t1);background:rgba(255,255,255,.09)}
+.composer-ta{width:100%;background:none;border:none;padding:12px 16px;font-family:var(--fb);font-size:14px;color:var(--t1);outline:none;resize:none;min-height:100px;line-height:1.72}
+.composer-ta::placeholder{color:var(--t3);font-style:italic}
+.composer-footer{display:flex;align-items:center;gap:9px;padding:10px 14px;border-top:1px solid rgba(255,255,255,.07)}
+.composer-tip{font-family:var(--fm);font-size:9px;color:var(--t3);flex:1}
+.composer-tip kbd{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:3px;padding:1px 5px;font-size:9px}
+.submit-comment-btn{padding:8px 16px;background:var(--lime);color:#060509;border:none;border-radius:8px;font-family:var(--fu);font-size:13px;font-weight:700;cursor:pointer;transition:all .15s}
+.submit-comment-btn:hover{background:#dcff50}
+
+/* ═══ RIGHT SIDEBAR ═══ */
+.forum-right{padding-left:20px}
+/* New post quick composer */
+.quick-compose{background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:16px 18px;margin-bottom:20px}
+.qc-title{font-family:var(--fd);font-size:18px;font-weight:600;font-style:italic;color:var(--t1);font-optical-sizing:auto;margin-bottom:12px}
+.qc-input{width:100%;background:rgba(255,255,255,.04);border:1.5px solid rgba(255,255,255,.09);border-radius:9px;padding:10px 13px;font-family:var(--fu);font-size:13.5px;color:var(--t1);outline:none;margin-bottom:8px;transition:all .18s}
+.qc-input:focus{border-color:rgba(200,255,71,.4)}
+.qc-input::placeholder{color:var(--t3);font-size:13px}
+.qc-ta{width:100%;background:rgba(255,255,255,.04);border:1.5px solid rgba(255,255,255,.09);border-radius:9px;padding:10px 13px;font-family:var(--fb);font-size:13.5px;color:var(--t1);outline:none;resize:none;height:90px;margin-bottom:8px;transition:all .18s;line-height:1.7}
+.qc-ta:focus{border-color:rgba(200,255,71,.35)}
+.qc-ta::placeholder{color:var(--t3);font-style:italic}
+.qc-cat-row{display:flex;gap:5px;margin-bottom:10px;flex-wrap:wrap}
+.qc-cat{font-family:var(--fm);font-size:8.5px;border-radius:5px;padding:3px 9px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);color:var(--t3);cursor:pointer;transition:all .12s}
+.qc-cat:hover{color:var(--t2)}.qc-cat.on{color:var(--lime);background:rgba(200,255,71,.08);border-color:rgba(200,255,71,.25)}
+.qc-submit{width:100%;padding:10px;background:var(--lime);color:#060509;border:none;border-radius:9px;font-family:var(--fu);font-size:14px;font-weight:700;cursor:pointer;transition:all .15s}
+.qc-submit:hover{background:#dcff50;transform:translateY(-1px)}
+/* Trending topics */
+.trend-list{display:flex;flex-direction:column;gap:6px}
+.trend-item{display:flex;align-items:center;gap:10px;padding:9px 12px;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.07);border-radius:10px;cursor:pointer;transition:all .13s}
+.trend-item:hover{background:rgba(255,255,255,.05);transform:translateX(3px)}
+.ti-rank{font-family:var(--fd);font-size:18px;font-weight:700;font-style:italic;color:var(--t4);font-optical-sizing:auto;width:20px;text-align:center;flex-shrink:0}
+.ti-rank.r1{color:var(--gold)}.ti-rank.r2{color:var(--t2)}.ti-rank.r3{color:var(--amber)}
+.ti-body{flex:1;min-width:0}
+.ti-title{font-family:var(--fu);font-size:12.5px;font-weight:600;color:var(--t1);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-bottom:2px}
+.ti-meta{font-family:var(--fm);font-size:8.5px;color:var(--t3)}
+.ti-votes{font-family:var(--fd);font-size:16px;font-style:italic;color:var(--lime);font-optical-sizing:auto;line-height:1;flex-shrink:0}
+/* Top contributors */
+.contrib-list{display:flex;flex-direction:column;gap:5px}
+.contrib-item{display:flex;align-items:center;gap:9px;padding:7px 10px;border-radius:9px;cursor:default;transition:background .12s}
+.contrib-item:hover{background:rgba(255,255,255,.04)}
+.ci-rank{font-family:var(--fm);font-size:9px;color:var(--t3);width:14px;text-align:center;flex-shrink:0}
+.ci-ava{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-size:13px;font-weight:700;font-style:italic;color:#060509;flex-shrink:0}
+.ci-info{flex:1;min-width:0}
+.ci-name{font-family:var(--fu);font-size:12px;font-weight:600;color:var(--t1);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ci-stat{font-family:var(--fm);font-size:8.5px;color:var(--t3)}
+.ci-score{font-family:var(--fd);font-size:18px;font-style:italic;color:var(--lime);font-optical-sizing:auto;line-height:1;flex-shrink:0}
+/* Section header in sidebar */
+.sidebar-section{margin-bottom:22px}
+.sidebar-section-title{font-family:var(--fd);font-size:17px;font-weight:600;font-style:italic;color:var(--t1);font-optical-sizing:auto;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.sst-ct{font-family:var(--fm);font-size:9px;color:var(--t3);margin-left:auto}
+
+/* Toast */
+.toast-tray{position:fixed;top:64px;right:14px;z-index:9999;display:flex;flex-direction:column;gap:5px;pointer-events:none}
+.toast{background:rgba(13,11,19,.96);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:9px 13px;display:flex;align-items:center;gap:9px;box-shadow:0 8px 26px rgba(0,0,0,.65);max-width:290px;pointer-events:auto;animation:toastIn .3s var(--e)}
+.toast.out{animation:toastOut .28s ease forwards}
+.t-ico{font-size:14px;flex-shrink:0}.t-t{font-family:var(--fu);font-size:11.5px;font-weight:700;color:var(--t1);margin-bottom:1px}.t-m{font-family:var(--fm);font-size:9px;color:var(--t2)}
+
+/* KaTeX */
+.katex{font-size:1.05em}
+.katex-display{overflow-x:auto;padding:8px 0}
+
+@media(max-width:1100px){.forum-shell{grid-template-columns:220px 1fr 0}.forum-right{display:none}}
+@media(max-width:800px){.forum-shell{grid-template-columns:1fr;padding:16px}.forum-sidebar{display:none}}
+
+/* ═══════════ OLYMPATH SHARED MOBILE NAV ═══════════ */
+@media(max-width:640px){
+  .n-links{display:none !important}
+  .n-mob-burger{display:flex !important}
+  .op-mob-menu{display:block !important}
+  .op-mob-bottom-nav{display:grid !important}
+  body{padding-bottom:60px}
+}
+.op-mob-menu{
+  display:none;position:fixed;top:54px;left:0;right:0;z-index:9800;
+  background:rgba(6,5,9,.97);backdrop-filter:blur(24px);
+  border-bottom:1px solid rgba(255,255,255,.08);padding:10px 14px 16px;
+  pointer-events:none;opacity:0;transform:translateY(-4px);
+  transition:opacity .22s ease,transform .22s cubic-bezier(.16,1,.3,1);
+}
+.op-mob-menu.active{pointer-events:auto;opacity:1;transform:translateY(0)}
+.op-mm-a{display:block;padding:10px 10px;border-radius:8px;font-family:var(--fu);font-size:14px;font-weight:500;color:var(--t2);text-decoration:none;transition:all .13s}
+.op-mm-a:hover,.op-mm-a.on{color:var(--t1);background:rgba(255,255,255,.05)}
+.op-mob-bottom-nav{
+  display:none;position:fixed;bottom:0;left:0;right:0;z-index:9700;
+  background:rgba(6,5,9,.96);backdrop-filter:blur(20px);
+  border-top:1px solid rgba(255,255,255,.08);
+  padding:6px 0 max(6px,env(safe-area-inset-bottom));
+  grid-template-columns:repeat(5,1fr);text-align:center;
+}
+.op-bn-a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;text-decoration:none}
+.op-bn-ico{font-size:18px;line-height:1;color:var(--t3)}
+.op-bn-lb{font-family:var(--fu);font-size:9px;font-weight:600;color:var(--t3)}
+.op-bn-a.on .op-bn-ico,.op-bn-a.on .op-bn-lb{color:var(--lime)}
+/* ═══════════════════════════════════════════════════ */
+</style>
+<script src="explorelimits-auth-guard.js" data-role="student"></script>
+<script src="explorelimits-chem-toolbar.js"></script>
+<script src="explorelimits-utils.js"></script>
+<script src="explorelimits-shared.js"></script>
+  <meta property="og:title" content="Forum — ExploreLimits"/>
+  <meta property="og:description" content="Discuss chemistry olympiad problems with students and contributors from Russia, Kazakhstan, and beyond."/>
+  <meta property="og:type" content="website"/>
+  <meta property="og:site_name" content="ExploreLimits"/>
+  <meta property="og:image" content="https://iplgyolprjffsmzlygpk.supabase.co/storage/v1/object/public/assets/og-image.png"/>
+  <meta name="twitter:card" content="summary"/>
+  <meta name="twitter:title" content="Forum — ExploreLimits"/>
+  <meta name="twitter:description" content="Discuss chemistry olympiad problems with students and contributors from Russia, Kazakhstan, and beyond."/>
+  <meta name="description" content="Discuss chemistry olympiad problems with students and contributors from Russia, Kazakhstan, and beyond."/>
+<link rel="stylesheet" href="explorelimits-design.css"/>
+<link rel="stylesheet" href="explorelimits-mobile.css"/>
+</head>
+<body data-page="forum" >
+<div class="mesh"></div>
+<div id="cur"></div><div id="cur-r"></div>
+<div class="toast-tray" id="toast-tray"></div>
+
+
+<div class="forum-shell">
+
+  <!-- LEFT SIDEBAR -->
+  <div class="forum-sidebar">
+    <div class="fs-section">
+      <div class="fs-section-lbl">Categories</div>
+      <a class="cat-item active" onclick="filterCategory('all')">
+        <div class="cat-ico" style="background:rgba(255,255,255,.06)">💬</div>
+        <span class="cat-name">All discussions</span>
+        <span class="cat-ct" id="ct-all">—</span>
+      </a>
+      <a class="cat-item" onclick="filterCategory('question')">
+        <div class="cat-ico" style="background:rgba(200,255,71,.1)">❓</div>
+        <span class="cat-name">Questions</span>
+        <span class="cat-ct" id="ct-question">—</span>
+      </a>
+      <a class="cat-item" onclick="filterCategory('solution')">
+        <div class="cat-ico" style="background:rgba(82,212,156,.1)">💡</div>
+        <span class="cat-name">Solutions</span>
+        <span class="cat-ct" id="ct-solution">—</span>
+      </a>
+      <a class="cat-item" onclick="filterCategory('discussion')">
+        <div class="cat-ico" style="background:rgba(94,180,244,.1)">🗣</div>
+        <span class="cat-name">Discussion</span>
+        <span class="cat-ct" id="ct-discussion">—</span>
+      </a>
+      <a class="cat-item" onclick="filterCategory('resource')">
+        <div class="cat-ico" style="background:rgba(152,120,238,.1)">📚</div>
+        <span class="cat-name">Resources</span>
+        <span class="cat-ct" id="ct-resource">—</span>
+      </a>
+      <a class="cat-item" onclick="filterCategory('contest')">
+        <div class="cat-ico" style="background:rgba(238,104,104,.1)">🏆</div>
+        <span class="cat-name">Contests</span>
+        <span class="cat-ct" id="ct-contest">—</span>
+      </a>
+    </div>
+    <div class="fs-section">
+      <div class="fs-section-lbl">Topic tags</div>
+      <div class="tags-cloud" id="tags-cloud"></div>
+    </div>
+    <div class="fs-section">
+      <div class="fs-section-lbl">Online now</div>
+      <div class="online-list" id="online-list"></div>
+    </div>
+  </div>
+
+  <!-- MAIN FEED -->
+  <div class="forum-main">
+    <!-- Feed list -->
+    <div id="feed-view">
+      <div class="feed-header">
+        <div class="feed-title" id="feed-title">All discussions</div>
+        <div class="feed-sort">
+          <button class="sort-btn on" onclick="sortFeed('hot')">🔥 Hot</button>
+          <button class="sort-btn" onclick="sortFeed('new')">New</button>
+          <button class="sort-btn" onclick="sortFeed('top')">Top</button>
+          <button class="sort-btn" onclick="sortFeed('unanswered')">Unanswered</button>
+        </div>
+      </div>
+      <div id="posts-list"></div>
+    </div>
+    <!-- Post detail -->
+    <div id="detail-view" class="post-detail">
+      <div class="pd-back" onclick="closePD()">← Back to discussions</div>
+      <div id="pd-content"></div>
+    </div>
+  </div>
+
+  <!-- RIGHT SIDEBAR -->
+  <div class="forum-right">
+    <div class="sidebar-section">
+      <div class="qc-title">Ask the community</div>
+      <div class="quick-compose">
+        <input class="qc-input" type="text" id="qc-title" placeholder="Your question or topic…" aria-label="Question title"/>
+        <textarea class="qc-ta" id="qc-body" placeholder="Describe your question. You can use $LaTeX$ for equations, e.g. $\Delta G = \Delta H - T\Delta S$" aria-label="Question body"></textarea>
+        <div class="qc-cat-row">
+          <div class="qc-cat on" data-cat="question" onclick="selectQCCat(this)">❓ Question</div>
+          <div class="qc-cat" data-cat="discussion" onclick="selectQCCat(this)">🗣 Discussion</div>
+          <div class="qc-cat" data-cat="solution" onclick="selectQCCat(this)">💡 Solution</div>
+          <div class="qc-cat" data-cat="resource" onclick="selectQCCat(this)">📚 Resource</div>
+        </div>
+        <button class="qc-submit" onclick="submitPost()">Post to community</button>
+      </div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">🔥 Trending this week<span class="sst-ct" id="trend-ct">—</span></div>
+      <div class="trend-list" id="trend-list"></div>
+    </div>
+    <div class="sidebar-section" style="margin-top:20px">
+      <div class="sidebar-section-title">🏅 Top contributors<span class="sst-ct">This month</span></div>
+      <div class="contrib-list" id="contrib-list"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ExploreLimits Forum — Full community platform */
+const LS_AUTH='explorelimits_user_v1';
+let user=null, posts=[], votes={}, activeCat='all', activeSort='hot', activeTag=null, searchQ='';
+let qcCat='question';
+
+const CATS={all:'All discussions',question:'Questions',solution:'Solutions',discussion:'Discussion',resource:'Resources',contest:'Contests'};
+const CAT_META={
+  question:{color:'#C8FF47',bg:'rgba(200,255,71,.08)',border:'rgba(200,255,71,.25)',ico:'❓'},
+  solution:{color:'#52D49C',bg:'rgba(82,212,156,.08)',border:'rgba(82,212,156,.25)',ico:'💡'},
+  discussion:{color:'#5EB4F4',bg:'rgba(94,180,244,.08)',border:'rgba(94,180,244,.25)',ico:'🗣'},
+  resource:{color:'#9878EE',bg:'rgba(152,120,238,.08)',border:'rgba(152,120,238,.25)',ico:'📚'},
+  contest:{color:'#EE6868',bg:'rgba(238,104,104,.08)',border:'rgba(238,104,104,.25)',ico:'🏆'},
+};
+const TOPIC_COLORS={'Atomic Structure':'#C8FF47','Thermodynamics':'#5EB4F4','Kinetics':'#5EB4F4','Equilibrium':'#5EB4F4','Organic':'#F2C240','Acid-Base':'#52D49C','Electrochemistry':'#5EB4F4','VsOSh':'#C8FF47','Mendeleev':'#F2C240','IChO':'#9878EE','General':'#8A8478'};
+
+const DEMO_POSTS=[
+  {id:'p1',cat:'question',title:'Why does Fe lose 4s electrons before 3d when forming cations?',
+   body:'I know that in Fe neutral the config is [Ar] 3d⁶ 4s², but when we go to Fe²⁺ we get [Ar] 3d⁶ — not [Ar] 3d⁴ 4s². Why do 4s electrons go first?\n\nIs it just energetics or is there a deeper principle at play?',
+   preview:'I know that in Fe neutral the config is [Ar] 3d⁶ 4s², but when we go to Fe²⁺ we get [Ar] 3d⁶ — not [Ar] 3d⁴ 4s². Why do 4s electrons go first?',
+   tags:['Atomic Structure','Electron Config','Transition Metals'],
+   author:{name:'Amir S.',school:'NIS Astana',grad:'linear-gradient(135deg,#52D49C,#C8FF47)',role:'contributor'},
+   votes:24,comments:8,views:312,time:'2h ago',solved:true,pinned:false,
+   bestAnswer:1,
+   answers:[
+     {id:'a1',author:{name:'Katya P.',school:'Lyceum 239',grad:'linear-gradient(135deg,#9878EE,#5EB4F4)',role:'moderator'},
+      body:'Great question! This is one of the most commonly confused points in transition metal chemistry.\n\n**The key principle:** When electrons are being *removed* (ionization), the relevant energies are those of the *ion*, not the neutral atom.\n\nIn the neutral atom, 4s is filled before 3d because the effective nuclear charge experienced by a 4s electron is *lower* (it is better shielded), making 4s *lower* in energy than 3d for neutral atoms.\n\nHowever, in cations (after removing one or more electrons), the effective nuclear charge *increases* for all remaining electrons. The 3d electrons now become lower in energy than 4s. So 4s is the *highest-energy* subshell in the ion, and it comes off first.\n\nMathematically: $E_{3d} < E_{4s}$ in the cation, but $E_{4s} < E_{3d}$ in the neutral atom for some transition metals.\n\nThis is why:\n$$\\text{Fe}: [\\text{Ar}]\\, 3d^6\\, 4s^2 \\xrightarrow{-2e^-} [\\text{Ar}]\\, 3d^6$$\n\nNot $[\\text{Ar}]\\, 3d^4\\, 4s^2$.',
+      votes:31,time:'1h 45m ago',best:true,upvoted:false},
+     {id:'a2',author:{name:'Marcus T.',school:'TNHS',grad:'linear-gradient(135deg,#F2C240,#F08830)',role:'student'},
+      body:'To add to Katya\'s excellent answer — a practical rule that works for all exam purposes:\n\n**Rule:** For transition metal cations, always remove electrons from the orbital with the highest *n* first. If equal *n*, remove from highest *l*.\n\nSo for any first-row transition metal: remove 4s before 3d.\n\nThis rule is almost universally correct for exam problems at VsOSh/Mendeleev level.',
+      votes:12,time:'1h 30m ago',best:false,upvoted:false},
+   ]},
+
+  {id:'p2',cat:'solution',title:'Full solution: IChO 2023 Problem 2 — Thermodynamics of N₂O₄ dissociation',
+   body:'Sharing my worked solution to IChO 2023 Problem 2. The key steps are: ①calculate ΔG° from ΔH° and ΔS°, ②find Kp using ΔG° = -RT ln Kp, ③use the degree of dissociation to find equilibrium composition.\n\n**Part (a):** ΔG° = ΔH° − TΔS° = −57.2 kJ − (298)(−0.1758 kJ/K) = −57.2 + 52.4 = −4.8 kJ/mol\n**Part (b):** Kp = e^(4800/8.314×298) = e^(1.938) ≈ 6.84',
+   preview:'Sharing my full worked solution to IChO 2023 Problem 2 on N₂O₄ thermodynamics. All 4 parts covered with equations.',
+   tags:['Thermodynamics','IChO','ΔG','Equilibrium'],
+   author:{name:'Sofia A.',school:'MSU Lyceum',grad:'linear-gradient(135deg,#C8FF47,#F2C240)',role:'contributor'},
+   votes:47,comments:5,views:891,time:'5h ago',solved:false,pinned:true,answers:[],bestAnswer:null},
+
+  {id:'p3',cat:'discussion',title:'Is it worth learning IChO topics if your target is only VsOSh regional?',
+   body:'I\'m currently in grade 9 and preparing for VsOSh. My school chemistry teacher says I should focus only on the VsOSh syllabus, but some of the IChO topics (especially more thermodynamics and kinetics) seem really interesting and also come up in some VsOSh problems.\n\nWhat do people here think? Should I stay focused or broaden my preparation?',
+   preview:'I\'m in grade 9 preparing for VsOSh regional. Is it worth studying extra IChO topics or should I stay focused on the required syllabus?',
+   tags:['VsOSh','Strategy','IChO','General'],
+   author:{name:'Pavel M.',school:'PhMD Almaty',grad:'linear-gradient(135deg,#5EB4F4,#52D49C)',role:'student'},
+   votes:18,comments:12,views:445,time:'1d ago',solved:false,pinned:false,answers:[],bestAnswer:null},
+
+  {id:'p4',cat:'resource',title:'Henderson-Hasselbalch deep dive: everything you need for olympiads',
+   body:'I\'ve compiled everything about the Henderson-Hasselbalch equation for olympiad use. Covers: derivation from Ka, buffer capacity, polyprotic acids, common mistakes, and 6 worked examples at VsOSh and Mendeleev level.\n\nThe most common mistake: forgetting that H-H is only valid when [HA] >> Ka.',
+   preview:'Complete guide to Henderson-Hasselbalch for olympiad use. Derivation, buffer capacity, polyprotic acids, common mistakes, 6 worked examples.',
+   tags:['Acid-Base','Henderson-Hasselbalch','VsOSh','Mendeleev'],
+   author:{name:'Katya P.',school:'Lyceum 239',grad:'linear-gradient(135deg,#9878EE,#5EB4F4)',role:'moderator'},
+   votes:83,comments:14,views:2140,time:'3d ago',solved:false,pinned:false,answers:[],bestAnswer:null},
+
+  {id:'p5',cat:'question',title:'How to determine reaction order from experimental data without graphing?',
+   body:'I understand the graphical method (plot ln[A] vs t for 1st order, etc.) but at olympiads we often need to determine order quickly from a data table. Is there a fast algebraic method?\n\nFor example, given this data:\n| [A] (M) | Rate (M/s) |\n|---|---|\n| 0.10 | 2.0×10⁻⁴ |\n| 0.20 | 8.0×10⁻⁴ |\n\nHow do I determine the order in A?',
+   preview:'Is there a fast algebraic method to determine reaction order from a data table without graphing? Looking for a quick olympiad technique.',
+   tags:['Kinetics','Rate Law','Technique','VsOSh'],
+   author:{name:'New student',school:'—',grad:'linear-gradient(135deg,#F08830,#EE6868)',role:'student'},
+   votes:11,comments:4,views:178,time:'6h ago',solved:true,pinned:false,answers:[],bestAnswer:null},
+
+  {id:'p6',cat:'contest',title:'VsOSh 2024 Regional — post your scores and discuss problems',
+   body:'For those who took the VsOSh 2024 Regional stage: share your scores, discuss which problems tripped you up, and compare approaches!\n\nI found Problem 4 (the electrochemistry one) particularly nasty — the Nernst equation with non-standard concentrations wasn\'t obvious.',
+   preview:'Discussion thread for VsOSh 2024 Regional stage. Share scores, compare solutions, discuss tricky problems. Electrochemistry problem 4 discussion.',
+   tags:['VsOSh','Contest','2024','Electrochemistry'],
+   author:{name:'Amir S.',school:'NIS Astana',grad:'linear-gradient(135deg,#52D49C,#C8FF47)',role:'contributor'},
+   votes:29,comments:22,views:1290,time:'2d ago',solved:false,pinned:false,answers:[],bestAnswer:null},
+
+  {id:'p7',cat:'question',title:'Arrhenius equation: why does increasing temperature increase rate constant exponentially?',
+   body:'I understand the formula $k = Ae^{-E_a/RT}$ but I want to understand it intuitively. Why is it an *exponential* relationship with temperature, not linear? And what does the pre-exponential factor A actually represent physically?',
+   preview:'Intuitive explanation needed for why k = Ae^(-Ea/RT) gives exponential dependence on temperature, not linear. What does A represent?',
+   tags:['Kinetics','Arrhenius','Theory'],
+   author:{name:'Marcus T.',school:'TNHS',grad:'linear-gradient(135deg,#F2C240,#F08830)',role:'student'},
+   votes:15,comments:3,views:221,time:'8h ago',solved:false,pinned:false,answers:[],bestAnswer:null},
+];
+
+const ONLINE_USERS=[
+  {name:'Katya P.',grad:'linear-gradient(135deg,#9878EE,#5EB4F4)',stat:'Viewing Thermo'},
+  {name:'Sofia A.',grad:'linear-gradient(135deg,#C8FF47,#F2C240)',stat:'Writing answer'},
+  {name:'Marcus T.',grad:'linear-gradient(135deg,#F2C240,#F08830)',stat:'Browsing'},
+  {name:'Pavel M.',grad:'linear-gradient(135deg,#5EB4F4,#52D49C)',stat:'Reading'},
+];
+
+const TOP_CONTRIBUTORS=[
+  {name:'Katya P.',grad:'linear-gradient(135deg,#9878EE,#5EB4F4)',score:284,answers:47},
+  {name:'Sofia A.',grad:'linear-gradient(135deg,#C8FF47,#F2C240)',score:195,answers:31},
+  {name:'Amir S.',grad:'linear-gradient(135deg,#52D49C,#C8FF47)',score:167,answers:28},
+  {name:'Marcus T.',grad:'linear-gradient(135deg,#F2C240,#F08830)',score:102,answers:19},
+  {name:'Pavel M.',grad:'linear-gradient(135deg,#5EB4F4,#52D49C)',score:78,answers:14},
+];
+
+/* ══ INIT ══ */
+function init(){
+  try{user=JSON.parse(localStorage.getItem(LS_AUTH)||'null')}catch(e){}
+  if(!user?.loggedIn){window.location.href='explorelimits-auth.html';return}
+  posts=[...DEMO_POSTS];
+  try{const saved=JSON.parse(localStorage.getItem('explorelimits_forum_v1')||'[]');posts=[...saved,...DEMO_POSTS.filter(p=>!saved.find(s=>s.id===p.id))];}catch(e){}
+  try{votes=JSON.parse(localStorage.getItem('explorelimits_forum_votes')||'{}')}catch(e){}
+  const ava=document.getElementById('nav-ava');ava.textContent=(user.fname||'A').charAt(0).toUpperCase();ava.style.background=user.avatarGradient||'linear-gradient(135deg,#52D49C,#C8FF47)';
+  renderCounts();renderTags();renderOnline();renderTrending();renderContributors();renderFeed();
+  // Load real posts from Supabase
+  setTimeout(async function(){
+    try {
+      const realPosts = await window.ELLive?.fetchForumPosts(30);
+      if (!realPosts || !realPosts.length) return;
+      const newPosts = realPosts.map(function(r){
+        return {
+          id: r.id || 'r'+r.created_at,
+          cat: r.category || 'general',
+          title: r.title || '(no title)',
+          body: r.body || '',
+          preview: (r.body||'').slice(0,140),
+          tags: [],
+          author: {
+            name: r.author_name || 'ExploreLimits Student',
+            school: r.author_school || '',
+            grad: r.author_gradient || 'linear-gradient(135deg,#52D49C,#C8FF47)',
+            role: r.author_role || 'student'
+          },
+          votes: r.votes || 0,
+          comments: r.reply_count || 0,
+          views: r.views || 1,
+          time: r.created_at ? new Date(r.created_at).toLocaleDateString('en',{day:'numeric',month:'short'}) : 'recently',
+          solved: !!r.solved,
+          pinned: !!r.pinned,
+          answers: []
+        };
+      });
+      // Prepend real posts, keeping demo posts as fallback content
+      posts = [...newPosts, ...DEMO_POSTS.filter(d => !newPosts.find(r => r.title === d.title))];
+      renderCounts(); renderFeed(); renderTrending();
+    } catch(e) { /* silent */ }
+  }, 600);
+}
+
+/* ══ SIDEBAR RENDERING ══ */
+function renderCounts(){
+  Object.keys(CATS).forEach(cat=>{
+    const el=document.getElementById('ct-'+cat);
+    if(el)el.textContent=cat==='all'?posts.length:posts.filter(p=>p.cat===cat).length;
+  });
+}
+
+function renderTags(){
+  const allTags=new Set(posts.flatMap(p=>p.tags||[]));
+  document.getElementById('tags-cloud').innerHTML=[...allTags].slice(0,20).map(t=>{
+    const c=TOPIC_COLORS[t]||'var(--t2)';
+    return `<div class="tag-pill${activeTag===t?' active':''}" style="${activeTag===t?`color:${c};background:${c}14;border-color:${c}35`:''}" onclick="filterTag('${t}')">${t}</div>`;
+  }).join('');
+}
+
+function renderOnline(){
+  document.getElementById('online-list').innerHTML=ONLINE_USERS.map(u=>`
+    <div class="online-user">
+      <div class="ou-ava" style="background:${u.grad}">${u.name.charAt(0)}</div>
+      <div class="ou-name">${u.name}</div>
+      <div class="ou-stat">${u.stat}</div>
+    </div>`).join('');
+}
+
+function renderTrending(){
+  const sorted=[...posts].sort((a,b)=>b.votes+b.views/10-(a.votes+a.views/10)).slice(0,6);
+  document.getElementById('trend-ct').textContent=sorted.length;
+  document.getElementById('trend-list').innerHTML=sorted.map((p,i)=>`
+    <div class="trend-item" onclick="openPD('${p.id}')">
+      <div class="ti-rank${i<3?' r'+(i+1):''}">${i+1}</div>
+      <div class="ti-body"><div class="ti-title">${p.title}</div><div class="ti-meta">${p.comments} replies · ${p.views} views</div></div>
+      <div class="ti-votes">↑${p.votes}</div>
+    </div>`).join('');
+}
+
+function renderContributors(){
+  document.getElementById('contrib-list').innerHTML=TOP_CONTRIBUTORS.map((u,i)=>`
+    <div class="contrib-item">
+      <div class="ci-rank">${i+1}</div>
+      <div class="ci-ava" style="background:${u.grad}">${u.name.charAt(0)}</div>
+      <div class="ci-info"><div class="ci-name">${u.name}</div><div class="ci-stat">${u.answers} answers</div></div>
+      <div class="ci-score">${u.score}</div>
+    </div>`).join('');
+}
+
+/* ══ FEED ══ */
+function getFilteredPosts(){
+  let filtered=[...posts];
+  if(activeCat!=='all')filtered=filtered.filter(p=>p.cat===activeCat);
+  if(activeTag)filtered=filtered.filter(p=>p.tags?.includes(activeTag));
+  if(searchQ)filtered=filtered.filter(p=>p.title.toLowerCase().includes(searchQ)||p.preview.toLowerCase().includes(searchQ));
+  if(activeSort==='hot')filtered.sort((a,b)=>(b.votes*3+b.comments*5+b.views*.1)-(a.votes*3+a.comments*5+a.views*.1));
+  else if(activeSort==='new')filtered.sort((a,b)=>b.id.localeCompare(a.id));
+  else if(activeSort==='top')filtered.sort((a,b)=>b.votes-a.votes);
+  else if(activeSort==='unanswered')filtered=filtered.filter(p=>p.comments===0||!p.solved);
+  // Pinned first
+  filtered.sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0));
+  return filtered;
+}
+
+function renderFeed(){
+  const filtered=getFilteredPosts();
+  document.getElementById('feed-title').textContent=CATS[activeCat]||'All discussions';
+  const container=document.getElementById('posts-list');
+  if(!filtered.length){container.innerHTML=`<div style="text-align:center;padding:60px 0;font-family:var(--fb);font-size:15px;color:var(--t3);font-style:italic">No posts match your filters.</div>`;return;}
+  container.innerHTML=filtered.map((p,i)=>buildPostCard(p,i)).join('');
+}
+
+function buildPostCard(p,i){
+  const cm=CAT_META[p.cat]||CAT_META.question;
+  const userVote=votes[p.id]||0;
+  const voteColor=userVote===1?'var(--lime)':userVote===-1?'var(--rose)':'var(--t3)';
+  const voteClass=userVote===1?'voted-up':userVote===-1?'voted-down':'';
+  const catBorder=CAT_BORDER[p.cat]||'rgba(255,255,255,.15)';
+  return `<div class="post-card${p.pinned?' pinned':''}${p.solved?' solved':''}" style="animation-delay:${i*.05}s;border-left-color:${p.pinned?'var(--lime)':p.solved?'var(--sage)':catBorder}">
+    <div class="pc-main">
+      <div class="pc-vote">
+        <button class="vote-btn${userVote===1?' voted-up':''}" onclick="votePost('${p.id}',1)">▲</button>
+        <div class="vote-ct" style="color:${p.votes>0?'var(--lime)':p.votes<0?'var(--rose)':'var(--t2)'}">${p.votes+(userVote||0)}</div>
+        <button class="vote-btn${userVote===-1?' voted-down':''}" onclick="votePost('${p.id}',-1)">▼</button>
+      </div>
+      <div class="pc-body">
+        <div class="pc-top-row">
+          ${p.pinned?'<span class="pc-pinned-tag">📌 Pinned</span>':''}
+          ${p.solved?'<span class="pc-solved-tag">✓ Solved</span>':''}
+          <span class="pc-cat-tag" style="color:${cm.color};background:${cm.bg};border-color:${cm.border}">${cm.ico} ${p.cat}</span>
+        </div>
+        <div class="pc-title" onclick="(window.openPostDetail||openPD)('${p.id}')" style="cursor:pointer">${p.title}</div>
+        <div class="pc-preview">${p.preview}</div>
+        <div class="pc-tags">${(p.tags||[]).slice(0,4).map(t=>`<span class="pc-tag">${t}</span>`).join('')}</div>
+        <div class="pc-footer">
+          <div class="pc-author">
+            <div class="pca-ava" style="background:${p.author.grad}">${p.author.name.charAt(0)}</div>
+            <div class="pca-name">${p.author.name}</div>
+            ${p.author.role!=='student'?`<span class="pca-badge" style="color:${p.author.role==='moderator'?'var(--violet)':'var(--sky)'};background:${p.author.role==='moderator'?'rgba(152,120,238,.1)':'rgba(94,180,244,.1)'};border-color:${p.author.role==='moderator'?'rgba(152,120,238,.25)':'rgba(94,180,244,.25)'}">${p.author.role}</span>`:''}
+          </div>
+          <div class="pc-stat">💬 ${p.comments}</div>
+          <div class="pc-stat">👁 ${p.views}</div>
+          <div class="pc-time">${p.time}</div>
+          <button class="pc-action-btn" onclick="(window.openPostDetail||openPD)('${p.id}')">Read →</button>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ══ POST DETAIL ══ */
+function openPD(id){
+  const p=posts.find(x=>x.id===id);if(!p)return;
+  p.views++;
+  document.getElementById('feed-view').style.display='none';
+  const dv=document.getElementById('detail-view');dv.classList.add('active');
+  const cm=CAT_META[p.cat]||CAT_META.question;
+  const myVote=votes[id]||0;
+  let html=`<div class="pd-header">
+    <div class="pd-meta">
+      <span class="pc-cat-tag" style="color:${cm.color};background:${cm.bg};border-color:${cm.border}">${cm.ico} ${p.cat}</span>
+      ${p.solved?'<span class="pc-solved-tag">✓ Solved</span>':''}
+      ${p.pinned?'<span class="pc-pinned-tag">📌 Pinned</span>':''}
+      <span style="font-family:var(--fm);font-size:9px;color:var(--t3)">${p.time}</span>
+      <span style="font-family:var(--fm);font-size:9px;color:var(--t3)">· ${p.views} views</span>
+    </div>
+    <h1 class="pd-title">${p.title}</h1>
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+      <div class="pca-ava" style="background:${p.author.grad};width:32px;height:32px;border-radius:9px;font-size:15px">${p.author.name.charAt(0)}</div>
+      <div>
+        <div style="font-family:var(--fu);font-size:13px;font-weight:700;color:var(--t1)">${p.author.name}</div>
+        <div style="font-family:var(--fm);font-size:9px;color:var(--t3)">${p.author.school}</div>
+      </div>
+    </div>
+    <div class="pd-body">${p.body.replace(/\n/g,'<br>').replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\*(.+?)\*/g,'<em>$1</em>')}</div>
+    <div class="pc-tags" style="margin-bottom:14px">${(p.tags||[]).map(t=>`<span class="pc-tag">${t}</span>`).join('')}</div>
+    <div class="pd-vote-row">
+      <button class="pd-vote-btn pd-vote-up${myVote===1?' voted':''}" onclick="votePost('${id}',1);rerenderVotes('${id}')">▲ ${p.votes+(myVote||0)} helpful</button>
+      <button class="pd-vote-btn pd-vote-dn" onclick="votePost('${id}',-1);rerenderVotes('${id}')">▼ Not helpful</button>
+      <button style="margin-left:auto;padding:7px 13px;background:none;border:1px solid rgba(255,255,255,.1);border-radius:8px;font-family:var(--fu);font-size:12px;color:var(--t2);cursor:pointer;transition:all .14s" onclick="showToast('🔗','Link copied!','URL copied to clipboard.',2000)">Share</button>
+    </div>
+  </div>`;
+  // Answers/comments
+  if(p.answers&&p.answers.length){
+    html+=`<div class="comments-section">
+    <div class="cs-header"><div class="cs-title">${p.answers.length} Answer${p.answers.length>1?'s':''}</div></div>`;
+    const sorted=[...p.answers].sort((a,b)=>(b.best?1:0)-(a.best?1:0)+(b.votes-a.votes));
+    sorted.forEach(ans=>{
+      html+=`<div class="comment-card${ans.best?' best':''}">
+        <div class="cc-header">
+          <div class="cc-ava" style="background:${ans.author.grad};width:28px;height:28px;border-radius:8px;font-size:13px">${ans.author.name.charAt(0)}</div>
+          <div class="cc-name">${ans.author.name}</div>
+          ${ans.author.role!=='student'?`<span class="pca-badge" style="font-size:8px;color:${ans.author.role==='moderator'?'var(--violet)':'var(--sky)'};background:${ans.author.role==='moderator'?'rgba(152,120,238,.1)':'rgba(94,180,244,.1)'};border-color:${ans.author.role==='moderator'?'rgba(152,120,238,.25)':'rgba(94,180,244,.25)'};border-radius:4px;padding:1px 6px;border:1px solid">${ans.author.role}</span>`:''}
+          <div class="cc-time">${ans.time}</div>
+        </div>
+        <div class="cc-body" id="ans-${ans.id}">${ans.body.replace(/\n/g,'<br>').replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\*(.+?)\*/g,'<em>$1</em>')}</div>
+        <div class="cc-footer">
+          <button class="cc-vote${ans.upvoted?' up':''}" onclick="voteAnswer('${id}','${ans.id}',this)">▲ ${ans.votes} helpful</button>
+          ${!p.solved&&user?.role?`<button class="cc-vote" onclick="markBest('${id}','${ans.id}')">Mark as best answer</button>`:''}
+        </div>
+      </div>`;
+    });
+    html+=`</div>`;
+  }
+  // Comment composer
+  html+=`<div class="comments-section" style="margin-top:16px">
+    <div class="cs-header"><div class="cs-title">Add your answer</div></div>
+    <div class="comment-composer">
+      <div class="composer-toolbar" style="flex-wrap:wrap;gap:3px">
+          <button class="ct-btn" type="button" onclick="insertForumSym('$','$')" title="Inline math" style="padding:2px 7px;border-radius:4px;font-family:monospace;font-size:11px;color:#8A8478;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);cursor:pointer">$…$</button>
+          <button class="ct-btn" type="button" onclick="insertForumSym('
+$$
+','
+$$
+')" title="Display math" style="padding:2px 7px;border-radius:4px;font-family:monospace;font-size:11px;color:#8A8478;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);cursor:pointer">$$…$$</button>
+          <button class="ct-btn" type="button" onclick="insertForumSym('Fe²⁺')" title="Iron II" style="padding:2px 7px;border-radius:4px;font-family:monospace;font-size:11px;color:#8A8478;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);cursor:pointer">Fe²⁺</button>
+          <button class="ct-btn" type="button" onclick="insertForumSym('Fe³⁺')" title="Iron III" style="padding:2px 7px;border-radius:4px;font-family:monospace;font-size:11px;color:#8A8478;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);cursor:pointer">Fe³⁺</button>
+          <button class="ct-btn" type="button" onclick="insertForumSym(' → ')" title="Reaction arrow" style="padding:2px 7px;border-radius:4px;font-family:monospace;font-size:11px;color:#8A8478;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);cursor:pointer">→</button>
+          <button class="ct-btn" type="button" onclick="insertForumSym(' ⇌ ')" title="Equilibrium" style="padding:2px 7px;border-radius:4px;font-family:monospace;font-size:11px;color:#8A8478;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);cursor:pointer">⇌</button>
+          <button class="ct-btn" type="button" onclick="insertForumSym('↑')" title="Gas" style="padding:2px 7px;border-radius:4px;font-family:monospace;font-size:11px;color:#8A8478;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);cursor:pointer">↑</button>
+          <button class="ct-btn" type="button" onclick="insertForumSym('↓')" title="Precipitate" style="padding:2px 7px;border-radius:4px;font-family:monospace;font-size:11px;color:#8A8478;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);cursor:pointer">↓</button>
+          <button class="ct-btn" type="button" onclick="insertForumSym('Δ')" style="padding:2px 7px;border-radius:4px;font-family:monospace;font-size:11px;color:#8A8478;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);cursor:pointer">Δ</button>
+          <button class="ct-btn" type="button" onclick="insertForumSym('(aq)')" style="padding:2px 7px;border-radius:4px;font-family:monospace;font-size:11px;color:#8A8478;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);cursor:pointer">(aq)</button>
+          <button class="ct-btn" type="button" onclick="insertForumSym('(s)')" style="padding:2px 7px;border-radius:4px;font-family:monospace;font-size:11px;color:#8A8478;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);cursor:pointer">(s)</button>
+          <button class="ct-btn" type="button" onclick="insertForumSym('SO₄²⁻')" style="padding:2px 7px;border-radius:4px;font-family:monospace;font-size:11px;color:#8A8478;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);cursor:pointer">SO₄²⁻</button>
+        <button class="ct-btn" onclick="insertTA('**','**')"><b>B</b></button>
+        <button class="ct-btn" onclick="insertTA('*','*')"><i>I</i></button>
+        <button class="ct-btn" onclick="insertTA('$','$')">$</button>
+        <button class="ct-btn" onclick="insertTA('$$\n','\n$$')">$$</button>
+        <button class="ct-btn" onclick="insertTA('\\\\frac{}{}')">a/b</button>
+        <button class="ct-btn" onclick="insertTA('\\\\rightarrow')">→</button>
+        <button class="ct-btn" onclick="insertTA('\\\\Delta')">Δ</button>
+        <button class="ct-btn" onclick="insertTA('\\\\pm')">±</button>
+      </div>
+      <textarea class="composer-ta" id="comment-ta" placeholder="Share your knowledge. Use $LaTeX$ for equations: $\\Delta G = \\Delta H - T\\Delta S$&#10;&#10;**Bold** and *italic* formatting supported." spellcheck="false"></textarea>
+      <div class="composer-footer">
+        <span class="composer-tip">Use <kbd>$</kbd>...<kbd>$</kbd> for inline math, <kbd>$$</kbd> for display equations</span>
+        <button class="submit-comment-btn" onclick="submitComment('${id}')">Post answer →</button>
+      </div>
+    </div>
+  </div>`;
+  document.getElementById('pd-content').innerHTML=html;
+  // Render KaTeX in all answer bodies and post body
+  setTimeout(()=>{
+    if(window.renderMathInElement){
+      ['pd-content'].forEach(elId=>{
+        const el=document.getElementById(elId);
+        if(el)try{renderMathInElement(el,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});}catch(e){}
+      });
+    }
+  },100);
+}
+
+function closePD(){
+  document.getElementById('feed-view').style.display='';
+  document.getElementById('detail-view').classList.remove('active');
+  document.getElementById('pd-content').innerHTML='';
+  renderFeed();
+}
+
+function rerenderVotes(id){}
+
+/* ══ ACTIONS ══ */
+function votePost(id,dir){
+  const p=posts.find(x=>x.id===id);if(!p)return;
+  const prev=votes[id]||0;
+  if(prev===dir){votes[id]=0;}else{votes[id]=dir;}
+  try{localStorage.setItem('explorelimits_forum_votes',JSON.stringify(votes));}catch(e){}
+  const isVoted=votes[id]!==0;
+  showToast(isVoted?'✓':'○',isVoted?'Vote recorded':'Vote removed','',1500);
+  renderFeed();renderTrending();
+}
+
+function voteAnswer(pid,aid,btn){
+  const p=posts.find(x=>x.id===pid);if(!p)return;
+  const a=p.answers.find(x=>x.id===aid);if(!a)return;
+  a.upvoted=!a.upvoted;a.votes+=a.upvoted?1:-1;
+  btn.textContent=`▲ ${a.votes} helpful`;btn.classList.toggle('up',a.upvoted);
+  showToast(a.upvoted?'▲':'○',a.upvoted?'Upvoted':'Vote removed','',1200);
+}
+
+function markBest(pid,aid){
+  const p=posts.find(x=>x.id===pid);if(!p)return;
+  p.answers.forEach(a=>a.best=a.id===aid);p.solved=true;
+  openPD(pid);showToast('✓','Marked as best answer','',2000);
+}
+
+function submitComment(pid){
+  const ta=document.getElementById('comment-ta');if(!ta)return;
+  const body=ta.value.trim();
+  if(!body){ta.style.borderColor='rgba(238,104,104,.4)';setTimeout(()=>ta.style.borderColor='',2000);return;}
+  const p=posts.find(x=>x.id===pid);if(!p)return;
+  if(!p.answers)p.answers=[];
+  p.answers.push({id:'a'+Date.now(),author:{name:user.fname||'You',school:user.school||'—',grad:user.avatarGradient||'linear-gradient(135deg,#52D49C,#C8FF47)',role:user.role||'student'},body,votes:0,time:'just now',best:false,upvoted:false});
+  p.comments++;ta.value='';
+  showToast('✓','Answer posted','',2500);
+  openPD(pid);
+}
+
+
+function insertForumSym(before, after=''){
+  const ta=document.getElementById('qc-body');
+  if(!ta) return;
+  const s=ta.selectionStart, e=ta.selectionEnd, sel=ta.value.substring(s,e);
+  const ins = sel ? before+sel+after : before+after;
+  ta.value = ta.value.substring(0,s)+ins+ta.value.substring(e);
+  const pos = sel ? s+ins.length : s+before.length;
+  ta.setSelectionRange(pos,pos);
+  ta.focus();
+}
+async function submitPost(){
+  const title=document.getElementById('qc-title').value.trim();
+  const body=document.getElementById('qc-body').value.trim();
+  if(!title){showToast('⚠','Add a title','',2000);return;}
+  if(body.length<10){showToast('⚠','Write more','Describe the question in more detail.',2500);return;}
+
+  const btn=document.querySelector('.qc-submit');
+  btn.textContent='Posting…'; btn.disabled=true;
+
+  const newPost={id:'p'+Date.now(),cat:qcCat,title,body,preview:body.slice(0,140),tags:[],
+    author:{name:(user.fname||'You')+' '+(user.lname||''),school:user.school||'—',grad:user.avatarGradient||'linear-gradient(135deg,#52D49C,#C8FF47)',role:user.role||'student'},
+    votes:0,comments:0,views:1,time:'just now',solved:false,pinned:false,answers:[]};
+  posts.unshift(newPost);
+
+  // Save to localStorage
+  try{const saved=posts.filter(p=>!DEMO_POSTS.find(d=>d.id===p.id));localStorage.setItem('explorelimits_forum_v1',JSON.stringify(saved.slice(0,30)));}catch(e){}
+
+  // Try Supabase
+  try{
+    const SUPABASE_URL='https://iplgyolprjffsmzlygpk.supabase.co';
+    const KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlwbGd5b2xwcmpmZnNtemx5Z3BrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQwNzY5NDMsImV4cCI6MjA4OTY1Mjk0M30.8k4tzbfi-avSJILiDHU3Gu7XYNtD1PB_B56reEThEnM';
+    await fetch(`${SUPABASE_URL}/rest/v1/forum_posts`,{
+      method:'POST',
+      headers:{'apikey':KEY,'Authorization':'Bearer '+KEY,'Content-Type':'application/json','Prefer':'return=minimal'},
+      body:JSON.stringify({user_id:user.id||null,title,body,category:qcCat,created_at:new Date().toISOString()})
+    });
+  }catch(e){/* offline ok */}
+
+  document.getElementById('qc-title').value='';
+  document.getElementById('qc-body').value='';
+  btn.textContent='Post to community'; btn.disabled=false;
+  renderCounts();renderFeed();renderTrending();
+
+  // Re-render KaTeX in feed
+  setTimeout(()=>{
+    if(window.renderMathInElement){
+      document.querySelectorAll('.pd-body,.post-preview').forEach(el=>{
+        renderMathInElement(el,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});
+      });
+    }
+  },200);
+  showToast('🚀','Post published!','Your question is live.',3000);
+}
+
+/* ══ FILTERS ══ */
+/* ── VOTES ── */
+const LS_VOTES = 'explorelimits_forum_votes_v1';
+function getMyVotes(){ try{return JSON.parse(localStorage.getItem(LS_VOTES)||'{}')}catch{return {}} }
+
+function realVotePost(postId, dir){
+  const myVotes = getMyVotes();
+  const prev = myVotes[postId] || 0;
+  // Toggle: clicking same direction un-votes
+  const newDir = prev === dir ? 0 : dir;
+  myVotes[postId] = newDir;
+  localStorage.setItem(LS_VOTES, JSON.stringify(myVotes));
+  
+  // Update post in memory
+  const post = posts.find(p => p.id === postId);
+  if(post){
+    post.votes = (post.votes || 0) - prev + newDir;
+    // Sync to Supabase
+    const SB='https://iplgyolprjffsmzlygpk.supabase.co';
+    const K='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlwbGd5b2xwcmpmZnNtemx5Z3BrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQwNzY5NDMsImV4cCI6MjA4OTY1Mjk0M30.8k4tzbfi-avSJILiDHU3Gu7XYNtD1PB_B56reEThEnM';
+    try{
+      if(newDir !== 0){
+        fetch(`${SB}/rest/v1/forum_post_votes`,{method:'POST',headers:{'apikey':K,'Authorization':'Bearer '+K,'Content-Type':'application/json','Prefer':'resolution=merge-duplicates'},body:JSON.stringify({post_id:postId,user_id:user?.id||null,vote:newDir})}).catch(()=>{});
+      }
+      // Update vote count on post
+      fetch(`${SB}/rest/v1/forum_posts?id=eq.${postId}`,{method:'PATCH',headers:{'apikey':K,'Authorization':'Bearer '+K,'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify({votes:post.votes})}).catch(()=>{});
+    }catch(e){}
+  }
+  renderFeed();
+}
+window.realVotePost = realVotePost;
+
+/* ── MARK AS SOLVED ── */
+async function markPostSolved(postId){
+  const post = posts.find(p => p.id === postId);
+  if(!post) return;
+  if(!user||post.author?.name !== (user.fname+' '+user.lname).trim()&&post.author?.name!==user.username){
+    showToast('⚠','Only the post author can mark it as solved.','',3000); return;
+  }
+  post.solved = !post.solved;
+  const SB='https://iplgyolprjffsmzlygpk.supabase.co';
+  const K='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlwbGd5b2xwcmpmZnNtemx5Z3BrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQwNzY5NDMsImV4cCI6MjA4OTY1Mjk0M30.8k4tzbfi-avSJILiDHU3Gu7XYNtD1PB_B56reEThEnM';
+  await fetch(`${SB}/rest/v1/forum_posts?id=eq.${postId}`,{method:'PATCH',headers:{'apikey':K,'Authorization':'Bearer '+K,'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify({solved:post.solved})}).catch(()=>{});
+  renderFeed();
+  showToast(post.solved?'✓':'○',post.solved?'Marked as solved':'Unmarked','',2500);
+}
+window.markPostSolved = markPostSolved;
+
+/* ── REPLY / COMMENT SYSTEM ── */
+let activeDetailPost = null;
+function openPostDetail(postId){
+  const post = posts.find(p=>p.id===postId);
+  if(!post) return;
+  activeDetailPost = postId;
+  
+  const ov = document.getElementById('post-detail-ov') || createDetailOverlay();
+  const myVotes = getMyVotes();
+  const myVote = myVotes[postId] || 0;
+  const isOwn = user && (post.author?.name === (user.fname+' '+user.lname).trim() || post.author?.name === user.username);
+  
+  ov.innerHTML = `
+    <div class="pd-panel" onclick="event.stopPropagation()">
+      <div class="pd-header">
+        <div style="flex:1;min-width:0">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap">
+            <span class="pt" style="color:var(--${post.cat==='help'?'rose':post.cat==='solution'?'sage':post.cat==='resource'?'sky':'t2'});border-color:rgba(128,128,128,.2);border-left:2px solid;padding:2px 7px;font-family:var(--fm);font-size:9px">${post.cat}</span>
+            ${post.solved?'<span style="background:rgba(82,212,156,.1);border:1px solid rgba(82,212,156,.25);border-radius:5px;padding:2px 8px;font-family:var(--fm);font-size:9px;color:var(--sage)">✓ Solved</span>':''}
+          </div>
+          <div class="pd-title">${post.title}</div>
+          <div style="display:flex;align-items:center;gap:12px;margin-top:8px;flex-wrap:wrap">
+            <div style="display:flex;align-items:center;gap:6px;font-family:var(--fu);font-size:12px;color:var(--t2)">
+              <div style="width:22px;height:22px;border-radius:6px;background:${post.author?.grad||'linear-gradient(135deg,#52D49C,#C8FF47)'};display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-size:10px;font-weight:700;color:#060509">${(post.author?.name||'A').charAt(0)}</div>
+              ${post.author?.name||'Anonymous'}
+              <span style="color:var(--t3);font-size:10px">${post.time}</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;margin-left:auto">
+              <button onclick="realVotePost('${postId}',1)" style="display:flex;align-items:center;gap:4px;padding:4px 9px;background:${myVote===1?'rgba(200,255,71,.12)':'rgba(255,255,255,.05)'};border:1px solid ${myVote===1?'rgba(200,255,71,.3)':'rgba(255,255,255,.1)'};border-radius:6px;font-family:var(--fm);font-size:10px;color:${myVote===1?'var(--lime)':'var(--t2)'};cursor:pointer">▲ ${post.votes||0}</button>
+              ${isOwn?`<button onclick="markPostSolved('${postId}')" style="padding:4px 9px;background:${post.solved?'rgba(82,212,156,.1)':'rgba(255,255,255,.05)'};border:1px solid ${post.solved?'rgba(82,212,156,.25)':'rgba(255,255,255,.1)'};border-radius:6px;font-family:var(--fm);font-size:10px;color:${post.solved?'var(--sage)':'var(--t2)'};cursor:pointer">${post.solved?'✓ Solved':'Mark solved'}</button>`:''}
+              <button onclick="closePostDetail()" style="padding:4px 8px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:6px;font-size:12px;color:var(--t2);cursor:pointer">✕</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pd-body" id="pd-body-content">
+        <div style="font-family:var(--fb);font-size:14.5px;line-height:1.8;color:var(--t1);margin-bottom:16px">${post.body}</div>
+      </div>
+      <!-- REPLIES -->
+      <div class="pd-replies" id="pd-replies-list">
+        <div style="font-family:var(--fm);font-size:9px;color:var(--t3);letter-spacing:.1em;text-transform:uppercase;margin-bottom:12px;padding:0 20px">Replies · <span id="reply-count">${post.answers?.length||0}</span></div>
+        ${(post.answers||[]).map(a=>`
+          <div style="padding:12px 20px;border-top:1px solid rgba(255,255,255,.06)">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+              <div style="width:20px;height:20px;border-radius:5px;background:${a.grad||'linear-gradient(135deg,#52D49C,#C8FF47)'};display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-size:9px;font-weight:700;color:#060509">${(a.name||'A').charAt(0)}</div>
+              <span style="font-family:var(--fu);font-size:12px;font-weight:600;color:var(--t2)">${a.name||'Anonymous'}</span>
+              <span style="font-family:var(--fm);font-size:9px;color:var(--t3)">${a.time||''}</span>
+              ${a.isSolution?'<span style="background:rgba(82,212,156,.1);border:1px solid rgba(82,212,156,.2);border-radius:4px;padding:1px 7px;font-family:var(--fm);font-size:8px;color:var(--sage)">✓ Solution</span>':''}
+            </div>
+            <div style="font-family:var(--fb);font-size:13.5px;line-height:1.75;color:var(--t1)">${a.body}</div>
+          </div>`).join('')||`<div style="padding:16px 20px;font-family:var(--fb);font-size:13px;color:var(--t3);font-style:italic">No replies yet. Be the first to respond.</div>`}
+      </div>
+      <!-- REPLY COMPOSER -->
+      ${user?.loggedIn?`
+        <div class="pd-reply-composer">
+          <div style="font-family:var(--fm);font-size:9px;color:var(--t3);letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px">Write a reply</div>
+          <div style="margin-bottom:6px;display:flex;gap:3px;flex-wrap:wrap">
+            <button onclick="insertDetailSym('$','$')" style="padding:2px 7px;border-radius:4px;font-family:monospace;font-size:11px;color:var(--t3);background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);cursor:pointer">$…$</button>
+            <button onclick="insertDetailSym('Fe²⁺')" style="padding:2px 7px;border-radius:4px;font-family:monospace;font-size:11px;color:var(--t3);background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);cursor:pointer">Fe²⁺</button>
+            <button onclick="insertDetailSym('Fe³⁺')" style="padding:2px 7px;border-radius:4px;font-family:monospace;font-size:11px;color:var(--t3);background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);cursor:pointer">Fe³⁺</button>
+            <button onclick="insertDetailSym(' → ')" style="padding:2px 7px;border-radius:4px;font-family:monospace;font-size:11px;color:var(--t3);background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);cursor:pointer">→</button>
+            <button onclick="insertDetailSym(' ⇌ ')" style="padding:2px 7px;border-radius:4px;font-family:monospace;font-size:11px;color:var(--t3);background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);cursor:pointer">⇌</button>
+            <button onclick="insertDetailSym('Δ')" style="padding:2px 7px;border-radius:4px;font-family:monospace;font-size:11px;color:var(--t3);background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);cursor:pointer">Δ</button>
+          </div>
+          <textarea id="detail-reply-ta" placeholder="Share your approach, ask for clarification, or post a worked solution.&#10;&#10;Use $LaTeX$ for equations." style="width:100%;background:rgba(255,255,255,.04);border:1.5px solid rgba(255,255,255,.1);border-radius:9px;padding:10px 13px;font-family:var(--fb);font-size:13.5px;color:var(--t1);outline:none;resize:none;height:80px;line-height:1.7;transition:border-color .18s;color-scheme:dark" onfocus="this.style.borderColor='rgba(200,255,71,.35)'" onblur="this.style.borderColor='rgba(255,255,255,.1)'"></textarea>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-top:8px">
+            <span style="font-family:var(--fm);font-size:9px;color:var(--t3)">$…$ for inline math · $$…$$ for display</span>
+            <button onclick="submitDetailReply('${postId}')" style="padding:8px 18px;background:var(--lime);color:#060509;border:none;border-radius:8px;font-family:var(--fu);font-size:13px;font-weight:700;cursor:pointer;transition:all .15s" onmouseover="this.style.background='#dcff50'" onmouseout="this.style.background='var(--lime)'">Post reply</button>
+          </div>
+        </div>`:'<div style="padding:14px 20px;font-family:var(--fb);font-size:13px;color:var(--t3);font-style:italic">Sign in to reply.</div>'}
+    </div>`;
+  
+  ov.classList.add('open');
+  document.body.style.overflow = 'hidden';
+  
+  // Render KaTeX in body
+  setTimeout(()=>{
+    if(window.renderMathInElement){
+      renderMathInElement(ov,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});
+    }
+  },100);
+  
+  // Load real replies from Supabase
+  loadRealReplies(postId);
+}
+
+function createDetailOverlay(){
+  const ov=document.createElement('div');
+  ov.id='post-detail-ov';
+  ov.style.cssText='position:fixed;inset:0;z-index:9500;background:rgba(6,5,9,.88);backdrop-filter:blur(12px);display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;transition:opacity .3s ease';
+  ov.addEventListener('click', closePostDetail);
+  // Add CSS for pd-panel
+  const st=document.createElement('style');
+  st.textContent=`.pd-panel{background:var(--bg1);border:1px solid rgba(255,255,255,.1);border-radius:20px;max-width:680px;width:100%;max-height:85vh;overflow-y:auto;display:flex;flex-direction:column;scrollbar-width:thin;scrollbar-color:var(--bg5) transparent}.pd-header{padding:20px 20px 14px;border-bottom:1px solid rgba(255,255,255,.08);flex-shrink:0}.pd-title{font-family:var(--fd);font-size:20px;font-weight:600;font-style:italic;color:var(--t1);line-height:1.3;font-optical-sizing:auto}.pd-body{padding:16px 20px;border-bottom:1px solid rgba(255,255,255,.06)}.pd-replies{flex:1;overflow-y:auto}.pd-reply-composer{padding:14px 20px;border-top:1px solid rgba(255,255,255,.08);flex-shrink:0;background:var(--bg2)}#post-detail-ov.open{opacity:1}@media(max-width:640px){.pd-panel{max-height:95vh;border-radius:16px 16px 0 0;position:fixed;bottom:0;left:0;right:0;max-width:100%}}`;
+  document.head.appendChild(st);
+  document.body.appendChild(ov);
+  requestAnimationFrame(()=>ov.style.opacity='1');
+  return ov;
+}
+function closePostDetail(){
+  const ov=document.getElementById('post-detail-ov');
+  if(ov){ov.style.opacity='0';setTimeout(()=>{ov.classList.remove('open');document.body.style.overflow=''},300);}
+  activeDetailPost=null;
+}
+window.closePostDetail=closePostDetail;
+
+async function loadRealReplies(postId){
+  const SB='https://iplgyolprjffsmzlygpk.supabase.co';
+  const K='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlwbGd5b2xwcmpmZnNtemx5Z3BrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQwNzY5NDMsImV4cCI6MjA4OTY1Mjk0M30.8k4tzbfi-avSJILiDHU3Gu7XYNtD1PB_B56reEThEnM';
+  try{
+    const r=await fetch(`${SB}/rest/v1/forum_replies?post_id=eq.${postId}&select=*&order=created_at.asc`,{headers:{'apikey':K,'Authorization':'Bearer '+K}});
+    if(!r.ok)return;
+    const replies=await r.json();
+    if(!replies||!replies.length)return;
+    const list=document.getElementById('pd-replies-list');
+    if(!list)return;
+    const ct=document.getElementById('reply-count');if(ct)ct.textContent=replies.length;
+    list.innerHTML=`<div style="font-family:var(--fm);font-size:9px;color:var(--t3);letter-spacing:.1em;text-transform:uppercase;margin-bottom:12px;padding:0 20px">Replies · ${replies.length}</div>`+
+    replies.map(a=>`
+      <div style="padding:12px 20px;border-top:1px solid rgba(255,255,255,.06)">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+          <div style="width:20px;height:20px;border-radius:5px;background:${a.author_gradient||'linear-gradient(135deg,#52D49C,#C8FF47)'};display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-size:9px;font-weight:700;color:#060509">${(a.author_name||'A').charAt(0)}</div>
+          <span style="font-family:var(--fu);font-size:12px;font-weight:600;color:var(--t2)">${a.author_name||'Anonymous'}</span>
+          <span style="font-family:var(--fm);font-size:9px;color:var(--t3)">${new Date(a.created_at).toLocaleDateString('en',{day:'numeric',month:'short'})}</span>
+          ${a.is_solution?'<span style="background:rgba(82,212,156,.1);border:1px solid rgba(82,212,156,.2);border-radius:4px;padding:1px 7px;font-family:var(--fm);font-size:8px;color:var(--sage)">✓ Solution</span>':''}
+        </div>
+        <div style="font-family:var(--fb);font-size:13.5px;line-height:1.75;color:var(--t1)">${a.body}</div>
+      </div>`).join('');
+    // Re-render KaTeX
+    if(window.renderMathInElement) renderMathInElement(list,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});
+  }catch(e){}
+}
+
+async function submitDetailReply(postId){
+  const ta=document.getElementById('detail-reply-ta');
+  const body=(ta?.value||'').trim();
+  if(!body){showToast('⚠','Write something first','',2000);return;}
+  if(!user?.loggedIn){showToast('⚠','Sign in to reply','',2500);return;}
+  
+  const btn=document.querySelector('#post-detail-ov button[onclick*="submitDetailReply"]');
+  if(btn){btn.textContent='Posting…';btn.disabled=true;}
+  
+  const reply={
+    post_id: postId, user_id: user.id||null, body,
+    author_name: (user.fname||'') + ' ' + (user.lname||''),
+    author_gradient: user.avatarGradient||'linear-gradient(135deg,#52D49C,#C8FF47)',
+    created_at: new Date().toISOString(), is_solution: false
+  };
+  
+  const SB='https://iplgyolprjffsmzlygpk.supabase.co';
+  const K='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlwbGd5b2xwcmpmZnNtemx5Z3BrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQwNzY5NDMsImV4cCI6MjA4OTY1Mjk0M30.8k4tzbfi-avSJILiDHU3Gu7XYNtD1PB_B56reEThEnM';
+  try{
+    const r=await fetch(`${SB}/rest/v1/forum_replies`,{method:'POST',headers:{'apikey':K,'Authorization':'Bearer '+(user.accessToken||K),'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify(reply)});
+    if(r.ok){
+      // Add to in-memory post
+      const post=posts.find(p=>p.id===postId);
+      if(post){post.answers=post.answers||[];post.answers.push({name:reply.author_name.trim(),body:reply.body,grad:reply.author_gradient,time:'Just now',isSolution:false});}
+      ta.value='';
+      if(btn){btn.textContent='Post reply';btn.disabled=false;}
+      await loadRealReplies(postId);
+      renderFeed();
+      showToast('✓','Reply posted!','',2500);
+    }else{throw new Error('Failed');}
+  }catch(e){
+    if(btn){btn.textContent='Post reply';btn.disabled=false;}
+    showToast('⚠','Could not post reply','Try again.',3000);
+  }
+}
+window.submitDetailReply=submitDetailReply;
+window.openPostDetail=openPostDetail;
+
+function insertDetailSym(before,after=''){
+  const ta=document.getElementById('detail-reply-ta');if(!ta)return;
+  const s=ta.selectionStart,e=ta.selectionEnd,sel=ta.value.substring(s,e);
+  const ins=sel?before+sel+after:before+after;
+  ta.value=ta.value.substring(0,s)+ins+ta.value.substring(e);
+  const pos=sel?s+ins.length:s+before.length;
+  ta.setSelectionRange(pos,pos);ta.focus();
+}
+window.insertDetailSym=insertDetailSym;
+
+
+function openNewPostComposer(){
+  // The compose box is in the right sidebar (#qc-title)
+  const titleIn = document.getElementById('qc-title');
+  if(titleIn){
+    // On mobile: show the right sidebar if hidden
+    const sidebar = document.querySelector('.forum-right');
+    if(sidebar){
+      sidebar.scrollIntoView({behavior:'smooth', block:'start'});
+    }
+    // On desktop: scroll compose into view and focus
+    titleIn.scrollIntoView({behavior:'smooth', block:'center'});
+    setTimeout(()=>{
+      titleIn.focus();
+      titleIn.style.borderColor='rgba(200,255,71,.5)';
+      titleIn.style.boxShadow='0 0 0 3px rgba(200,255,71,.08)';
+      setTimeout(()=>{titleIn.style.borderColor='';titleIn.style.boxShadow='';},2000);
+    },300);
+    return;
+  }
+}
+window.openNewPostComposer = openNewPostComposer;
+
+function filterCategory(cat){
+  activeCat=cat;
+  document.querySelectorAll('.cat-item').forEach(el=>el.classList.toggle('active',el.textContent.trim().toLowerCase().startsWith(Object.keys(CATS).find(k=>CATS[k].toLowerCase()===el.textContent.trim().toLowerCase())||cat)));
+  renderFeed();
+}
+
+function filterTag(tag){activeTag=activeTag===tag?null:tag;renderTags();renderFeed();}
+function filterPosts(){searchQ=document.getElementById('search-in').value.toLowerCase().trim();renderFeed();}
+function sortFeed(s){activeSort=s;document.querySelectorAll('.sort-btn').forEach(b=>b.classList.toggle('on',b.textContent.toLowerCase().includes(s)));renderFeed();}
+
+function selectQCCat(el){qcCat=el.dataset.cat;document.querySelectorAll('.qc-cat').forEach(c=>c.classList.toggle('on',c===el));}
+function openQuickCompose(){document.getElementById('qc-title').focus();}
+
+function insertTA(before,after=''){
+  const ta=document.getElementById('comment-ta');if(!ta)return;
+  const s=ta.selectionStart,e=ta.selectionEnd,sel=ta.value.substring(s,e);
+  const ins=before+(sel||'expression')+(after||before);ta.value=ta.value.substring(0,s)+ins+ta.value.substring(e);
+  ta.focus();ta.setSelectionRange(s+before.length,s+before.length+(sel||'expression').length);
+}
+
+function showToast(ico,t,m,ms=3000){const tray=document.getElementById('toast-tray');const el=document.createElement('div');el.className='toast';el.innerHTML=`<div class="t-ico">${ico}</div><div><div class="t-t">${t}</div><div class="t-m">${m}</div></div>`;tray.appendChild(el);setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),320)},ms)}
+const cur=document.getElementById('cur'),curR=document.getElementById('cur-r');let mx=0,my=0,rx=0,ry=0;document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px'});(function t(){rx+=(mx-rx)*.1;ry+=(my-ry)*.1;curR.style.left=rx+'px';curR.style.top=ry+'px';requestAnimationFrame(t)})();
+document.addEventListener('keydown', e=>{
+  if(e.key==='Escape'){
+    const detail=document.getElementById('detail-view');
+    if(detail&&detail.classList.contains('active'))closePD();
+    const compose=document.getElementById('quick-compose-ov');
+    if(compose&&compose.classList.contains('open'))compose.classList.remove('open');
+  }
+});
+document.addEventListener('DOMContentLoaded',init);
+</script>
+<script src="explorelimits-live.js"></script>
+<script src="explorelimits-roles.js"></script>
+<script src="explorelimits-shortcuts.js"></script>
+<script src="explorelimits-nav.js" defer></script>
+<script src="explorelimits-shared-mobile.js"></script>
+<script src="explorelimits-db.js"></script>
+
+<!-- Mobile FAB for new post -->
+<button id="forum-fab" onclick="openNewPostComposer()" style="
+  position:fixed;bottom:72px;right:16px;z-index:500;
+  width:52px;height:52px;border-radius:50%;
+  background:var(--lime);color:#060509;
+  border:none;font-size:22px;cursor:pointer;
+  display:none;align-items:center;justify-content:center;
+  box-shadow:0 4px 20px rgba(200,255,71,.4);
+  transition:all .2s;
+" onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'">
+  ✏
+</button>
+<style>
+@media(max-width:900px){
+  #forum-fab{display:flex!important}
+}
+</style>
+
+</body>
+</html>

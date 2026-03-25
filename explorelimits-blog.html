@@ -1,0 +1,1153 @@
+<!DOCTYPE html>
+<html lang="ru" data-page="blog">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Учёба — ExploreLimits Blog</title>
+<meta name="description" content="Разборы задач, теория и лайфхаки от олимпиадников для олимпиадников. Изучайте химию вместе с лучшими преподавателями на ExploreLimits."/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400;1,600;1,700&family=Syne:wght@400;600;700;800&family=Lora:ital,wght@0,400;0,500;1,400&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css"/>
+<link rel="stylesheet" href="explorelimits-design.css"/>
+<link rel="stylesheet" href="explorelimits-mobile.css"/>
+<style>
+:root {
+  --bg:#060509; --bg1:#0D0B13; --bg2:#141018; --bg3:#1C1824; --bg4:#252032;
+  --t1:#EDE8DC; --t2:#ADA89C; --t3:#847E79; --t4:#5C5752;
+  --lime:#C8FF47; --sage:#52D49C; --gold:#F2C240; --rose:#EE6868; --sky:#5EB4F4; --violet:#9878EE;
+  --r-sm:6px; --r-md:12px; --r-lg:18px; --r-xl:24px;
+  --shadow-sm:0 2px 8px rgba(0,0,0,.4); --shadow-md:0 4px 16px rgba(0,0,0,.5); --shadow-lg:0 8px 32px rgba(0,0,0,.65); --shadow-xl:0 16px 56px rgba(0,0,0,.8);
+  --e:cubic-bezier(.16,1,.3,1); --e2:cubic-bezier(.34,1.56,.64,1);
+  --fd:'Cormorant Garamond',Georgia,serif; --fu:'Syne',sans-serif; --fb:'Lora',Georgia,serif; --fm:'DM Mono',monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg); color: var(--t1);
+  font-family: var(--fb); font-size: 15px; line-height: 1.6;
+  -webkit-font-smoothing: antialiased; cursor: default;
+}
+
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 160px; opacity: .02;
+}
+
+::selection { background: rgba(200,255,71,.18); color: var(--t1); }
+
+/* ═══════════════════════════════════════════════════════════════════ */
+/* MAIN LAYOUT */
+/* ═══════════════════════════════════════════════════════════════════ */
+
+.page-wrapper {
+  position: relative; z-index: 1; margin-top: 56px;
+}
+
+.page-container {
+  max-width: 1400px; margin: 0 auto; padding: 0 24px;
+  display: grid;
+  grid-template-columns: 1fr 320px;
+  gap: 32px;
+}
+
+@media (max-width: 1200px) {
+  .page-container {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════ */
+/* HERO SECTION */
+/* ═══════════════════════════════════════════════════════════════════ */
+
+.hero {
+  padding: 80px 40px; text-align: center;
+  background: linear-gradient(135deg, rgba(200,255,71,.06) 0%, rgba(82,212,156,.04) 100%);
+  border-bottom: 1px solid rgba(255,255,255,.08);
+  margin-bottom: 48px;
+  animation: fadeUp .8s var(--e) both;
+}
+
+@media (max-width: 768px) {
+  .hero { padding: 60px 24px; margin-bottom: 32px; }
+}
+
+.hero-label {
+  font-family: var(--fm); font-size: 11px; letter-spacing: .2em;
+  text-transform: uppercase; color: var(--sage);
+  margin-bottom: 16px; display: flex; align-items: center; justify-content: center; gap: 12px;
+}
+
+.hero-label::before, .hero-label::after {
+  content:""; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, var(--sage), transparent);
+}
+
+.hero-title {
+  font-family: var(--fd); font-size: clamp(48px, 8vw, 96px);
+  font-weight: 300; font-style: italic; font-optical-sizing: auto;
+  letter-spacing: -.03em; margin-bottom: 12px;
+  background: linear-gradient(135deg, var(--t1) 0%, var(--t2) 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+}
+
+.hero-subtitle {
+  font-family: var(--fb); font-size: 16px; font-style: italic;
+  color: var(--t2); margin-bottom: 32px; max-width: 600px; margin-left: auto; margin-right: auto;
+  line-height: 1.7;
+}
+
+.hero-controls {
+  display: flex; align-items: center; justify-content: center; gap: 16px; flex-wrap: wrap;
+}
+
+.btn-write {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 12px 28px; background: var(--lime); color: #060509;
+  font-family: var(--fu); font-size: 14px; font-weight: 700;
+  border-radius: var(--r-md); text-decoration: none; cursor: pointer;
+  border: none; transition: all .2s var(--e);
+  box-shadow: 0 0 20px rgba(200,255,71,.2);
+}
+
+.btn-write:hover {
+  transform: translateY(-2px); box-shadow: 0 0 30px rgba(200,255,71,.4), 0 8px 24px rgba(0,0,0,.3);
+  background: #dcff50;
+}
+
+.hero-stats {
+  display: flex; align-items: center; justify-content: center; gap: 32px; margin-top: 32px;
+  flex-wrap: wrap;
+}
+
+.stat-item {
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+}
+
+.stat-number {
+  font-family: var(--fu); font-size: 28px; font-weight: 700;
+  color: var(--lime);
+}
+
+.stat-label {
+  font-family: var(--fm); font-size: 10px; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--t3);
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ═══════════════════════════════════════════════════════════════════ */
+/* FILTER & SEARCH */
+/* ═══════════════════════════════════════════════════════════════════ */
+
+.filter-section {
+  background: rgba(255,255,255,.04);
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: var(--r-lg);
+  padding: 24px;
+  margin-bottom: 40px;
+  backdrop-filter: blur(24px);
+}
+
+.search-bar {
+  display: flex; align-items: center; gap: 12px;
+  background: rgba(255,255,255,.06);
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: var(--r-md);
+  padding: 12px 16px;
+  margin-bottom: 20px;
+}
+
+.search-bar input {
+  flex: 1; background: transparent; border: none;
+  color: var(--t1); font-family: var(--fb);
+  font-size: 14px; outline: none;
+}
+
+.search-bar input::placeholder { color: var(--t3); }
+
+.search-icon {
+  width: 20px; height: 20px; opacity: 0.6;
+}
+
+/* Category tabs */
+.category-tabs {
+  display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap;
+  overflow-x: auto; padding-bottom: 8px;
+}
+
+.category-tabs::-webkit-scrollbar { height: 4px; }
+.category-tabs::-webkit-scrollbar-track { background: transparent; }
+.category-tabs::-webkit-scrollbar-thumb {
+  background: rgba(200,255,71,.2); border-radius: 2px;
+}
+
+.cat-tab {
+  padding: 8px 16px; border-radius: var(--r-md);
+  background: rgba(255,255,255,.06);
+  border: 1px solid rgba(255,255,255,.12);
+  color: var(--t2); font-family: var(--fu); font-size: 13px;
+  font-weight: 600; cursor: pointer; white-space: nowrap;
+  transition: all .2s var(--e);
+}
+
+.cat-tab:hover, .cat-tab.active {
+  background: var(--lime); color: #060509; border-color: var(--lime);
+}
+
+/* Tag filters */
+.tags-label {
+  font-family: var(--fm); font-size: 11px; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--t3); margin-bottom: 12px;
+  display: block;
+}
+
+.tag-chips {
+  display: flex; gap: 8px; flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.tag-chip {
+  padding: 6px 12px; background: var(--bg3);
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: var(--r-md);
+  color: var(--t2); font-family: var(--fu); font-size: 12px;
+  font-weight: 600; cursor: pointer;
+  transition: all .2s var(--e);
+}
+
+.tag-chip:hover, .tag-chip.active {
+  background: rgba(200,255,71,.15);
+  border-color: var(--lime);
+  color: var(--lime);
+}
+
+/* Sort dropdown */
+.sort-controls {
+  display: flex; align-items: center; gap: 12px;
+}
+
+.sort-label {
+  font-family: var(--fm); font-size: 11px; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--t3);
+}
+
+.sort-select {
+  padding: 8px 12px; background: rgba(255,255,255,.06);
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: var(--r-md);
+  color: var(--t1); font-family: var(--fb); font-size: 13px;
+  cursor: pointer; transition: all .2s;
+}
+
+.sort-select:hover, .sort-select:focus {
+  background: rgba(255,255,255,.1);
+  border-color: rgba(200,255,71,.4);
+  outline: none;
+}
+
+/* ═══════════════════════════════════════════════════════════════════ */
+/* FEATURED ARTICLE */
+/* ═══════════════════════════════════════════════════════════════════ */
+
+.featured-container {
+  margin-bottom: 48px;
+}
+
+.featured-article {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 32px;
+  background: rgba(255,255,255,.04);
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  backdrop-filter: blur(24px);
+  transition: all .3s var(--e);
+  position: relative;
+}
+
+.featured-article::before {
+  content: "Выбор редакции";
+  position: absolute; top: 24px; right: 24px; z-index: 10;
+  font-family: var(--fm); font-size: 9px; letter-spacing: .15em;
+  text-transform: uppercase;
+  background: linear-gradient(135deg, var(--gold) 0%, var(--rose) 100%);
+  color: #060509; padding: 6px 14px; border-radius: var(--r-sm);
+  font-weight: 700;
+}
+
+.featured-article:hover {
+  border-color: rgba(200,255,71,.3);
+  box-shadow: 0 0 30px rgba(200,255,71,.1), var(--shadow-lg);
+}
+
+.featured-image {
+  background: linear-gradient(135deg, rgba(200,255,71,.15) 0%, rgba(82,212,156,.1) 100%);
+  position: relative; overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+  min-height: 300px;
+}
+
+.featured-image::before {
+  content: "⚗";
+  font-size: 80px; opacity: 0.15; animation: float 6s ease-in-out infinite;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-20px); }
+}
+
+.featured-content {
+  padding: 40px; display: flex; flex-direction: column; justify-content: space-between;
+}
+
+.featured-category {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-family: var(--fm); font-size: 10px; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--sage);
+  margin-bottom: 16px; width: fit-content;
+}
+
+.featured-title {
+  font-family: var(--fd); font-size: 32px;
+  font-weight: 600; font-style: italic;
+  color: var(--t1); margin-bottom: 12px; line-height: 1.3;
+}
+
+.featured-desc {
+  font-size: 15px; color: var(--t2); margin-bottom: 24px; line-height: 1.7;
+}
+
+.featured-footer {
+  display: flex; align-items: center; gap: 12px;
+}
+
+.featured-author-avatar {
+  width: 44px; height: 44px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--sage) 0%, var(--sky) 100%);
+  display: flex; align-items: center; justify-content: center;
+  color: #060509; font-weight: 700; font-size: 16px;
+}
+
+.featured-author-info {
+  flex: 1;
+}
+
+.featured-author-name {
+  font-family: var(--fu); font-size: 13px; font-weight: 700;
+  color: var(--t1);
+}
+
+.featured-author-role {
+  font-size: 11px; color: var(--t3);
+}
+
+.featured-read-time {
+  font-size: 12px; color: var(--t3); margin-left: auto;
+}
+
+@media (max-width: 968px) {
+  .featured-article { grid-template-columns: 1fr; }
+  .featured-image { min-height: 200px; }
+}
+
+/* ═══════════════════════════════════════════════════════════════════ */
+/* ARTICLE GRID */
+/* ═══════════════════════════════════════════════════════════════════ */
+
+.articles-container {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  margin-bottom: 48px;
+}
+
+@media (max-width: 1200px) {
+  .articles-container { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 768px) {
+  .articles-container { grid-template-columns: 1fr; }
+}
+
+.article-card {
+  display: flex; flex-direction: column;
+  background: rgba(255,255,255,.04);
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  backdrop-filter: blur(24px);
+  transition: all .3s var(--e);
+  cursor: pointer;
+  opacity: 0;
+  animation: fadeUp .6s var(--e) both;
+}
+
+.article-card:nth-child(1) { animation-delay: 0.1s; }
+.article-card:nth-child(2) { animation-delay: 0.2s; }
+.article-card:nth-child(3) { animation-delay: 0.3s; }
+.article-card:nth-child(4) { animation-delay: 0.15s; }
+.article-card:nth-child(5) { animation-delay: 0.25s; }
+.article-card:nth-child(6) { animation-delay: 0.35s; }
+.article-card:nth-child(7) { animation-delay: 0.1s; }
+.article-card:nth-child(8) { animation-delay: 0.2s; }
+.article-card:nth-child(9) { animation-delay: 0.3s; }
+.article-card:nth-child(10) { animation-delay: 0.15s; }
+.article-card:nth-child(11) { animation-delay: 0.25s; }
+.article-card:nth-child(12) { animation-delay: 0.35s; }
+
+.article-card:hover {
+  border-color: rgba(200,255,71,.4);
+  transform: translateY(-8px);
+  box-shadow: 0 0 30px rgba(200,255,71,.15), var(--shadow-lg);
+}
+
+.article-image {
+  width: 100%; height: 200px;
+  background: linear-gradient(135deg, rgba(200,255,71,.12) 0%, rgba(82,212,156,.08) 100%);
+  position: relative; overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+  color: rgba(255,255,255,.15); font-size: 60px;
+  border-bottom: 1px solid rgba(255,255,255,.08);
+}
+
+.article-content {
+  padding: 24px; flex: 1; display: flex; flex-direction: column;
+}
+
+.article-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-family: var(--fm); font-size: 9px; letter-spacing: .1em;
+  text-transform: uppercase; padding: 4px 10px;
+  border-radius: var(--r-sm); margin-bottom: 12px; width: fit-content;
+  font-weight: 700;
+}
+
+.badge-solution { background: rgba(82,212,156,.15); color: var(--sage); }
+.badge-theory { background: rgba(94,180,244,.15); color: var(--sky); }
+.badge-tips { background: rgba(152,120,238,.15); color: var(--violet); }
+.badge-resource { background: rgba(242,196,64,.15); color: var(--gold); }
+
+.article-title {
+  font-family: var(--fd); font-size: 19px;
+  font-weight: 600; font-style: italic;
+  color: var(--t1); margin-bottom: 10px; line-height: 1.4;
+  min-height: 60px;
+}
+
+.article-desc {
+  font-size: 14px; color: var(--t2);
+  margin-bottom: 16px; line-height: 1.6;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  flex: 1;
+}
+
+.article-tags {
+  display: flex; gap: 6px; margin-bottom: 16px; flex-wrap: wrap;
+}
+
+.article-tag {
+  font-size: 11px; background: var(--bg3);
+  padding: 3px 8px; border-radius: var(--r-sm);
+  color: var(--t3); font-family: var(--fm);
+}
+
+.article-footer {
+  display: flex; align-items: center; gap: 12px;
+  padding-top: 12px; border-top: 1px solid rgba(255,255,255,.08);
+}
+
+.article-author {
+  display: flex; align-items: center; gap: 8px; flex: 1;
+}
+
+.article-avatar {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--lime) 0%, var(--sage) 100%);
+  display: flex; align-items: center; justify-content: center;
+  color: #060509; font-weight: 700; font-size: 12px;
+}
+
+.article-author-name {
+  font-family: var(--fu); font-size: 12px; font-weight: 700;
+  color: var(--t1);
+}
+
+.article-author-role {
+  font-size: 10px; color: var(--t3);
+}
+
+.article-meta {
+  display: flex; gap: 12px; margin-left: auto;
+  font-size: 12px; color: var(--t3);
+}
+
+.article-meta span {
+  display: flex; align-items: center; gap: 4px;
+}
+
+/* ═══════════════════════════════════════════════════════════════════ */
+/* SIDEBAR */
+/* ═══════════════════════════════════════════════════════════════════ */
+
+.sidebar {
+  display: flex; flex-direction: column; gap: 24px;
+  position: sticky; top: 80px; height: fit-content;
+}
+
+@media (max-width: 1200px) {
+  .sidebar {
+    position: static; grid-column: 1 / -1;
+  }
+}
+
+.sidebar-section {
+  background: rgba(255,255,255,.04);
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: var(--r-lg);
+  padding: 24px;
+  backdrop-filter: blur(24px);
+}
+
+.sidebar-title {
+  font-family: var(--fd); font-size: 18px;
+  font-weight: 600; font-style: italic;
+  color: var(--t1); margin-bottom: 16px;
+}
+
+/* Popular tags cloud */
+.tags-cloud {
+  display: flex; flex-wrap: wrap; gap: 8px;
+}
+
+.tag-cloud-item {
+  padding: 6px 12px; background: var(--bg3);
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: var(--r-md);
+  color: var(--t2); font-size: 12px; font-family: var(--fu);
+  font-weight: 600; cursor: pointer;
+  transition: all .2s var(--e);
+}
+
+.tag-cloud-item:hover {
+  background: rgba(200,255,71,.15);
+  border-color: var(--lime);
+  color: var(--lime);
+}
+
+/* Top authors */
+.authors-list {
+  display: flex; flex-direction: column; gap: 12px;
+}
+
+.author-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px; background: var(--bg3);
+  border-radius: var(--r-md);
+  transition: all .2s var(--e);
+}
+
+.author-item:hover {
+  background: rgba(200,255,71,.08);
+}
+
+.author-avatar {
+  width: 40px; height: 40px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--rose) 0%, var(--gold) 100%);
+  display: flex; align-items: center; justify-content: center;
+  color: #060509; font-weight: 700; font-size: 14px;
+  flex-shrink: 0;
+}
+
+.author-info {
+  flex: 1;
+}
+
+.author-name {
+  font-family: var(--fu); font-size: 13px; font-weight: 700;
+  color: var(--t1);
+}
+
+.author-count {
+  font-size: 11px; color: var(--t3);
+}
+
+/* CTA card */
+.cta-card {
+  background: linear-gradient(135deg, rgba(200,255,71,.08) 0%, rgba(82,212,156,.06) 100%);
+  border: 1px solid rgba(200,255,71,.2);
+  border-radius: var(--r-lg);
+  padding: 24px;
+  text-align: center;
+}
+
+.cta-title {
+  font-family: var(--fd); font-size: 16px;
+  font-weight: 600; font-style: italic;
+  color: var(--t1); margin-bottom: 8px;
+}
+
+.cta-text {
+  font-size: 13px; color: var(--t2);
+  margin-bottom: 16px;
+}
+
+.cta-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  gap: 6px; padding: 10px 20px;
+  background: var(--lime); color: #060509;
+  font-family: var(--fu); font-size: 13px; font-weight: 700;
+  border-radius: var(--r-md); text-decoration: none;
+  border: none; cursor: pointer;
+  transition: all .2s var(--e);
+}
+
+.cta-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 20px rgba(200,255,71,.3);
+  background: #dcff50;
+}
+
+/* ═══════════════════════════════════════════════════════════════════ */
+/* PAGINATION */
+/* ═══════════════════════════════════════════════════════════════════ */
+
+.pagination-center {
+  display: flex; justify-content: center; margin-bottom: 40px;
+}
+
+.load-more-btn {
+  padding: 14px 32px;
+  background: rgba(255,255,255,.06);
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: var(--r-md);
+  color: var(--t1); font-family: var(--fu);
+  font-size: 14px; font-weight: 700;
+  cursor: pointer; transition: all .2s var(--e);
+}
+
+.load-more-btn:hover {
+  background: var(--lime);
+  color: #060509;
+  border-color: var(--lime);
+  box-shadow: 0 0 20px rgba(200,255,71,.3);
+}
+
+/* ═══════════════════════════════════════════════════════════════════ */
+/* FOOTER PADDING */
+/* ═══════════════════════════════════════════════════════════════════ */
+
+.page-end {
+  padding: 60px 24px; text-align: center; color: var(--t3);
+  font-size: 13px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="page-wrapper">
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="hero-label">Платформа для учёбы</div>
+    <h1 class="hero-title">Учёба</h1>
+    <p class="hero-subtitle">Разборы задач, теория и лайфхаки от олимпиадников для олимпиадников</p>
+    <div class="hero-controls">
+      <a href="explorelimits-write.html" class="btn-write">✍ Написать статью</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat-item">
+        <div class="stat-number" data-count="487">0</div>
+        <div class="stat-label">Статей</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-number" data-count="156">0</div>
+        <div class="stat-label">Авторов</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-number" data-count="24500">0</div>
+        <div class="stat-label">Просмотров</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Content -->
+  <div class="page-container">
+    <main>
+      <!-- Filter Section -->
+      <div class="filter-section">
+        <div class="search-bar">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="m21 21-4.35-4.35"></path>
+          </svg>
+          <input type="text" placeholder="Поиск по названию, тагам..." id="searchInput"/>
+        </div>
+
+        <div>
+          <div class="category-tabs" id="categoryTabs">
+            <button class="cat-tab active" data-category="all">Все</button>
+            <button class="cat-tab" data-category="solutions">Разборы задач</button>
+            <button class="cat-tab" data-category="theory">Теория</button>
+            <button class="cat-tab" data-category="tips">Лайфхаки</button>
+            <button class="cat-tab" data-category="olympiads">Олимпиады</button>
+            <button class="cat-tab" data-category="resources">Ресурсы</button>
+          </div>
+        </div>
+
+        <div>
+          <label class="tags-label">Теги</label>
+          <div class="tag-chips" id="tagChips">
+            <button class="tag-chip" data-tag="icho">IChO</button>
+            <button class="tag-chip" data-tag="vsosh">ВсОШ</button>
+            <button class="tag-chip" data-tag="mendeleev">Менделеев</button>
+            <button class="tag-chip" data-tag="organic">Органика</button>
+            <button class="tag-chip" data-tag="inorganic">Неорганика</button>
+            <button class="tag-chip" data-tag="physchem">Физхимия</button>
+            <button class="tag-chip" data-tag="analytical">Аналитика</button>
+            <button class="tag-chip" data-tag="thermodynamics">Термодинамика</button>
+          </div>
+        </div>
+
+        <div class="sort-controls">
+          <label class="sort-label">Сортировка:</label>
+          <select class="sort-select" id="sortSelect">
+            <option value="date">По дате</option>
+            <option value="popularity">По популярности</option>
+            <option value="rating">По рейтингу</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Featured Article -->
+      <div class="featured-container">
+        <article class="featured-article">
+          <div class="featured-image"></div>
+          <div class="featured-content">
+            <div>
+              <div class="featured-category">
+                <span>⚗</span> Разборы задач
+              </div>
+              <h2 class="featured-title">Как решать задачи на $K_{sp}$ и растворимость</h2>
+              <p class="featured-desc">Полный разбор методики расчётов для задач на произведение растворимости. Как не запутаться в формулах и найти правильный ответ за минуту.</p>
+            </div>
+            <div class="featured-footer">
+              <div class="featured-author-avatar">В</div>
+              <div class="featured-author-info">
+                <div class="featured-author-name">Виктор Латыпов</div>
+                <div class="featured-author-role">Эксперт ВсОШ</div>
+              </div>
+              <div class="featured-read-time">8 мин чтения</div>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <!-- Articles Grid -->
+      <div class="articles-container" id="articlesGrid">
+        <!-- Articles will be populated by JavaScript -->
+      </div>
+
+      <!-- Load More -->
+      <div class="pagination-center">
+        <button class="load-more-btn" id="loadMoreBtn">Загрузить ещё</button>
+      </div>
+    </main>
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <!-- Popular Tags -->
+      <div class="sidebar-section">
+        <h3 class="sidebar-title">Популярные теги</h3>
+        <div class="tags-cloud">
+          <span class="tag-cloud-item">IChO</span>
+          <span class="tag-cloud-item">ВсОШ</span>
+          <span class="tag-cloud-item">Органика</span>
+          <span class="tag-cloud-item">Менделеев</span>
+          <span class="tag-cloud-item">Неорганика</span>
+          <span class="tag-cloud-item">Физхимия</span>
+          <span class="tag-cloud-item">Аналитика</span>
+          <span class="tag-cloud-item">Равновесие</span>
+          <span class="tag-cloud-item">$K_{sp}$</span>
+          <span class="tag-cloud-item">Синтез</span>
+          <span class="tag-cloud-item">Строение</span>
+          <span class="tag-cloud-item">Редокс</span>
+        </div>
+      </div>
+
+      <!-- Top Authors -->
+      <div class="sidebar-section">
+        <h3 class="sidebar-title">Топ авторов</h3>
+        <div class="authors-list">
+          <div class="author-item">
+            <div class="author-avatar">В</div>
+            <div class="author-info">
+              <div class="author-name">Виктор Латыпов</div>
+              <div class="author-count">34 статьи</div>
+            </div>
+          </div>
+          <div class="author-item">
+            <div class="author-avatar">М</div>
+            <div class="author-info">
+              <div class="author-name">Мария Петрова</div>
+              <div class="author-count">28 статей</div>
+            </div>
+          </div>
+          <div class="author-item">
+            <div class="author-avatar">И</div>
+            <div class="author-info">
+              <div class="author-name">Иван Смирнов</div>
+              <div class="author-count">22 статьи</div>
+            </div>
+          </div>
+          <div class="author-item">
+            <div class="author-avatar">А</div>
+            <div class="author-info">
+              <div class="author-name">Анна Волкова</div>
+              <div class="author-count">19 статей</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CTA Card -->
+      <div class="cta-card">
+        <h3 class="cta-title">Начни писать</h3>
+        <p class="cta-text">Поделись своим опытом решения задач и помоги другим олимпиадникам</p>
+        <a href="explorelimits-write.html" class="cta-btn">Написать</a>
+      </div>
+    </aside>
+  </div>
+
+  <div class="page-end">
+    <p>ExploreLimits © 2024–2025 • Платформа для подготовки к олимпиадам по химии</p>
+  </div>
+</div>
+
+<!-- Articles Data and Scripts -->
+<script>
+// Demo articles data
+const articlesData = [
+  {
+    id: 1,
+    title: "Стереохимия: как не запутаться в $R/S$ номенклатуре",
+    description: "Разбираемся с правилами Кана-Ингольда-Преслога и учимся быстро определять конфигурацию стереоцентра за 30 секунд.",
+    category: "theory",
+    type: "Теория",
+    author: "Мария Петрова",
+    avatar: "М",
+    role: "Судья ВсОШ",
+    tags: ["Органика", "Стереохимия", "IChO"],
+    readTime: "7 мин",
+    views: 1240,
+    likes: 89,
+    comments: 12,
+  },
+  {
+    id: 2,
+    title: "Редокс-реакции: как найти коэффициенты методом полуреакций",
+    description: "Мастер-класс по методу полуреакций. Решаем задачи на окисление-восстановление в кислой и щелочной среде за несколько секунд.",
+    category: "solutions",
+    type: "Разборы задач",
+    author: "Иван Смирнов",
+    avatar: "И",
+    role: "Эксперт IChO",
+    tags: ["Неорганика", "Редокс", "ВсОШ"],
+    readTime: "9 мин",
+    views: 2156,
+    likes: 167,
+    comments: 34,
+  },
+  {
+    id: 3,
+    title: "Техника расчётов для задач на равновесие",
+    description: "Не спешите с расчётами! Узнайте, как использовать приближения и как понять, когда их применять можно, а когда нельзя.",
+    category: "tips",
+    type: "Лайфхаки",
+    author: "Виктор Латыпов",
+    avatar: "В",
+    role: "Эксперт ВсОШ",
+    tags: ["Физхимия", "Равновесие", "Менделеев"],
+    readTime: "6 мин",
+    views: 1847,
+    likes: 134,
+    comments: 18,
+  },
+  {
+    id: 4,
+    title: "$K_{sp}$ и растворимость: полный разбор с примерами",
+    description: "От определения до сложных задач. Как произведение растворимости помогает решать задачи на осаждение и растворение осадков.",
+    category: "theory",
+    type: "Теория",
+    author: "Анна Волкова",
+    avatar: "А",
+    role: "Эксперт аналитики",
+    tags: ["Аналитика", "Неорганика", "IChO"],
+    readTime: "11 мин",
+    views: 3421,
+    likes: 245,
+    comments: 42,
+  },
+  {
+    id: 5,
+    title: "Как решать задачи на синтез органических соединений за 3 шага",
+    description: "Универсальная методика разбора синтетических задач. Три простых вопроса, которые помогут вам увидеть правильный путь к ответу.",
+    category: "tips",
+    type: "Лайфхаки",
+    author: "Мария Петрова",
+    avatar: "М",
+    role: "Судья ВсОШ",
+    tags: ["Органика", "Синтез", "Менделеев"],
+    readTime: "8 мин",
+    views: 2634,
+    likes: 189,
+    comments: 26,
+  },
+  {
+    id: 6,
+    title: "Анализ спектров: $^1H$ ЯМР и масс-спектрометрия",
+    description: "Как интерпретировать спектры и определять структуру неизвестного соединения. Практические примеры из реальных олимпиадных задач.",
+    category: "theory",
+    type: "Теория",
+    author: "Иван Смирнов",
+    avatar: "И",
+    role: "Эксперт IChO",
+    tags: ["Органика", "Спектроскопия", "IChO"],
+    readTime: "10 мин",
+    views: 1956,
+    likes: 142,
+    comments: 23,
+  },
+  {
+    id: 7,
+    title: "Гидролиз солей: почему раствор солей может быть кислым или щелочным",
+    description: "Разбираемся с гидролизом шаг за шагом. Как определить тип гидролиза и рассчитать $pH$ раствора соли простым методом.",
+    category: "solutions",
+    type: "Разборы задач",
+    author: "Виктор Латыпов",
+    avatar: "В",
+    role: "Эксперт ВсОШ",
+    tags: ["Неорганика", "Кислотность", "ВсОШ"],
+    readTime: "8 мин",
+    views: 2087,
+    likes: 156,
+    comments: 29,
+  },
+  {
+    id: 8,
+    title: "Комплексные соединения: как предсказать цвет и стабильность",
+    description: "Теория кристаллического поля и спектрохимический ряд. Несложный способ запомнить всё и решать любые задачи на комплексы.",
+    category: "theory",
+    type: "Теория",
+    author: "Анна Волкова",
+    avatar: "А",
+    role: "Эксперт аналитики",
+    tags: ["Неорганика", "Комплексы", "IChO"],
+    readTime: "9 мин",
+    views: 1534,
+    likes: 114,
+    comments: 16,
+  },
+  {
+    id: 9,
+    title: "Реакции замещения: $S_N1$ vs $S_N2$ — как выбрать правильный механизм",
+    description: "Раскрываем секреты выбора механизма нуклеофильного замещения. Какие факторы влияют на скорость и стереохимию реакции.",
+    category: "tips",
+    type: "Лайфхаки",
+    author: "Мария Петрова",
+    avatar: "М",
+    role: "Судья ВсОШ",
+    tags: ["Органика", "Механизмы", "Менделеев"],
+    readTime: "7 мин",
+    views: 1723,
+    likes: 128,
+    comments: 19,
+  },
+  {
+    id: 10,
+    title: "Электрохимия: гальванические элементы и электролиз за 15 минут",
+    description: "От стандартных потенциалов до уравнения Нернста. Быстрый курс электрохимии для олимпиадников, которые спешат.",
+    category: "theory",
+    type: "Теория",
+    author: "Иван Смирнов",
+    avatar: "И",
+    role: "Эксперт IChO",
+    tags: ["Физхимия", "Электрохимия", "IChO"],
+    readTime: "12 мин",
+    views: 2245,
+    likes: 167,
+    comments: 31,
+  },
+  {
+    id: 11,
+    title: "Номенклатура ИЮПАК: правила и исключения, которые нужно помнить",
+    description: "Структурированный гайд по ИЮПАК номенклатуре. Как правильно назвать любое органическое соединение с первой попытки.",
+    category: "solutions",
+    type: "Разборы задач",
+    author: "Виктор Латыпов",
+    avatar: "В",
+    role: "Эксперт ВсОШ",
+    tags: ["Органика", "Номенклатура", "Менделеев"],
+    readTime: "6 мин",
+    views: 1456,
+    likes: 109,
+    comments: 13,
+  },
+  {
+    id: 12,
+    title: "Термохимия: как вычислить $\\Delta H$ реакции и не ошибиться в знаках",
+    description: "Практический курс по расчёту энтальпии. Закон Гесса, тепловой эффект, экзо- и эндотермические реакции — всё в одной статье.",
+    category: "theory",
+    type: "Теория",
+    author: "Анна Волкова",
+    avatar: "А",
+    role: "Эксперт аналитики",
+    tags: ["Физхимия", "Термодинамика", "IChO"],
+    readTime: "10 мин",
+    views: 1892,
+    likes: 142,
+    comments: 24,
+  },
+];
+
+// Render articles
+function renderArticles(articles = articlesData) {
+  const grid = document.getElementById('articlesGrid');
+  grid.innerHTML = articles.map(article => `
+    <article class="article-card">
+      <div class="article-image">${getCategoryEmoji(article.category)}</div>
+      <div class="article-content">
+        <span class="article-badge badge-${article.category}">${article.type}</span>
+        <h3 class="article-title">${article.title}</h3>
+        <p class="article-desc">${article.description}</p>
+        <div class="article-tags">
+          ${article.tags.map(tag => `<span class="article-tag">${tag}</span>`).join('')}
+        </div>
+        <div class="article-footer">
+          <div class="article-author">
+            <div class="article-avatar">${article.avatar}</div>
+            <div>
+              <div class="article-author-name">${article.author}</div>
+              <div class="article-author-role">${article.role}</div>
+            </div>
+          </div>
+          <div class="article-meta">
+            <span>${article.readTime}</span>
+            <span>👁 ${article.views}</span>
+            <span>❤️ ${article.likes}</span>
+            <span>💬 ${article.comments}</span>
+          </div>
+        </div>
+      </div>
+    </article>
+  `).join('');
+}
+
+function getCategoryEmoji(category) {
+  const emojis = {
+    solutions: '⚗',
+    theory: '📖',
+    tips: '💡',
+    resource: '🔗',
+    olympiads: '🏆'
+  };
+  return emojis[category] || '⚗';
+}
+
+// Initial render
+renderArticles();
+
+// Animate stats
+function animateStats() {
+  const stats = document.querySelectorAll('[data-count]');
+  stats.forEach(stat => {
+    const target = parseInt(stat.dataset.count);
+    let current = 0;
+    const increment = target / 60;
+    const interval = setInterval(() => {
+      current += increment;
+      if (current >= target) {
+        stat.textContent = target;
+        clearInterval(interval);
+      } else {
+        stat.textContent = Math.floor(current);
+      }
+    }, 30);
+  });
+}
+
+// Smooth scroll reveal with IntersectionObserver
+if ('IntersectionObserver' in window) {
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.style.opacity = '1';
+        entry.target.style.transform = 'translateY(0)';
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.article-card').forEach(card => {
+    observer.observe(card);
+  });
+}
+
+// Event listeners
+document.getElementById('categoryTabs').addEventListener('click', (e) => {
+  if (e.target.classList.contains('cat-tab')) {
+    document.querySelectorAll('.cat-tab').forEach(tab => tab.classList.remove('active'));
+    e.target.classList.add('active');
+  }
+});
+
+document.getElementById('tagChips').addEventListener('click', (e) => {
+  if (e.target.classList.contains('tag-chip')) {
+    e.target.classList.toggle('active');
+  }
+});
+
+document.getElementById('loadMoreBtn').addEventListener('click', () => {
+  // Simulate loading more articles
+  alert('Загрузка дополнительных статей...\n(Демо версия — в реальной версии будут новые статьи из БД)');
+});
+
+// Animate stats on page load
+window.addEventListener('load', () => {
+  // Check if user prefers reduced motion
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!prefersReduced) {
+    animateStats();
+  }
+});
+
+</script>
+
+<!-- External Scripts -->
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+
+<script>
+// Render LaTeX in article titles and descriptions
+document.addEventListener('DOMContentLoaded', () => {
+  renderMathInElement(document.body, {
+    delimiters: [
+      {left: '$$', right: '$$', display: true},
+      {left: '$', right: '$', display: false}
+    ]
+  });
+});
+</script>
+
+<script src="explorelimits-db.js"></script>
+<script src="explorelimits-auth-guard.js"></script>
+<script src="explorelimits-nav.js"></script>
+<script src="explorelimits-roles.js"></script>
+
+</body>
+</html>

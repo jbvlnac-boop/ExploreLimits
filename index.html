@@ -1,0 +1,1274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>ExploreLimits — Master Chemistry Olympiads</title>
+<meta name="description" content="Free, open-source chemistry olympiad preparation. Knowledge maps, SRS, 250+ problems, analytics. VsOSh, Mendeleev, IChO. Used by 2,400+ students."/>
+<meta property="og:title" content="ExploreLimits — Master Chemistry Olympiads"/>
+<meta property="og:description" content="Free platform for serious chemistry olympiad prep. Knowledge map, problems, spaced repetition."/>
+<meta property="og:image" content="https://explorelimits.io/og.png"/>
+<meta name="theme-color" content="#060509"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&family=Syne:wght@400;500;600;700;800&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&display=swap" rel="stylesheet"/>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='28' fill='none' stroke='%2352D49C' stroke-width='2' opacity='.4'/><polygon points='32,8 37,28 32,24 27,28' fill='%23C8FF47'/><polygon points='32,56 27,36 32,40 37,36' fill='%2352D49C' opacity='.5'/><circle cx='32' cy='32' r='4' fill='%23C8FF47'/><path d='M32 32L50 14' stroke='%23C8FF47' stroke-width='2' stroke-linecap='round'/><circle cx='50' cy='14' r='3' fill='%23C8FF47' opacity='.7'/></svg>"/>
+<style>
+:root{
+  --bg:#060509;--bg1:#0D0B13;--bg2:#141119;--bg3:#1C1924;--bg4:#252230;--bg5:#33303F;
+  --lime:#C8FF47;--lime2:#A8D830;--lime3:#8AB828;
+  --sage:#52D49C;--gold:#F2C240;--amber:#F08830;
+  --rose:#EE6868;--sky:#5EB4F4;--violet:#9878EE;
+  --t1:#EDE8DC;--t2:#8A8478;--t3:#504A44;--t4:#302A26;
+  --fd:"Cormorant Garamond",serif;--fb:"Lora",serif;--fu:"Syne",sans-serif;--fm:"DM Mono",monospace;
+  --e:cubic-bezier(.16,1,.3,1);--es:cubic-bezier(.34,1.56,.64,1);
+  --max:1180px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;font-size:16px}
+body{background:var(--bg);color:var(--t1);font-family:var(--fu);-webkit-font-smoothing:antialiased;overflow-x:hidden;cursor:none}
+::selection{background:rgba(200,255,71,.2);color:var(--t1)}
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-thumb{background:var(--bg5);border-radius:2px}
+img{max-width:100%;height:auto}
+
+/* ── CURSOR ── */
+#cur{position:fixed;z-index:9999;pointer-events:none;width:8px;height:8px;background:var(--lime);border-radius:50%;transform:translate(-50%,-50%);mix-blend-mode:difference;transition:width .2s var(--e),height .2s var(--e)}
+#cur-r{position:fixed;z-index:9998;pointer-events:none;width:32px;height:32px;border:1.5px solid rgba(200,255,71,.3);border-radius:50%;transform:translate(-50%,-50%);transition:width .4s var(--e),height .4s var(--e),left .08s,top .08s}
+body:has(a:hover,button:hover) #cur{width:14px;height:14px}
+body:has(a:hover,button:hover) #cur-r{width:48px;height:48px}
+
+/* ── GRAIN ── */
+body::before{content:"";position:fixed;inset:0;z-index:9998;pointer-events:none;opacity:.025;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.65' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size:200px;animation:grain 8s steps(6) infinite}
+@keyframes grain{0%{background-position:0 0}14%{background-position:-56px 32px}28%{background-position:22px -44px}42%{background-position:-34px 18px}57%{background-position:44px -28px}71%{background-position:-18px 52px}85%{background-position:38px -14px}100%{background-position:0 0}}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(32px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes scaleIn{from{opacity:0;transform:scale(.88)}to{opacity:1;transform:scale(1)}}
+@keyframes floatY{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+@keyframes draw{from{stroke-dashoffset:1000}to{stroke-dashoffset:0}}
+@keyframes drawReverse{from{stroke-dashoffset:0}to{stroke-dashoffset:-1000}}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.3;transform:scale(1.4)}}
+@keyframes orbit{from{transform:rotate(0deg) translateX(120px) rotate(0deg)}to{transform:rotate(360deg) translateX(120px) rotate(-360deg)}}
+@keyframes orbit2{from{transform:rotate(90deg) translateX(180px) rotate(-90deg)}to{transform:rotate(450deg) translateX(180px) rotate(-450deg)}}
+@keyframes nodeGlow{0%,100%{filter:drop-shadow(0 0 0px currentColor)}50%{filter:drop-shadow(0 0 8px currentColor)}}
+@keyframes countUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes bgMove{0%{transform:translate(0,0) scale(1)}50%{transform:translate(-2%,3%) scale(1.04)}100%{transform:translate(0,0) scale(1)}}
+@keyframes slideRight{from{transform:translateX(-24px);opacity:0}to{transform:translateX(0);opacity:1}}
+@keyframes shimmerLine{0%{background-position:-200% 0}100%{background-position:200% 0}}
+@keyframes ticker{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* ── UTILITIES ── */
+.container{max-width:var(--max);margin:0 auto;padding:0 24px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .7s var(--e),transform .7s var(--e)}
+.reveal.visible{opacity:1;transform:translateY(0)}
+.reveal-delay-1{transition-delay:.1s}
+.reveal-delay-2{transition-delay:.2s}
+.reveal-delay-3{transition-delay:.3s}
+.reveal-delay-4{transition-delay:.4s}
+
+/* ── NAVBAR ── */
+.navbar{position:fixed;top:0;left:0;right:0;z-index:900;height:60px;display:flex;align-items:center;transition:all .3s var(--e)}
+.navbar.scrolled{background:rgba(6,5,9,.92);backdrop-filter:blur(28px) saturate(1.6);border-bottom:1px solid rgba(255,255,255,.07)}
+.navbar.scrolled::after{content:"";position:absolute;inset:0 0 auto;height:1px;background:linear-gradient(90deg,transparent,rgba(200,255,71,.5) 30%,rgba(82,212,156,.3) 70%,transparent)}
+.nb-inner{display:flex;align-items:center;gap:0;width:100%}
+.nb-logo{display:flex;align-items:center;gap:11px;text-decoration:none;flex-shrink:0;margin-right:auto}
+.nb-logo-svg{flex-shrink:0}
+.nb-mark{font-family:var(--fd);font-size:26px;font-weight:700;font-style:italic;color:var(--t1);letter-spacing:-.025em;line-height:1}
+.nb-mark em{color:var(--lime);font-style:normal}
+.nb-sub{font-family:var(--fm);font-size:7.5px;color:var(--t3);letter-spacing:.22em;text-transform:uppercase;display:block;margin-top:-2px}
+.nb-links{display:flex;gap:2px;margin:0 32px}
+.nb-link{padding:6px 13px;border-radius:7px;font-size:13px;font-weight:600;color:var(--t2);text-decoration:none;transition:all .15s}
+.nb-link:hover{color:var(--t1);background:rgba(255,255,255,.06)}
+.nb-cta-group{display:flex;gap:8px;align-items:center}
+.nb-login{padding:7px 16px;border-radius:8px;font-size:13px;font-weight:700;color:var(--t2);background:none;border:1px solid rgba(255,255,255,.12);cursor:pointer;transition:all .15s;text-decoration:none;font-family:var(--fu)}
+.nb-login:hover{color:var(--t1);border-color:rgba(255,255,255,.24)}
+.nb-start{padding:8px 18px;border-radius:8px;font-family:var(--fu);font-size:13px;font-weight:700;color:#060509;background:var(--lime);border:none;cursor:pointer;transition:all .18s;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.nb-start:hover{background:#dcff50;transform:translateY(-1px);box-shadow:0 6px 20px rgba(200,255,71,.3)}
+
+/* ── HERO SECTION ── */
+.hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center;position:relative;overflow:hidden;padding-top:60px}
+/* Canvas background */
+#hero-canvas{position:absolute;inset:0;width:100%;height:100%}
+/* Gradient overlay */
+.hero-overlay{position:absolute;inset:0;background:
+  radial-gradient(ellipse 70% 60% at 15% 50%,rgba(6,5,9,.85) 0%,rgba(6,5,9,.4) 60%,transparent 100%),
+  radial-gradient(ellipse 100% 100% at 50% 50%,transparent 40%,rgba(6,5,9,.9) 100%)}
+.hero-content{position:relative;z-index:2;display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center;padding:80px 0}
+/* Left */
+.hero-left{}
+.hero-eyebrow{display:flex;align-items:center;gap:10px;margin-bottom:20px;animation:fadeUp .7s var(--e) .1s both}
+.he-badge{font-family:var(--fm);font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--lime);background:rgba(200,255,71,.1);border:1px solid rgba(200,255,71,.25);border-radius:6px;padding:4px 12px}
+.he-version{font-family:var(--fm);font-size:9px;color:var(--t3);letter-spacing:.1em}
+.hero-h1{font-family:var(--fd);font-size:clamp(44px,5.5vw,76px);font-weight:700;font-style:italic;color:var(--t1);font-optical-sizing:auto;letter-spacing:-.035em;line-height:1.04;margin-bottom:20px;animation:fadeUp .7s var(--e) .18s both}
+.hero-h1 em{color:var(--lime);font-style:normal}
+.hero-h1 .line2{display:block;color:var(--t2)}
+.hero-p{font-family:var(--fb);font-size:17px;color:var(--t2);line-height:1.78;margin-bottom:32px;max-width:480px;animation:fadeUp .7s var(--e) .26s both}
+/* CTA */
+.hero-cta{display:flex;gap:12px;align-items:center;flex-wrap:wrap;animation:fadeUp .7s var(--e) .34s both}
+.btn-hero-primary{padding:14px 28px;background:var(--lime);color:#060509;border:none;border-radius:11px;font-family:var(--fu);font-size:16px;font-weight:700;cursor:pointer;transition:all .2s;text-decoration:none;display:inline-flex;align-items:center;gap:8px;position:relative;overflow:hidden}
+.btn-hero-primary::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.3),transparent);transform:translateX(-200%);transition:transform .5s}
+.btn-hero-primary:hover{background:#dcff50;transform:translateY(-2px);box-shadow:0 12px 32px rgba(200,255,71,.35)}
+.btn-hero-primary:hover::before{transform:translateX(200%)}
+.btn-hero-secondary{padding:14px 24px;background:rgba(255,255,255,.06);color:var(--t1);border:1.5px solid rgba(255,255,255,.14);border-radius:11px;font-family:var(--fu);font-size:15px;font-weight:600;cursor:pointer;transition:all .18s;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.btn-hero-secondary:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.25);transform:translateY(-1px)}
+/* Social proof */
+.hero-social{display:flex;align-items:center;gap:14px;margin-top:28px;animation:fadeUp .7s var(--e) .42s both}
+.hs-avatars{display:flex;align-items:center}
+.hs-ava{width:32px;height:32px;border-radius:50%;border:2px solid var(--bg);margin-right:-10px;font-family:var(--fd);font-size:14px;font-weight:700;font-style:italic;display:flex;align-items:center;justify-content:center;color:#060509;box-shadow:0 2px 8px rgba(0,0,0,.5)}
+.hs-text{margin-left:16px;font-family:var(--fb);font-size:13.5px;color:var(--t2);line-height:1.5;font-style:italic}
+.hs-text strong{color:var(--t1);font-style:normal}
+/* Right: 3D card mockup */
+.hero-right{display:flex;align-items:center;justify-content:center;animation:scaleIn .8s var(--e) .3s both}
+.hero-mockup{position:relative;width:100%;max-width:480px}
+/* Floating feature cards */
+.hm-card{background:rgba(13,11,19,.92);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:16px 18px;backdrop-filter:blur(20px);box-shadow:0 20px 50px rgba(0,0,0,.7)}
+.hm-main{margin-bottom:14px}
+.hm-main-eyebrow{font-family:var(--fm);font-size:9px;color:var(--lime);letter-spacing:.16em;text-transform:uppercase;margin-bottom:8px}
+.hm-map-preview{width:100%;height:200px;background:rgba(255,255,255,.02);border-radius:12px;position:relative;overflow:hidden;border:1px solid rgba(255,255,255,.07)}
+/* SVG map nodes */
+.float-card{position:absolute;background:rgba(13,11,19,.96);border:1px solid rgba(255,255,255,.1);border-radius:11px;padding:9px 12px;backdrop-filter:blur(12px);animation:floatY 5s ease-in-out infinite}
+.fc-stat{display:flex;align-items:center;gap:8px}
+.fc-stat-n{font-family:var(--fd);font-size:22px;font-weight:700;font-style:italic;font-optical-sizing:auto;line-height:1}
+.fc-stat-l{font-family:var(--fm);font-size:9px;color:var(--t3);letter-spacing:.08em}
+
+/* ── TICKER ── */
+.ticker-section{padding:18px 0;background:rgba(255,255,255,.025);border-top:1px solid rgba(255,255,255,.06);border-bottom:1px solid rgba(255,255,255,.06);overflow:hidden;position:relative;z-index:1}
+.ticker-track{display:flex;width:max-content;animation:ticker 30s linear infinite}
+.ticker-item{display:flex;align-items:center;gap:6px;padding:0 28px;font-family:var(--fm);font-size:11px;color:var(--t3);white-space:nowrap}
+.ticker-item em{color:var(--lime);font-style:normal;font-weight:700}
+.ticker-dot{width:4px;height:4px;border-radius:50%;background:var(--t3)}
+
+/* ── SECTION BASE ── */
+section{padding:100px 0;position:relative}
+.section-eyebrow{font-family:var(--fm);font-size:9px;letter-spacing:.22em;text-transform:uppercase;margin-bottom:12px;display:flex;align-items:center;gap:9px}
+.section-eyebrow::before{content:"";width:28px;height:1px}
+.section-h2{font-family:var(--fd);font-size:clamp(36px,4.5vw,58px);font-weight:700;font-style:italic;color:var(--t1);font-optical-sizing:auto;letter-spacing:-.03em;line-height:1.06;margin-bottom:14px}
+.section-h2 em{font-style:normal}
+.section-p{font-family:var(--fb);font-size:16px;color:var(--t2);line-height:1.8;max-width:560px}
+
+/* ── STATS STRIP ── */
+.stats-section{padding:60px 0;position:relative;z-index:1}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:rgba(255,255,255,.07);border-radius:16px;overflow:hidden}
+.stat-block{background:rgba(13,11,19,.9);padding:32px 28px;text-align:center;transition:background .2s}
+.stat-block:hover{background:rgba(255,255,255,.04)}
+.sb-number{font-family:var(--fd);font-size:52px;font-weight:700;font-style:italic;font-optical-sizing:auto;line-height:1;margin-bottom:8px;letter-spacing:-.03em}
+.sb-label{font-family:var(--fu);font-size:12.5px;font-weight:600;color:var(--t2)}
+.sb-sub{font-family:var(--fm);font-size:9px;color:var(--t3);margin-top:4px}
+.sb-bar{height:2px;border-radius:1px;margin:10px auto 0;width:40px}
+
+/* ── FEATURES: 3-COL BENTO GRID ── */
+.features-section{}
+.features-header{text-align:center;margin-bottom:56px}
+.features-header .section-eyebrow{justify-content:center}
+.features-header .section-eyebrow::before{display:none}
+.bento-grid{display:grid;grid-template-columns:repeat(12,1fr);grid-template-rows:auto;gap:12px}
+/* Bento cards */
+.bento-card{background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.08);border-radius:18px;overflow:hidden;transition:all .22s var(--e);cursor:default;position:relative}
+.bento-card:hover{background:rgba(255,255,255,.048);border-color:rgba(255,255,255,.14);transform:translateY(-3px)}
+/* Large hero card — map */
+.bc-map{grid-column:1/8;grid-row:1/3;min-height:360px}
+/* Medium cards */
+.bc-srs{grid-column:8/13;grid-row:1}
+.bc-problems{grid-column:8/13;grid-row:2}
+/* Bottom row */
+.bc-analytics{grid-column:1/5;grid-row:3}
+.bc-contests{grid-column:5/9;grid-row:3}
+.bc-flashcards{grid-column:9/13;grid-row:3}
+/* Card inner */
+.bc-inner{padding:24px;height:100%;display:flex;flex-direction:column}
+.bc-icon{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:14px;flex-shrink:0}
+.bc-title{font-family:var(--fd);font-size:22px;font-weight:700;font-style:italic;color:var(--t1);font-optical-sizing:auto;letter-spacing:-.01em;margin-bottom:7px}
+.bc-desc{font-family:var(--fb);font-size:13.5px;color:var(--t2);line-height:1.68}
+.bc-visual{flex:1;display:flex;align-items:flex-end;justify-content:center;padding-top:16px;overflow:hidden}
+/* Map preview visual */
+.map-visual{width:100%;flex:1;position:relative;overflow:hidden}
+/* SRS visual: calendar strip */
+.srs-visual{display:flex;gap:3px;margin-top:12px;flex-wrap:wrap}
+.srs-day{width:16px;height:16px;border-radius:4px;transition:transform .15s}
+.srs-day:hover{transform:scale(1.3)}
+/* Problems visual */
+.prob-visual{display:flex;flex-direction:column;gap:6px;width:100%;margin-top:10px}
+.pv-row{display:flex;align-items:center;gap:8px;padding:7px 10px;background:rgba(255,255,255,.04);border-radius:7px;font-family:var(--fm);font-size:11px;color:var(--t2);transition:all .12s}
+.pv-row:hover{background:rgba(255,255,255,.08);color:var(--t1)}
+.pv-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.pv-score{margin-left:auto;font-size:10px}
+/* Analytics mini chart */
+.analytics-mini{display:flex;align-items:flex-end;gap:3px;height:50px;margin-top:12px}
+.am-bar{flex:1;border-radius:3px 3px 0 0;min-width:12px;transition:height .5s var(--e)}
+/* Tag for new */
+.bc-new-badge{position:absolute;top:12px;right:14px;font-family:var(--fm);font-size:7.5px;color:var(--lime);background:rgba(200,255,71,.12);border:1px solid rgba(200,255,71,.3);border-radius:4px;padding:2px 7px;letter-spacing:.08em;text-transform:uppercase}
+/* Accent border */
+.bc-map::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--lime2),var(--lime));border-radius:18px 18px 0 0}
+
+/* ── HOW IT WORKS ── */
+.how-section{background:var(--bg1);border-top:1px solid rgba(255,255,255,.07);border-bottom:1px solid rgba(255,255,255,.07)}
+.how-grid{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center}
+.how-steps{display:flex;flex-direction:column;gap:0}
+.how-step{display:flex;gap:20px;padding:22px 0;border-bottom:1px solid rgba(255,255,255,.06);cursor:pointer;transition:all .15s}
+.how-step:last-child{border-bottom:none}
+.how-step:hover{padding-left:4px}
+.how-step.active{padding-left:8px}
+.hs-num{font-family:var(--fd);font-size:36px;font-weight:700;font-style:italic;color:var(--t4);font-optical-sizing:auto;line-height:1;flex-shrink:0;width:40px;transition:color .2s}
+.how-step.active .hs-num{color:var(--lime)}
+.hs-body{flex:1}
+.hs-title{font-family:var(--fu);font-size:16px;font-weight:700;color:var(--t2);margin-bottom:5px;transition:color .2s}
+.how-step.active .hs-title{color:var(--t1)}
+.hs-desc{font-family:var(--fb);font-size:13.5px;color:var(--t3);line-height:1.68;transition:color .2s}
+.how-step.active .hs-desc{color:var(--t2)}
+.how-step .hs-badge{font-family:var(--fm);font-size:8px;border-radius:4px;padding:2px 7px;border:1px solid;margin-top:6px;display:inline-block;opacity:0;transition:opacity .2s}
+.how-step.active .hs-badge{opacity:1}
+/* Preview pane */
+.how-preview{position:relative;background:rgba(6,5,9,.8);border:1px solid rgba(255,255,255,.1);border-radius:18px;overflow:hidden;aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;transition:all .3s var(--e)}
+.hp-content{display:none;width:100%;height:100%;padding:24px;align-items:center;justify-content:center;animation:scaleIn .4s var(--e)}
+.hp-content.active{display:flex}
+
+/* ── SCIENCE PROBLEMS PREVIEW ── */
+.problems-section{}
+.ps-layout{display:grid;grid-template-columns:480px 1fr;gap:48px;align-items:center}
+.ps-card-stack{position:relative;height:360px}
+.ps-card{position:absolute;background:rgba(13,11,19,.96);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:20px;width:100%;transition:all .5s var(--e);cursor:pointer}
+.ps-card:nth-child(1){top:0;transform:translateX(-6px) rotate(-1.5deg);z-index:1}
+.ps-card:nth-child(2){top:8px;transform:translateX(4px) rotate(.8deg);z-index:2}
+.ps-card:nth-child(3){top:16px;transform:translateX(0) rotate(0);z-index:3}
+.ps-card:hover{z-index:10;transform:translateX(0) rotate(0) translateY(-8px);box-shadow:0 24px 60px rgba(0,0,0,.8)}
+.psc-tag{font-family:var(--fm);font-size:8px;border-radius:4px;padding:2px 8px;border:1px solid;display:inline-block;margin-bottom:10px}
+.psc-title{font-family:var(--fd);font-size:20px;font-weight:600;font-style:italic;color:var(--t1);font-optical-sizing:auto;margin-bottom:8px}
+.psc-preview{font-family:var(--fb);font-size:13px;color:var(--t2);line-height:1.65;margin-bottom:12px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.psc-meta{display:flex;gap:8px;align-items:center}
+.psc-m{font-family:var(--fm);font-size:9px;color:var(--t3)}
+.psc-progress{flex:1;height:2px;background:rgba(255,255,255,.06);border-radius:1px;overflow:hidden}
+.psc-progress-fill{height:100%;border-radius:1px;background:var(--lime);transition:width 1s var(--e)}
+
+/* ── OLYMPIAD PATHS ── */
+.paths-section{background:var(--bg1);border-top:1px solid rgba(255,255,255,.07);border-bottom:1px solid rgba(255,255,255,.07)}
+.paths-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:48px}
+.path-card{border:1px solid rgba(255,255,255,.08);border-radius:18px;overflow:hidden;transition:all .22s var(--e);cursor:pointer;position:relative}
+.path-card:hover{transform:translateY(-6px);border-color:rgba(255,255,255,.16)}
+.path-card::before{content:"";position:absolute;top:0;left:0;right:0;height:4px;border-radius:18px 18px 0 0}
+.pc-head{padding:28px 24px 20px;position:relative}
+.pc-olympiad{font-family:var(--fm);font-size:9px;letter-spacing:.16em;text-transform:uppercase;margin-bottom:10px;font-weight:700}
+.pc-title{font-family:var(--fd);font-size:26px;font-weight:700;font-style:italic;font-optical-sizing:auto;color:var(--t1);letter-spacing:-.02em;margin-bottom:6px}
+.pc-desc{font-family:var(--fb);font-size:13px;color:var(--t2);line-height:1.65;font-style:italic}
+.pc-body{padding:0 24px 24px}
+.pc-topics{display:flex;flex-direction:column;gap:6px;margin-bottom:16px}
+.pct-item{display:flex;align-items:center;gap:8px;font-family:var(--fm);font-size:10.5px;color:var(--t3)}
+.pct-item.done{color:var(--sage)}
+.pct-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;background:currentColor}
+.pc-cta{width:100%;padding:10px;border-radius:9px;font-family:var(--fu);font-size:13px;font-weight:700;cursor:pointer;border:none;transition:all .15s;text-align:center;display:block;text-decoration:none}
+
+/* ── TESTIMONIALS ── */
+.testimonials-section{}
+.ts-header{text-align:center;margin-bottom:48px}
+.ts-header .section-eyebrow{justify-content:center}
+.ts-header .section-eyebrow::before{display:none}
+.ts-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.testimonial-card{background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:24px;transition:all .2s}
+.testimonial-card:hover{background:rgba(255,255,255,.045);transform:translateY(-2px)}
+.tc-quote{font-family:var(--fd);font-size:28px;color:var(--lime);font-optical-sizing:auto;line-height:1;margin-bottom:8px;opacity:.6}
+.tc-text{font-family:var(--fb);font-size:14.5px;color:var(--t1);line-height:1.75;font-style:italic;margin-bottom:16px}
+.tc-author{display:flex;align-items:center;gap:10px}
+.tc-ava{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-size:16px;font-weight:700;font-style:italic;color:#060509;flex-shrink:0}
+.tc-name{font-family:var(--fu);font-size:13px;font-weight:700;color:var(--t1);margin-bottom:2px}
+.tc-meta{font-family:var(--fm);font-size:9px;color:var(--t3)}
+.tc-stars{display:flex;gap:2px;margin-left:auto}
+.tc-star{font-size:12px}
+
+/* ── OPEN SOURCE ── */
+.open-section{text-align:center;padding:100px 0}
+.os-badge{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:5px 13px;font-family:var(--fm);font-size:9px;color:var(--t2);letter-spacing:.1em;margin-bottom:24px}
+.os-h2{font-family:var(--fd);font-size:clamp(38px,5vw,62px);font-weight:700;font-style:italic;color:var(--t1);font-optical-sizing:auto;letter-spacing:-.03em;margin-bottom:12px}
+.os-h2 em{color:var(--lime);font-style:normal}
+.os-p{font-family:var(--fb);font-size:16px;color:var(--t2);line-height:1.8;max-width:540px;margin:0 auto 32px}
+.os-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:680px;margin:0 auto 36px}
+.os-item{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:13px 15px;display:flex;align-items:center;gap:10px}
+.os-ico{font-size:16px}
+.os-label{font-family:var(--fu);font-size:12.5px;font-weight:600;color:var(--t1)}
+
+/* ── FINAL CTA ── */
+.final-cta{background:linear-gradient(135deg,rgba(200,255,71,.06) 0%,rgba(82,212,156,.04) 50%,rgba(200,255,71,.06) 100%);border:1px solid rgba(200,255,71,.18);border-radius:24px;padding:64px 48px;text-align:center;margin:0 24px 80px;position:relative;overflow:hidden}
+.final-cta::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 80% 80% at 50% 50%,rgba(200,255,71,.06) 0%,transparent 70%)}
+.fc-title{font-family:var(--fd);font-size:clamp(38px,5vw,60px);font-weight:700;font-style:italic;color:var(--t1);font-optical-sizing:auto;letter-spacing:-.03em;line-height:1.06;margin-bottom:12px;position:relative}
+.fc-title em{color:var(--lime);font-style:normal}
+.fc-sub{font-family:var(--fb);font-size:16.5px;color:var(--t2);line-height:1.75;max-width:520px;margin:0 auto 28px;position:relative}
+.fc-cta-row{display:flex;gap:12px;justify-content:center;align-items:center;position:relative}
+.fc-free-note{font-family:var(--fm);font-size:9.5px;color:var(--t3);margin-top:16px;position:relative}
+
+/* ── FOOTER ── */
+footer{border-top:1px solid rgba(255,255,255,.07);padding:48px 0 32px}
+.footer-grid{display:grid;grid-template-columns:1.8fr 1fr 1fr 1fr;gap:48px;margin-bottom:40px}
+.fg-brand{}
+.fg-brand .nb-logo{display:inline-flex;margin-bottom:14px}
+.fg-brand-desc{font-family:var(--fb);font-size:13.5px;color:var(--t3);line-height:1.7;max-width:260px;font-style:italic}
+.footer-col-title{font-family:var(--fm);font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--t3);margin-bottom:14px}
+.footer-link{display:block;font-family:var(--fb);font-size:13.5px;color:var(--t2);text-decoration:none;margin-bottom:8px;transition:color .13s}
+.footer-link:hover{color:var(--t1)}
+.footer-bottom{display:flex;align-items:center;justify-content:space-between;padding-top:24px;border-top:1px solid rgba(255,255,255,.06)}
+.fb-copy{font-family:var(--fm);font-size:9.5px;color:var(--t3)}
+.fb-copy a{color:var(--t2);text-decoration:none;transition:color .12s}
+.fb-copy a:hover{color:var(--t1)}
+.fb-badges{display:flex;gap:8px}
+.fb-badge{font-family:var(--fm);font-size:8.5px;color:var(--t3);background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:5px;padding:3px 9px}
+
+/* ── MOBILE ── */
+@media(max-width:1024px){
+  .bento-grid{grid-template-columns:1fr 1fr;grid-template-rows:auto}
+  .bc-map{grid-column:1/3;grid-row:auto}
+  .bc-srs,.bc-problems,.bc-analytics,.bc-contests,.bc-flashcards{grid-column:auto}
+  .hero-content{grid-template-columns:1fr}
+  .hero-right{display:none}
+  .how-grid{grid-template-columns:1fr}
+  .how-preview{display:none}
+  .ps-layout{grid-template-columns:1fr}
+  .ps-card-stack{height:280px}
+  .paths-grid{grid-template-columns:1fr}
+  .ts-grid{grid-template-columns:1fr}
+  .footer-grid{grid-template-columns:1fr 1fr}
+  .stats-grid{grid-template-columns:1fr 1fr}
+  .os-grid{grid-template-columns:1fr 1fr}
+}
+@media(max-width:640px){
+  .container{padding:0 18px}
+  section{padding:72px 0}
+  .nb-links{display:none}
+  .bento-grid{grid-template-columns:1fr}
+  .bc-map{grid-column:1}
+  .footer-grid{grid-template-columns:1fr}
+  .stats-grid{grid-template-columns:1fr 1fr}
+  .final-cta{padding:44px 24px;margin:0 12px 60px}
+  .fc-cta-row{flex-direction:column;align-items:stretch}
+  .hero-cta{flex-direction:column;align-items:flex-start}
+  .paths-grid,.ts-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body data-page="home">
+<div id="cur"></div>
+<div id="cur-r"></div>
+
+<!-- NAVBAR -->
+<nav class="navbar" id="navbar">
+  <div class="container">
+    <div class="nb-inner">
+      <a class="nb-logo" href="#">
+        <svg class="nb-logo-svg" width="32" height="32" viewBox="0 0 64 64" fill="none">
+          <defs><filter id="gla"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+          <path d="M12 50C18 42,30 30,36 28" stroke="rgba(82,212,156,.7)" stroke-width="2" stroke-linecap="round" stroke-dasharray="60" style="animation:draw 1.2s ease .2s both"/>
+          <path d="M36 28C44 22,48 18,54 12" stroke="#C8FF47" stroke-width="2" stroke-linecap="round" stroke-dasharray="40" style="animation:draw .8s ease 1s both"/>
+          <circle cx="36" cy="28" r="8" fill="#060509" stroke="#52D49C" stroke-width="1.8"/>
+          <circle cx="36" cy="28" r="3.5" fill="#52D49C" style="animation:pulse 2.5s ease-in-out 1s infinite"/>
+          <circle cx="54" cy="12" r="10" fill="#060509" stroke="#C8FF47" stroke-width="2.2"/>
+          <circle cx="54" cy="12" r="5" fill="#C8FF47" filter="url(#gla)"/>
+          <path d="M51 12L53.5 14.5L58 9" stroke="#060509" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="12" cy="50" r="5" fill="#060509" stroke="rgba(82,212,156,.4)" stroke-width="1.5"/>
+        </svg>
+        <div>
+          <span class="nb-mark">Explore<em>Limits</em></span>
+          <span class="nb-sub">Chemistry · Free</span>
+        </div>
+      </a>
+      <nav class="nb-links" aria-label="Main navigation">
+        <a class="nb-link" href="#features">Features</a>
+        <a class="nb-link" href="#how">How it works</a>
+        <a class="nb-link" href="#problems">Problems</a>
+        <a class="nb-link" href="#paths">Olympiads</a>
+      </nav>
+      <div class="nb-cta-group">
+        <a class="nb-login" href="explorelimits-auth.html">Sign in</a>
+        <a class="nb-start" href="explorelimits-auth.html">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 1l1.8 3.6L13 5.6l-3 2.9.7 4.1L7 10.5l-3.7 2.1.7-4.1-3-2.9 4.2-.6L7 1z" fill="#060509"/></svg>
+          Start for free
+        </a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero" aria-label="Hero">
+  <canvas id="hero-canvas" aria-hidden="true"></canvas>
+  <div class="hero-overlay"></div>
+  <div class="container">
+    <div class="hero-content">
+      <div class="hero-left">
+        <div class="hero-eyebrow">
+          <span class="he-badge">Open Source</span>
+          <span class="he-version">v1.0 · Free forever</span>
+        </div>
+        <h1 class="hero-h1">
+          The systematic path<br>
+          <em>to chemistry</em>
+          <span class="line2">olympiad mastery</span>
+        </h1>
+        <p class="hero-p">Not another problem book. A complete learning system — knowledge dependency map, spaced repetition, timed contests, deep analytics. Built for VsOSh, Mendeleev, and IChO.</p>
+        <div class="hero-cta">
+          <a class="btn-hero-primary" href="explorelimits-auth.html">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 2l1.8 3.6L14 6.6l-3 2.9.7 4.1L8 11.5l-3.7 2.1.7-4.1-3-2.9 4.2-.6L8 2z" fill="#060509"/></svg>
+            Start free today
+          </a>
+          <a class="btn-hero-secondary" href="explorelimits-map-v8.html">
+            <svg width="15" height="15" viewBox="0 0 15 15" fill="none"><path d="M3 7.5h9M9 3.5l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Explore map
+          </a>
+        </div>
+        <div class="hero-social">
+          <div class="hs-avatars">
+            <div class="hs-ava" style="background:linear-gradient(135deg,#52D49C,#C8FF47)">A</div>
+            <div class="hs-ava" style="background:linear-gradient(135deg,#9878EE,#5EB4F4)">K</div>
+            <div class="hs-ava" style="background:linear-gradient(135deg,#F2C240,#F08830)">M</div>
+            <div class="hs-ava" style="background:linear-gradient(135deg,#EE6868,#9878EE)">Z</div>
+          </div>
+          <div class="hs-text">Trusted by <strong>2,400+ students</strong><br>across 40+ countries</div>
+        </div>
+      </div>
+      <div class="hero-right">
+        <div class="hero-mockup">
+          <div class="hm-card hm-main">
+            <div class="hm-main-eyebrow">Knowledge Map · 18 topics</div>
+            <div class="hm-map-preview" id="mini-map-preview">
+              <canvas id="mini-map-canvas" style="width:100%;height:100%"></canvas>
+            </div>
+          </div>
+          <div class="float-card" style="bottom:-18px;right:-18px;animation-delay:.8s">
+            <div class="fc-stat">
+              <div style="background:rgba(200,255,71,.1);width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0">⚡</div>
+              <div>
+                <div class="fc-stat-n" style="color:var(--lime)">+350 XP</div>
+                <div class="fc-stat-l">earned today</div>
+              </div>
+            </div>
+          </div>
+          <div class="float-card" style="top:-14px;right:20px;animation-delay:1.4s;animation-duration:4s">
+            <div class="fc-stat">
+              <div style="background:rgba(82,212,156,.1);width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0">✓</div>
+              <div>
+                <div class="fc-stat-n" style="color:var(--sage);font-size:16px">Thermodynamics</div>
+                <div class="fc-stat-l">topic complete!</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker-section" aria-hidden="true">
+  <div class="ticker-track" id="ticker">
+    <span class="ticker-item"><em>VsOSh 2024</em><span class="ticker-dot"></span></span>
+    <span class="ticker-item"><em>250+</em> chemistry problems</span>
+    <span class="ticker-dot"></span>
+    <span class="ticker-item">SM-2 <em>Spaced Repetition</em></span>
+    <span class="ticker-dot"></span>
+    <span class="ticker-item">Live <em>Leaderboards</em></span>
+    <span class="ticker-dot"></span>
+    <span class="ticker-item"><em>KaTeX</em> math rendering</span>
+    <span class="ticker-dot"></span>
+    <span class="ticker-item">Mendeleev 2023 <em>Archive</em></span>
+    <span class="ticker-dot"></span>
+    <span class="ticker-item"><em>IChO</em> preparation path</span>
+    <span class="ticker-dot"></span>
+    <span class="ticker-item"><em>Free forever</em> · Open source</span>
+    <span class="ticker-dot"></span>
+    <span class="ticker-item"><em>40+ countries</em> · 2,400 students</span>
+    <span class="ticker-dot"></span>
+    <!-- duplicate for seamless loop -->
+    <span class="ticker-item"><em>VsOSh 2024</em><span class="ticker-dot"></span></span>
+    <span class="ticker-item"><em>250+</em> chemistry problems</span>
+    <span class="ticker-dot"></span>
+    <span class="ticker-item">SM-2 <em>Spaced Repetition</em></span>
+    <span class="ticker-dot"></span>
+    <span class="ticker-item">Live <em>Leaderboards</em></span>
+    <span class="ticker-dot"></span>
+    <span class="ticker-item"><em>KaTeX</em> math rendering</span>
+    <span class="ticker-dot"></span>
+    <span class="ticker-item">Mendeleev 2023 <em>Archive</em></span>
+    <span class="ticker-dot"></span>
+  </div>
+</div>
+
+<!-- STATS -->
+<section class="stats-section" aria-label="Platform statistics">
+  <div class="container">
+    <div class="stats-grid">
+      <div class="stat-block reveal">
+        <div class="sb-number" style="color:var(--lime)" data-target="2412" id="stat-users">0</div>
+        <div class="sb-label">Active students</div>
+        <div class="sb-sub">across 40+ countries</div>
+        <div class="sb-bar" style="background:var(--lime)"></div>
+      </div>
+      <div class="stat-block reveal reveal-delay-1">
+        <div class="sb-number" style="color:var(--sage)" data-target="250" id="stat-probs">0</div>
+        <div class="sb-label">Chemistry problems</div>
+        <div class="sb-sub">with full solutions</div>
+        <div class="sb-bar" style="background:var(--sage)"></div>
+      </div>
+      <div class="stat-block reveal reveal-delay-2">
+        <div class="sb-number" style="color:var(--gold)" data-target="18" id="stat-topics">0</div>
+        <div class="sb-label">Interconnected topics</div>
+        <div class="sb-sub">dependency-mapped</div>
+        <div class="sb-bar" style="background:var(--gold)"></div>
+      </div>
+      <div class="stat-block reveal reveal-delay-3">
+        <div class="sb-number" style="color:var(--sky)" data-target="100" id="stat-free">0%</div>
+        <div class="sb-label">Free forever</div>
+        <div class="sb-sub">MIT open source</div>
+        <div class="sb-bar" style="background:var(--sky)"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES BENTO -->
+<section class="features-section" id="features" aria-label="Features">
+  <div class="container">
+    <div class="features-header reveal">
+      <div class="section-eyebrow" style="color:var(--lime)"><span>Everything you need</span></div>
+      <h2 class="section-h2">One platform for <em style="color:var(--lime)">serious</em> preparation</h2>
+    </div>
+    <div class="bento-grid">
+      <!-- Map (large) -->
+      <div class="bento-card bc-map reveal">
+        <div class="bc-inner">
+          <div class="bc-icon" style="background:rgba(200,255,71,.1);color:var(--lime)">🗺</div>
+          <div class="bc-title">Knowledge dependency map</div>
+          <div class="bc-desc">18 interconnected topics. See exactly which concepts unlock others. Follow your personalised path to your target olympiad.</div>
+          <div class="map-visual">
+            <canvas id="bento-map-canvas" style="width:100%;height:200px"></canvas>
+          </div>
+        </div>
+      </div>
+      <!-- SRS -->
+      <div class="bento-card bc-srs reveal reveal-delay-1">
+        <div class="bc-inner">
+          <div class="bc-icon" style="background:rgba(152,120,238,.1);color:var(--violet)">🧠</div>
+          <div class="bc-title">SM-2 Spaced Repetition</div>
+          <div class="bc-desc">Based on the science of memory. Review topics at the exact moment you're about to forget them.</div>
+          <div class="srs-visual" id="srs-heatmap"></div>
+        </div>
+      </div>
+      <!-- Problems -->
+      <div class="bento-card bc-problems reveal reveal-delay-2">
+        <div class="bc-inner">
+          <div class="bc-icon" style="background:rgba(82,212,156,.1);color:var(--sage)">⚗️</div>
+          <div class="bc-title">250+ real olympiad problems</div>
+          <div class="bc-desc">VsOSh, Mendeleev, IChO. KaTeX-rendered, with hints, model solutions, and automatic scoring.</div>
+          <div class="prob-visual">
+            <div class="pv-row"><div class="pv-dot" style="background:var(--sage)"></div>Nernst equation<div class="pv-score" style="color:var(--sage)">92%</div></div>
+            <div class="pv-row"><div class="pv-dot" style="background:var(--gold)"></div>Clausius-Clapeyron<div class="pv-score" style="color:var(--gold)">71%</div></div>
+            <div class="pv-row"><div class="pv-dot" style="background:var(--lime)"></div>ICE table equilibrium<div class="pv-score" style="color:var(--lime)">✓</div></div>
+          </div>
+        </div>
+        <div class="bc-new-badge">Hot</div>
+      </div>
+      <!-- Analytics -->
+      <div class="bento-card bc-analytics reveal reveal-delay-1">
+        <div class="bc-inner">
+          <div class="bc-icon" style="background:rgba(94,180,244,.1);color:var(--sky)">📊</div>
+          <div class="bc-title">Deep analytics</div>
+          <div class="bc-desc">Readiness scores, weak topics, XP trends, olympiad forecast dates.</div>
+          <div class="analytics-mini" id="analytics-mini"></div>
+        </div>
+      </div>
+      <!-- Contests -->
+      <div class="bento-card bc-contests reveal reveal-delay-2">
+        <div class="bc-inner">
+          <div class="bc-icon" style="background:rgba(238,104,104,.1);color:var(--rose)">🏆</div>
+          <div class="bc-title">Virtual contests</div>
+          <div class="bc-desc">Timed olympiad simulations. Live leaderboards. Compete with 2,400+ students globally.</div>
+        </div>
+        <div class="bc-new-badge">New</div>
+      </div>
+      <!-- Flashcards -->
+      <div class="bento-card bc-flashcards reveal reveal-delay-3">
+        <div class="bc-inner">
+          <div class="bc-icon" style="background:rgba(242,196,64,.1);color:var(--gold)">🃏</div>
+          <div class="bc-title">LaTeX Flashcards</div>
+          <div class="bc-desc">500+ cards with real chemical equations, structures, and formulas. Full SM-2 scheduling.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how-section" id="how" aria-label="How ExploreLimits works">
+  <div class="container">
+    <div class="how-grid">
+      <div>
+        <div class="section-eyebrow reveal" style="color:var(--sage);margin-bottom:8px">
+          <span style="width:28px;height:1px;background:var(--sage);display:block"></span>
+          How it works
+        </div>
+        <h2 class="section-h2 reveal" style="margin-bottom:36px">Your systematic path<br><em style="color:var(--sage)">from zero to IChO</em></h2>
+        <div class="how-steps">
+          <div class="how-step active" onclick="setStep(0)">
+            <div class="hs-num">01</div>
+            <div class="hs-body">
+              <div class="hs-title">Map your knowledge</div>
+              <div class="hs-desc">The knowledge map shows all 18 chemistry topics with their dependencies. See exactly where your gaps are and what unlocks next.</div>
+              <div class="hs-badge" style="color:var(--lime);background:rgba(200,255,71,.08);border-color:rgba(200,255,71,.2)">Try the map →</div>
+            </div>
+          </div>
+          <div class="how-step" onclick="setStep(1)">
+            <div class="hs-num">02</div>
+            <div class="hs-body">
+              <div class="hs-title">Solve real problems</div>
+              <div class="hs-desc">Work through 250+ problems from actual VsOSh, Mendeleev, and IChO papers. Full solutions, hints, and automatic scoring.</div>
+              <div class="hs-badge" style="color:var(--sage);background:rgba(82,212,156,.08);border-color:rgba(82,212,156,.2)">250+ problems</div>
+            </div>
+          </div>
+          <div class="how-step" onclick="setStep(2)">
+            <div class="hs-num">03</div>
+            <div class="hs-body">
+              <div class="hs-title">Lock in memory with SRS</div>
+              <div class="hs-desc">After completing a topic, the SM-2 algorithm schedules reviews at the perfect intervals so you never forget before your olympiad.</div>
+              <div class="hs-badge" style="color:var(--violet);background:rgba(152,120,238,.08);border-color:rgba(152,120,238,.2)">Science-backed</div>
+            </div>
+          </div>
+          <div class="how-step" onclick="setStep(3)">
+            <div class="hs-num">04</div>
+            <div class="hs-body">
+              <div class="hs-title">Test under real conditions</div>
+              <div class="hs-desc">Enter virtual timed contests simulating real olympiad conditions. See your live rank against other students. Review solutions after.</div>
+              <div class="hs-badge" style="color:var(--rose);background:rgba(238,104,104,.08);border-color:rgba(238,104,104,.2)">Live contests</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="how-preview" id="how-preview">
+          <div class="hp-content active" id="step-0" style="flex-direction:column;gap:12px;padding:28px">
+            <div style="font-family:var(--fm);font-size:9px;color:var(--lime);letter-spacing:.14em;text-transform:uppercase;margin-bottom:4px">Knowledge Map</div>
+            <canvas id="how-map-canvas" style="width:100%;height:220px"></canvas>
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
+              <div style="background:rgba(200,255,71,.06);border:1px solid rgba(200,255,71,.2);border-radius:8px;padding:9px;text-align:center"><div style="font-family:var(--fd);font-size:22px;font-weight:700;font-style:italic;color:var(--lime);font-optical-sizing:auto;line-height:1">5</div><div style="font-family:var(--fm);font-size:8px;color:var(--t3);margin-top:3px">Topics done</div></div>
+              <div style="background:rgba(94,180,244,.06);border:1px solid rgba(94,180,244,.2);border-radius:8px;padding:9px;text-align:center"><div style="font-family:var(--fd);font-size:22px;font-weight:700;font-style:italic;color:var(--sky);font-optical-sizing:auto;line-height:1">3</div><div style="font-family:var(--fm);font-size:8px;color:var(--t3);margin-top:3px">In progress</div></div>
+              <div style="background:rgba(82,212,156,.06);border:1px solid rgba(82,212,156,.2);border-radius:8px;padding:9px;text-align:center"><div style="font-family:var(--fd);font-size:22px;font-weight:700;font-style:italic;color:var(--sage);font-optical-sizing:auto;line-height:1">63%</div><div style="font-family:var(--fm);font-size:8px;color:var(--t3);margin-top:3px">VsOSh ready</div></div>
+            </div>
+          </div>
+          <div class="hp-content" id="step-1" style="flex-direction:column;gap:8px">
+            <div style="font-family:var(--fm);font-size:9px;color:var(--sage);letter-spacing:.14em;text-transform:uppercase;margin-bottom:4px">Problem Workspace</div>
+            <div style="background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.09);border-radius:12px;padding:14px;font-family:var(--fb);font-size:13px;color:var(--t1);line-height:1.7">
+              <strong>Nernst Equation</strong> · D4 · IChO 2022<br>
+              Calculate $E$ for Zn|Zn²⁺(0.010 M)||Cu²⁺(2.00 M)|Cu
+            </div>
+            <div style="display:flex;gap:6px;align-items:center;margin-top:4px">
+              <input style="flex:1;background:rgba(255,255,255,.05);border:1.5px solid rgba(200,255,71,.3);border-radius:8px;padding:9px 12px;font-family:var(--fu);font-size:13px;color:var(--t1);outline:none" placeholder="1.160 V" readonly/>
+              <button style="padding:9px 16px;background:var(--lime);color:#060509;border:none;border-radius:8px;font-family:var(--fu);font-size:12.5px;font-weight:700;cursor:pointer">Check</button>
+            </div>
+            <div style="background:rgba(82,212,156,.08);border:1px solid rgba(82,212,156,.2);border-radius:8px;padding:10px 12px;font-family:var(--fm);font-size:11px;color:var(--sage)">✓ Correct! E = 1.160 V · +85 XP earned</div>
+          </div>
+          <div class="hp-content" id="step-2" style="flex-direction:column;gap:10px">
+            <div style="font-family:var(--fm);font-size:9px;color:var(--violet);letter-spacing:.14em;text-transform:uppercase;margin-bottom:4px">SRS Review Schedule</div>
+            <div style="display:flex;flex-direction:column;gap:6px">
+              <div style="display:flex;align-items:center;gap:9px;padding:9px 11px;background:rgba(238,104,104,.07);border:1px solid rgba(238,104,104,.2);border-radius:8px"><div style="width:8px;height:8px;border-radius:50%;background:var(--rose);flex-shrink:0"></div><div style="font-family:var(--fu);font-size:12px;font-weight:600;color:var(--t1);flex:1">Thermodynamics</div><div style="font-family:var(--fm);font-size:9px;color:var(--rose)">Due now!</div></div>
+              <div style="display:flex;align-items:center;gap:9px;padding:9px 11px;background:rgba(242,196,64,.05);border:1px solid rgba(242,196,64,.15);border-radius:8px"><div style="width:8px;height:8px;border-radius:50%;background:var(--gold);flex-shrink:0"></div><div style="font-family:var(--fu);font-size:12px;font-weight:600;color:var(--t1);flex:1">Chemical Equilibrium</div><div style="font-family:var(--fm);font-size:9px;color:var(--gold)">Tomorrow</div></div>
+              <div style="display:flex;align-items:center;gap:9px;padding:9px 11px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:8px"><div style="width:8px;height:8px;border-radius:50%;background:var(--sage);flex-shrink:0"></div><div style="font-family:var(--fu);font-size:12px;font-weight:600;color:var(--t1);flex:1">Atomic Structure</div><div style="font-family:var(--fm);font-size:9px;color:var(--t3)">In 7 days</div></div>
+            </div>
+            <div style="font-family:var(--fb);font-size:12px;color:var(--t3);font-style:italic;text-align:center;margin-top:4px">SM-2 algorithm calculates perfect review timing</div>
+          </div>
+          <div class="hp-content" id="step-3" style="flex-direction:column;gap:8px">
+            <div style="font-family:var(--fm);font-size:9px;color:var(--rose);letter-spacing:.14em;text-transform:uppercase;margin-bottom:4px">Live Contest · 47:23 remaining</div>
+            <div style="display:flex;flex-direction:column;gap:4px">
+              <div style="display:grid;grid-template-columns:28px 1fr auto auto;gap:8px;padding:9px 11px;background:rgba(200,255,71,.05);border:1px solid rgba(200,255,71,.2);border-radius:8px;align-items:center">
+                <div style="font-family:var(--fd);font-size:16px;font-style:italic;color:var(--gold);font-optical-sizing:auto">1</div>
+                <div style="font-family:var(--fu);font-size:12px;font-weight:700;color:var(--t1)">Katya P.<span style="font-family:var(--fm);font-size:7.5px;color:var(--t3);margin-left:5px">Lyceum 239</span></div>
+                <div style="font-family:var(--fd);font-size:17px;font-style:italic;color:var(--lime);font-optical-sizing:auto">72</div>
+              </div>
+              <div style="display:grid;grid-template-columns:28px 1fr auto;gap:8px;padding:9px 11px;background:rgba(200,255,71,.07);border:1.5px solid rgba(200,255,71,.3);border-radius:8px;align-items:center">
+                <div style="font-family:var(--fd);font-size:16px;font-style:italic;color:var(--t2);font-optical-sizing:auto">2</div>
+                <div style="font-family:var(--fu);font-size:12px;font-weight:700;color:var(--t1)">You <span style="font-family:var(--fm);font-size:7.5px;color:var(--lime);background:rgba(200,255,71,.1);border-radius:3px;padding:1px 4px">NIS Astana</span></div>
+                <div style="font-family:var(--fd);font-size:17px;font-style:italic;color:var(--lime);font-optical-sizing:auto">68</div>
+              </div>
+              <div style="display:grid;grid-template-columns:28px 1fr auto;gap:8px;padding:9px 11px;background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.06);border-radius:8px;align-items:center">
+                <div style="font-family:var(--fd);font-size:16px;font-style:italic;color:var(--amber);font-optical-sizing:auto">3</div>
+                <div style="font-family:var(--fu);font-size:12px;font-weight:700;color:var(--t1)">Marcus T.</div>
+                <div style="font-family:var(--fd);font-size:17px;font-style:italic;color:var(--t2);font-optical-sizing:auto">61</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROBLEMS PREVIEW -->
+<section class="problems-section" id="problems" aria-label="Problem examples">
+  <div class="container">
+    <div class="ps-layout">
+      <div>
+        <div class="section-eyebrow reveal" style="color:var(--gold)">
+          <span style="width:28px;height:1px;background:var(--gold);display:block"></span>
+          Problem archive
+        </div>
+        <h2 class="section-h2 reveal">Real olympiad problems.<br><em style="color:var(--gold)">Full solutions.</em></h2>
+        <p class="section-p reveal reveal-delay-1">Every problem comes with a complete worked solution, KaTeX-rendered equations, progressive hints (with score penalties), and automatic answer checking for numeric, formula, equation, and configuration types.</p>
+        <div style="margin-top:28px;display:flex;flex-direction:column;gap:10px" class="reveal reveal-delay-2">
+          <div style="display:flex;gap:12px;align-items:center;padding:12px 14px;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.08);border-radius:10px">
+            <span style="font-size:18px">🎯</span>
+            <div>
+              <div style="font-family:var(--fu);font-size:13px;font-weight:700;color:var(--t1);margin-bottom:2px">Smart answer checker</div>
+              <div style="font-family:var(--fm);font-size:9.5px;color:var(--t3)">Detects numeric, formula, equation, config types. Converts units. Diagnoses errors.</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:12px;align-items:center;padding:12px 14px;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.08);border-radius:10px">
+            <span style="font-size:18px">💡</span>
+            <div>
+              <div style="font-family:var(--fu);font-size:13px;font-weight:700;color:var(--t1);margin-bottom:2px">3-level hint system</div>
+              <div style="font-family:var(--fm);font-size:9.5px;color:var(--t3)">Reveal hints progressively. Score deducted only when you actually need them.</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:12px;align-items:center;padding:12px 14px;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.08);border-radius:10px">
+            <span style="font-size:18px">📖</span>
+            <div>
+              <div style="font-family:var(--fu);font-size:13px;font-weight:700;color:var(--t1);margin-bottom:2px">Full model solutions</div>
+              <div style="font-family:var(--fm);font-size:9.5px;color:var(--t3)">Step-by-step solutions with LaTeX equations unlock after submission.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="ps-card-stack reveal reveal-delay-1">
+        <div class="ps-card" style="background:rgba(13,11,19,.98)">
+          <div class="psc-tag" style="color:var(--violet);background:rgba(152,120,238,.08);border-color:rgba(152,120,238,.2)">Atomic Structure · D2</div>
+          <div class="psc-title">Electron Configuration of Fe³⁺</div>
+          <div class="psc-preview">Write the ground state electron configuration of Fe³⁺. State the number of unpaired electrons and whether it is diamagnetic or paramagnetic.</div>
+          <div class="psc-meta">
+            <span class="psc-m">⏱ ~8 min</span>
+            <span class="psc-m">VsOSh 2023</span>
+            <span class="psc-m">4 pts</span>
+            <div class="psc-progress"><div class="psc-progress-fill" style="width:74%"></div></div>
+            <span class="psc-m" style="color:var(--sage)">74% solved</span>
+          </div>
+        </div>
+        <div class="ps-card" style="background:rgba(13,11,19,.98)">
+          <div class="psc-tag" style="color:var(--sky);background:rgba(94,180,244,.07);border-color:rgba(94,180,244,.18)">Thermodynamics · D4</div>
+          <div class="psc-title">Gibbs Energy &amp; Spontaneity</div>
+          <div class="psc-preview">For 2NO₂ ⇌ N₂O₄: calculate ΔG°, Kp, crossover temperature, and ΔG at non-standard conditions. Full thermodynamic analysis required.</div>
+          <div class="psc-meta">
+            <span class="psc-m">⏱ ~15 min</span>
+            <span class="psc-m">IChO prep</span>
+            <span class="psc-m">20 pts</span>
+            <div class="psc-progress"><div class="psc-progress-fill" style="width:31%"></div></div>
+            <span class="psc-m" style="color:var(--rose)">31% solved</span>
+          </div>
+        </div>
+        <div class="ps-card" style="background:rgba(13,11,19,.98)">
+          <div class="psc-tag" style="color:var(--gold);background:rgba(242,196,64,.07);border-color:rgba(242,196,64,.18)">Kinetics · D3</div>
+          <div class="psc-title">Arrhenius Equation &amp; Ea</div>
+          <div class="psc-preview">Rate constants at 25°C and 45°C are measured. Find activation energy Ea and predict k at 60°C using the Arrhenius equation.</div>
+          <div class="psc-meta">
+            <span class="psc-m">⏱ ~12 min</span>
+            <span class="psc-m">Mendeleev 2022</span>
+            <span class="psc-m">5 pts</span>
+            <div class="psc-progress"><div class="psc-progress-fill" style="width:58%"></div></div>
+            <span class="psc-m" style="color:var(--gold)">58% solved</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- OLYMPIAD PATHS -->
+<section class="paths-section" id="paths" aria-label="Olympiad preparation paths">
+  <div class="container">
+    <div class="reveal" style="text-align:center;margin-bottom:0">
+      <div class="section-eyebrow" style="color:var(--sky);justify-content:center"><span style="width:28px;height:1px;background:var(--sky);display:block;margin-right:0"></span>&nbsp;Your target</div>
+      <h2 class="section-h2">Choose your <em style="color:var(--sky)">olympiad path</em></h2>
+    </div>
+    <div class="paths-grid">
+      <div class="path-card reveal" style="background:rgba(200,255,71,.03)" onclick="window.location.href='explorelimits-auth.html'">
+        <div class="path-card::before" style="background:var(--lime)"></div>
+        <div style="position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,var(--lime2),var(--lime));border-radius:18px 18px 0 0"></div>
+        <div class="pc-head">
+          <div class="pc-olympiad" style="color:var(--lime)">Russian National</div>
+          <div class="pc-title">VsOSh</div>
+          <div class="pc-desc">Всероссийская олимпиада школьников — the largest Russian olympiad. Foundation through advanced topics.</div>
+        </div>
+        <div class="pc-body">
+          <div class="pc-topics">
+            <div class="pct-item done"><div class="pct-dot"></div>Atomic Structure</div>
+            <div class="pct-item done"><div class="pct-dot"></div>Chemical Bonding</div>
+            <div class="pct-item done"><div class="pct-dot"></div>Stoichiometry</div>
+            <div class="pct-item"><div class="pct-dot" style="background:var(--t3)"></div>Thermodynamics</div>
+            <div class="pct-item"><div class="pct-dot" style="background:var(--t3)"></div>Chemical Equilibrium</div>
+            <div style="font-family:var(--fm);font-size:9px;color:var(--t3);margin-top:3px">+3 more topics</div>
+          </div>
+          <a class="pc-cta" href="explorelimits-auth.html" style="background:var(--lime);color:#060509" onclick="event.stopPropagation()">Start VsOSh path →</a>
+        </div>
+      </div>
+      <div class="path-card reveal reveal-delay-1" style="background:rgba(242,196,64,.03)" onclick="window.location.href='explorelimits-auth.html'">
+        <div style="position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,#D4A830,var(--gold));border-radius:18px 18px 0 0"></div>
+        <div class="pc-head">
+          <div class="pc-olympiad" style="color:var(--gold)">Prestigious</div>
+          <div class="pc-title">Mendeleev</div>
+          <div class="pc-desc">Менделеевская олимпиада — one of the most prestigious Russian olympiads. Deep theoretical and practical chemistry.</div>
+        </div>
+        <div class="pc-body">
+          <div class="pc-topics">
+            <div class="pct-item done"><div class="pct-dot"></div>All VsOSh topics</div>
+            <div class="pct-item"><div class="pct-dot" style="background:var(--t3)"></div>Organic Chemistry I &amp; II</div>
+            <div class="pct-item"><div class="pct-dot" style="background:var(--t3)"></div>Electrochemistry</div>
+            <div class="pct-item"><div class="pct-dot" style="background:var(--t3)"></div>Analytical Methods</div>
+            <div class="pct-item"><div class="pct-dot" style="background:var(--t3)"></div>Inorganic Chemistry</div>
+          </div>
+          <a class="pc-cta" href="explorelimits-auth.html" style="background:rgba(242,196,64,.12);color:var(--gold);border:1px solid rgba(242,196,64,.3)" onclick="event.stopPropagation()">Start Mendeleev path →</a>
+        </div>
+      </div>
+      <div class="path-card reveal reveal-delay-2" style="background:rgba(152,120,238,.03)" onclick="window.location.href='explorelimits-auth.html'">
+        <div style="position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,#7856D8,var(--violet));border-radius:18px 18px 0 0"></div>
+        <div class="pc-head">
+          <div class="pc-olympiad" style="color:var(--violet)">International</div>
+          <div class="pc-title">IChO</div>
+          <div class="pc-desc">International Chemistry Olympiad — the pinnacle. Requires mastery of all 17 topics plus advanced problem-solving under pressure.</div>
+        </div>
+        <div class="pc-body">
+          <div class="pc-topics">
+            <div class="pct-item done"><div class="pct-dot"></div>All Mendeleev topics</div>
+            <div class="pct-item"><div class="pct-dot" style="background:var(--t3)"></div>Nuclear Chemistry</div>
+            <div class="pct-item"><div class="pct-dot" style="background:var(--t3)"></div>Spectroscopy &amp; Structure</div>
+            <div class="pct-item"><div class="pct-dot" style="background:var(--t3)"></div>Advanced Organic</div>
+            <div class="pct-item"><div class="pct-dot" style="background:var(--t3)"></div>Industrial Processes</div>
+          </div>
+          <a class="pc-cta" href="explorelimits-auth.html" style="background:rgba(152,120,238,.12);color:var(--violet);border:1px solid rgba(152,120,238,.3)" onclick="event.stopPropagation()">Start IChO path →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="testimonials-section" aria-label="Student testimonials">
+  <div class="container">
+    <div class="ts-header reveal">
+      <div class="section-eyebrow" style="color:var(--sage)">Student voices</div>
+      <h2 class="section-h2">From students who <em style="color:var(--sage)">made it</em></h2>
+    </div>
+    <div class="ts-grid">
+      <div class="testimonial-card reveal">
+        <div class="tc-quote">"</div>
+        <p class="tc-text">The knowledge map was a revelation. I finally understood why I was failing Thermodynamics problems — I had gaps in Stoichiometry I didn't even know about. Fixed in two weeks.</p>
+        <div class="tc-author">
+          <div class="tc-ava" style="background:linear-gradient(135deg,#52D49C,#C8FF47)">A</div>
+          <div><div class="tc-name">Amir Seitkali</div><div class="tc-meta">NIS PhMD Astana · VsOSh Regional Stage</div></div>
+          <div class="tc-stars">⭐⭐⭐⭐⭐</div>
+        </div>
+      </div>
+      <div class="testimonial-card reveal reveal-delay-1">
+        <div class="tc-quote">"</div>
+        <p class="tc-text">The spaced repetition is the real thing. Not flashcards with random intervals — it actually calculates when you're about to forget and sends you back exactly then. My retention is insane now.</p>
+        <div class="tc-author">
+          <div class="tc-ava" style="background:linear-gradient(135deg,#9878EE,#5EB4F4)">K</div>
+          <div><div class="tc-name">Katya Petrova</div><div class="tc-meta">Lyceum 239 Moscow · Mendeleev Silver</div></div>
+          <div class="tc-stars">⭐⭐⭐⭐⭐</div>
+        </div>
+      </div>
+      <div class="testimonial-card reveal reveal-delay-2">
+        <div class="tc-quote">"</div>
+        <p class="tc-text">I was preparing for IChO without a proper system. ExploreLimits showed me I needed 12 more topics and gave me a roadmap. Three months later I passed the national selection. Completely free.</p>
+        <div class="tc-author">
+          <div class="tc-ava" style="background:linear-gradient(135deg,#F2C240,#F08830)">M</div>
+          <div><div class="tc-name">Marcus Tan</div><div class="tc-meta">TNHS Singapore · IChO Participant</div></div>
+          <div class="tc-stars">⭐⭐⭐⭐⭐</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- OPEN SOURCE -->
+<section class="open-section" aria-label="Open source">
+  <div class="container">
+    <div class="os-badge reveal">
+      <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><circle cx="6" cy="6" r="5" stroke="#8A8478" stroke-width="1.5"/><path d="M6 3v3.5l2 1" stroke="#8A8478" stroke-width="1.2" stroke-linecap="round"/></svg>
+      MIT License
+    </div>
+    <h2 class="os-h2 reveal">Completely <em>free</em>.<br>Forever.</h2>
+    <p class="os-p reveal reveal-delay-1">No subscription. No ads. No premium tier that hides the important stuff. ExploreLimits is open source — the code is on GitHub and anyone can contribute, fork, or self-host.</p>
+    <div class="os-grid reveal reveal-delay-2">
+      <div class="os-item"><span class="os-ico">🚫</span><div><div class="os-label">No ads ever</div></div></div>
+      <div class="os-item"><span class="os-ico">🔓</span><div><div class="os-label">MIT licensed</div></div></div>
+      <div class="os-item"><span class="os-ico">🌍</span><div><div class="os-label">Self-hostable</div></div></div>
+      <div class="os-item"><span class="os-ico">💳</span><div><div class="os-label">No credit card</div></div></div>
+      <div class="os-item"><span class="os-ico">📧</span><div><div class="os-label">No spam</div></div></div>
+      <div class="os-item"><span class="os-ico">🔒</span><div><div class="os-label">Privacy first</div></div></div>
+    </div>
+    <a href="explorelimits-auth.html" class="btn-hero-primary reveal reveal-delay-3" style="display:inline-flex;margin:0 auto">
+      <svg width="15" height="15" viewBox="0 0 15 15" fill="none"><path d="M7.5 1l1.8 3.6L13.5 5.6l-3 2.9.7 4.1-3.7-2.1-3.7 2.1.7-4.1-3-2.9 4.2-.6L7.5 1z" fill="#060509"/></svg>
+      Create your free account
+    </a>
+  </div>
+</section>
+
+<!-- FINAL CTA -->
+<div class="container">
+  <div class="final-cta reveal">
+    <h2 class="fc-title">Your olympiad starts <em>now</em></h2>
+    <p class="fc-sub">Join 2,400+ students systematically preparing for VsOSh, Mendeleev, and IChO. Free. Open source. Serious.</p>
+    <div class="fc-cta-row">
+      <a class="btn-hero-primary" href="explorelimits-auth.html">
+        Start free — no account needed
+      </a>
+      <a class="btn-hero-secondary" href="explorelimits-map-v8.html">
+        Explore the map first
+      </a>
+    </div>
+    <div class="fc-free-note">No credit card · No ads · MIT open source</div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div class="fg-brand">
+        <a class="nb-logo" href="#">
+          <svg width="28" height="28" viewBox="0 0 64 64" fill="none">
+            <defs><filter id="gla2"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+            <path d="M14 46C20 38,30 28,34 26" stroke="rgba(82,212,156,.6)" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M34 26C42 22,46 18,50 14" stroke="#C8FF47" stroke-width="1.8" stroke-linecap="round"/>
+            <circle cx="34" cy="26" r="7" fill="#060509" stroke="#52D49C" stroke-width="1.5"/>
+            <circle cx="50" cy="14" r="9" fill="#060509" stroke="#C8FF47" stroke-width="2"/>
+            <circle cx="50" cy="14" r="4.5" fill="#C8FF47" filter="url(#gla2)"/>
+          </svg>
+          <div><span class="nb-mark" style="font-size:20px">Explore<em>Limits</em></span></div>
+        </a>
+        <p class="fg-brand-desc">"The systematic path to chemistry olympiad mastery." Free forever, open source, built by students for students.</p>
+      </div>
+      <div>
+        <div class="footer-col-title">Platform</div>
+        <a class="footer-link" href="explorelimits-map-v8.html">Knowledge Map</a>
+        <a class="footer-link" href="explorelimits-problems-v2.html">Problems</a>
+        <a class="footer-link" href="explorelimits-contests.html">Contests</a>
+        <a class="footer-link" href="explorelimits-flashcards.html">Flashcards</a>
+        <a class="footer-link" href="explorelimits-library.html">Library</a>
+      </div>
+      <div>
+        <div class="footer-col-title">Study</div>
+        <a class="footer-link" href="explorelimits-analytics.html">Analytics</a>
+        <a class="footer-link" href="explorelimits-notebook.html">Notebook</a>
+        <a class="footer-link" href="explorelimits-leaderboard.html">Rankings</a>
+        <a class="footer-link" href="explorelimits-profile.html">Profile</a>
+      </div>
+      <div>
+        <div class="footer-col-title">Community</div>
+        <a class="footer-link" href="#">Forum</a>
+        <a class="footer-link" href="#">GitHub</a>
+        <a class="footer-link" href="#">Discord</a>
+        <a class="footer-link" href="#">Contribute</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="fb-copy">© 2025 ExploreLimits · <a href="#">MIT License</a> · <a href="#">Privacy</a> · <a href="#">Terms</a></div>
+      <div class="fb-badges">
+        <span class="fb-badge">Free forever</span>
+        <span class="fb-badge">Open source</span>
+        <span class="fb-badge">No ads</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ══════════════════════════════════════════════════════════════
+   ExploreLimits Landing v4 — Interactive JS
+══════════════════════════════════════════════════════════════ */
+
+/* ── CURSOR ── */
+const curEl=document.getElementById('cur'),curR=document.getElementById('cur-r');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;curEl.style.left=mx+'px';curEl.style.top=my+'px'});
+(function t(){rx+=(mx-rx)*.12;ry+=(my-ry)*.12;curR.style.left=rx+'px';curR.style.top=ry+'px';requestAnimationFrame(t)})();
+
+/* ── NAVBAR SCROLL ── */
+window.addEventListener('scroll',()=>{
+  document.getElementById('navbar').classList.toggle('scrolled',window.scrollY>40);
+});
+
+/* ── REVEAL ON SCROLL ── */
+const revealObs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible')});
+},{threshold:.12,rootMargin:'0px 0px -40px 0px'});
+document.querySelectorAll('.reveal').forEach(el=>revealObs.observe(el));
+
+/* ── STAT COUNTER ANIMATION ── */
+function animateCount(el,target,suffix=''){
+  let start=0;const dur=1800;const step=timestamp=>{
+    if(!start)start=timestamp;
+    const p=Math.min((timestamp-start)/dur,1);
+    const val=Math.round(p*p*(3-2*p)*target); // ease in-out
+    el.textContent=val.toLocaleString()+suffix;
+    if(p<1)requestAnimationFrame(step);
+    else el.textContent=target.toLocaleString()+suffix;
+  };
+  requestAnimationFrame(step);
+}
+const statsObs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      statsObs.unobserve(e.target);
+      const target=parseInt(e.target.dataset.target||'0');
+      const suffix=e.target.id==='stat-free'?'%':'';
+      if(target>0)animateCount(e.target,target,suffix);
+    }
+  });
+},{threshold:.6});
+['stat-users','stat-probs','stat-topics','stat-free'].forEach(id=>{
+  const el=document.getElementById(id);if(el)statsObs.observe(el);
+});
+
+/* ── HERO CANVAS — animated knowledge graph ── */
+(function(){
+  const canvas=document.getElementById('hero-canvas');
+  if(!canvas)return;
+  const ctx=canvas.getContext('2d');
+  let W,H;
+  function resize(){
+    W=canvas.width=canvas.offsetWidth;H=canvas.height=canvas.offsetHeight;
+  }
+  resize();window.addEventListener('resize',resize);
+
+  const NODES=[
+    {x:.12,y:.5,r:9,c:'#C8FF47',label:'Atomic',glow:true},
+    {x:.25,y:.35,r:8,c:'#C8FF47',label:'Bonding'},
+    {x:.25,y:.65,r:7,c:'#C8FF47',label:'Stoich'},
+    {x:.4,y:.28,r:7,c:'#5EB4F4',label:'States'},
+    {x:.4,y:.5,r:8,c:'#5EB4F4',label:'Thermo',glow:true},
+    {x:.4,y:.72,r:6,c:'#F2C240',label:'Org I'},
+    {x:.56,y:.35,r:7,c:'#5EB4F4',label:'Kinetics'},
+    {x:.56,y:.6,r:7,c:'#5EB4F4',label:'Equil'},
+    {x:.7,y:.42,r:7,c:'#52D49C',label:'Acid'},
+    {x:.7,y:.65,r:6,c:'#F2C240',label:'Org II'},
+    {x:.84,y:.5,r:8,c:'#9878EE',label:'Electro',glow:true},
+    {x:.84,y:.3,r:5,c:'#52D49C',label:'Analyt'},
+  ];
+  const EDGES=[[0,1],[0,2],[1,3],[1,4],[2,4],[2,5],[4,6],[4,7],[3,6],[5,9],[6,8],[7,8],[8,10],[9,10],[10,11]];
+
+  let t=0;
+  const particlePool=[];
+  // Create flow particles on edges
+  EDGES.forEach(([a,b])=>{
+    for(let i=0;i<3;i++){
+      particlePool.push({edge:[a,b],progress:Math.random(),speed:0.0008+Math.random()*0.0012,size:1.5+Math.random()*1.5,opacity:0});
+    }
+  });
+
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    t+=0.006;
+
+    // Draw edges
+    EDGES.forEach(([a,b])=>{
+      const na=NODES[a],nb=NODES[b];
+      const grd=ctx.createLinearGradient(na.x*W,na.y*H,nb.x*W,nb.y*H);
+      grd.addColorStop(0,na.c+'40');grd.addColorStop(1,nb.c+'40');
+      ctx.beginPath();ctx.moveTo(na.x*W,na.y*H);ctx.lineTo(nb.x*W,nb.y*H);
+      ctx.strokeStyle=grd;ctx.lineWidth=1.2;ctx.stroke();
+    });
+
+    // Draw particles
+    particlePool.forEach(p=>{
+      p.progress+=p.speed;
+      if(p.progress>1){p.progress=0;p.opacity=0;}
+      p.opacity=Math.min(1,p.progress*5,Math.min(1,(1-p.progress)*5));
+      const [a,b]=p.edge;
+      const na=NODES[a],nb=NODES[b];
+      const x=na.x*W+(nb.x-na.x)*W*p.progress;
+      const y=na.y*H+(nb.y-na.y)*H*p.progress;
+      const col=NODES[a].c;
+      ctx.beginPath();ctx.arc(x,y,p.size,0,Math.PI*2);
+      ctx.fillStyle=col+Math.round(p.opacity*200).toString(16).padStart(2,'0');
+      ctx.fill();
+    });
+
+    // Draw nodes
+    NODES.forEach((n,i)=>{
+      const x=n.x*W,y=n.y*H;
+      const pulse=n.glow?Math.sin(t+i)*0.3+0.7:1;
+      // Glow
+      if(n.glow){
+        const g=ctx.createRadialGradient(x,y,0,x,y,n.r*4);
+        g.addColorStop(0,n.c+'60');g.addColorStop(1,n.c+'00');
+        ctx.beginPath();ctx.arc(x,y,n.r*4*pulse,0,Math.PI*2);ctx.fillStyle=g;ctx.fill();
+      }
+      // Circle
+      ctx.beginPath();ctx.arc(x,y,n.r,0,Math.PI*2);
+      ctx.fillStyle=n.c+'20';ctx.fill();
+      ctx.strokeStyle=n.c+(n.glow?'cc':'88');ctx.lineWidth=1.5;ctx.stroke();
+      // Inner dot
+      ctx.beginPath();ctx.arc(x,y,n.r*.4,0,Math.PI*2);
+      ctx.fillStyle=n.c;ctx.fill();
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+/* ── MINI MAP CANVAS (hero right) ── */
+(function(){
+  const cv=document.getElementById('mini-map-canvas');if(!cv)return;
+  const ctx=cv.getContext('2d');
+  let W,H;
+  function resize(){W=cv.width=cv.offsetWidth*2;H=cv.height=cv.offsetHeight*2;ctx.scale(2,2);W/=2;H/=2;}
+  setTimeout(()=>{resize();draw();},200);
+
+  const nodes=[
+    {x:.1,y:.5,r:8,c:'#C8FF47',done:true},{x:.25,y:.28,r:7,c:'#C8FF47',done:true},
+    {x:.25,y:.72,r:6,c:'#C8FF47',done:false},{x:.42,y:.2,r:7,c:'#5EB4F4',done:true},
+    {x:.42,y:.5,r:8,c:'#5EB4F4',active:true},{x:.42,y:.8,r:6,c:'#F2C240',done:false},
+    {x:.62,y:.35,r:6,c:'#5EB4F4',done:false},{x:.62,y:.65,r:6,c:'#5EB4F4',done:false},
+    {x:.82,y:.5,r:8,c:'#9878EE',done:false},
+  ];
+  const edges=[[0,1],[0,2],[1,3],[1,4],[2,4],[3,6],[4,6],[4,7],[5,7],[6,8],[7,8]];
+  let t=0;
+  function draw(){
+    ctx.clearRect(0,0,W,H);t+=0.008;
+    edges.forEach(([a,b])=>{
+      const na=nodes[a],nb=nodes[b];
+      ctx.beginPath();ctx.moveTo(na.x*W,na.y*H);ctx.lineTo(nb.x*W,nb.y*H);
+      ctx.strokeStyle=(na.done&&nb.done)?na.c+'60':'rgba(255,255,255,.12)';ctx.lineWidth=1;ctx.stroke();
+    });
+    nodes.forEach((n,i)=>{
+      const x=n.x*W,y=n.y*H;
+      const pulse=n.active?Math.sin(t+i)*.3+.7:1;
+      if(n.active){const g=ctx.createRadialGradient(x,y,0,x,y,n.r*3);g.addColorStop(0,n.c+'50');g.addColorStop(1,n.c+'00');ctx.beginPath();ctx.arc(x,y,n.r*3*pulse,0,Math.PI*2);ctx.fillStyle=g;ctx.fill();}
+      ctx.beginPath();ctx.arc(x,y,n.r,0,Math.PI*2);
+      ctx.fillStyle=n.done?n.c+'25':n.active?n.c+'15':'rgba(255,255,255,.05)';ctx.fill();
+      ctx.strokeStyle=n.done?n.c+'cc':n.active?n.c+'aa':'rgba(255,255,255,.2)';ctx.lineWidth=1.5;ctx.stroke();
+      if(n.done){ctx.beginPath();ctx.arc(x,y,n.r*.4,0,Math.PI*2);ctx.fillStyle=n.c;ctx.fill();}
+    });
+    requestAnimationFrame(draw);
+  }
+})();
+
+/* ── BENTO MAP ── */
+(function(){
+  const cv=document.getElementById('bento-map-canvas');if(!cv)return;
+  const ctx=cv.getContext('2d');
+  let W,H;
+  const obs=new ResizeObserver(()=>{W=cv.width=cv.offsetWidth;H=cv.height=200;draw();});
+  obs.observe(cv);
+  const nodes=[{x:.08,y:.5,r:10,c:'#C8FF47',done:true},{x:.2,y:.25,r:9,c:'#C8FF47',done:true},{x:.2,y:.75,r:8,c:'#C8FF47',done:false},{x:.36,y:.18,r:8,c:'#5EB4F4',done:true},{x:.36,y:.5,r:10,c:'#5EB4F4',active:true},{x:.36,y:.82,r:7,c:'#F2C240',done:false},{x:.54,y:.3,r:8,c:'#5EB4F4',done:false},{x:.54,y:.7,r:8,c:'#5EB4F4',done:false},{x:.7,y:.5,r:9,c:'#52D49C',done:false},{x:.86,y:.35,r:7,c:'#9878EE',done:false},{x:.86,y:.65,r:7,c:'#F2C240',done:false}];
+  const edges=[[0,1],[0,2],[1,3],[1,4],[2,4],[3,6],[4,6],[4,7],[5,7],[6,8],[7,8],[8,9],[8,10]];
+  let t=0;
+  const parts=edges.map(([a,b])=>Array.from({length:2},()=>({progress:Math.random(),speed:.001+Math.random()*.001})));
+  function draw(){
+    if(!W||!H)return;
+    ctx.clearRect(0,0,W,H);t+=.007;
+    edges.forEach(([a,b],ei)=>{
+      const na=nodes[a],nb=nodes[b];
+      const grd=ctx.createLinearGradient(na.x*W,na.y*H,nb.x*W,nb.y*H);
+      const ca=na.done?na.c+'60':na.active?na.c+'40':'rgba(255,255,255,.1)';
+      const cb=nb.done?nb.c+'60':nb.active?nb.c+'40':'rgba(255,255,255,.1)';
+      grd.addColorStop(0,ca);grd.addColorStop(1,cb);
+      ctx.beginPath();ctx.moveTo(na.x*W,na.y*H);ctx.lineTo(nb.x*W,nb.y*H);
+      ctx.strokeStyle=grd;ctx.lineWidth=1.4;ctx.stroke();
+      if(na.done&&nb.done){parts[ei].forEach(p=>{
+        p.progress+=p.speed;if(p.progress>1)p.progress=0;
+        const op=Math.min(1,p.progress*4,Math.min(1,(1-p.progress)*4));
+        const x=na.x*W+(nb.x-na.x)*W*p.progress,y=na.y*H+(nb.y-na.y)*H*p.progress;
+        ctx.beginPath();ctx.arc(x,y,2,0,Math.PI*2);ctx.fillStyle=na.c+Math.round(op*200).toString(16).padStart(2,'0');ctx.fill();
+      });}
+    });
+    nodes.forEach((n,i)=>{
+      const x=n.x*W,y=n.y*H;const p=n.active?Math.sin(t+i)*.3+.7:1;
+      if(n.glow||n.active){const g=ctx.createRadialGradient(x,y,0,x,y,n.r*4);g.addColorStop(0,n.c+'55');g.addColorStop(1,n.c+'00');ctx.beginPath();ctx.arc(x,y,n.r*4*p,0,Math.PI*2);ctx.fillStyle=g;ctx.fill();}
+      ctx.beginPath();ctx.arc(x,y,n.r,0,Math.PI*2);ctx.fillStyle=n.done?n.c+'22':n.active?n.c+'15':'rgba(255,255,255,.04)';ctx.fill();
+      ctx.strokeStyle=n.done?n.c+'cc':n.active?n.c+'99':'rgba(255,255,255,.18)';ctx.lineWidth=1.8;ctx.stroke();
+      if(n.done){ctx.beginPath();ctx.arc(x,y,n.r*.45,0,Math.PI*2);ctx.fillStyle=n.c;ctx.fill();}
+      if(n.active){ctx.beginPath();ctx.arc(x,y,n.r*.35,0,Math.PI*2);ctx.fillStyle=n.c;ctx.fill();}
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+/* ── SRS HEATMAP ── */
+(function(){
+  const wrap=document.getElementById('srs-heatmap');if(!wrap)return;
+  const today=new Date();
+  for(let i=63;i>=0;i--){
+    const d=new Date(today);d.setDate(today.getDate()-i);
+    const v=Math.random()>.4?Math.ceil(Math.random()*3):0;
+    const c=v>=3?'var(--lime)':v>=2?'rgba(200,255,71,.55)':v>=1?'rgba(200,255,71,.28)':'rgba(255,255,255,.05)';
+    const el=document.createElement('div');
+    el.className='srs-day';el.style.cssText=`width:13px;height:13px;border-radius:3px;background:${c};transition:transform .1s`;
+    el.title=`${d.toLocaleDateString('en',{month:'short',day:'numeric'})}: ${v} reviews`;
+    el.addEventListener('mouseenter',()=>el.style.transform='scale(1.4)');
+    el.addEventListener('mouseleave',()=>el.style.transform='scale(1)');
+    wrap.appendChild(el);
+  }
+})();
+
+/* ── ANALYTICS MINI CHART ── */
+(function(){
+  const wrap=document.getElementById('analytics-mini');if(!wrap)return;
+  const vals=[12,28,19,45,38,55,48,62,71,84,78,92];
+  const max=Math.max(...vals);
+  vals.forEach((v,i)=>{
+    const el=document.createElement('div');
+    const hPct=v/max*100;
+    const c=hPct>=70?'var(--lime)':hPct>=45?'var(--gold)':'var(--sky)';
+    el.className='am-bar';
+    el.style.cssText=`height:${hPct}%;background:${c};opacity:${.5+hPct/200};border-radius:3px 3px 0 0;flex:1;transition:opacity .2s`;
+    el.title=`Week ${i+1}: ${v} XP`;
+    wrap.appendChild(el);
+  });
+})();
+
+/* ── HOW STEP SWITCHER ── */
+function setStep(n){
+  document.querySelectorAll('.how-step').forEach((s,i)=>s.classList.toggle('active',i===n));
+  document.querySelectorAll('.hp-content').forEach((c,i)=>c.classList.toggle('active',i===n));
+}
+
+/* ── HOW MAP CANVAS ── */
+(function(){
+  const cv=document.getElementById('how-map-canvas');if(!cv)return;
+  const ctx=cv.getContext('2d');
+  let W,H;
+  const obs=new ResizeObserver(()=>{W=cv.width=cv.offsetWidth;H=220;draw();});
+  obs.observe(cv);
+  const nodes=[{x:.1,y:.5,r:10,c:'#C8FF47',done:true},{x:.3,y:.28,r:9,c:'#C8FF47',done:true},{x:.3,y:.72,r:8,c:'#C8FF47',done:false},{x:.5,y:.18,r:8,c:'#5EB4F4',done:true},{x:.5,y:.5,r:10,c:'#5EB4F4',active:true},{x:.5,y:.82,r:7,c:'#F2C240',done:false},{x:.72,y:.35,r:8,c:'#5EB4F4',done:false},{x:.72,y:.65,r:8,c:'#5EB4F4',done:false},{x:.9,y:.5,r:9,c:'#9878EE',done:false}];
+  const edges=[[0,1],[0,2],[1,3],[1,4],[2,4],[3,6],[4,6],[4,7],[5,7],[6,8],[7,8]];
+  let t=0;
+  const pp=edges.map(()=>Array.from({length:2},()=>({progress:Math.random(),speed:.0012})));
+  function draw(){
+    if(!W||!H)return;
+    ctx.clearRect(0,0,W,H);t+=.008;
+    edges.forEach(([a,b],ei)=>{
+      const na=nodes[a],nb=nodes[b];
+      ctx.beginPath();ctx.moveTo(na.x*W,na.y*H);ctx.lineTo(nb.x*W,nb.y*H);
+      ctx.strokeStyle=na.done&&nb.done?na.c+'55':'rgba(255,255,255,.1)';ctx.lineWidth=1.2;ctx.stroke();
+      if(na.done&&nb.done)pp[ei].forEach(p=>{p.progress+=p.speed;if(p.progress>1)p.progress=0;const op=Math.min(1,p.progress*5,(1-p.progress)*5);const x=na.x*W+(nb.x-na.x)*W*p.progress,y=na.y*H+(nb.y-na.y)*H*p.progress;ctx.beginPath();ctx.arc(x,y,1.8,0,Math.PI*2);ctx.fillStyle=na.c+Math.round(op*220).toString(16).padStart(2,'0');ctx.fill();});
+    });
+    nodes.forEach((n,i)=>{
+      const x=n.x*W,y=n.y*H;const pu=n.active?Math.sin(t+i)*.3+.7:1;
+      if(n.active){const g=ctx.createRadialGradient(x,y,0,x,y,n.r*3.5);g.addColorStop(0,n.c+'55');g.addColorStop(1,n.c+'00');ctx.beginPath();ctx.arc(x,y,n.r*3.5*pu,0,Math.PI*2);ctx.fillStyle=g;ctx.fill();}
+      ctx.beginPath();ctx.arc(x,y,n.r,0,Math.PI*2);ctx.fillStyle=n.done?n.c+'22':n.active?n.c+'15':'rgba(255,255,255,.04)';ctx.fill();
+      ctx.strokeStyle=n.done?n.c+'bb':n.active?n.c+'99':'rgba(255,255,255,.18)';ctx.lineWidth=1.8;ctx.stroke();
+      if(n.done||n.active){ctx.beginPath();ctx.arc(x,y,n.r*.4,0,Math.PI*2);ctx.fillStyle=n.c;ctx.fill();}
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+/* ── AUTH REDIRECT ── */
+document.querySelectorAll('[href="explorelimits-auth.html"]').forEach(a=>{
+  try{const u=JSON.parse(localStorage.getItem('explorelimits_user_v1')||'null');if(u?.loggedIn)a.href='explorelimits-dashboard.html';}catch(e){}
+});
+
+/* ── TICKER DUPLICATION for infinite scroll ── */
+const ticker=document.getElementById('ticker');if(ticker){const clone=ticker.cloneNode(true);ticker.parentNode.appendChild(clone);}
+</script>
+<script src="explorelimits-live.js"></script>
+<script src="explorelimits-shared-mobile.js"></script>
+</body>
+</html>

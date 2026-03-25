@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="manifest" href="explorelimits-manifest.json"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Study Plan — ExploreLimits</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,600;1,700&family=Syne:wght@400;500;600;700;800&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=Lora:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#060509;--bg1:#0D0B13;--bg2:#141119;--bg3:#1C1924;--bg4:#252230;--bg5:#33303F;
+  --lime:#C8FF47;--lime2:#A8D830;--sage:#52D49C;--gold:#F2C240;--amber:#F08830;
+  --rose:#EE6868;--sky:#5EB4F4;--violet:#9878EE;
+  --t1:#EDE8DC;--t2:#8A8478;--t3:#504A44;
+  --fd:"Cormorant Garamond",serif;--fb:"Lora",serif;--fu:"Syne",sans-serif;--fm:"DM Mono",monospace;
+  --e:cubic-bezier(.16,1,.3,1);--es:cubic-bezier(.34,1.56,.64,1);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--t1);font-family:var(--fu);-webkit-font-smoothing:antialiased;min-height:100vh;cursor:default}
+::selection{background:rgba(200,255,71,.18)}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-thumb{background:var(--bg5);border-radius:2px}
+body::before{content:"";position:fixed;inset:0;z-index:9;pointer-events:none;opacity:.02;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size:160px;animation:grain 12s steps(8) infinite}
+@keyframes grain{0%{background-position:0 0}25%{background-position:-42px 22px}50%{background-position:18px -32px}75%{background-position:-18px 14px}100%{background-position:0 0}}
+.mesh{position:fixed;inset:0;z-index:0;pointer-events:none}
+.mesh::before{content:"";position:absolute;width:200%;height:200%;top:-50%;left:-50%;
+  background:radial-gradient(ellipse 55% 42% at 28% 36%,rgba(200,255,71,.022) 0%,transparent 55%),
+    radial-gradient(ellipse 44% 52% at 74% 64%,rgba(82,212,156,.016) 0%,transparent 55%);
+  animation:meshMove 22s ease-in-out infinite alternate}
+@keyframes meshMove{0%{transform:translate(0,0)}100%{transform:translate(-2%,3%) scale(1.04)}}
+#cur{position:fixed;z-index:9999;pointer-events:none;width:6px;height:6px;background:var(--lime);border-radius:50%;transform:translate(-50%,-50%);mix-blend-mode:normal}
+#cur-r{position:fixed;z-index:9998;pointer-events:none;width:28px;height:28px;border:1.5px solid rgba(200,255,71,.22);border-radius:50%;transform:translate(-50%,-50%);transition:width .32s var(--e),height .32s var(--e)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes draw{from{stroke-dashoffset:600}to{stroke-dashoffset:0}}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.38;transform:scale(1.35)}}
+@keyframes toastIn{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:translateX(0)}}
+@keyframes toastOut{from{opacity:1}to{opacity:0;transform:scale(.88) translateX(12px)}}
+@keyframes barGrow{from{width:0}to{width:var(--bw)}}
+@keyframes taskDrop{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+
+/* NAV */
+nav{position:sticky;top:0;z-index:500;height:56px;display:flex;align-items:center;padding:0 24px;
+  background:rgba(6,5,9,.94);backdrop-filter:blur(24px) saturate(1.6);-webkit-backdrop-filter:blur(24px) saturate(1.6);border-bottom:1px solid rgba(255,255,255,.07);box-shadow:0 4px 16px rgba(0,0,0,.3)}
+nav::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(200,255,71,.5) 30%,rgba(82,212,156,.3) 70%,transparent);opacity:.8}
+nav::after{content:"";position:absolute;inset:0 0 auto;height:1px;background:linear-gradient(90deg,transparent,rgba(200,255,71,.55) 30%,rgba(82,212,156,.32) 60%,transparent)}
+.n-logo{display:flex;align-items:center;gap:9px;text-decoration:none;flex-shrink:0;margin-right:20px}
+.nm{font-family:var(--fd);font-size:22px;font-weight:700;font-style:italic;color:var(--t1);letter-spacing:-.02em;line-height:1;display:block}.nm em{color:var(--lime);font-style:normal}
+.ns{font-family:var(--fm);font-size:7px;color:var(--t3);letter-spacing:.22em;text-transform:uppercase;display:block;margin-top:-1px}
+.n-links{display:flex;gap:1px;margin-right:auto}
+.nl{padding:5px 12px;border-radius:6px;font-size:12px;font-weight:600;color:var(--t2);background:none;border:none;cursor:pointer;transition:all .14s;text-decoration:none}
+.nl:hover{color:var(--t1);background:rgba(255,255,255,.05)}
+.nl.on{color:var(--t1);position:relative}.nl.on::after{content:"";position:absolute;bottom:2px;left:12px;right:12px;height:1.5px;background:var(--lime);border-radius:1px}
+.n-right{display:flex;align-items:center;gap:8px}
+.n-btn{padding:6px 14px;border-radius:7px;font-family:var(--fu);font-size:12px;font-weight:700;cursor:pointer;transition:all .14s;border:1px solid}
+.n-btn-ghost{background:none;color:var(--t2);border-color:rgba(255,255,255,.1)}.n-btn-ghost:hover{color:var(--t1)}
+.n-btn-lime{background:var(--lime);color:#060509;border-color:var(--lime)}.n-btn-lime:hover{background:#dcff50}
+.n-ava{width:28px;height:28px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-weight:700;font-size:13px;font-style:italic;color:#060509;cursor:pointer}
+
+/* ── PAGE ── */
+.page{max-width:1200px;margin:0 auto;padding:28px 24px 80px;position:relative;z-index:1}
+
+/* ── HEADER ── */
+.plan-header{display:grid;grid-template-columns:1fr auto;gap:24px;align-items:flex-start;margin-bottom:28px;animation:fadeUp .5s var(--e) both}
+.ph-eyebrow{font-family:var(--fm);font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--lime);margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.ph-eyebrow::before{content:"";width:20px;height:1px;background:var(--lime)}
+.ph-title{font-family:var(--fd);font-size:34px;font-weight:700;font-style:italic;color:var(--t1);font-optical-sizing:auto;letter-spacing:-.025em;line-height:1.1;margin-bottom:6px}
+.ph-sub{font-family:var(--fb);font-size:13.5px;color:var(--t2);line-height:1.65}
+/* Header right: olympiad countdown */
+.ph-countdown{background:linear-gradient(135deg,rgba(200,255,71,.06),rgba(82,212,156,.04));border:1px solid rgba(200,255,71,.18);border-radius:14px;padding:16px 20px;text-align:center;flex-shrink:0;min-width:200px}
+.phc-label{font-family:var(--fm);font-size:8.5px;color:var(--lime);letter-spacing:.14em;text-transform:uppercase;margin-bottom:8px}
+.phc-timer{display:flex;gap:10px;justify-content:center;margin-bottom:8px}
+.phc-unit{text-align:center}
+.phc-n{font-family:var(--fd);font-size:32px;font-weight:700;font-style:italic;color:var(--t1);font-optical-sizing:auto;line-height:1}
+.phc-l{font-family:var(--fm);font-size:7.5px;color:var(--t3)}
+.phc-sep{font-family:var(--fd);font-size:28px;color:var(--t4);font-style:italic;padding-top:2px}
+.phc-oly{font-family:var(--fm);font-size:9px;color:var(--t3)}
+.phc-oly b{color:var(--t2)}
+
+/* ── VIEW TABS ── */
+.view-tabs{display:flex;gap:2px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:11px;padding:4px;margin-bottom:24px;width:fit-content;animation:fadeUp .5s var(--e) .06s both}
+.vtab{padding:7px 18px;border-radius:8px;font-family:var(--fu);font-size:13px;font-weight:600;color:var(--t2);background:none;border:none;cursor:pointer;transition:all .16s;white-space:nowrap}
+.vtab:hover{color:var(--t1)}.vtab.on{color:var(--t1);background:rgba(255,255,255,.09)}
+
+/* ── SUMMARY CARDS ── */
+.summary-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px;animation:fadeUp .5s var(--e) .08s both}
+.sum-card{background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.07);border-radius:13px;padding:16px 18px;position:relative;overflow:hidden;transition:all .16s;cursor:default}
+.sum-card:hover{background:rgba(255,255,255,.045);transform:translateY(-2px)}
+.sc-top-bar{position:absolute;top:0;left:0;right:0;height:2px;border-radius:13px 13px 0 0}
+.sc-n{font-family:var(--fd);font-size:30px;font-weight:700;font-style:italic;font-optical-sizing:auto;line-height:1;margin-bottom:4px}
+.sc-l{font-family:var(--fm);font-size:8.5px;color:var(--t3);letter-spacing:.1em;text-transform:uppercase}
+.sc-sub{font-family:var(--fb);font-size:12px;color:var(--t3);margin-top:4px;font-style:italic}
+
+/* ── WEEK NAVIGATOR ── */
+.week-nav{display:flex;align-items:center;gap:12px;margin-bottom:18px;animation:fadeUp .5s var(--e) .1s both}
+.wn-btn{width:32px;height:32px;border-radius:8px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);color:var(--t2);font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .13s}
+.wn-btn:hover{background:rgba(255,255,255,.1);color:var(--t1)}
+.wn-title{font-family:var(--fd);font-size:22px;font-weight:700;font-style:italic;color:var(--t1);font-optical-sizing:auto;letter-spacing:-.02em;line-height:1}
+.wn-sub{font-family:var(--fm);font-size:9px;color:var(--t3);margin-left:4px}
+.wn-today{padding:5px 12px;background:rgba(200,255,71,.08);border:1px solid rgba(200,255,71,.25);border-radius:7px;font-family:var(--fm);font-size:9.5px;color:var(--lime);cursor:pointer;transition:all .12s;margin-left:8px}
+.wn-today:hover{background:rgba(200,255,71,.15)}
+
+/* ── CALENDAR GRID ── */
+.calendar-wrap{animation:fadeUp .5s var(--e) .12s both;display:none}
+.calendar-wrap.active{display:block}
+.cal-grid{display:grid;grid-template-columns:60px repeat(7,1fr);gap:0;border:1px solid rgba(255,255,255,.07);border-radius:14px;overflow:hidden}
+/* Day headers */
+.cal-day-hd{background:rgba(255,255,255,.025);padding:10px 8px;text-align:center;border-bottom:1px solid rgba(255,255,255,.07);border-right:1px solid rgba(255,255,255,.05)}
+.cal-day-hd:last-child{border-right:none}
+.cdh-name{font-family:var(--fm);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--t3)}
+.cdh-num{font-family:var(--fd);font-size:20px;font-weight:700;font-style:italic;color:var(--t2);font-optical-sizing:auto;line-height:1.1;margin-top:2px}
+.cal-day-hd.today .cdh-num{color:var(--lime)}
+.cal-day-hd.today .cdh-name{color:var(--lime)}
+/* Time labels */
+.cal-time-label{background:rgba(255,255,255,.015);padding:0 8px;display:flex;align-items:center;justify-content:flex-end;border-bottom:1px solid rgba(255,255,255,.04);border-right:1px solid rgba(255,255,255,.05)}
+.ctl-text{font-family:var(--fm);font-size:9px;color:var(--t3);letter-spacing:.04em}
+/* Time row */
+.cal-time-row{display:contents}
+/* Time cell */
+.cal-time-cell{position:relative;min-height:70px;border-bottom:1px solid rgba(255,255,255,.04);border-right:1px solid rgba(255,255,255,.04);padding:4px;cursor:pointer;transition:background .1s}
+.cal-time-cell:last-child{border-right:none}
+.cal-time-cell:hover{background:rgba(255,255,255,.03)}
+.cal-time-cell.today-col{background:rgba(200,255,71,.02)}
+/* Task block */
+.task-block{border-radius:8px;padding:6px 8px;margin-bottom:3px;cursor:pointer;transition:all .15s;animation:taskDrop .25s var(--e);position:relative;border-left:3px solid}
+.task-block:hover{filter:brightness(1.15);transform:translateX(2px)}
+.tb-title{font-family:var(--fu);font-size:11px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-bottom:2px}
+.tb-time{font-family:var(--fm);font-size:8.5px;opacity:.7}
+.tb-done{text-decoration:line-through;opacity:.55}
+.task-block .tb-check{position:absolute;top:5px;right:6px;width:14px;height:14px;border-radius:4px;border:1.5px solid rgba(255,255,255,.25);background:rgba(255,255,255,.04);cursor:pointer;transition:all .13s;display:flex;align-items:center;justify-content:center;font-size:9px}
+.task-block .tb-check:hover{border-color:rgba(255,255,255,.5)}
+.task-block .tb-check.done{background:var(--sage);border-color:var(--sage)}
+/* Add task cell button */
+.add-task-btn{width:100%;padding:4px;border-radius:6px;background:none;border:1px dashed rgba(255,255,255,.06);font-family:var(--fm);font-size:9px;color:var(--t3);cursor:pointer;transition:all .12s;display:flex;align-items:center;justify-content:center;gap:4px;margin-top:2px}
+.add-task-btn:hover{background:rgba(255,255,255,.04);border-color:rgba(200,255,71,.3);color:var(--lime)}
+
+/* ── GANTT VIEW ── */
+.gantt-wrap{animation:fadeUp .5s var(--e) .12s both;display:none}
+.gantt-wrap.active{display:block}
+.gantt-header{display:grid;gap:0;margin-bottom:0}
+.gantt-row{display:flex;align-items:center;gap:0;border-bottom:1px solid rgba(255,255,255,.05);min-height:52px;transition:background .12s}
+.gantt-row:hover{background:rgba(255,255,255,.025)}
+.gantt-row.header{min-height:40px;background:rgba(255,255,255,.025);border-bottom:1px solid rgba(255,255,255,.07)}
+.gantt-label{width:200px;flex-shrink:0;padding:8px 14px;font-family:var(--fu);font-size:12.5px;font-weight:600;color:var(--t1);border-right:1px solid rgba(255,255,255,.06);display:flex;align-items:center;gap:9px;overflow:hidden}
+.gl-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.gl-text{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gl-status{font-family:var(--fm);font-size:8px;color:var(--t3);margin-left:auto;flex-shrink:0}
+.gantt-timeline{flex:1;position:relative;display:flex;align-items:center;padding:8px 0}
+/* Week columns in gantt */
+.gantt-week-header{flex:1;text-align:center;font-family:var(--fm);font-size:8.5px;color:var(--t3);letter-spacing:.06em;border-right:1px solid rgba(255,255,255,.05);padding:0 4px}
+.gantt-week-header:last-child{border-right:none}
+/* Gantt bar */
+.gantt-bar-wrap{flex:1;padding:0 6px;display:flex;align-items:center;gap:0;height:34px}
+.gantt-bar{height:22px;border-radius:6px;display:flex;align-items:center;padding:0 8px;font-family:var(--fm);font-size:8.5px;font-weight:700;cursor:pointer;transition:all .2s;position:relative;overflow:hidden;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gantt-bar::after{content:"";position:absolute;top:0;left:0;bottom:0;background:rgba(255,255,255,.15);transition:width 1.5s var(--e)}
+.gantt-bar.done::after{width:100%!important}
+.gantt-bar:hover{filter:brightness(1.1);transform:scaleY(1.06)}
+/* Today marker */
+.gantt-today-line{position:absolute;top:0;bottom:0;width:2px;background:var(--lime);opacity:.7;z-index:10;border-radius:1px}
+.gtl-label{position:absolute;top:-20px;font-family:var(--fm);font-size:7.5px;color:var(--lime);left:50%;transform:translateX(-50%);white-space:nowrap;background:var(--bg1);padding:1px 5px;border-radius:3px}
+
+/* ── SMART PLAN PANEL ── */
+.smart-plan-wrap{animation:fadeUp .5s var(--e) .12s both;display:none}
+.smart-plan-wrap.active{display:block}
+.sp-grid{display:grid;grid-template-columns:1fr 340px;gap:20px}
+/* Topic schedule */
+.topic-schedule{display:flex;flex-direction:column;gap:8px}
+.ts-item{display:flex;align-items:center;gap:12px;padding:12px 16px;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.07);border-radius:12px;cursor:default;transition:all .15s;position:relative;overflow:hidden}
+.ts-item:hover{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.12);transform:translateX(3px)}
+.ts-item.done{border-color:rgba(82,212,156,.2)}
+.ts-item.active-item{border-color:rgba(200,255,71,.3)}
+.ts-item.upcoming{opacity:.7}
+.ts-item.locked{opacity:.35}
+/* Left: week indicator */
+.tsi-week{font-family:var(--fm);font-size:8px;color:var(--t3);letter-spacing:.08em;text-transform:uppercase;width:52px;flex-shrink:0;text-align:center}
+.tsi-week-n{font-family:var(--fd);font-size:26px;font-weight:700;font-style:italic;font-optical-sizing:auto;line-height:1;margin-bottom:1px}
+/* Content */
+.tsi-content{flex:1;min-width:0}
+.tsi-title{font-family:var(--fu);font-size:13.5px;font-weight:700;color:var(--t1);margin-bottom:4px;display:flex;align-items:center;gap:8px;overflow:hidden}
+.tsi-cat{font-family:var(--fm);font-size:8px;border-radius:4px;padding:1px 6px;border:1px solid;flex-shrink:0}
+.tsi-desc{font-family:var(--fm);font-size:9.5px;color:var(--t3)}
+/* Progress bar in card */
+.tsi-prog{height:3px;background:rgba(255,255,255,.07);border-radius:2px;overflow:hidden;margin-top:6px;margin-right:40px}
+.tsi-prog-fill{height:100%;border-radius:2px;transition:width 1.2s var(--e)}
+/* Status icon */
+.tsi-status{font-size:16px;flex-shrink:0}
+/* Days tag */
+.tsi-days{font-family:var(--fm);font-size:8.5px;color:var(--t3);flex-shrink:0;text-align:right;min-width:48px}
+/* Gutter accent */
+.ts-item::before{content:"";position:absolute;top:0;left:0;bottom:0;width:3px;border-radius:12px 0 0 12px}
+/* Sidebar: Insights */
+.sp-sidebar{}
+.sp-insight-card{background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.07);border-radius:13px;padding:16px 18px;margin-bottom:14px}
+.sp-ic-title{font-family:var(--fm);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--t3);margin-bottom:12px}
+.sp-ic-big{font-family:var(--fd);font-size:36px;font-weight:700;font-style:italic;font-optical-sizing:auto;line-height:1;margin-bottom:4px}
+.sp-ic-sub{font-family:var(--fb);font-size:12.5px;color:var(--t2);line-height:1.6;font-style:italic}
+/* Recommendation list */
+.sp-rec-list{display:flex;flex-direction:column;gap:7px;margin-top:10px}
+.sp-rec{display:flex;align-items:flex-start;gap:9px;padding:9px 10px;background:rgba(255,255,255,.03);border-radius:8px;cursor:pointer;transition:all .12s}
+.sp-rec:hover{background:rgba(255,255,255,.06)}
+.sp-rec-ico{font-size:14px;flex-shrink:0;margin-top:1px}
+.sp-rec-body{flex:1;min-width:0}
+.sp-rec-title{font-family:var(--fu);font-size:12px;font-weight:600;color:var(--t1);margin-bottom:2px}
+.sp-rec-desc{font-family:var(--fm);font-size:9px;color:var(--t3)}
+/* Generate button */
+.generate-btn{width:100%;padding:11px;background:var(--lime);color:#060509;border:none;border-radius:10px;font-family:var(--fu);font-size:14px;font-weight:700;cursor:pointer;transition:all .18s;margin-top:6px;display:flex;align-items:center;justify-content:center;gap:7px}
+.generate-btn:hover{background:#dcff50;transform:translateY(-1px);box-shadow:0 5px 16px rgba(200,255,71,.25)}
+
+/* ── TASK MODAL ── */
+.task-modal-ov{position:fixed;inset:0;z-index:9900;background:rgba(6,5,9,.82);backdrop-filter:blur(10px);display:none;align-items:center;justify-content:center;padding:24px}
+.task-modal-ov.open{display:flex;animation:fadeUp .2s var(--e)}
+.task-modal{background:var(--bg1);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:24px 28px;max-width:460px;width:100%;box-shadow:0 24px 60px rgba(0,0,0,.9)}
+.tm-title{font-family:var(--fd);font-size:24px;font-weight:700;font-style:italic;color:var(--t1);font-optical-sizing:auto;margin-bottom:4px}
+.tm-sub{font-family:var(--fb);font-size:13px;color:var(--t2);margin-bottom:18px}
+.tm-field{margin-bottom:14px}
+.tm-lbl{font-family:var(--fm);font-size:9px;color:var(--t3);letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px}
+.tm-input{width:100%;background:rgba(255,255,255,.05);border:1.5px solid rgba(255,255,255,.1);border-radius:9px;padding:10px 13px;font-family:var(--fu);font-size:13.5px;color:var(--t1);outline:none;transition:all .2s}
+.tm-input:focus{border-color:rgba(200,255,71,.4);background:rgba(200,255,71,.03)}
+.tm-input::placeholder{color:var(--t3)}
+.tm-select{width:100%;background:rgba(255,255,255,.05);border:1.5px solid rgba(255,255,255,.1);border-radius:9px;padding:10px 13px;font-family:var(--fu);font-size:13px;color:var(--t1);outline:none;cursor:pointer;color-scheme:dark}
+.tm-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tm-color-row{display:flex;gap:6px}
+.tm-color{width:28px;height:28px;border-radius:7px;cursor:pointer;border:2px solid transparent;transition:all .14s}
+.tm-color:hover{transform:scale(1.15)}.tm-color.on{transform:scale(1.15);border-color:rgba(255,255,255,.4)}
+.tm-actions{display:flex;gap:9px;margin-top:18px}
+.tm-save{flex:1;padding:10px;background:var(--lime);color:#060509;border:none;border-radius:9px;font-family:var(--fu);font-size:14px;font-weight:700;cursor:pointer;transition:all .15s}
+.tm-save:hover{background:#dcff50}
+.tm-cancel{padding:10px 16px;background:none;border:1px solid rgba(255,255,255,.12);border-radius:9px;font-family:var(--fu);font-size:13px;color:var(--t2);cursor:pointer;transition:all .14s}
+.tm-cancel:hover{color:var(--t1)}
+.tm-delete{padding:10px 16px;background:none;border:1px solid rgba(238,104,104,.2);border-radius:9px;font-family:var(--fu);font-size:13px;color:var(--rose);cursor:pointer;transition:all .14s}
+.tm-delete:hover{background:rgba(238,104,104,.08)}
+
+/* Toast */
+.toast-tray{position:fixed;top:64px;right:14px;z-index:9999;display:flex;flex-direction:column;gap:5px;pointer-events:none}
+.toast{background:rgba(13,11,19,.96);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:9px 13px;display:flex;align-items:center;gap:9px;box-shadow:0 8px 26px rgba(0,0,0,.65);max-width:290px;pointer-events:auto;animation:toastIn .3s var(--e)}
+.toast.out{animation:toastOut .28s ease forwards}
+.t-ico{font-size:14px;flex-shrink:0}.t-t{font-family:var(--fu);font-size:11.5px;font-weight:700;color:var(--t1);margin-bottom:1px}.t-m{font-family:var(--fm);font-size:9px;color:var(--t2)}
+
+@media(max-width:900px){
+  .plan-header{grid-template-columns:1fr}.ph-countdown{display:none}
+  .summary-row{grid-template-columns:1fr 1fr}
+  .sp-grid{grid-template-columns:1fr}
+  .gantt-label{width:140px}.gantt-bar{font-size:7.5px}
+  .cal-grid{grid-template-columns:50px repeat(7,1fr)}
+}
+@media(max-width:600px){
+  .summary-row{grid-template-columns:1fr}
+  .cal-grid{grid-template-columns:40px repeat(3,1fr)}
+  .cal-grid>*:nth-child(n+9){display:none}
+}
+
+/* ═══════════ OLYMPATH SHARED MOBILE NAV ═══════════ */
+@media(max-width:640px){
+  .n-links{display:none !important}
+  .n-mob-burger{display:flex !important}
+  .op-mob-menu{display:block !important}
+  .op-mob-bottom-nav{display:grid !important}
+  body{padding-bottom:60px}
+}
+.op-mob-menu{
+  display:none;position:fixed;top:54px;left:0;right:0;z-index:9800;
+  background:rgba(6,5,9,.97);backdrop-filter:blur(24px);
+  border-bottom:1px solid rgba(255,255,255,.08);padding:10px 14px 16px;
+  pointer-events:none;opacity:0;transform:translateY(-4px);
+  transition:opacity .22s ease,transform .22s cubic-bezier(.16,1,.3,1);
+}
+.op-mob-menu.active{pointer-events:auto;opacity:1;transform:translateY(0)}
+.op-mm-a{display:block;padding:10px 10px;border-radius:8px;font-family:var(--fu);font-size:14px;font-weight:500;color:var(--t2);text-decoration:none;transition:all .13s}
+.op-mm-a:hover,.op-mm-a.on{color:var(--t1);background:rgba(255,255,255,.05)}
+.op-mob-bottom-nav{
+  display:none;position:fixed;bottom:0;left:0;right:0;z-index:9700;
+  background:rgba(6,5,9,.96);backdrop-filter:blur(20px);
+  border-top:1px solid rgba(255,255,255,.08);
+  padding:6px 0 max(6px,env(safe-area-inset-bottom));
+  grid-template-columns:repeat(5,1fr);text-align:center;
+}
+.op-bn-a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;text-decoration:none}
+.op-bn-ico{font-size:18px;line-height:1;color:var(--t3)}
+.op-bn-lb{font-family:var(--fu);font-size:9px;font-weight:600;color:var(--t3)}
+.op-bn-a.on .op-bn-ico,.op-bn-a.on .op-bn-lb{color:var(--lime)}
+/* ═══════════════════════════════════════════════════ */
+</style>
+<script src="explorelimits-auth-guard.js" data-role="student"></script>
+<script src="explorelimits-shared.js"></script>
+<link rel="stylesheet" href="explorelimits-design.css"/>
+<link rel="stylesheet" href="explorelimits-mobile.css"/>
+</head>
+<body data-page="study-plan" >
+<div class="mesh"></div>
+<div id="cur"></div><div id="cur-r"></div>
+<div class="toast-tray" id="toast-tray"></div>
+
+<!-- TASK MODAL -->
+<div class="task-modal-ov" id="task-modal">
+  <div class="task-modal">
+    <div class="tm-title" id="tm-title">Add study task</div>
+    <div class="tm-sub" id="tm-sub">Schedule a study session</div>
+    <div class="tm-field">
+      <div class="tm-lbl">Task name</div>
+      <input class="tm-input" type="text" id="tm-name" placeholder="e.g. Study Thermodynamics laws" aria-label="Task name"/>
+    </div>
+    <div class="tm-field tm-row">
+      <div>
+        <div class="tm-lbl">Topic</div>
+        <select class="tm-select" id="tm-topic" aria-label="Topic">
+          <option value="Atomic Structure">Atomic Structure</option>
+          <option value="Chemical Bonding">Chemical Bonding</option>
+          <option value="Stoichiometry">Stoichiometry</option>
+          <option value="States of Matter">States of Matter</option>
+          <option value="Thermodynamics">Thermodynamics</option>
+          <option value="Chemical Kinetics">Chemical Kinetics</option>
+          <option value="Chemical Equilibrium">Chemical Equilibrium</option>
+          <option value="Acid-Base Chemistry">Acid-Base Chemistry</option>
+          <option value="Electrochemistry">Electrochemistry</option>
+          <option value="Organic I">Organic Chemistry I</option>
+          <option value="Organic II">Organic Chemistry II</option>
+          <option value="Problems Practice">Problems Practice</option>
+          <option value="SRS Review">SRS Review</option>
+          <option value="Contest Prep">Contest Prep</option>
+          <option value="Custom">Custom</option>
+        </select>
+      </div>
+      <div>
+        <div class="tm-lbl">Duration</div>
+        <select class="tm-select" id="tm-duration" aria-label="Duration in minutes">
+          <option value="25">25 min (Pomodoro)</option>
+          <option value="50">50 min (2 Pomodoros)</option>
+          <option value="90" selected>1.5 hours</option>
+          <option value="120">2 hours</option>
+          <option value="180">3 hours</option>
+        </select>
+      </div>
+    </div>
+    <div class="tm-field">
+      <div class="tm-lbl">Color</div>
+      <div class="tm-color-row" id="tm-colors"></div>
+    </div>
+    <div class="tm-actions">
+      <button class="tm-cancel" onclick="closeTaskModal()">Cancel</button>
+      <button class="tm-delete" id="tm-delete-btn" style="display:none" onclick="deleteTask()">Delete</button>
+      <button class="tm-save" onclick="saveTask()">Save task</button>
+    </div>
+  </div>
+</div>
+
+
+<div class="page">
+
+  <!-- HEADER + COUNTDOWN -->
+  <div class="plan-header">
+    <div>
+      <div class="ph-eyebrow">Personal scheduler</div>
+      <h1 class="ph-title" id="ph-title">Study plan</h1>
+      <p class="ph-sub" id="ph-sub">Your personalised weekly schedule towards olympiad readiness.</p>
+    </div>
+    <div class="ph-countdown" id="ph-countdown">
+      <div class="phc-label" id="phc-label">Time to olympiad</div>
+      <div class="phc-timer" id="phc-timer">
+        <div class="phc-unit"><div class="phc-n" id="cd-weeks">—</div><div class="phc-l">weeks</div></div>
+        <div class="phc-sep">:</div>
+        <div class="phc-unit"><div class="phc-n" id="cd-days">—</div><div class="phc-l">days</div></div>
+      </div>
+      <div class="phc-oly" id="phc-oly">Target: <b>VsOSh</b></div>
+    </div>
+  </div>
+
+  <!-- VIEW TABS -->
+  <div class="view-tabs">
+    <button class="vtab on" onclick="setView('week')">📅 Week</button>
+    <button class="vtab" onclick="setView('gantt')">📊 Gantt</button>
+    <button class="vtab" onclick="setView('plan')">🗺 Smart Plan</button>
+  </div>
+
+  <!-- SUMMARY CARDS -->
+  <div class="summary-row" id="summary-row"></div>
+
+  <!-- WEEK NAVIGATOR -->
+  <div class="week-nav" id="week-nav" style="display:none">
+    <button class="wn-btn" onclick="shiftWeek(-1)">←</button>
+    <div>
+      <span class="wn-title" id="wn-title">—</span>
+      <span class="wn-sub" id="wn-sub">— tasks</span>
+    </div>
+    <button class="wn-btn" onclick="shiftWeek(1)">→</button>
+    <button class="wn-today" onclick="goToday()">Today</button>
+  </div>
+
+  <!-- CALENDAR VIEW -->
+  <div class="calendar-wrap active" id="view-week">
+    <div class="cal-grid" id="cal-grid"></div>
+  </div>
+
+  <!-- GANTT VIEW -->
+  <div class="gantt-wrap" id="view-gantt">
+    <div id="gantt-content"></div>
+  </div>
+
+  <!-- SMART PLAN -->
+  <div class="smart-plan-wrap" id="view-plan">
+    <div class="sp-grid">
+      <div>
+        <div style="font-family:var(--fd);font-size:22px;font-weight:600;font-style:italic;color:var(--t1);font-optical-sizing:auto;margin-bottom:14px">Topic roadmap</div>
+        <div class="topic-schedule" id="topic-schedule"></div>
+      </div>
+      <div class="sp-sidebar">
+        <div class="sp-insight-card">
+          <div class="sp-ic-title">Readiness forecast</div>
+          <div class="sp-ic-big" id="forecast-date" style="color:var(--lime)">—</div>
+          <div class="sp-ic-sub" id="forecast-sub">Based on current weekly pace</div>
+        </div>
+        <div class="sp-insight-card">
+          <div class="sp-ic-title">💡 Smart recommendations</div>
+          <div class="sp-rec-list" id="recommendations"></div>
+        </div>
+        <button class="generate-btn" onclick="generatePlan()">
+          ⚡ Auto-generate schedule
+        </button>
+        <div style="font-family:var(--fm);font-size:8.5px;color:var(--t3);text-align:center;margin-top:8px;line-height:1.6">Creates a week-by-week plan based on your target olympiad, topics done, and available study hours.</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* ══════════════════════════════════════════════════════════════
+   ExploreLimits Study Plan — Full Planner
+══════════════════════════════════════════════════════════════ */
+
+const LS_AUTH='explorelimits_user_v1', LS_MAP='explorelimits_v9', LS_TASKS='explorelimits_tasks_v1';
+
+let user=null, mapData=null;
+let tasks=[];
+let currentWeekOffset=0;
+let currentView='week';
+let editingTaskId=null;
+let modalDay=null, modalSlot=null;
+let selectedColor=0;
+
+const TASK_COLORS=[
+  {bg:'rgba(200,255,71,.15)',border:'var(--lime)',text:'var(--t1)',name:'Lime'},
+  {bg:'rgba(82,212,156,.15)',border:'var(--sage)',text:'var(--t1)',name:'Sage'},
+  {bg:'rgba(242,196,64,.14)',border:'var(--gold)',text:'var(--t1)',name:'Gold'},
+  {bg:'rgba(94,180,244,.14)',border:'var(--sky)',text:'var(--t1)',name:'Sky'},
+  {bg:'rgba(152,120,238,.14)',border:'var(--violet)',text:'var(--t1)',name:'Violet'},
+  {bg:'rgba(238,104,104,.14)',border:'var(--rose)',text:'var(--t1)',name:'Rose'},
+];
+
+const TOPICS=[
+  {id:1,title:'Atomic Structure',cat:'foundation',c:'#C8FF47',weeks:1,prereqs:[]},
+  {id:2,title:'Chemical Bonding',cat:'foundation',c:'#C8FF47',weeks:1.5,prereqs:[1]},
+  {id:3,title:'Stoichiometry',cat:'foundation',c:'#C8FF47',weeks:1,prereqs:[1]},
+  {id:5,title:'States of Matter',cat:'physical',c:'#5EB4F4',weeks:1,prereqs:[2]},
+  {id:7,title:'Thermodynamics',cat:'physical',c:'#5EB4F4',weeks:2,prereqs:[3,5]},
+  {id:9,title:'Chemical Kinetics',cat:'physical',c:'#5EB4F4',weeks:1.5,prereqs:[5,7]},
+  {id:10,title:'Chemical Equilibrium',cat:'physical',c:'#5EB4F4',weeks:2,prereqs:[7,9]},
+  {id:12,title:'Acid-Base Chemistry',cat:'analytical',c:'#52D49C',weeks:1.5,prereqs:[7,10]},
+  {id:13,title:'Electrochemistry',cat:'physical',c:'#5EB4F4',weeks:1.5,prereqs:[10]},
+  {id:6,title:'Organic Chemistry I',cat:'organic',c:'#F2C240',weeks:2,prereqs:[2]},
+  {id:8,title:'Organic Chemistry II',cat:'organic',c:'#F2C240',weeks:2,prereqs:[3,6]},
+  {id:14,title:'Analytical Methods',cat:'analytical',c:'#52D49C',weeks:1,prereqs:[12]},
+  {id:4,title:'Nuclear Chemistry',cat:'nuclear',c:'#F09040',weeks:1,prereqs:[1]},
+];
+
+const OLY_REQ={vsosh:[1,2,3,5,7,9,10,12],mendeleev:[1,2,3,5,6,7,8,9,10,11,12,13],icho:[1,2,3,5,6,7,8,9,10,11,12,13,14,15,16,17]};
+const CAT_COLORS={foundation:'#C8FF47',physical:'#5EB4F4',organic:'#F2C240',analytical:'#52D49C',inorganic:'#9878EE',nuclear:'#F09040'};
+const DAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const TIME_SLOTS=['09:00','10:00','11:00','12:00','13:00','14:00','15:00','16:00','17:00','18:00','19:00','20:00'];
+
+/* ══ INIT ══ */
+function init(){
+  try{user=JSON.parse(localStorage.getItem(LS_AUTH)||'null');}catch(e){}
+  if(!user?.loggedIn){window.location.href='explorelimits-auth.html';return}
+  try{mapData=JSON.parse(localStorage.getItem(LS_MAP)||'{}')}catch(e){mapData={}}
+  try{tasks=JSON.parse(localStorage.getItem(LS_TASKS)||'[]')}catch(e){tasks=[]}
+  // Add demo tasks if empty
+  if(!tasks.length)seedDemoTasks();
+  renderHeader();
+  renderCountdown();
+  renderSummary();
+  buildColorPicker();
+  setView('week');
+  renderPlan();
+}
+
+function renderHeader(){
+  const name=user.fname||'Student';
+  document.getElementById('ph-title').textContent=`${name}'s study plan`;
+  document.getElementById('ph-sub').textContent=`Preparing for ${({vsosh:'VsOSh',mendeleev:'Mendeleev',icho:'IChO',explore:'chemistry'}[user.oly||'vsosh']||'VsOSh')}. Let's stay on track.`;
+  const olyEl=document.getElementById('phc-oly');
+  if(olyEl)olyEl.innerHTML=`Target: <b>${({vsosh:'VsOSh',mendeleev:'Mendeleev',icho:'IChO',explore:'Explore'}[user.oly||'vsosh']||'VsOSh')}</b>`;
+}
+
+function renderCountdown(){
+  const targetDate=user.targetDate?new Date(user.targetDate):(() => {const d=new Date();d.setMonth(d.getMonth()+6);return d;})();
+  const now=new Date();const diff=targetDate-now;
+  if(diff<=0){document.getElementById('cd-weeks').textContent='0';document.getElementById('cd-days').textContent='0';return}
+  const weeks=Math.floor(diff/604800000);const days=Math.floor((diff%604800000)/86400000);
+  document.getElementById('cd-weeks').textContent=weeks;
+  document.getElementById('cd-days').textContent=days;
+}
+
+function renderSummary(){
+  const now=new Date();const weekStart=getWeekStart(0);const weekEnd=new Date(weekStart);weekEnd.setDate(weekStart.getDate()+7);
+  const thisWeek=tasks.filter(t=>new Date(t.date)>=weekStart&&new Date(t.date)<weekEnd);
+  const done=thisWeek.filter(t=>t.done).length;
+  const totalHours=thisWeek.reduce((s,t)=>s+parseInt(t.duration||90)/60,0);
+  const streak=user.streak||0;
+  const doneTopics=Object.values(mapData?.ns||{}).filter(v=>v==='done').length;
+  document.getElementById('summary-row').innerHTML=[
+    {n:thisWeek.length,l:'Tasks this week',s:`${done} completed`,c:'var(--lime)',bc:'var(--lime)'},
+    {n:`${totalHours.toFixed(1)}h`,l:'Study time',s:'This week',c:'var(--sky)',bc:'var(--sky)'},
+    {n:`${doneTopics}/18`,l:'Topics mastered',s:'Knowledge map',c:'var(--violet)',bc:'var(--violet)'},
+    {n:`${streak}d`,l:'Current streak',s:streak>=7?'🔥 On fire!':'Keep going!',c:'var(--gold)',bc:'var(--gold)'},
+  ].map(s=>`<div class="sum-card"><div class="sc-top-bar" style="background:${s.bc}"></div><div class="sc-n" style="color:${s.c}">${s.n}</div><div class="sc-l">${s.l}</div><div class="sc-sub">${s.s}</div></div>`).join('');
+}
+
+/* ══ VIEWS ══ */
+function setView(v){
+  currentView=v;
+  document.querySelectorAll('.vtab').forEach((b,i)=>b.classList.toggle('on',['week','gantt','plan'][i]===v));
+  document.getElementById('view-week').classList.toggle('active',v==='week');
+  document.getElementById('view-gantt').classList.toggle('active',v==='gantt');
+  document.getElementById('view-plan').classList.toggle('active',v==='plan');
+  document.getElementById('week-nav').style.display=v==='week'?'flex':'none';
+  if(v==='week')renderWeekCalendar();
+  else if(v==='gantt')renderGantt();
+  else if(v==='plan')renderPlan();
+}
+
+/* ══ WEEK CALENDAR ══ */
+function getWeekStart(offset=0){
+  const d=new Date();const day=d.getDay();const diff=day===0?-6:1-day;
+  const ws=new Date(d);ws.setDate(d.getDate()+diff+offset*7);ws.setHours(0,0,0,0);return ws;
+}
+function shiftWeek(delta){currentWeekOffset+=delta;renderWeekCalendar();}
+function goToday(){currentWeekOffset=0;renderWeekCalendar();}
+
+function renderWeekCalendar(){
+  const ws=getWeekStart(currentWeekOffset);const we=new Date(ws);we.setDate(ws.getDate()+6);
+  document.getElementById('wn-title').textContent=`${ws.toLocaleDateString('en',{month:'long',day:'numeric'})} – ${we.toLocaleDateString('en',{month:'long',day:'numeric',year:'numeric'})}`;
+  const weekTasks=tasks.filter(t=>{const d=new Date(t.date);return d>=ws&&d<=we;});
+  document.getElementById('wn-sub').textContent=`${weekTasks.length} tasks`;
+  const today=new Date();today.setHours(0,0,0,0);
+  const grid=document.getElementById('cal-grid');
+  let html='<div style="background:rgba(255,255,255,.025);border-bottom:1px solid rgba(255,255,255,.07);border-right:1px solid rgba(255,255,255,.05)"></div>';
+  // Day headers
+  for(let d=0;d<7;d++){
+    const dt=new Date(ws);dt.setDate(ws.getDate()+d);dt.setHours(0,0,0,0);
+    const isToday=dt.getTime()===today.getTime();
+    html+=`<div class="cal-day-hd${isToday?' today':''}">
+      <div class="cdh-name">${DAYS[d]}</div>
+      <div class="cdh-num">${dt.getDate()}</div>
+    </div>`;
+  }
+  // Time rows
+  TIME_SLOTS.forEach((time,ti)=>{
+    html+=`<div class="cal-time-label"><span class="ctl-text">${time}</span></div>`;
+    for(let d=0;d<7;d++){
+      const dt=new Date(ws);dt.setDate(ws.getDate()+d);dt.setHours(0,0,0,0);
+      const isToday=dt.getTime()===today.getTime();
+      const dateStr=dt.toISOString().split('T')[0];
+      const cellTasks=weekTasks.filter(t=>t.date===dateStr&&t.slot===time);
+      const taskHtml=cellTasks.map(t=>{
+        const c=TASK_COLORS[t.color||0];
+        return `<div class="task-block${t.done?' tb-done':''}" style="background:${c.bg};border-left-color:${c.border}" onclick="editTask('${t.id}')">
+          <div class="tb-check${t.done?' done':''}" onclick="event.stopPropagation();toggleTask('${t.id}')">${t.done?'✓':''}</div>
+          <div class="tb-title" style="color:${c.text};padding-right:18px">${t.title}</div>
+          <div class="tb-time" style="color:${c.border}">${t.duration||90}min · ${t.topic||'General'}</div>
+        </div>`;
+      }).join('');
+      html+=`<div class="cal-time-cell${isToday?' today-col':''}" onclick="openTaskModal('${dateStr}','${time}')">
+        ${taskHtml}
+        ${cellTasks.length===0?`<button class="add-task-btn" onclick="event.stopPropagation();openTaskModal('${dateStr}','${time}')">+ task</button>`:''}
+      </div>`;
+    }
+  });
+  grid.innerHTML=html;
+}
+
+/* ══ GANTT VIEW ══ */
+function renderGantt(){
+  const numWeeks=16;const weekStarts=Array.from({length:numWeeks},(_,i)=>getWeekStart(-currentWeekOffset+i));
+  const today=new Date();
+  const topicsByStatus=TOPICS.map(t=>{
+    const ns=mapData?.ns||{};const st=ns[t.id]||'locked';
+    return{...t,status:st};
+  });
+  // Find where today is in the gantt
+  const todayWeekIdx=weekStarts.findIndex(w=>{const end=new Date(w);end.setDate(w.getDate()+6);return today>=w&&today<=end;});
+  let html=`<div style="overflow-x:auto">
+    <div style="min-width:${200+numWeeks*80}px">
+    <div class="gantt-row header">
+      <div class="gantt-label" style="font-family:var(--fm);font-size:8.5px;color:var(--t3);letter-spacing:.1em;text-transform:uppercase;font-weight:700">Topic</div>
+      <div style="flex:1;display:flex;position:relative">`;
+  weekStarts.forEach((w,i)=>{
+    html+=`<div class="gantt-week-header" style="width:80px;flex-shrink:0">${w.toLocaleDateString('en',{month:'short',day:'numeric'})}</div>`;
+  });
+  html+=`</div></div>`;
+  // Render each topic
+  let weekCounter=0;
+  topicsByStatus.forEach((t,i)=>{
+    const startWeek=weekCounter;const endWeek=Math.ceil(weekCounter+t.weeks);
+    const left=(startWeek/numWeeks*100);const width=(t.weeks/numWeeks*100);
+    const c=t.c;
+    const statusLabel=t.status==='done'?'✓ Done':t.status==='active'?'In progress':t.status==='locked'?'🔒 Locked':'○ Not started';
+    html+=`<div class="gantt-row">
+      <div class="gantt-label"><div class="gl-dot" style="background:${c}"></div><div class="gl-text">${t.title}</div><div class="gl-status" style="color:${t.status==='done'?'var(--sage)':t.status==='active'?'var(--lime)':'var(--t3)'}">${statusLabel}</div></div>
+      <div style="flex:1;position:relative;height:100%;display:flex;align-items:center">
+        <div style="position:absolute;left:0;right:0;top:0;bottom:0;display:flex">`;
+    weekStarts.forEach(()=>{html+=`<div style="width:80px;flex-shrink:0;border-right:1px solid rgba(255,255,255,.04)"></div>`;});
+    html+=`</div>
+        <div style="position:absolute;left:${left}%;width:${width}%;padding:0 4px">
+          <div class="gantt-bar" style="background:${c}${t.status==='done'?'30':t.status==='active'?'20':'12'};color:${c};border:1px solid ${c}${t.status==='done'?'60':t.status==='active'?'40':'25'};width:100%">
+            ${t.title.length>20?t.title.slice(0,18)+'…':t.title}
+          </div>
+        </div>`;
+    if(todayWeekIdx>=0){html+=`<div class="gantt-today-line" style="left:${todayWeekIdx/numWeeks*100+3.3}%"><span class="gtl-label">Today</span></div>`;}
+    html+=`</div></div>`;
+    if(t.status==='done')weekCounter+=t.weeks;
+    else if(i<6)weekCounter+=t.weeks;
+  });
+  html+=`</div></div>`;
+  document.getElementById('gantt-content').innerHTML=html;
+}
+
+/* ══ SMART PLAN ══ */
+function renderPlan(){
+  const ns=mapData?.ns||{};const oly=user.oly||'vsosh';const req=OLY_REQ[oly]||[];
+  const doneTopics=req.filter(id=>(ns[id]||'locked')==='done').length;
+  const remaining=req.length-doneTopics;
+  // Simple readiness date calculation
+  const studyDays=Object.keys(mapData?.activityLog||{}).filter(k=>mapData.activityLog[k]>0).length||1;
+  const weeksActive=Math.max(1,studyDays/7);
+  const topicsPerWeek=doneTopics/weeksActive;
+  const weeksNeeded=topicsPerWeek>0?remaining/topicsPerWeek:12;
+  const readyDate=new Date();readyDate.setDate(readyDate.getDate()+Math.ceil(weeksNeeded*7));
+  document.getElementById('forecast-date').textContent=readyDate.toLocaleDateString('en',{month:'long',year:'numeric'});
+  document.getElementById('forecast-sub').textContent=`At ${topicsPerWeek.toFixed(1)} topics/week pace — ${remaining} topics remaining`;
+  // Topic schedule
+  let weekNum=1;
+  const schedHtml=TOPICS.filter(t=>req.includes(t.id)).map(t=>{
+    const st=ns[t.id]||'locked';const c=t.c;
+    const catC=CAT_COLORS[t.cat]||'var(--lime)';
+    const statusIco=st==='done'?'✓':st==='active'?'→':st==='locked'?'🔒':'○';
+    const statusColor=st==='done'?'var(--sage)':st==='active'?'var(--lime)':st==='locked'?'var(--t3)':'var(--t3)';
+    const pct=st==='done'?100:st==='active'?Math.round(Math.random()*50+20):0;
+    const w=weekNum;if(st!=='done')weekNum+=Math.ceil(t.weeks);
+    return `<div class="ts-item${st==='done'?' done':st==='active'?' active-item':st==='locked'?' locked':' upcoming'}" style="${st==='done'?'':''}">
+      <div style="position:absolute;top:0;left:0;bottom:0;width:3px;border-radius:12px 0 0 12px;background:${c}${st==='done'?'aa':'44'}"></div>
+      <div class="tsi-week" style="color:${st==='done'?'var(--sage)':c}">
+        <div class="tsi-week-n">${st==='done'?'✓':w}</div>
+        <div style="font-size:7px;color:var(--t3)">${st==='done'?'done':'week'}</div>
+      </div>
+      <div class="tsi-content">
+        <div class="tsi-title">${t.title}<span class="tsi-cat" style="color:${catC};background:${catC}14;border-color:${catC}30">${t.cat}</span></div>
+        <div class="tsi-desc">~${t.weeks===1?'1 week':t.weeks<2?'1-2 weeks':'2 weeks'} · ${t.prereqs.length?'needs '+t.prereqs.map(p=>TOPICS.find(x=>x.id===p)?.title||'#'+p).join(', '):'no prerequisites'}</div>
+        ${pct>0?`<div class="tsi-prog"><div class="tsi-prog-fill" style="width:${pct}%;background:${c}"></div></div>`:''}
+      </div>
+      <div class="tsi-status" style="color:${statusColor}">${statusIco}</div>
+      <div class="tsi-days" style="color:${st==='done'?'var(--sage)':c}">${Math.ceil(t.weeks*7)}d</div>
+    </div>`;
+  }).join('');
+  document.getElementById('topic-schedule').innerHTML=schedHtml;
+  // Recommendations
+  const weakTopics=TOPICS.filter(t=>ns[t.id]==='active').slice(0,3);
+  const dueTopics=TOPICS.filter(t=>{const s=mapData?.srs?.[t.id];return s?.nextReview&&new Date(s.nextReview)<=new Date();});
+  const recs=[
+    {ico:'🎯',title:'Start today',desc:'Solve 3 problems from your active topics',action:'explorelimits-problems-v2.html'},
+    {ico:'🧠',title:`${dueTopics.length||0} SRS reviews due`,desc:'Quick 15-minute review session',action:'explorelimits-map-v8.html'},
+    {ico:'⏱',title:'Pomodoro session',desc:'25 min focused study block on next topic',action:'explorelimits-map-v8.html'},
+    {ico:'📊',title:'Check analytics',desc:'See your weakest topics this week',action:'explorelimits-analytics.html'},
+  ];
+  document.getElementById('recommendations').innerHTML=recs.map(r=>`<div class="sp-rec" onclick="window.location.href='${r.action}'">
+    <div class="sp-rec-ico">${r.ico}</div>
+    <div class="sp-rec-body"><div class="sp-rec-title">${r.title}</div><div class="sp-rec-desc">${r.desc}</div></div>
+  </div>`).join('');
+}
+
+/* ══ TASK MANAGEMENT ══ */
+function buildColorPicker(){
+  document.getElementById('tm-colors').innerHTML=TASK_COLORS.map((c,i)=>`
+    <div class="tm-color${i===selectedColor?' on':''}" style="background:${c.bg};border-color:${c.border}" onclick="selectColor(${i})" title="${c.name}"></div>`).join('');
+}
+
+function selectColor(i){selectedColor=i;buildColorPicker();}
+
+function openTaskModal(date=null, slot=null){
+  editingTaskId=null;modalDay=date;modalSlot=slot;
+  document.getElementById('tm-title').textContent='Add study task';
+  document.getElementById('tm-sub').textContent=date?`${new Date(date).toLocaleDateString('en',{weekday:'long',month:'short',day:'numeric'})} at ${slot||''}`:' ';
+  document.getElementById('tm-name').value='';
+  document.getElementById('tm-topic').value='Thermodynamics';
+  document.getElementById('tm-duration').value='90';
+  document.getElementById('tm-delete-btn').style.display='none';
+  selectedColor=0;buildColorPicker();
+  document.getElementById('task-modal').classList.add('open');
+  setTimeout(()=>document.getElementById('tm-name').focus(),100);
+}
+
+function editTask(id){
+  const t=tasks.find(x=>x.id===id);if(!t)return;
+  editingTaskId=id;
+  document.getElementById('tm-title').textContent='Edit task';
+  document.getElementById('tm-sub').textContent=`${new Date(t.date).toLocaleDateString('en',{weekday:'long',month:'short',day:'numeric'})} at ${t.slot||''}`;
+  document.getElementById('tm-name').value=t.title;
+  document.getElementById('tm-topic').value=t.topic||'Thermodynamics';
+  document.getElementById('tm-duration').value=t.duration||90;
+  document.getElementById('tm-delete-btn').style.display='block';
+  selectedColor=t.color||0;buildColorPicker();
+  document.getElementById('task-modal').classList.add('open');
+}
+
+function saveTask(){
+  const name=document.getElementById('tm-name').value.trim();
+  if(!name){document.getElementById('tm-name').style.borderColor='rgba(238,104,104,.5)';setTimeout(()=>document.getElementById('tm-name').style.borderColor='',2000);return;}
+  if(editingTaskId){
+    const t=tasks.find(x=>x.id===editingTaskId);if(t){
+      t.title=name;t.topic=document.getElementById('tm-topic').value;
+      t.duration=document.getElementById('tm-duration').value;t.color=selectedColor;
+    }
+    showToast('✓','Task updated','',1800);
+  }else{
+    const task={id:'t'+Date.now(),title:name,topic:document.getElementById('tm-topic').value,
+      duration:document.getElementById('tm-duration').value,color:selectedColor,
+      date:modalDay||new Date().toISOString().split('T')[0],slot:modalSlot||'09:00',done:false};
+    tasks.push(task);showToast('✓','Task added','',1800);
+  }
+  saveTasks();closeTaskModal();renderWeekCalendar();renderSummary();
+}
+
+function deleteTask(){
+  if(!editingTaskId)return;
+  tasks=tasks.filter(t=>t.id!==editingTaskId);
+  saveTasks();closeTaskModal();renderWeekCalendar();renderSummary();
+  showToast('🗑','Task deleted','',1500);
+}
+
+function toggleTask(id){
+  const t=tasks.find(x=>x.id===id);if(t){t.done=!t.done;saveTasks();renderWeekCalendar();renderSummary();}
+}
+
+function closeTaskModal(){document.getElementById('task-modal').classList.remove('open');}
+function saveTasks(){try{localStorage.setItem(LS_TASKS,JSON.stringify(tasks));}catch(e){}}
+
+/* ══ AUTO-GENERATE ══ */
+function generatePlan(){
+  const ns=mapData?.ns||{};
+  const oly=user.oly||'vsosh';
+  const req=OLY_REQ[oly]||[];
+  const olyName=OLY_LBL[oly]||oly;
+  const remaining=TOPICS.filter(t=>req.includes(t.id)&&(ns[t.id]||'locked')!=='done');
+
+  if(!remaining.length){
+    showToast('✓','All required topics complete!','You're ready for '+olyName+'.',4000);
+    return;
+  }
+
+  // Calculate target date and weeks available
+  const targetDate=user.targetDate?new Date(user.targetDate):new Date(Date.now()+remaining.length*7*86400000);
+  const daysLeft=Math.max(7,Math.round((targetDate-Date.now())/86400000));
+  const weeksLeft=Math.floor(daysLeft/7);
+  const topicsPerWeek=Math.max(1,Math.ceil(remaining.length/Math.max(1,weeksLeft)));
+
+  let generatedCount=0;
+  const sessionSlots=['09:00','14:00','19:00'];
+  const sessionDurations={study:'90',practice:'60',review:'45'};
+  const TOPIC_COLORS_MAP={foundation:0,physical:2,organic:4,analytical:1,nuclear:5,inorganic:3};
+
+  // Clear existing generated tasks (keep manually added ones)
+  tasks=tasks.filter(t=>t.manual);
+
+  // Week-by-week schedule
+  remaining.forEach((topic,ti)=>{
+    const weekOffset=Math.floor(ti/topicsPerWeek);
+    const dayInWeek=[1,3,5][ti%3]||1; // Mon, Wed, Fri cycle
+    const ws=getWeekStart(weekOffset);
+
+    // Study session
+    const studyDate=new Date(ws);studyDate.setDate(ws.getDate()+dayInWeek);
+    const studyStr=studyDate.toISOString().split('T')[0];
+    const topicColor=TOPIC_COLORS_MAP[topic.cat]||0;
+
+    tasks.push({
+      id:'gen_'+ti+'_study',
+      title:'Study: '+topic.title,
+      topic:topic.title,
+      duration:sessionDurations.study,
+      color:topicColor,
+      date:studyStr,
+      slot:sessionSlots[0],
+      done:(ns[topic.id]==='done'),
+      type:'study',
+      week:weekOffset+1
+    });
+
+    // Practice session (2 days later)
+    const practDate=new Date(ws);practDate.setDate(ws.getDate()+dayInWeek+2);
+    const practStr=practDate.toISOString().split('T')[0];
+    tasks.push({
+      id:'gen_'+ti+'_pract',
+      title:'Practice problems: '+topic.title,
+      topic:topic.title,
+      duration:sessionDurations.practice,
+      color:topicColor,
+      date:practStr,
+      slot:sessionSlots[1],
+      done:false,
+      type:'practice',
+      week:weekOffset+1
+    });
+
+    generatedCount+=2;
+  });
+
+  // Add weekly review every Sunday
+  for(let w=0;w<Math.min(weeksLeft,remaining.length);w++){
+    const ws=getWeekStart(w);
+    const reviewDate=new Date(ws);reviewDate.setDate(ws.getDate()+6); // Sunday
+    tasks.push({
+      id:'gen_review_w'+w,
+      title:'Weekly review & SRS',
+      topic:'Review',
+      duration:sessionDurations.review,
+      color:1,
+      date:reviewDate.toISOString().split('T')[0],
+      slot:sessionSlots[2],
+      done:false,
+      type:'review',
+      week:w+1
+    });
+    generatedCount++;
+  }
+
+  saveTasks();renderWeekCalendar();renderSummary();
+
+  const eta=weeksLeft>0?`Estimated completion: ${weeksLeft} weeks`:'Tight schedule — study daily!';
+  showToast('⚡','Plan generated!',`${generatedCount} sessions · ${remaining.length} topics · ${eta}`,5000);
+
+  // Sync plan to Supabase for persistence across devices
+  if(user?.id){
+    const SB='https://iplgyolprjffsmzlygpk.supabase.co';
+    const K='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlwbGd5b2xwcmpmZnNtemx5Z3BrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQwNzY5NDMsImV4cCI6MjA4OTY1Mjk0M30.8k4tzbfi-avSJILiDHU3Gu7XYNtD1PB_B56reEThEnM';
+    fetch(`${SB}/rest/v1/profiles?id=eq.${user.id}`,{
+      method:'PATCH',
+      headers:{'apikey':K,'Authorization':'Bearer '+(user.accessToken||K),'Content-Type':'application/json','Prefer':'return=minimal'},
+      body:JSON.stringify({study_plan_generated:new Date().toISOString(),target_oly:oly})
+    }).catch(()=>{});
+  }
+}
+
+/* ══ DEMO SEED ══ */
+function seedDemoTasks(){
+  const now=new Date();const ws=getWeekStart(0);
+  const demoSlots=[
+    {title:'Study: Thermodynamics laws',topic:'Thermodynamics',color:3,dayOff:0,slot:'09:00',dur:'90'},
+    {title:'Solve 5 equilibrium problems',topic:'Chemical Equilibrium',color:1,dayOff:0,slot:'14:00',dur:'50'},
+    {title:'SRS Review session',topic:'SRS Review',color:4,dayOff:1,slot:'09:00',dur:'25'},
+    {title:'Read: Organic mechanisms',topic:'Organic I',color:2,dayOff:1,slot:'15:00',dur:'90'},
+    {title:'Pomodoro: Kinetics',topic:'Chemical Kinetics',color:3,dayOff:2,slot:'10:00',dur:'25'},
+    {title:'Mock contest problems',topic:'Contest Prep',color:5,dayOff:3,slot:'14:00',dur:'120'},
+    {title:'Study: Acid-Base',topic:'Acid-Base Chemistry',color:1,dayOff:4,slot:'09:00',dur:'90'},
+  ];
+  demoSlots.forEach((s,i)=>{
+    const d=new Date(ws);d.setDate(ws.getDate()+s.dayOff);
+    tasks.push({id:'demo'+i,title:s.title,topic:s.topic,duration:s.dur,color:s.color,date:d.toISOString().split('T')[0],slot:s.slot,done:i===0});
+  });
+  saveTasks();
+}
+
+/* TOAST */
+function showToast(ico,t,m,ms=3000){const tray=document.getElementById('toast-tray');const el=document.createElement('div');el.className='toast';el.innerHTML=`<div class="t-ico">${ico}</div><div><div class="t-t">${t}</div><div class="t-m">${m}</div></div>`;tray.appendChild(el);setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),320)},ms)}
+const cur=document.getElementById('cur'),curR=document.getElementById('cur-r');let mx=0,my=0,rx=0,ry=0;document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px'});(function t(){rx+=(mx-rx)*.1;ry+=(my-ry)*.1;curR.style.left=rx+'px';curR.style.top=ry+'px';requestAnimationFrame(t)})();
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeTaskModal();});
+document.addEventListener('DOMContentLoaded',init);
+</script>
+<script src="explorelimits-live.js"></script>
+<script src="explorelimits-roles.js"></script>
+<script src="explorelimits-nav.js" defer></script>
+<script src="explorelimits-shared-mobile.js"></script>
+<script src="explorelimits-db.js"></script>
+</body>
+</html>

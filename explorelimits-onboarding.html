@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="manifest" href="explorelimits-manifest.json"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Welcome to ExploreLimits</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600;1,700&family=Syne:wght@400;600;700;800&family=Lora:ital,wght@0,400;0,500;1,400&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+:root{--bg:#060509;--bg1:rgba(13,11,19,.97);--t1:#EDE8DC;--t2:#ADA89C;--t3:#6A6460;--lime:#C8FF47;--sage:#52D49C;--gold:#F2C240;--rose:#EE6868;--sky:#5EB4F4;--violet:#9878EE;--e:cubic-bezier(.16,1,.3,1);--fd:'Cormorant Garamond',Georgia,serif;--fu:'Syne',sans-serif;--fb:'Lora',Georgia,serif;--fm:'DM Mono',monospace}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{min-height:100%;background:var(--bg);color:var(--t1);font-family:var(--fb)}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.018;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");background-size:160px}
+
+/* MESH BACKGROUND */
+.mesh{position:fixed;inset:0;z-index:0;pointer-events:none}
+.mesh::before{content:"";position:absolute;width:600px;height:600px;border-radius:50%;background:radial-gradient(circle,rgba(200,255,71,.035) 0%,transparent 70%);top:-100px;left:-100px;filter:blur(60px)}
+.mesh::after{content:"";position:absolute;width:500px;height:500px;border-radius:50%;background:radial-gradient(circle,rgba(152,120,238,.04) 0%,transparent 70%);bottom:-80px;right:-80px;filter:blur(60px)}
+
+/* PROGRESS DOTS */
+.progress-wrap{position:fixed;top:24px;left:50%;transform:translateX(-50%);z-index:100;display:flex;align-items:center;gap:8px}
+.prog-dot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.2);transition:all .3s var(--e)}
+.prog-dot.done{background:var(--sage);width:20px;border-radius:4px}
+.prog-dot.active{background:var(--lime);width:28px;border-radius:4px}
+.prog-label{font-family:var(--fm);font-size:9px;color:var(--t3);letter-spacing:.08em;margin-left:12px}
+
+/* SLIDE SYSTEM */
+.slide-wrap{position:relative;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:80px 20px 40px}
+.slide{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:80px 20px 40px;opacity:0;pointer-events:none;transform:translateX(30px);transition:opacity .45s var(--e),transform .45s var(--e)}
+.slide.active{opacity:1;pointer-events:auto;transform:translateX(0);position:relative}
+.slide.out{opacity:0;transform:translateX(-30px);position:absolute}
+.slide-inner{max-width:520px;width:100%;animation:fadeUp .6s var(--e) .1s both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+
+/* STEP LABELS */
+.step-eyebrow{font-family:var(--fm);font-size:9px;color:var(--lime);letter-spacing:.2em;text-transform:uppercase;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.step-eyebrow::after{content:"";flex:1;height:1px;background:rgba(200,255,71,.2)}
+.step-title{font-family:var(--fd);font-size:clamp(32px,5vw,48px);font-weight:700;font-style:italic;color:var(--t1);font-optical-sizing:auto;line-height:1.08;letter-spacing:-.02em;margin-bottom:10px}
+.step-sub{font-family:var(--fb);font-size:15px;color:var(--t2);line-height:1.72;margin-bottom:28px}
+
+/* OPTION CARDS */
+.option-grid{display:grid;gap:10px;margin-bottom:24px}
+.option-card{padding:16px 18px;background:rgba(255,255,255,.03);border:1.5px solid rgba(255,255,255,.09);border-radius:14px;cursor:pointer;transition:all .2s var(--e);position:relative;overflow:hidden}
+.option-card:hover{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.16);transform:translateY(-2px)}
+.option-card.on{background:rgba(200,255,71,.07);border-color:rgba(200,255,71,.4)}
+.option-card.on::after{content:"✓";position:absolute;top:12px;right:14px;font-family:var(--fu);font-size:12px;font-weight:700;color:var(--lime)}
+.oc-head{display:flex;align-items:center;gap:12px;margin-bottom:4px}
+.oc-ico{font-size:22px;flex-shrink:0}
+.oc-title{font-family:var(--fu);font-size:15px;font-weight:700;color:var(--t1)}
+.oc-sub{font-family:var(--fb);font-size:13px;color:var(--t2);line-height:1.55}
+.oc-pill{display:inline-flex;align-items:center;gap:5px;margin-top:8px;padding:2px 9px;border-radius:20px;font-family:var(--fm);font-size:9px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+
+/* TEXT INPUTS */
+.ob-field{margin-bottom:16px}
+.ob-label{font-family:var(--fu);font-size:11px;font-weight:700;color:var(--t2);letter-spacing:.04em;text-transform:uppercase;display:block;margin-bottom:7px}
+.ob-input{width:100%;background:rgba(255,255,255,.05);border:1.5px solid rgba(255,255,255,.1);border-radius:10px;padding:11px 14px;font-family:var(--fu);font-size:14px;color:var(--t1);outline:none;transition:all .2s;color-scheme:dark}
+.ob-input:focus{border-color:rgba(200,255,71,.4);background:rgba(255,255,255,.07)}
+.ob-select{width:100%;background:rgba(20,17,28,.9);border:1.5px solid rgba(255,255,255,.1);border-radius:10px;padding:11px 14px;font-family:var(--fu);font-size:14px;color:var(--t1);outline:none;cursor:pointer;transition:all .2s;color-scheme:dark}
+.ob-select:focus{border-color:rgba(200,255,71,.4)}
+
+/* DIAGNOSTIC QUESTIONS */
+.diag-q{margin-bottom:24px;animation:fadeUp .4s var(--e) both}
+.dq-num{font-family:var(--fm);font-size:9px;color:var(--t3);margin-bottom:6px}
+.dq-text{font-family:var(--fu);font-size:15px;font-weight:600;color:var(--t1);line-height:1.5;margin-bottom:12px}
+.dq-opts{display:flex;flex-direction:column;gap:6px}
+.dq-opt{padding:10px 14px;border:1.5px solid rgba(255,255,255,.08);border-radius:9px;cursor:pointer;font-family:var(--fu);font-size:13px;color:var(--t2);background:rgba(255,255,255,.03);transition:all .15s}
+.dq-opt:hover{border-color:rgba(255,255,255,.18);color:var(--t1)}
+.dq-opt.selected{border-color:rgba(200,255,71,.4);background:rgba(200,255,71,.06);color:var(--lime)}
+.dq-opt.correct{border-color:rgba(82,212,156,.5);background:rgba(82,212,156,.08);color:var(--sage)}
+.dq-opt.wrong{border-color:rgba(238,104,104,.4);background:rgba(238,104,104,.06);color:var(--rose)}
+
+/* ROADMAP REVEAL */
+.roadmap-reveal{background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:20px;margin-bottom:20px}
+.rr-header{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.rr-ring{width:56px;height:56px;border-radius:50%;border:3px solid var(--lime);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-family:var(--fd);font-size:22px;font-weight:700;color:var(--lime)}
+.rr-title{font-family:var(--fd);font-size:22px;font-weight:700;font-style:italic;color:var(--t1)}
+.rr-sub{font-family:var(--fm);font-size:10px;color:var(--t3)}
+.rr-topics{display:flex;flex-wrap:wrap;gap:6px}
+.rr-topic{padding:4px 10px;border-radius:6px;font-family:var(--fm);font-size:10px}
+
+/* BUTTON */
+.ob-btn{width:100%;padding:15px;background:var(--lime);color:#060509;border:none;border-radius:12px;font-family:var(--fu);font-size:15px;font-weight:700;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:8px}
+.ob-btn:hover{background:#dcff50;transform:translateY(-2px);box-shadow:0 8px 24px rgba(200,255,71,.2)}
+.ob-btn:disabled{opacity:.4;pointer-events:none}
+.ob-btn-sec{background:rgba(255,255,255,.06);color:var(--t2);border:1px solid rgba(255,255,255,.1)}
+.ob-btn-sec:hover{background:rgba(255,255,255,.1);color:var(--t1);box-shadow:none}
+.btn-row{display:flex;gap:10px;margin-top:8px}
+.btn-row .ob-btn{flex:1}
+
+/* SKIP */
+.skip-link{display:block;text-align:center;margin-top:14px;font-family:var(--fm);font-size:10px;color:var(--t3);cursor:pointer;text-decoration:underline;transition:color .13s}
+.skip-link:hover{color:var(--t2)}
+</style>
+  <meta property="og:title" content="Get Started — ExploreLimits"/>
+  <meta property="og:description" content="Set up your ExploreLimits experience. Choose your olympiad goal and take a quick diagnostic."/>
+  <meta property="og:type" content="website"/>
+  <meta property="og:site_name" content="ExploreLimits"/>
+  <meta property="og:image" content="https://iplgyolprjffsmzlygpk.supabase.co/storage/v1/object/public/assets/og-image.png"/>
+  <meta name="twitter:card" content="summary"/>
+  <meta name="twitter:title" content="Get Started — ExploreLimits"/>
+  <meta name="twitter:description" content="Set up your ExploreLimits experience. Choose your olympiad goal and take a quick diagnostic."/>
+  <meta name="description" content="Set up your ExploreLimits experience. Choose your olympiad goal and take a quick diagnostic."/>
+<link rel="stylesheet" href="explorelimits-design.css"/>
+<link rel="stylesheet" href="explorelimits-mobile.css"/>
+</head>
+<body data-page="onboarding" >
+<div class="mesh"></div>
+
+<div class="progress-wrap">
+  <div class="prog-dot active" id="pd1"></div>
+  <div class="prog-dot" id="pd2"></div>
+  <div class="prog-dot" id="pd3"></div>
+  <div class="prog-dot" id="pd4"></div>
+  <span class="prog-label" id="prog-label">Step 1 of 4</span>
+</div>
+
+<div class="slide-wrap" id="slide-wrap">
+
+<!-- STEP 1: Olympiad Goal -->
+<div class="slide active" id="step1">
+  <div class="slide-inner">
+    <div class="step-eyebrow">Step 1 · Your goal</div>
+    <h1 class="step-title">Which olympiad are you preparing for?</h1>
+    <p class="step-sub">This shapes your personal roadmap. You can always change it later.</p>
+    <div class="option-grid" id="oly-grid">
+      <div class="option-card" onclick="selectOly('vsosh',this)">
+        <div class="oc-head"><span class="oc-ico">🇷🇺</span><span class="oc-title">VsOSh</span></div>
+        <div class="oc-sub">Всероссийская олимпиада школьников. Municipal → Regional → Federal stages.</div>
+        <span class="oc-pill" style="background:rgba(200,255,71,.1);color:var(--lime)">8 topics to master</span>
+      </div>
+      <div class="option-card" onclick="selectOly('mendeleev',this)">
+        <div class="oc-head"><span class="oc-ico">🏅</span><span class="oc-title">Mendeleev Olympiad</span></div>
+        <div class="oc-sub">One of the world's hardest chemistry olympiads. 13 topics required.</div>
+        <span class="oc-pill" style="background:rgba(242,196,64,.1);color:var(--gold)">13 topics to master</span>
+      </div>
+      <div class="option-card" onclick="selectOly('icho',this)">
+        <div class="oc-head"><span class="oc-ico">🌍</span><span class="oc-title">IChO</span></div>
+        <div class="oc-sub">International Chemistry Olympiad — the ultimate goal. All 17 topics.</div>
+        <span class="oc-pill" style="background:rgba(152,120,238,.1);color:var(--violet)">17 topics to master</span>
+      </div>
+      <div class="option-card" onclick="selectOly('explore',this)">
+        <div class="oc-head"><span class="oc-ico">🔬</span><span class="oc-title">Just exploring</span></div>
+        <div class="oc-sub">No particular exam — learning chemistry at your own pace.</div>
+      </div>
+    </div>
+    <button class="ob-btn" id="btn1" onclick="goStep(2)" disabled>Continue →</button>
+    <span class="skip-link" onclick="skipOnboarding()">Skip — take me to the platform</span>
+  </div>
+</div>
+
+<!-- STEP 2: Profile -->
+<div class="slide" id="step2">
+  <div class="slide-inner">
+    <div class="step-eyebrow">Step 2 · About you</div>
+    <h1 class="step-title">Tell us a bit about yourself</h1>
+    <p class="step-sub">This helps us personalise problems and show you on the leaderboard correctly.</p>
+    <div class="ob-field">
+      <label class="ob-label" for="ob-school">School or institution</label>
+      <input class="ob-input" id="ob-school" type="text" placeholder="e.g. NIS PhMD Astana" autocomplete="organization"/>
+    </div>
+    <div class="ob-field">
+      <label class="ob-label" for="ob-city">City</label>
+      <input class="ob-input" id="ob-city" type="text" placeholder="e.g. Astana" autocomplete="address-level2"/>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div class="ob-field">
+        <label class="ob-label" for="ob-country">Country</label>
+        <select class="ob-select" id="ob-country">
+          <option value="">Select…</option>
+          <option value="kz" selected>🇰🇿 Kazakhstan</option>
+          <option value="ru">🇷🇺 Russia</option>
+          <option value="ua">🇺🇦 Ukraine</option>
+          <option value="by">🇧🇾 Belarus</option>
+          <option value="uz">🇺🇿 Uzbekistan</option>
+          <option value="kg">🇰🇬 Kyrgyzstan</option>
+          <option value="az">🇦🇿 Azerbaijan</option>
+          <option value="ge">🇬🇪 Georgia</option>
+          <option value="int">🌍 Other</option>
+        </select>
+      </div>
+      <div class="ob-field">
+        <label class="ob-label" for="ob-grade">Grade / Year</label>
+        <select class="ob-select" id="ob-grade">
+          <option value="">Select…</option>
+          <option value="8">Grade 8</option>
+          <option value="9">Grade 9</option>
+          <option value="10">Grade 10</option>
+          <option value="11">Grade 11</option>
+          <option value="12">Grade 12</option>
+          <option value="1year">Year 1</option>
+          <option value="2year">Year 2</option>
+          <option value="other">Other</option>
+        </select>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="ob-btn ob-btn-sec" style="flex:.4" onclick="goStep(1)">← Back</button>
+      <button class="ob-btn" onclick="goStep(3)">Continue →</button>
+    </div>
+    <span class="skip-link" onclick="goStep(3)">Skip this step</span>
+  </div>
+</div>
+
+<!-- STEP 3: Diagnostic -->
+<div class="slide" id="step3">
+  <div class="slide-inner">
+    <div class="step-eyebrow">Step 3 · Quick diagnostic</div>
+    <h1 class="step-title">3 quick questions</h1>
+    <p class="step-sub">No pressure — this just helps calibrate your starting level. All levels welcome.</p>
+    <div id="diag-questions"></div>
+    <button class="ob-btn" id="btn-diag" onclick="finishDiag()" disabled>See my roadmap →</button>
+    <span class="skip-link" onclick="goStep(4)">Skip diagnostic</span>
+  </div>
+</div>
+
+<!-- STEP 4: Roadmap Reveal -->
+<div class="slide" id="step4">
+  <div class="slide-inner">
+    <div class="step-eyebrow">Step 4 · Your roadmap</div>
+    <h1 class="step-title" id="reveal-title">Your personalised roadmap is ready</h1>
+    <p class="step-sub" id="reveal-sub">Based on your goal and diagnostic, here's where to start.</p>
+    <div class="roadmap-reveal" id="roadmap-reveal"></div>
+    <div style="background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:14px 16px;margin-bottom:20px">
+      <div style="font-family:var(--fu);font-size:12px;font-weight:700;color:var(--t1);margin-bottom:8px">Your starting stats</div>
+      <div style="display:flex;gap:16px;flex-wrap:wrap">
+        <div><div style="font-family:var(--fd);font-size:24px;font-style:italic;color:var(--lime)" id="diag-score">—</div><div style="font-family:var(--fm);font-size:9px;color:var(--t3)">Diagnostic score</div></div>
+        <div><div style="font-family:var(--fd);font-size:24px;font-style:italic;color:var(--sage)" id="diag-level">Apprentice</div><div style="font-family:var(--fm);font-size:9px;color:var(--t3)">Starting level</div></div>
+        <div><div style="font-family:var(--fd);font-size:24px;font-style:italic;color:var(--gold)" id="diag-topics">0</div><div style="font-family:var(--fm);font-size:9px;color:var(--t3)">Topics to unlock</div></div>
+      </div>
+    </div>
+    <button class="ob-btn" onclick="finishOnboarding()">Open my roadmap →</button>
+  </div>
+</div>
+
+</div>
+
+<script>
+const SB='https://iplgyolprjffsmzlygpk.supabase.co';
+const KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlwbGd5b2xwcmpmZnNtemx5Z3BrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQwNzY5NDMsImV4cCI6MjA4OTY1Mjk0M30.8k4tzbfi-avSJILiDHU3Gu7XYNtD1PB_B56reEThEnM';
+let user=null;
+let selectedOly=null;
+let diagAnswers={};
+let diagScore=0;
+
+// Diagnostic questions
+const DIAG_QS=[
+  {id:'q1',text:'What is the ground-state electron configuration of Cr (Z=24)?',opts:['[Ar] 3d⁴ 4s²','[Ar] 3d⁵ 4s¹','[Ar] 3d⁶','[Ne] 3d⁵ 4s¹'],correct:1,topic:1},
+  {id:'q2',text:'For the reaction N₂ + 3H₂ → 2NH₃, if ΔH° = −92 kJ, what happens to equilibrium when temperature is increased?',opts:['Shifts right','Shifts left','No change','Equilibrium constant increases'],correct:1,topic:7},
+  {id:'q3',text:'What is the pH of a 0.10 M solution of acetic acid? (Ka = 1.8 × 10⁻⁵)',opts:['1.0','2.87','4.74','5.0'],correct:1,topic:12},
+];
+
+document.addEventListener('DOMContentLoaded',()=>{
+  try{user=JSON.parse(localStorage.getItem('explorelimits_user_v1')||'null')}catch(e){}
+  // Redirect if already onboarded
+  if(localStorage.getItem('explorelimits_onboarded')==='1'){
+    window.location.replace('explorelimits-dashboard.html'); return;
+  }
+  renderDiag();
+});
+
+function selectOly(oly,el){
+  selectedOly=oly;
+  document.querySelectorAll('.option-card').forEach(c=>c.classList.remove('on'));
+  el.classList.add('on');
+  document.getElementById('btn1').disabled=false;
+}
+
+function renderDiag(){
+  const wrap=document.getElementById('diag-questions');
+  wrap.innerHTML=DIAG_QS.map((q,qi)=>`
+    <div class="diag-q" style="animation-delay:${qi*.1}s">
+      <div class="dq-num">Question ${qi+1} of ${DIAG_QS.length}</div>
+      <div class="dq-text">${q.text}</div>
+      <div class="dq-opts">
+        ${q.opts.map((opt,oi)=>`
+          <div class="dq-opt" id="dq-${q.id}-${oi}" onclick="selectAnswer('${q.id}',${oi},${q.correct},this)">
+            <span style="font-family:var(--fm);font-size:10px;color:var(--t3);margin-right:8px">${String.fromCharCode(65+oi)}</span>${opt}
+          </div>`).join('')}
+      </div>
+    </div>`).join('');
+}
+
+function selectAnswer(qid,selected,correct,el){
+  if(diagAnswers[qid]!==undefined)return; // already answered
+  diagAnswers[qid]=selected;
+  const isCorrect=selected===correct;
+  if(isCorrect)diagScore++;
+  // Style all options
+  DIAG_QS.find(q=>q.id===qid).opts.forEach((_,i)=>{
+    const opt=document.getElementById(`dq-${qid}-${i}`);
+    if(i===selected)opt.classList.add(isCorrect?'correct':'wrong');
+    if(i===correct&&!isCorrect)opt.classList.add('correct');
+  });
+  // Enable continue if all answered
+  if(Object.keys(diagAnswers).length===DIAG_QS.length){
+    document.getElementById('btn-diag').disabled=false;
+  }
+}
+
+function goStep(n){
+  const steps=[null,'step1','step2','step3','step4'];
+  const dots=['pd1','pd2','pd3','pd4'];
+  // Animate out current
+  document.querySelectorAll('.slide.active').forEach(s=>{s.classList.add('out');s.classList.remove('active');setTimeout(()=>s.classList.remove('out'),500)});
+  // Animate in new
+  setTimeout(()=>{
+    const target=document.getElementById(steps[n]);
+    if(target){target.classList.add('active');}
+    // Update dots
+    dots.forEach((id,i)=>{
+      const el=document.getElementById(id);
+      el.classList.remove('done','active');
+      if(i<n-1)el.classList.add('done');
+      else if(i===n-1)el.classList.add('active');
+    });
+    document.getElementById('prog-label').textContent=`Step ${n} of 4`;
+    if(n===4)buildRoadmap();
+    window.scrollTo({top:0,behavior:'smooth'});
+  },100);
+}
+
+function finishDiag(){
+  goStep(4);
+}
+
+function buildRoadmap(){
+  const oly=selectedOly||'vsosh';
+  const olyNames={vsosh:'VsOSh',mendeleev:'Mendeleev',icho:'IChO',explore:'Your custom'};
+  const olyTopics={
+    vsosh:['Atomic Structure','Chemical Bonding','Stoichiometry','States of Matter','Thermodynamics','Chemical Kinetics','Chemical Equilibrium','Acid-Base Chemistry'],
+    mendeleev:['Atomic Structure','Chemical Bonding','Stoichiometry','States of Matter','Organic Chemistry I','Thermodynamics','Organic Chemistry II','Chemical Kinetics','Chemical Equilibrium','Acid-Base Chemistry','Electrochemistry','Analytical Chemistry','Nuclear Chemistry'],
+    icho:['Atomic Structure','Chemical Bonding','Stoichiometry','States of Matter','Organic Chemistry I','Thermodynamics','Organic Chemistry II','Chemical Kinetics','Chemical Equilibrium','Acid-Base Chemistry','Electrochemistry','Analytical Chemistry','Nuclear Chemistry','Spectroscopy','Advanced Organic','Physical Org Chem','Biochemistry'],
+    explore:['Atomic Structure','Chemical Bonding','Stoichiometry','States of Matter','Thermodynamics'],
+  };
+  const topics=olyTopics[oly]||olyTopics.vsosh;
+  const topicColors=['#C8FF47','#C8FF47','#C8FF47','#5EB4F4','#5EB4F4','#F2C240','#F2C240','#52D49C','#5EB4F4','#52D49C','#5EB4F4','#52D49C','#F09040','#9878EE','#F2C240','#F2C240','#EE6868'];
+
+  // Determine starting level from diagnostic
+  const pct=DIAG_QS.length?Math.round(diagScore/DIAG_QS.length*100):0;
+  const levelName=pct>=80?'Analyst':pct>=60?'Practitioner':pct>=40?'Student':'Apprentice';
+  const startTopic=pct>=60?2:0; // skip first topics if already good
+
+  document.getElementById('diag-score').textContent=DIAG_QS.length?pct+'%':'—';
+  document.getElementById('diag-level').textContent=levelName;
+  document.getElementById('diag-topics').textContent=topics.length;
+
+  document.getElementById('reveal-title').textContent=`Your ${olyNames[oly]} roadmap`;
+  document.getElementById('reveal-sub').textContent=`${topics.length} topics, starting from ${topics[startTopic]}. Estimated journey: ${Math.round(topics.length*2.5)} weeks at 1 topic/week.`;
+
+  document.getElementById('roadmap-reveal').innerHTML=`
+    <div class="rr-header">
+      <div class="rr-ring">${olyNames[oly].charAt(0)}</div>
+      <div>
+        <div class="rr-title">${olyNames[oly]} path</div>
+        <div class="rr-sub">${topics.length} topics · Start: ${topics[startTopic]}</div>
+      </div>
+    </div>
+    <div class="rr-topics">
+      ${topics.map((t,i)=>`
+        <span class="rr-topic" style="background:${topicColors[i]||'#C8FF47'}18;border:1px solid ${topicColors[i]||'#C8FF47'}30;color:${i<=startTopic?topicColors[i]||'#C8FF47':'rgba(255,255,255,.4)'};font-family:var(--fm);font-size:9px">
+          ${i<startTopic?'✓':i===startTopic?'→':String(i+1)} ${t}
+        </span>`).join('')}
+    </div>`;
+}
+
+async function finishOnboarding(){
+  const oly=selectedOly||'vsosh';
+  const school=document.getElementById('ob-school')?.value.trim()||'';
+  const city=document.getElementById('ob-city')?.value.trim()||'';
+  const country=document.getElementById('ob-country')?.value||'kz';
+  const grade=document.getElementById('ob-grade')?.value||'';
+
+  // Save to user profile
+  if(user){
+    user.oly=oly;
+    if(school)user.school=school;
+    if(city)user.city=city;
+    if(country)user.country=country;
+    if(grade)user.grade=grade;
+    user.onboarded=true;
+    try{localStorage.setItem('explorelimits_user_v1',JSON.stringify(user));}catch(e){}
+    // Sync to Supabase
+    if(user.id){
+      const payload={oly,profile_public:true};
+      if(school)payload.school=school;
+      if(city)payload.city=city;
+      if(country)payload.country=country;
+      if(grade)payload.grade=grade;
+      fetch(`${SB}/rest/v1/profiles?id=eq.${user.id}`,{method:'PATCH',headers:{'apikey':KEY,'Authorization':'Bearer '+(user.accessToken||KEY),'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify(payload)}).catch(()=>{});
+    }
+  }
+  localStorage.setItem('explorelimits_onboarded','1');
+  window.location.href='explorelimits-map-v8.html';
+}
+
+function skipOnboarding(){
+  localStorage.setItem('explorelimits_onboarded','1');
+  window.location.href='explorelimits-dashboard.html';
+}
+window.skipOnboarding=skipOnboarding;
+</script>
+</body>
+</html>

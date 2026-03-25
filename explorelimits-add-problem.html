@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="manifest" href="explorelimits-manifest.json"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Add Problem — ExploreLimits</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,600;1,700&family=Syne:wght@400;500;600;700;800&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=Lora:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/katex.min.css"/>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/contrib/auto-render.min.js"></script>
+<style>
+:root{
+  --bg:#060509;--bg1:#0D0B13;--bg2:#141119;--bg3:#1C1924;--bg4:#252230;--bg5:#33303F;--bg6:#433F52;
+  --lime:#C8FF47;--lime2:#A8D830;--sage:#52D49C;--gold:#F2C240;--amber:#F08830;
+  --rose:#EE6868;--sky:#5EB4F4;--violet:#9878EE;
+  --t1:#EDE8DC;--t2:#8A8478;--t3:#504A44;
+  --fd:"Cormorant Garamond",serif;--fb:"Lora",serif;--fu:"Syne",sans-serif;--fm:"DM Mono",monospace;
+  --e:cubic-bezier(.16,1,.3,1);--es:cubic-bezier(.34,1.56,.64,1);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--t1);font-family:var(--fu);-webkit-font-smoothing:antialiased;min-height:100vh;cursor:default}
+::selection{background:rgba(200,255,71,.18)}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-thumb{background:var(--bg5);border-radius:2px}
+body::before{content:"";position:fixed;inset:0;z-index:9;pointer-events:none;opacity:.02;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size:160px;animation:grain 12s steps(8) infinite}
+@keyframes grain{0%{background-position:0 0}25%{background-position:-42px 22px}50%{background-position:18px -32px}75%{background-position:-18px 14px}100%{background-position:0 0}}
+.mesh{position:fixed;inset:0;z-index:0;pointer-events:none}
+.mesh::before{content:"";position:absolute;width:200%;height:200%;top:-50%;left:-50%;
+  background:radial-gradient(ellipse 55% 42% at 28% 36%,rgba(200,255,71,.022) 0%,transparent 55%),
+    radial-gradient(ellipse 44% 52% at 74% 64%,rgba(82,212,156,.016) 0%,transparent 55%),
+    radial-gradient(ellipse 34% 46% at 14% 82%,rgba(152,120,238,.012) 0%,transparent 55%);
+  animation:meshMove 22s ease-in-out infinite alternate}
+@keyframes meshMove{0%{transform:translate(0,0) scale(1)}100%{transform:translate(-2%,3%) scale(1.04)}}
+#cur{position:fixed;z-index:9999;pointer-events:none;width:6px;height:6px;background:var(--lime);border-radius:50%;transform:translate(-50%,-50%);mix-blend-mode:normal}
+#cur-r{position:fixed;z-index:9998;pointer-events:none;width:28px;height:28px;border:1.5px solid rgba(200,255,71,.22);border-radius:50%;transform:translate(-50%,-50%);transition:width .32s var(--e),height .32s var(--e)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes scaleIn{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:scale(1)}}
+@keyframes draw{from{stroke-dashoffset:600}to{stroke-dashoffset:0}}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.38;transform:scale(1.35)}}
+@keyframes slideTab{from{opacity:0;transform:translateX(10px)}to{opacity:1;transform:translateX(0)}}
+@keyframes toastIn{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:translateX(0)}}
+@keyframes toastOut{from{opacity:1}to{opacity:0;transform:scale(.88) translateX(12px)}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}40%{transform:translateX(9px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+
+/* ── NAV ── */
+nav{position:sticky;top:0;z-index:500;height:56px;display:flex;align-items:center;padding:0 24px;
+  background:rgba(6,5,9,.94);backdrop-filter:blur(24px) saturate(1.6);-webkit-backdrop-filter:blur(24px) saturate(1.6);border-bottom:1px solid rgba(255,255,255,.07);box-shadow:0 4px 16px rgba(0,0,0,.3)}
+nav::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(200,255,71,.5) 30%,rgba(82,212,156,.3) 70%,transparent);opacity:.8}
+nav::after{content:"";position:absolute;inset:0 0 auto;height:1px;background:linear-gradient(90deg,transparent,rgba(200,255,71,.55) 30%,rgba(82,212,156,.32) 60%,transparent)}
+.n-logo{display:flex;align-items:center;gap:9px;text-decoration:none;flex-shrink:0;margin-right:20px}
+.nm{font-family:var(--fd);font-size:22px;font-weight:700;font-style:italic;color:var(--t1);letter-spacing:-.02em;line-height:1}
+.nm em{color:var(--lime);font-style:normal}
+.ns{font-family:var(--fm);font-size:7px;color:var(--t3);letter-spacing:.22em;text-transform:uppercase;display:block;margin-top:-1px}
+.n-bc{display:flex;align-items:center;gap:6px;font-family:var(--fm);font-size:9px;color:var(--t3);margin-right:auto}
+.n-bc a{color:var(--t2);text-decoration:none;transition:color .13s}
+.n-bc a:hover{color:var(--t1)}
+.n-bc-sep{color:var(--t3);opacity:.4}
+.n-bc-cur{color:var(--lime)}
+.n-role-badge{font-family:var(--fm);font-size:8px;color:var(--violet);background:rgba(152,120,238,.1);border:1px solid rgba(152,120,238,.25);border-radius:5px;padding:2px 8px;letter-spacing:.06em}
+.n-ava{width:28px;height:28px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-weight:700;font-size:13px;font-style:italic;color:#060509;cursor:pointer;margin-left:10px}
+
+/* ── LAYOUT ── */
+.layout{display:grid;grid-template-columns:1fr 440px;gap:0;min-height:calc(100vh - 54px);position:relative;z-index:1}
+
+/* ── FORM SIDE ── */
+.form-side{padding:32px 36px;border-right:1px solid rgba(255,255,255,.07);overflow-y:auto}
+.form-side::-webkit-scrollbar{width:3px}
+
+/* STEP INDICATOR */
+.steps{display:flex;align-items:center;gap:0;margin-bottom:32px;animation:fadeUp .6s var(--e) both}
+.step-item{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.step-num{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:var(--fm);font-size:10px;font-weight:700;border:1.5px solid;transition:all .25s}
+.step-num.active{background:var(--lime);border-color:var(--lime);color:#060509}
+.step-num.done{background:rgba(82,212,156,.12);border-color:rgba(82,212,156,.35);color:var(--sage)}
+.step-num.pending{background:transparent;border-color:rgba(255,255,255,.12);color:var(--t3)}
+.step-lbl{font-family:var(--fm);font-size:9px;letter-spacing:.08em;text-transform:uppercase;transition:color .25s;white-space:nowrap}
+.step-lbl.active{color:var(--t1)}
+.step-lbl.done{color:var(--sage)}
+.step-lbl.pending{color:var(--t3)}
+.step-connector{flex:1;height:1px;background:rgba(255,255,255,.08);margin:0 10px;min-width:16px;max-width:40px}
+
+/* FORM HEADER */
+.form-hd{margin-bottom:28px;animation:fadeUp .5s var(--e) .06s both}
+.fh-eyebrow{font-family:var(--fm);font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--lime);margin-bottom:8px;display:flex;align-items:center;gap:7px}
+.fh-eyebrow::before{content:"";width:18px;height:1px;background:var(--lime)}
+.fh-title{font-family:var(--fd);font-size:30px;font-weight:700;font-style:italic;color:var(--t1);font-optical-sizing:auto;letter-spacing:-.02em;margin-bottom:6px}
+.fh-sub{font-family:var(--fb);font-size:13.5px;color:var(--t2);line-height:1.68}
+
+/* FIELD */
+.field{margin-bottom:18px;animation:fadeUp .5s var(--e) both}
+.f-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.f-row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.f-label{font-family:var(--fm);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--t3);margin-bottom:7px;display:flex;align-items:center;justify-content:space-between}
+.f-label-note{font-family:var(--fb);font-size:11px;color:var(--t3);letter-spacing:0;text-transform:none;font-style:italic}
+.f-input,.f-select,.f-textarea{width:100%;background:rgba(255,255,255,.04);border:1.5px solid rgba(255,255,255,.09);border-radius:10px;padding:11px 14px;font-family:var(--fu);font-size:13px;color:var(--t1);outline:none;transition:all .2s}
+.f-input:focus,.f-select:focus,.f-textarea:focus{border-color:rgba(200,255,71,.45);background:rgba(200,255,71,.03);box-shadow:0 0 0 3px rgba(200,255,71,.07)}
+.f-input::placeholder,.f-textarea::placeholder{color:var(--t3);font-style:italic}
+.f-input.err,.f-select.err,.f-textarea.err{border-color:rgba(238,104,104,.5);animation:shake .4s ease}
+.f-select{cursor:pointer;color-scheme:dark;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23504A44' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:36px}
+.f-textarea{resize:vertical;line-height:1.7;font-family:var(--fb);font-size:14px;min-height:96px}
+.f-err{font-family:var(--fm);font-size:9px;color:var(--rose);margin-top:5px;display:none}
+.f-err.show{display:block}
+.f-hint{font-family:var(--fm);font-size:8.5px;color:var(--t3);margin-top:5px;line-height:1.5}
+/* Rich textarea with toolbar */
+.f-rich-wrap{border:1.5px solid rgba(255,255,255,.09);border-radius:10px;overflow:hidden;transition:border-color .2s}
+.f-rich-wrap:focus-within{border-color:rgba(200,255,71,.45);box-shadow:0 0 0 3px rgba(200,255,71,.07)}
+.f-toolbar{display:flex;gap:2px;padding:6px 8px;background:rgba(255,255,255,.04);border-bottom:1px solid rgba(255,255,255,.08);flex-wrap:wrap}
+.f-tb-btn{padding:4px 8px;border-radius:5px;font-family:var(--fm);font-size:10px;color:var(--t2);background:none;border:none;cursor:pointer;transition:all .12s;white-space:nowrap}
+.f-tb-btn:hover{background:rgba(255,255,255,.07);color:var(--t1)}
+.f-tb-sep{width:1px;height:18px;background:rgba(255,255,255,.08);margin:0 3px;align-self:center}
+.f-rich-wrap .f-textarea{border:none;border-radius:0;box-shadow:none;background:rgba(255,255,255,.02)}
+.f-rich-wrap .f-textarea:focus{border:none;box-shadow:none;background:rgba(255,255,255,.02)}
+/* Difficulty selector */
+.diff-selector{display:flex;gap:6px}
+.diff-opt{flex:1;padding:8px 0;border-radius:8px;font-family:var(--fm);font-size:10px;font-weight:700;letter-spacing:.06em;text-align:center;cursor:pointer;border:1.5px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03);color:var(--t3);transition:all .15s;user-select:none}
+.diff-opt:hover{border-color:rgba(255,255,255,.2);color:var(--t2)}
+.diff-opt.on[data-d="1"]{background:rgba(82,212,156,.12);border-color:rgba(82,212,156,.4);color:var(--sage)}
+.diff-opt.on[data-d="2"]{background:rgba(200,255,71,.1);border-color:rgba(200,255,71,.35);color:var(--lime)}
+.diff-opt.on[data-d="3"]{background:rgba(242,196,64,.1);border-color:rgba(242,196,64,.35);color:var(--gold)}
+.diff-opt.on[data-d="4"]{background:rgba(240,136,48,.1);border-color:rgba(240,136,48,.35);color:var(--amber)}
+.diff-opt.on[data-d="5"]{background:rgba(238,104,104,.1);border-color:rgba(238,104,104,.35);color:var(--rose)}
+/* Points input with increment */
+.pts-wrap{display:flex;align-items:center;gap:0;background:rgba(255,255,255,.04);border:1.5px solid rgba(255,255,255,.09);border-radius:10px;overflow:hidden;transition:border-color .2s}
+.pts-wrap:focus-within{border-color:rgba(200,255,71,.45)}
+.pts-btn{width:36px;height:44px;background:rgba(255,255,255,.04);border:none;cursor:pointer;font-size:16px;color:var(--t2);transition:all .12s;flex-shrink:0}
+.pts-btn:hover{background:rgba(255,255,255,.1);color:var(--t1)}
+.pts-val{flex:1;text-align:center;font-family:var(--fd);font-size:20px;font-weight:700;font-style:italic;color:var(--lime);font-optical-sizing:auto;background:none;border:none;outline:none;padding:0}
+/* Hint builder */
+.hints-list{display:flex;flex-direction:column;gap:10px}
+.hint-item{background:rgba(242,196,64,.04);border:1px solid rgba(242,196,64,.14);border-radius:10px;padding:12px 14px;position:relative}
+.hint-item-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px}
+.hint-num{font-family:var(--fm);font-size:9px;color:var(--gold);letter-spacing:.1em;text-transform:uppercase;display:flex;align-items:center;gap:7px}
+.hint-penalty-row{display:flex;align-items:center;gap:7px}
+.hint-penalty-lbl{font-family:var(--fm);font-size:9px;color:var(--t3)}
+.hint-penalty-sel{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);border-radius:6px;padding:3px 8px;font-family:var(--fm);font-size:9px;color:var(--t2);outline:none;color-scheme:dark;cursor:pointer}
+.hint-rm{background:none;border:none;color:var(--t3);cursor:pointer;font-size:12px;transition:color .12s;padding:0;line-height:1}
+.hint-rm:hover{color:var(--rose)}
+.add-hint-btn{width:100%;padding:10px;background:rgba(242,196,64,.06);border:1px dashed rgba(242,196,64,.25);border-radius:9px;font-family:var(--fu);font-size:13px;font-weight:600;color:var(--gold);cursor:pointer;transition:all .14s;margin-top:4px}
+.add-hint-btn:hover{background:rgba(242,196,64,.12);border-color:rgba(242,196,64,.4)}
+.add-hint-btn:disabled{opacity:.35;cursor:not-allowed}
+/* Step panes */
+.step-pane{display:none;animation:slideTab .3s var(--e)}
+.step-pane.active{display:block}
+/* Step nav */
+.step-nav{display:flex;gap:10px;margin-top:28px;padding-top:20px;border-top:1px solid rgba(255,255,255,.07)}
+.btn-next{flex:1;padding:12px;background:var(--lime);color:#060509;border:none;border-radius:10px;font-family:var(--fu);font-size:14px;font-weight:700;cursor:pointer;transition:all .18s}
+.btn-next:hover{background:#dcff50;transform:translateY(-1px);box-shadow:0 6px 18px rgba(200,255,71,.25)}
+.btn-back{padding:12px 18px;background:none;border:1.5px solid rgba(255,255,255,.1);border-radius:10px;font-family:var(--fu);font-size:13px;font-weight:600;color:var(--t2);cursor:pointer;transition:all .14s}
+.btn-back:hover{color:var(--t1);border-color:rgba(255,255,255,.2)}
+.btn-draft{padding:12px 18px;background:none;border:1.5px solid rgba(255,255,255,.1);border-radius:10px;font-family:var(--fm);font-size:10px;letter-spacing:.05em;text-transform:uppercase;color:var(--t3);cursor:pointer;transition:all .14s}
+.btn-draft:hover{color:var(--t2);border-color:rgba(255,255,255,.16)}
+.btn-submit{flex:1;padding:12px;background:var(--sage);color:#060509;border:none;border-radius:10px;font-family:var(--fu);font-size:14px;font-weight:700;cursor:pointer;transition:all .18s;position:relative;overflow:hidden}
+.btn-submit:hover{background:#5ee8aa;transform:translateY(-1px);box-shadow:0 6px 18px rgba(82,212,156,.25)}
+.btn-submit.loading{pointer-events:none;background:var(--bg4);color:var(--t3)}
+/* KaTeX help */
+.latex-help{background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.07);border-radius:8px;padding:10px 12px;margin-top:8px;font-family:var(--fm);font-size:8.5px;color:var(--t3);line-height:1.8}
+.latex-help code{background:rgba(255,255,255,.07);border-radius:3px;padding:1px 5px;color:var(--t2);font-family:var(--fm)}
+/* Status bar */
+.status-bar{display:flex;align-items:center;gap:10px;padding:10px 14px;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.07);border-radius:9px;margin-bottom:20px;animation:fadeUp .5s var(--e) .04s both}
+.sb-status{font-family:var(--fm);font-size:8.5px;letter-spacing:.1em;text-transform:uppercase;border-radius:5px;padding:2px 8px;border:1px solid}
+.sb-draft{color:var(--t2);background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.1)}
+.sb-review{color:var(--sky);background:rgba(94,180,244,.08);border-color:rgba(94,180,244,.2)}
+.sb-published{color:var(--sage);background:rgba(82,212,156,.08);border-color:rgba(82,212,156,.2)}
+.sb-info{font-family:var(--fm);font-size:9px;color:var(--t3);flex:1}
+.sb-autosave{font-family:var(--fm);font-size:8.5px;color:var(--sage);display:flex;align-items:center;gap:4px}
+
+/* ── PREVIEW SIDE ── */
+.preview-side{position:sticky;top:54px;height:calc(100vh - 54px);overflow-y:auto;padding:24px;background:rgba(13,11,19,.7);backdrop-filter:blur(8px)}
+.preview-side::-webkit-scrollbar{width:3px}
+.preview-hd{font-family:var(--fm);font-size:8.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--t3);margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.preview-hd::after{content:"";flex:1;height:1px;background:rgba(255,255,255,.07)}
+/* Problem card preview */
+.pv-card{background:var(--bg1);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:20px;margin-bottom:14px;border-top:3px solid var(--lime)}
+.pv-num{font-family:var(--fm);font-size:9px;color:var(--t3);margin-bottom:8px}
+.pv-title{font-family:var(--fd);font-size:22px;font-weight:600;font-style:italic;color:var(--t1);font-optical-sizing:auto;letter-spacing:-.01em;margin-bottom:8px}
+.pv-tags{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:12px}
+.pv-tag{font-family:var(--fm);font-size:8px;border-radius:4px;padding:2px 7px;border:1px solid}
+.pv-stmt{font-family:var(--fb);font-size:14px;color:var(--t1);line-height:1.8;margin-bottom:12px}
+.pv-stmt p{margin-bottom:10px}
+.pv-hints-preview{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.pvh{background:rgba(242,196,64,.04);border:1px solid rgba(242,196,64,.14);border-radius:8px;padding:9px 12px;display:flex;align-items:center;gap:8px}
+.pvh-ico{font-size:12px}
+.pvh-lbl{font-family:var(--fu);font-size:12px;font-weight:600;color:var(--gold);flex:1}
+.pvh-pen{font-family:var(--fm);font-size:8px;padding:2px 6px;border-radius:4px}
+.pvh-pen.free{color:var(--sage);background:rgba(82,212,156,.1)}
+.pvh-pen.cost{color:var(--rose);background:rgba(238,104,104,.1)}
+.pv-meta{display:flex;gap:10px;padding-top:12px;border-top:1px solid rgba(255,255,255,.07)}
+.pv-m{font-family:var(--fm);font-size:9px;color:var(--t3)}
+.pv-empty{font-family:var(--fb);font-size:13px;color:var(--t3);font-style:italic;text-align:center;padding:28px 0}
+/* Completeness indicator */
+.completeness{background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.07);border-radius:10px;padding:12px 14px}
+.comp-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.comp-title{font-family:var(--fm);font-size:9px;color:var(--t3);letter-spacing:.1em;text-transform:uppercase}
+.comp-pct{font-family:var(--fd);font-size:18px;font-weight:700;font-style:italic;color:var(--lime);font-optical-sizing:auto}
+.comp-bar{height:4px;background:rgba(255,255,255,.07);border-radius:2px;overflow:hidden;margin-bottom:10px}
+.comp-fill{height:100%;background:linear-gradient(90deg,var(--lime2),var(--lime));border-radius:2px;transition:width .6s var(--e)}
+.comp-items{display:flex;flex-direction:column;gap:5px}
+.ci{display:flex;align-items:center;gap:7px;font-family:var(--fm);font-size:9px}
+.ci-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.ci.ok{color:var(--sage)}.ci.ok .ci-dot{background:var(--sage)}
+.ci.miss{color:var(--t3)}.ci.miss .ci-dot{background:rgba(255,255,255,.15)}
+
+/* Toast */
+.toast-tray{position:fixed;top:64px;right:14px;z-index:9999;display:flex;flex-direction:column;gap:5px;pointer-events:none}
+.toast{background:rgba(13,11,19,.96);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:9px 13px;display:flex;align-items:center;gap:9px;box-shadow:0 8px 26px rgba(0,0,0,.65);max-width:290px;pointer-events:auto;animation:toastIn .3s var(--e)}
+.toast.out{animation:toastOut .28s ease forwards}
+.t-ico{font-size:14px;flex-shrink:0}.t-t{font-family:var(--fu);font-size:11.5px;font-weight:700;color:var(--t1);margin-bottom:1px}.t-m{font-family:var(--fm);font-size:9px;color:var(--t2)}
+
+@media(max-width:1024px){.layout{grid-template-columns:1fr}.preview-side{display:none}}
+
+/* ── Mobile bottom nav (shared) ── */
+.op-mob-bottom-nav{display:none;position:fixed;bottom:0;left:0;right:0;z-index:9700;background:rgba(6,5,9,.96);backdrop-filter:blur(20px);border-top:1px solid rgba(255,255,255,.08);padding:6px 0 max(6px,env(safe-area-inset-bottom));grid-template-columns:repeat(5,1fr);text-align:center}
+.op-bn-a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;text-decoration:none}
+.op-bn-ico{font-size:18px;line-height:1;color:var(--t3)}
+.op-bn-lb{font-family:var(--fu,sans-serif);font-size:9px;font-weight:600;color:var(--t3)}
+.op-bn-a.on .op-bn-ico,.op-bn-a.on .op-bn-lb{color:var(--lime,#C8FF47)}
+@media(max-width:640px){.op-mob-bottom-nav{display:grid}body{padding-bottom:60px}}
+
+</style>
+<script src="explorelimits-auth-guard.js" data-role="contributor"></script>
+<script src="explorelimits-chem-toolbar.js"></script>
+<script src="explorelimits-checker.js"></script>
+<script src="explorelimits-checker-v2.js"></script>
+  <meta property="og:title" content="Submit Problem — ExploreLimits"/>
+  <meta property="og:description" content="Contribute a new chemistry olympiad problem to ExploreLimits. Help the community grow."/>
+  <meta property="og:type" content="website"/>
+  <meta property="og:site_name" content="ExploreLimits"/>
+  <meta property="og:image" content="https://iplgyolprjffsmzlygpk.supabase.co/storage/v1/object/public/assets/og-image.png"/>
+  <meta name="twitter:card" content="summary"/>
+  <meta name="twitter:title" content="Submit Problem — ExploreLimits"/>
+  <meta name="twitter:description" content="Contribute a new chemistry olympiad problem to ExploreLimits. Help the community grow."/>
+  <meta name="description" content="Contribute a new chemistry olympiad problem to ExploreLimits. Help the community grow."/>
+<link rel="stylesheet" href="explorelimits-design.css"/>
+<link rel="stylesheet" href="explorelimits-mobile.css"/>
+</head>
+<body data-page="add-problem" >
+<div class="mesh"></div>
+<div id="cur"></div><div id="cur-r"></div>
+<div class="toast-tray" id="toast-tray"></div>
+
+
+<div class="layout">
+  <!-- FORM SIDE -->
+  <div class="form-side">
+
+    <!-- Status bar -->
+    <div class="status-bar">
+      <span class="sb-status sb-draft" id="sb-status-badge">DRAFT</span>
+      <span class="sb-info" id="sb-info">Not saved</span>
+      <span class="sb-autosave" id="sb-autosave" style="display:none">
+        <svg width="10" height="10" viewBox="0 0 10 10"><circle cx="5" cy="5" r="4" fill="none" stroke="var(--sage)" stroke-width="1.5"/><path d="M3 5l1.5 1.5 2.5-2.5" stroke="var(--sage)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Autosaved
+      </span>
+    </div>
+
+    <!-- Steps -->
+    <div class="steps" id="steps-wrap">
+      <div class="step-item"><div class="step-num active" id="sn1">1</div><span class="step-lbl active" id="sl1">Metadata</span></div>
+      <div class="step-connector"></div>
+      <div class="step-item"><div class="step-num pending" id="sn2">2</div><span class="step-lbl pending" id="sl2">Statement</span></div>
+      <div class="step-connector"></div>
+      <div class="step-item"><div class="step-num pending" id="sn3">3</div><span class="step-lbl pending" id="sl3">Hints</span></div>
+      <div class="step-connector"></div>
+      <div class="step-item"><div class="step-num pending" id="sn4">4</div><span class="step-lbl pending" id="sl4">Solution</span></div>
+    </div>
+
+    <!-- ═══ STEP 1: METADATA ═══ -->
+    <div class="step-pane active" id="pane1">
+      <div class="form-hd">
+        <div class="fh-eyebrow">Step 1 of 4</div>
+        <div class="fh-title">Problem metadata</div>
+        <div class="fh-sub">Core classification that helps students find this problem.</div>
+      </div>
+      <div class="field" style="animation-delay:.06s">
+        <div class="f-label">Problem title <span class="f-label-note">— clear, descriptive</span></div>
+        <input class="f-input" type="text" id="f-title" placeholder="e.g. Electron configuration of Fe³⁺" oninput="updatePreview()" aria-label="Problem title"/>
+        <div class="f-err" id="e-title">Title is required</div>
+      </div>
+      <div class="field f-row" style="animation-delay:.1s">
+        <div>
+          <div class="f-label">Topic</div>
+          <select class="f-select" id="f-topic" onchange="updatePreview()" aria-label="Topic">
+            <option value="">— Select topic —</option>
+            <option value="1">Atomic Structure</option>
+            <option value="2">Chemical Bonding</option>
+            <option value="3">Stoichiometry</option>
+            <option value="5">States of Matter</option>
+            <option value="7">Thermodynamics</option>
+            <option value="9">Chemical Kinetics</option>
+            <option value="10">Chemical Equilibrium</option>
+            <option value="12">Acid-Base Chemistry</option>
+            <option value="6">Organic Chemistry I</option>
+            <option value="8">Organic Chemistry II</option>
+            <option value="13">Electrochemistry</option>
+            <option value="14">Analytical Methods</option>
+            <option value="4">Nuclear Chemistry</option>
+          </select>
+          <div class="f-err" id="e-topic">Select a topic</div>
+        </div>
+        <div>
+          <div class="f-label">Subtopic <span class="f-label-note">optional</span></div>
+          <input class="f-input" type="text" id="f-subtopic" placeholder="e.g. Electron configuration" aria-label="Subtopic"/>
+        </div>
+      </div>
+      <div class="field f-row-3" style="animation-delay:.14s">
+        <div>
+          <div class="f-label">Olympiad</div>
+          <select class="f-select" id="f-oly" onchange="updatePreview()" aria-label="Olympiad">
+            <option value="">— Select —</option>
+            <option value="vsosh">VsOSh</option>
+            <option value="mendeleev">Mendeleev</option>
+            <option value="icho">IChO</option>
+            <option value="region">Regional</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+        <div>
+          <div class="f-label">Year</div>
+          <input class="f-input" type="number" id="f-year" placeholder="2024" min="1990" max="2030" oninput="updatePreview()" aria-label="Year"/>
+        </div>
+        <div>
+          <div class="f-label">Est. time (min)</div>
+          <input class="f-input" type="number" id="f-time" placeholder="10" min="1" max="120" value="10" aria-label="Time limit"/>
+        </div>
+      </div>
+      <div class="field" style="animation-delay:.18s">
+        <div class="f-label">Difficulty</div>
+        <div class="diff-selector">
+          <div class="diff-opt" data-d="1" onclick="selectDiff(1)">D1 Easy</div>
+          <div class="diff-opt" data-d="2" onclick="selectDiff(2)">D2</div>
+          <div class="diff-opt" data-d="3" onclick="selectDiff(3)">D3 Med</div>
+          <div class="diff-opt" data-d="4" onclick="selectDiff(4)">D4</div>
+          <div class="diff-opt" data-d="5" onclick="selectDiff(5)">D5 Hard</div>
+        </div>
+        <div class="f-err" id="e-diff">Select difficulty</div>
+      </div>
+      <div class="field" style="animation-delay:.22s">
+        <div class="f-label">Points</div>
+        <div class="pts-wrap">
+          <button class="pts-btn" type="button" onclick="changePts(-1)">−</button>
+          <input class="pts-val" type="number" id="f-pts" value="5" min="1" max="20" oninput="updatePreview()" aria-label="Points"/>
+          <button class="pts-btn" type="button" onclick="changePts(1)">+</button>
+        </div>
+        <div class="f-hint">Typical: D1=2, D2=3, D3=5, D4=7, D5=10</div>
+      </div>
+      <div class="field" style="animation-delay:.26s">
+        <div class="f-label">Preview text <span class="f-label-note">— 1-2 sentences shown in list</span></div>
+        <textarea class="f-textarea" id="f-preview" rows="3" placeholder="Brief description of what the problem asks. No spoilers." oninput="updatePreview()" aria-label="Preview text"></textarea>
+        <div class="f-err" id="e-preview">Preview is required</div>
+      </div>
+      <div class="field" style="animation-delay:.3s">
+        <div class="f-label">Key formulas <span class="f-label-note">optional, shown in sidebar</span></div>
+        <textarea class="f-textarea" id="f-formulas" rows="3" placeholder="One formula per line, e.g.:&#10;ΔG = ΔH − TΔS&#10;K_p = K_c(RT)^Δn" aria-label="Chemical formulas"></textarea>
+        <div class="f-hint">These appear as a quick-reference card in the problem sidebar.</div>
+      </div>
+      <div class="step-nav">
+        <button class="btn-draft" onclick="saveDraft()">💾 Save draft</button>
+        <button class="btn-next" onclick="goStep(2)">Continue to Statement →</button>
+      </div>
+    </div>
+
+    <!-- ═══ STEP 2: STATEMENT ═══ -->
+    <div class="step-pane" id="pane2">
+      <div class="form-hd">
+        <div class="fh-eyebrow">Step 2 of 4</div>
+        <div class="fh-title">Problem statement</div>
+        <div class="fh-sub">Write the full problem. Use HTML for structure, $...$ for inline math, $$...$$ for display equations.</div>
+      </div>
+      <div class="field" style="animation-delay:.06s">
+        <div class="f-label">Statement HTML + LaTeX</div>
+        <div class="f-rich-wrap">
+          <div class="f-toolbar">
+            <button class="f-tb-btn" onclick="insertTag('p')">¶ Para</button>
+            <button class="f-tb-btn" onclick="insertTag('strong')"><b>B</b></button>
+            <button class="f-tb-btn" onclick="insertTag('em')"><i>I</i></button>
+            <div class="f-tb-sep"></div>
+            <button class="f-tb-btn" onclick="insertLatex('inline')">$x$</button>
+            <button class="f-tb-btn" onclick="insertLatex('display')">$$x$$</button>
+            <button class="f-tb-btn" onclick="insertLatex('fraction')">a/b</button>
+            <button class="f-tb-btn" onclick="insertLatex('subscript')">x₂</button>
+            <button class="f-tb-btn" onclick="insertLatex('superscript')">x²</button>
+            <div class="f-tb-sep"></div>
+            <button class="f-tb-btn" onclick="insertHighlight()">📌 Note</button>
+            <button class="f-tb-btn" onclick="insertPart()">Part (a)</button>
+          </div>
+          <textarea class="f-textarea" id="f-stmt" rows="14" placeholder="Write the full problem statement here...&#10;&#10;Example:&#10;<p>Consider the galvanic cell: Zn(s) | Zn²⁺(aq) || Cu²⁺(aq) | Cu(s)</p>&#10;<p><strong>(a)</strong> Write the half-reactions.</p>&#10;<p><strong>(b)</strong> Calculate $E°_{cell}$ given $E°(Zn^{2+}/Zn) = -0.763$ V</p>&#10;&#10;$$E = E° - \frac{0.05916}{n}\log Q$$" oninput="updatePreview();renderLatexPreview()" aria-label="Problem statement"></textarea>
+        </div>
+        <div class="f-err" id="e-stmt">Statement is required</div>
+        <div class="latex-help">
+          <b style="color:var(--t2)">LaTeX quick ref:</b> &nbsp;
+          <code>$H_2O$</code> inline &nbsp;·&nbsp;
+          <code>$$\frac{a}{b}$$</code> display &nbsp;·&nbsp;
+          <code>$\Delta G = \Delta H - T\Delta S$</code> &nbsp;·&nbsp;
+          <code>$\rightarrow$</code> → &nbsp;·&nbsp;
+          <code>$^{2+}$</code> superscript &nbsp;·&nbsp;
+          <code>$_{3}$</code> subscript
+        </div>
+      </div>
+      <div class="step-nav">
+        <button class="btn-back" onclick="goStep(1)">← Back</button>
+        <button class="btn-draft" onclick="saveDraft()">💾 Save</button>
+        <button class="btn-next" onclick="goStep(3)">Continue to Hints →</button>
+      </div>
+    </div>
+
+    <!-- ═══ STEP 3: HINTS ═══ -->
+    <div class="step-pane" id="pane3">
+      <div class="form-hd">
+        <div class="fh-eyebrow">Step 3 of 4</div>
+        <div class="fh-title">Hints &amp; penalties</div>
+        <div class="fh-sub">Up to 3 progressive hints. Hint 1 is always free. Hints 2–3 reduce the score.</div>
+      </div>
+      <div class="field" style="animation-delay:.06s">
+        <div class="hints-list" id="hints-list"></div>
+        <button class="add-hint-btn" id="add-hint-btn" onclick="addHint()">+ Add hint</button>
+      </div>
+      <div class="field" style="animation-delay:.14s">
+        <div class="f-label">Short answer <span class="f-label-note">— key values shown after solve</span></div>
+        <input class="f-input" type="text" id="f-answer" placeholder="e.g. Fe³⁺: [Ar] 3d⁵; 5 unpaired electrons; paramagnetic" aria-label="Answer"/>
+        <div class="f-hint">This is shown when a student submits for comparison with their answer.</div>
+      </div>
+      <div class="step-nav">
+        <button class="btn-back" onclick="goStep(2)">← Back</button>
+        <button class="btn-draft" onclick="saveDraft()">💾 Save</button>
+        <button class="btn-next" onclick="goStep(4)">Continue to Solution →</button>
+      </div>
+    </div>
+
+    <!-- ═══ STEP 4: SOLUTION ═══ -->
+    <div class="step-pane" id="pane4">
+      <div class="form-hd">
+        <div class="fh-eyebrow">Step 4 of 4</div>
+        <div class="fh-title">Full solution</div>
+        <div class="fh-sub">Detailed worked solution shown after the student submits their answer.</div>
+      </div>
+      <div class="field" style="animation-delay:.06s">
+        <div class="f-label">Solution (HTML + LaTeX)</div>
+        <div class="f-rich-wrap">
+          <div class="f-toolbar">
+            <button class="f-tb-btn" onclick="insertTagInEl('f-expl','p')">¶ Para</button>
+            <button class="f-tb-btn" onclick="insertTagInEl('f-expl','strong')"><b>B</b></button>
+            <button class="f-tb-btn" onclick="insertLatexInEl('f-expl','inline')">$x$</button>
+            <button class="f-tb-btn" onclick="insertLatexInEl('f-expl','display')">$$x$$</button>
+            <button class="f-tb-btn" onclick="insertLatexInEl('f-expl','fraction')">a/b</button>
+          </div>
+          <textarea class="f-textarea" id="f-expl" rows="14" placeholder="Step-by-step worked solution...&#10;&#10;Example:&#10;<p><strong>(a)</strong> Anode: Zn → Zn²⁺ + 2e⁻; Cathode: Cu²⁺ + 2e⁻ → Cu</p>&#10;<p><strong>(b)</strong> $E°_{cell} = E°_{cathode} - E°_{anode} = 0.337 - (-0.763) = 1.100$ V</p>" oninput="updatePreview()" aria-label="Explanation"></textarea>
+        </div>
+        <div class="f-err" id="e-expl">Solution explanation is required</div>
+      </div>
+      <div class="step-nav">
+        <button class="btn-back" onclick="goStep(3)">← Back</button>
+        <button class="btn-draft" onclick="saveDraft()">💾 Save draft</button>
+        <button class="btn-submit" id="submit-btn" onclick="submitForReview()">Send for review →</button>
+      </div>
+    </div>
+
+  </div><!-- end form-side -->
+
+  <!-- PREVIEW SIDE -->
+  <div class="preview-side">
+    <div class="preview-hd">Live Preview</div>
+
+    <!-- Completeness -->
+    <div class="completeness" style="margin-bottom:14px">
+      <div class="comp-hd"><span class="comp-title">Completeness</span><span class="comp-pct" id="comp-pct">0%</span></div>
+      <div class="comp-bar"><div class="comp-fill" id="comp-fill" style="width:0"></div></div>
+      <div class="comp-items" id="comp-items"></div>
+    </div>
+
+    <!-- Problem preview card -->
+    <div class="pv-card" id="pv-card">
+      <div class="pv-num" id="pv-num">Problem #— · — pts</div>
+      <div class="pv-title" id="pv-title" style="color:var(--t3);font-style:italic">Enter a title…</div>
+      <div class="pv-tags" id="pv-tags"></div>
+      <div class="pv-stmt" id="pv-stmt" style="color:var(--t3);font-style:italic;font-family:var(--fb)">Statement will appear here…</div>
+      <div class="pv-hints-preview" id="pv-hints"></div>
+      <div class="pv-meta" id="pv-meta"></div>
+    </div>
+
+    <!-- Author info -->
+    <div style="background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.07);border-radius:10px;padding:12px 14px">
+      <div style="font-family:var(--fm);font-size:8.5px;color:var(--t3);letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px">Your contributor profile</div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <div id="author-ava" style="width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,#52D49C,#C8FF47);display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-size:14px;font-weight:700;font-style:italic;color:#060509;flex-shrink:0">A</div>
+        <div>
+          <div style="font-family:var(--fu);font-size:12.5px;font-weight:700;color:var(--t1)" id="author-name">Loading…</div>
+          <div style="font-family:var(--fm);font-size:9px;color:var(--t3)" id="author-meta">Contributor</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- end layout -->
+
+<script>
+/* ═══════════════════════════════════════════════════
+   ExploreLimits — Add Problem (Contributor)
+═══════════════════════════════════════════════════ */
+
+/* Auth guard */
+(function(){
+  const u=JSON.parse(localStorage.getItem('explorelimits_user_v1')||'null');
+  if(!u?.loggedIn){window.location.href='explorelimits-auth.html?redirect='+encodeURIComponent(location.href);return}
+  const roles={student:0,contributor:1,moderator:2,teacher:3,admin:99};
+  if((roles[u.role||'student']||0)<1&&u.role!=='admin'){window.location.href='explorelimits-home.html?error=forbidden';return}
+  // Render nav user
+  const ava=document.getElementById('nav-ava');if(ava){ava.textContent=(u.fname||'A').charAt(0).toUpperCase();ava.style.background=u.avatarGradient||'linear-gradient(135deg,#52D49C,#C8FF47)'}
+  const roleEl=document.getElementById('nav-role');if(roleEl)roleEl.textContent=u.role||'contributor';
+  document.getElementById('author-ava').textContent=(u.fname||'A').charAt(0).toUpperCase();
+  document.getElementById('author-ava').style.background=u.avatarGradient||'linear-gradient(135deg,#52D49C,#C8FF47)';
+  document.getElementById('author-name').textContent=[u.fname,u.lname].filter(Boolean).join(' ')||'Contributor';
+  document.getElementById('author-meta').textContent=(u.school||'')+(u.city?' · '+u.city:'');
+})();
+
+/* STATE */
+let currentStep=1;
+let selectedDiff=0;
+let hints=[];
+let draftId=null;
+let autosaveTimer=null;
+
+const TOPIC_META={1:{name:'Atomic Structure',cat:'foundation',c:'#C8FF47'},2:{name:'Chemical Bonding',cat:'foundation',c:'#C8FF47'},3:{name:'Stoichiometry',cat:'foundation',c:'#C8FF47'},5:{name:'States of Matter',cat:'physical',c:'#62BAF0'},6:{name:'Organic I',cat:'organic',c:'#F2C240'},7:{name:'Thermodynamics',cat:'physical',c:'#62BAF0'},8:{name:'Organic II',cat:'organic',c:'#F2C240'},9:{name:'Kinetics',cat:'physical',c:'#62BAF0'},10:{name:'Equilibrium',cat:'physical',c:'#62BAF0'},12:{name:'Acid-Base',cat:'analytical',c:'#5ED8A8'},13:{name:'Electrochemistry',cat:'physical',c:'#62BAF0'},14:{name:'Analytical',cat:'analytical',c:'#5ED8A8'},4:{name:'Nuclear',cat:'nuclear',c:'#F09040'}};
+const OLY_LBL={vsosh:'VsOSh',mendeleev:'Mendeleev',icho:'IChO',region:'Regional',other:'Other'};
+const DIFF_DEFAULTS={1:{pts:2,time:5},2:{pts:3,time:8},3:{pts:5,time:12},4:{pts:7,time:16},5:{pts:10,time:20}};
+
+/* STEP NAVIGATION */
+function goStep(n){
+  if(n>currentStep&&!validateStep(currentStep))return;
+  // Update step dots
+  for(let i=1;i<=4;i++){
+    const num=document.getElementById('sn'+i);const lbl=document.getElementById('sl'+i);
+    if(i<n){num.className='step-num done';num.textContent='✓';lbl.className='step-lbl done'}
+    else if(i===n){num.className='step-num active';num.textContent=i;lbl.className='step-lbl active'}
+    else{num.className='step-num pending';num.textContent=i;lbl.className='step-lbl pending'}
+  }
+  document.querySelectorAll('.step-pane').forEach((p,i)=>p.classList.toggle('active',i===n-1));
+  currentStep=n;
+  window.scrollTo({top:0,behavior:'smooth'});
+  updatePreview();
+  scheduleAutosave();
+}
+
+function validateStep(n){
+  let ok=true;
+  if(n===1){
+    if(!document.getElementById('f-title').value.trim()){showErr('e-title','f-title');ok=false}
+    if(!document.getElementById('f-topic').value){showErr('e-topic','f-topic');ok=false}
+    if(!selectedDiff){showErr('e-diff',null);ok=false}
+    if(!document.getElementById('f-preview').value.trim()){showErr('e-preview','f-preview');ok=false}
+  }
+  if(n===2){if(!document.getElementById('f-stmt').value.trim()){showErr('e-stmt','f-stmt');ok=false}}
+  if(n===4){if(!document.getElementById('f-expl').value.trim()){showErr('e-expl','f-expl');ok=false}}
+  return ok;
+}
+function showErr(errId,inputId){
+  const e=document.getElementById(errId);if(e){e.classList.add('show');setTimeout(()=>e.classList.remove('show'),3000)}
+  const i=inputId&&document.getElementById(inputId);if(i){i.classList.add('err');setTimeout(()=>i.classList.remove('err'),2500)}
+}
+
+/* DIFFICULTY */
+function selectDiff(d){
+  selectedDiff=d;
+  document.querySelectorAll('.diff-opt').forEach(el=>el.classList.toggle('on',parseInt(el.dataset.d)===d));
+  const def=DIFF_DEFAULTS[d];
+  if(def){document.getElementById('f-pts').value=def.pts;document.getElementById('f-time').value=def.time}
+  updatePreview();updateCompleteness();
+}
+
+/* POINTS */
+function changePts(delta){
+  const el=document.getElementById('f-pts');let v=parseInt(el.value||5)+delta;v=Math.min(20,Math.max(1,v));el.value=v;updatePreview();
+}
+
+/* HINTS */
+function addHint(){
+  if(hints.length>=3){showToast('⚠','Max 3 hints','Only 3 hints allowed per problem.',2500);return}
+  hints.push({text:'',penalty:hints.length===0?0:(hints.length===1?5:10)});
+  renderHints();
+  document.getElementById('add-hint-btn').disabled=hints.length>=3;
+}
+function removeHint(i){hints.splice(i,1);renderHints();document.getElementById('add-hint-btn').disabled=hints.length>=3;updatePreview();}
+function renderHints(){
+  const list=document.getElementById('hints-list');
+  list.innerHTML=hints.map((h,i)=>`
+    <div class="hint-item">
+      <div class="hint-item-hd">
+        <div class="hint-num">💡 Hint ${i+1}</div>
+        <div class="hint-penalty-row">
+          <span class="hint-penalty-lbl">Score penalty:</span>
+          <select class="hint-penalty-sel" onchange="hints[${i}].penalty=parseInt(this.value);updatePreview()">
+            ${i===0?'<option value="0">Free (0%)</option>':''}
+            <option value="5"${h.penalty===5?' selected':''}>−5%</option>
+            <option value="10"${h.penalty===10?' selected':''}>−10%</option>
+            <option value="15"${h.penalty===15?' selected':''}>−15%</option>
+          </select>
+          ${i>0?`<button class="hint-rm" onclick="removeHint(${i})">✕</button>`:''}
+        </div>
+      </div>
+      <textarea class="f-textarea" rows="3" placeholder="Hint ${i+1} text... guide without giving away the answer" oninput="hints[${i}].text=this.value;updatePreview()">${h.text}</textarea>
+    </div>`).join('');
+  updatePreview();
+}
+
+/* TOOLBAR HELPERS */
+function insertTag(tag){
+  const ta=document.getElementById('f-stmt');
+  const s=ta.selectionStart,e=ta.selectionEnd,t=ta.value;
+  const sel=t.substring(s,e)||'text';
+  ta.value=t.substring(0,s)+`<${tag}>${sel}</${tag}>`+t.substring(e);
+  ta.focus();renderLatexPreview();updatePreview();
+}
+function insertTagInEl(id,tag){
+  const ta=document.getElementById(id);if(!ta)return;
+  const s=ta.selectionStart,e=ta.selectionEnd,t=ta.value;
+  const sel=t.substring(s,e)||'text';
+  ta.value=t.substring(0,s)+`<${tag}>${sel}</${tag}>`+t.substring(e);ta.focus();
+}
+function insertLatex(type){
+  const ta=document.getElementById('f-stmt');
+  const s=ta.selectionStart,t=ta.value;
+  const templates={inline:'$x$',display:'\n$$\n\\frac{a}{b}\n$$\n',fraction:'\\frac{a}{b}',subscript:'_{n}',superscript:'^{2}'};
+  ta.value=t.substring(0,s)+templates[type]+t.substring(s);ta.focus();renderLatexPreview();updatePreview();
+}
+function insertLatexInEl(id,type){
+  const ta=document.getElementById(id);if(!ta)return;
+  const s=ta.selectionStart,t=ta.value;
+  const templates={inline:'$x$',display:'\n$$\n\\frac{a}{b}\n$$\n',fraction:'\\frac{a}{b}'};
+  ta.value=t.substring(0,s)+(templates[type]||'$x$')+t.substring(s);ta.focus();
+}
+function insertHighlight(){
+  const ta=document.getElementById('f-stmt');const s=ta.selectionStart,t=ta.value;
+  ta.value=t.substring(0,s)+'<div class="hl">Important note here.</div>'+t.substring(s);ta.focus();updatePreview();
+}
+function insertPart(){
+  const ta=document.getElementById('f-stmt');const s=ta.selectionStart,t=ta.value;
+  ta.value=t.substring(0,s)+'<p><strong>(a)</strong> Sub-question text here.</p>'+t.substring(s);ta.focus();updatePreview();
+}
+
+/* LATEX PREVIEW */
+let latexTimer=null;
+function renderLatexPreview(){
+  const el=document.getElementById('pv-stmt');
+  const stmtEl=document.getElementById('f-stmt');
+  if(!el||!stmtEl)return;
+  // Convert markdown-ish to HTML for preview
+  let html=stmtEl.value
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/
+
+/g,'</p><p>').replace(/
+/g,'<br>');
+  el.innerHTML='<p>'+html+'</p>';
+  // Render KaTeX
+  if(window.renderMathInElement){
+    try{renderMathInElement(el,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false},{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false});}catch(e){}
+  }
+}
+
+function updatePreview(){
+  const title=document.getElementById('f-title').value.trim();
+  const topicId=document.getElementById('f-topic').value;
+  const oly=document.getElementById('f-oly').value;
+  const year=document.getElementById('f-year').value;
+  const pts=document.getElementById('f-pts').value||5;
+  const stmt=document.getElementById('f-stmt').value;
+  const tmin=document.getElementById('f-time').value||10;
+  const topic=TOPIC_META[parseInt(topicId)];
+  const c=topic?.c||'var(--lime)';
+  // Title
+  document.getElementById('pv-title').textContent=title||'Enter a title…';
+  document.getElementById('pv-title').style.color=title?'var(--t1)':'var(--t3)';
+  document.getElementById('pv-num').textContent=`Problem #— · ${pts} pts`;
+  document.getElementById('pv-card').style.borderTopColor=c;
+  // Tags
+  const tags=[];
+  if(topic)tags.push(`<span class="pv-tag" style="color:${c};background:${c}18;border-color:${c}32">${topic.name}</span>`);
+  if(oly)tags.push(`<span class="pv-tag" style="color:var(--t3);background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.08)">${OLY_LBL[oly]||oly}${year?' '+year:''}</span>`);
+  if(selectedDiff){const dc=['','var(--sage)','var(--lime)','var(--gold)','var(--amber)','var(--rose)'];tags.push(`<span class="pv-tag" style="color:${dc[selectedDiff]};background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.08)">D${selectedDiff}</span>`)}
+  tags.push(`<span class="pv-tag" style="color:var(--t3);background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.08)">⏱ ~${tmin}min</span>`);
+  document.getElementById('pv-tags').innerHTML=tags.join('');
+  // Statement
+  const pvStmt=document.getElementById('pv-stmt');
+  if(stmt){pvStmt.innerHTML=stmt;pvStmt.style.color='var(--t1)';pvStmt.style.fontStyle='normal';pvStmt.removeAttribute('style');renderLatexPreview()}
+  else{pvStmt.textContent='Statement will appear here…';pvStmt.style.cssText='color:var(--t3);font-style:italic;font-family:var(--fb)'}
+  // Hints
+  const pvHints=document.getElementById('pv-hints');
+  pvHints.innerHTML=hints.filter(h=>h.text).map((h,i)=>`<div class="pvh"><span class="pvh-ico">💡</span><span class="pvh-lbl">Hint ${i+1}</span><span class="pvh-pen ${h.penalty===0?'free':'cost'}">${h.penalty===0?'Free':'−'+h.penalty+'%'}</span></div>`).join('');
+  // Meta
+  document.getElementById('pv-meta').innerHTML=`<span class="pv-m">⏱ ~${tmin} min</span><span class="pv-m">${pts} pts</span>`;
+  updateCompleteness();
+}
+
+/* COMPLETENESS */
+function updateCompleteness(){
+  const checks=[
+    {key:'title',label:'Title',ok:!!document.getElementById('f-title').value.trim()},
+    {key:'topic',label:'Topic',ok:!!document.getElementById('f-topic').value},
+    {key:'diff',label:'Difficulty',ok:selectedDiff>0},
+    {key:'preview',label:'Preview text',ok:!!document.getElementById('f-preview').value.trim()},
+    {key:'stmt',label:'Problem statement',ok:document.getElementById('f-stmt').value.length>20},
+    {key:'answer',label:'Short answer',ok:!!document.getElementById('f-answer').value.trim()},
+    {key:'expl',label:'Full solution',ok:document.getElementById('f-expl').value.length>30},
+  ];
+  const done=checks.filter(c=>c.ok).length;const pct=Math.round(done/checks.length*100);
+  document.getElementById('comp-pct').textContent=pct+'%';
+  document.getElementById('comp-fill').style.width=pct+'%';
+  document.getElementById('comp-fill').style.background=pct>=80?'linear-gradient(90deg,var(--lime2),var(--lime))':pct>=50?'linear-gradient(90deg,var(--amber),var(--gold))':'linear-gradient(90deg,var(--rose),var(--amber))';
+  document.getElementById('comp-items').innerHTML=checks.map(c=>`<div class="ci ${c.ok?'ok':'miss'}"><div class="ci-dot"></div>${c.label}</div>`).join('');
+}
+
+/* SAVE DRAFT */
+function scheduleAutosave(){clearTimeout(autosaveTimer);autosaveTimer=setTimeout(saveDraft,3000)}
+async function saveDraft(){
+  const data=collectData();data.status='draft';data.savedAt=new Date().toISOString();
+  // Always save locally first
+  try{localStorage.setItem('explorelimits_draft_problem',JSON.stringify(data))}catch(e){}
+  document.getElementById('sb-status-badge').textContent='DRAFT';
+  document.getElementById('sb-status-badge').className='sb-status sb-draft';
+  document.getElementById('sb-info').textContent='Saved '+new Date().toLocaleTimeString();
+  document.getElementById('sb-autosave').style.display='flex';
+  setTimeout(()=>document.getElementById('sb-autosave').style.display='none',2500);
+
+  // Also try to save/update draft in Supabase
+  const u=JSON.parse(localStorage.getItem('explorelimits_user_v1')||'null');
+  if(u?.id){
+    const SB='https://iplgyolprjffsmzlygpk.supabase.co';
+    const KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlwbGd5b2xwcmpmZnNtemx5Z3BrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQwNzY5NDMsImV4cCI6MjA4OTY1Mjk0M30.8k4tzbfi-avSJILiDHU3Gu7XYNtD1PB_B56reEThEnM';
+    const payload={
+      title:data.title||'Untitled draft',topic_id:parseInt(data.topicId)||1,
+      difficulty:data.diff||2,olympiad:data.oly||'vsosh',
+      year:parseInt(data.year)||null,time_min:data.tmin||10,points:data.pts||5,
+      statement:data.stmt||'',solution:data.expl||'',answer:data.answer||'',
+      hints:JSON.stringify(data.hints||[]),formulas:data.formulas||'',
+      status:'draft',submitted_by:u.id
+    };
+    try{
+      let resp;
+      if(draftId){
+        // Update existing draft
+        resp=await fetch(`${SB}/rest/v1/problems?id=eq.${draftId}&submitted_by=eq.${u.id}`,{
+          method:'PATCH',headers:{'apikey':KEY,'Authorization':'Bearer '+(u.accessToken||KEY),'Content-Type':'application/json','Prefer':'return=minimal'},
+          body:JSON.stringify(payload)
+        });
+      }else{
+        // Create new draft
+        resp=await fetch(`${SB}/rest/v1/problems`,{
+          method:'POST',headers:{'apikey':KEY,'Authorization':'Bearer '+(u.accessToken||KEY),'Content-Type':'application/json','Prefer':'return=representation'},
+          body:JSON.stringify(payload)
+        });
+        if(resp.ok){const row=await resp.json();if(row[0]?.id)draftId=row[0].id;}
+      }
+      document.getElementById('sb-info').textContent='Saved to cloud · '+new Date().toLocaleTimeString();
+      showToast('☁️','Draft saved to cloud','You can continue from any device.',2500);
+    }catch(e){
+      showToast('💾','Draft saved locally','Cloud save failed — saved on this device.',2500);
+    }
+  }else{
+    showToast('💾','Draft saved','Sign in to sync across devices.',2000);
+  }
+}
+function loadDraft(){
+  try{const d=JSON.parse(localStorage.getItem('explorelimits_draft_problem')||'null');if(!d)return;
+    if(d.title)document.getElementById('f-title').value=d.title;
+    if(d.topicId)document.getElementById('f-topic').value=d.topicId;
+    if(d.subtopic)document.getElementById('f-subtopic').value=d.subtopic;
+    if(d.oly)document.getElementById('f-oly').value=d.oly;
+    if(d.year)document.getElementById('f-year').value=d.year;
+    if(d.tmin)document.getElementById('f-time').value=d.tmin;
+    if(d.pts)document.getElementById('f-pts').value=d.pts;
+    if(d.diff)selectDiff(d.diff);
+    if(d.preview)document.getElementById('f-preview').value=d.preview;
+    if(d.formulas)document.getElementById('f-formulas').value=d.formulas;
+    if(d.stmt)document.getElementById('f-stmt').value=d.stmt;
+    if(d.answer)document.getElementById('f-answer').value=d.answer;
+    if(d.expl)document.getElementById('f-expl').value=d.expl;
+    if(d.hints&&Array.isArray(d.hints)){hints=d.hints;renderHints()}
+    document.getElementById('sb-info').textContent='Draft loaded from '+new Date(d.savedAt).toLocaleString();
+    updatePreview();showToast('📄','Draft loaded','Continuing from your last save.',3000);
+  }catch(e){}
+}
+function collectData(){
+  return{title:document.getElementById('f-title').value.trim(),topicId:document.getElementById('f-topic').value,subtopic:document.getElementById('f-subtopic').value.trim(),oly:document.getElementById('f-oly').value,year:document.getElementById('f-year').value,tmin:parseInt(document.getElementById('f-time').value||10),pts:parseInt(document.getElementById('f-pts').value||5),diff:selectedDiff,preview:document.getElementById('f-preview').value.trim(),formulas:document.getElementById('f-formulas').value.trim(),stmt:document.getElementById('f-stmt').value.trim(),hints:[...hints],answer:document.getElementById('f-answer').value.trim(),expl:document.getElementById('f-expl').value.trim()};
+}
+
+/* SUBMIT FOR REVIEW */
+async function submitForReview(){
+  if(!validateStep(1)||!validateStep(2)||!validateStep(4)){showToast('⚠','Incomplete','Please fill all required fields.',3500);return}
+  const btn=document.getElementById('submit-btn');btn.textContent='Submitting…';btn.classList.add('loading');
+  const u=JSON.parse(localStorage.getItem('explorelimits_user_v1')||'null');
+  const data={...collectData(),status:'review',submittedAt:new Date().toISOString(),authorId:u?.id||null,authorName:(u?.fname||'')+ ' '+(u?.lname||'')};
+
+  // 1. Save to localStorage backup always
+  try{
+    const drafts=JSON.parse(localStorage.getItem('explorelimits_submitted_problems')||'[]');
+    data.id='prob_'+Date.now(); drafts.push(data);
+    localStorage.setItem('explorelimits_submitted_problems',JSON.stringify(drafts));
+    localStorage.removeItem('explorelimits_draft_problem');
+  }catch(e){}
+
+  // 2. Try Supabase
+  let savedToCloud = false;
+  try{
+    const SUPABASE_URL='https://iplgyolprjffsmzlygpk.supabase.co';
+    const KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlwbGd5b2xwcmpmZnNtemx5Z3BrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQwNzY5NDMsImV4cCI6MjA4OTY1Mjk0M30.8k4tzbfi-avSJILiDHU3Gu7XYNtD1PB_B56reEThEnM';
+    const payload={
+      title: data.title, topic_id: parseInt(data.topicId)||1,
+      difficulty: data.diff, olympiad: data.oly, year: parseInt(data.year)||null,
+      time_min: data.tmin, points: data.pts,
+      statement: data.stmt, solution: data.expl,
+      answer: data.answer, hints: JSON.stringify(data.hints),
+      formulas: data.formulas, status: 'review',
+      submitted_by: u?.id||null, submitted_at: data.submittedAt
+    };
+    const resp=await fetch(`${SUPABASE_URL}/rest/v1/problems`,{
+      method:'POST',
+      headers:{'apikey':KEY,'Authorization':'Bearer '+KEY,'Content-Type':'application/json','Prefer':'return=minimal'},
+      body:JSON.stringify(payload)
+    });
+    if(resp.ok||resp.status===201) savedToCloud=true;
+  }catch(e){}
+
+  btn.classList.remove('loading');
+  const badge=document.getElementById('sb-status-badge');
+  badge.textContent='REVIEW'; badge.className='sb-status sb-review';
+  document.getElementById('sb-info').textContent='Awaiting moderator review'+(savedToCloud?' · Saved to cloud':' · Saved locally');
+  showToast('✓','Submitted for review!',savedToCloud?'Problem saved to database. A moderator will review it soon.':'Saved locally — will sync when cloud is available.',5500);
+  setTimeout(()=>window.location.href='explorelimits-problems-v2.html?submitted=1',3000);
+}
+
+/* TOAST */
+function showToast(ico,t,m,ms=3000){const tray=document.getElementById('toast-tray');const el=document.createElement('div');el.className='toast';el.innerHTML=`<div class="t-ico">${ico}</div><div><div class="t-t">${t}</div><div class="t-m">${m}</div></div>`;tray.appendChild(el);setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),320)},ms)}
+
+/* CURSOR */
+if(!window.matchMedia('(pointer:coarse)').matches){
+const cur=document.getElementById('cur'),curR=document.getElementById('cur-r');let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px'});
+(function t(){rx+=(mx-rx)*.12;ry+=(my-ry)*.12;curR.style.left=rx+'px';curR.style.top=ry+'px';requestAnimationFrame(t)})();
+}
+(function t(){rx+=(mx-rx)*.1;ry+=(my-ry)*.1;curR.style.left=rx+'px';curR.style.top=ry+'px';requestAnimationFrame(t)})();
+
+/* INPUT → AUTOSAVE */
+// Attach chemical toolbars
+document.addEventListener('DOMContentLoaded', function() {
+  // Inline toolbar above statement textarea
+  ChemToolbar.attachInline('f-stmt', { mode: 'latex' });
+  // Inline toolbar above solution textarea
+  ChemToolbar.attachInline('f-expl', { mode: 'latex' });
+  // Inline toolbar above answer input
+  ChemToolbar.attachInline('f-answer', { mode: 'unicode' });
+});
+
+document.querySelectorAll('.f-input,.f-select,.f-textarea').forEach(el=>{el.addEventListener('input',()=>scheduleAutosave())});
+
+/* INIT */
+document.addEventListener('DOMContentLoaded',()=>{
+  addHint(); // add first hint by default
+  loadDraft();
+  updatePreview();
+  updateCompleteness();
+});
+</script>
+<script src="explorelimits-db.js"></script>
+<script src="explorelimits-nav.js" defer></script>
+<nav class="op-mob-bottom-nav" aria-label="Navigation">
+  <a class="op-bn-a" href="explorelimits-dashboard.html"><span class="op-bn-ico">📊</span><span class="op-bn-lb">Home</span></a>
+  <a class="op-bn-a" href="explorelimits-map-v8.html"><span class="op-bn-ico">🗺</span><span class="op-bn-lb">Map</span></a>
+  <a class="op-bn-a" href="explorelimits-problems-v2.html"><span class="op-bn-ico">⚡</span><span class="op-bn-lb">Problems</span></a>
+  <a class="op-bn-a" href="explorelimits-forum.html"><span class="op-bn-ico">💬</span><span class="op-bn-lb">Forum</span></a>
+  <a class="op-bn-a" href="explorelimits-profile.html"><span class="op-bn-ico">👤</span><span class="op-bn-lb">Profile</span></a>
+</nav>
+</body>
+</html>

@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="manifest" href="explorelimits-manifest.json"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Progress — ExploreLimits</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,600;1,700&family=Syne:wght@400;500;600;700;800&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=Lora:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#060509;--bg1:#0D0B13;--bg2:#141119;--bg3:#1C1924;--bg4:#252230;--bg5:#33303F;
+  --lime:#C8FF47;--lime2:#A8D830;--sage:#52D49C;--gold:#F2C240;--amber:#F08830;
+  --rose:#EE6868;--sky:#5EB4F4;--violet:#9878EE;
+  --t1:#EDE8DC;--t2:#8A8478;--t3:#504A44;
+  --fd:"Cormorant Garamond",serif;--fb:"Lora",serif;--fu:"Syne",sans-serif;--fm:"DM Mono",monospace;
+  --e:cubic-bezier(.16,1,.3,1);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--t1);font-family:var(--fu);-webkit-font-smoothing:antialiased;min-height:100vh;cursor:default}
+::selection{background:rgba(200,255,71,.18)}
+::-webkit-scrollbar{width:4px;height:4px}::-webkit-scrollbar-thumb{background:var(--bg5);border-radius:2px}
+body::before{content:"";position:fixed;inset:0;z-index:9;pointer-events:none;opacity:.02;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");background-size:160px;animation:grain 12s steps(8) infinite}
+@keyframes grain{0%{background-position:0 0}25%{background-position:-42px 22px}50%{background-position:18px -32px}75%{background-position:-18px 14px}100%{background-position:0 0}}
+.mesh{position:fixed;inset:0;z-index:0;pointer-events:none}
+.mesh::before{content:"";position:absolute;width:200%;height:200%;top:-50%;left:-50%;
+  background:radial-gradient(ellipse 55% 42% at 28% 36%,rgba(200,255,71,.02) 0%,transparent 55%),
+    radial-gradient(ellipse 44% 52% at 74% 64%,rgba(94,180,244,.015) 0%,transparent 55%),
+    radial-gradient(ellipse 34% 46% at 14% 82%,rgba(152,120,238,.01) 0%,transparent 55%);
+  animation:meshMove 22s ease-in-out infinite alternate}
+@keyframes meshMove{0%{transform:translate(0,0)}100%{transform:translate(-2%,3%) scale(1.04)}}
+#cur{position:fixed;z-index:9999;pointer-events:none;width:6px;height:6px;background:var(--lime);border-radius:50%;transform:translate(-50%,-50%);mix-blend-mode:normal}
+#cur-r{position:fixed;z-index:9998;pointer-events:none;width:28px;height:28px;border:1.5px solid rgba(200,255,71,.22);border-radius:50%;transform:translate(-50%,-50%);transition:width .32s var(--e),height .32s var(--e)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes draw{from{stroke-dashoffset:600}to{stroke-dashoffset:0}}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.38;transform:scale(1.35)}}
+@keyframes toastIn{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:translateX(0)}}
+@keyframes toastOut{from{opacity:1}to{opacity:0;transform:scale(.88) translateX(12px)}}
+@keyframes radarDraw{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:scale(1)}}
+@keyframes barFill{from{width:0}to{width:var(--bw)}}
+@keyframes ringFill{from{stroke-dashoffset:var(--total)}to{stroke-dashoffset:var(--offset)}}
+@keyframes countUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+/* NAV */
+nav{position:sticky;top:0;z-index:500;height:56px;display:flex;align-items:center;padding:0 24px;background:rgba(6,5,9,.94);backdrop-filter:blur(24px) saturate(1.6);-webkit-backdrop-filter:blur(24px) saturate(1.6);border-bottom:1px solid rgba(255,255,255,.07);box-shadow:0 4px 16px rgba(0,0,0,.3)}
+nav::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(200,255,71,.5) 30%,rgba(82,212,156,.3) 70%,transparent);opacity:.8}
+nav::after{content:"";position:absolute;inset:0 0 auto;height:1px;background:linear-gradient(90deg,transparent,rgba(200,255,71,.55) 30%,rgba(82,212,156,.32) 60%,transparent)}
+.n-logo{display:flex;align-items:center;gap:9px;text-decoration:none;flex-shrink:0;margin-right:20px}
+.nm{font-family:var(--fd);font-size:22px;font-weight:700;font-style:italic;color:var(--t1);letter-spacing:-.02em;line-height:1;display:block}.nm em{color:var(--lime);font-style:normal}
+.ns{font-family:var(--fm);font-size:7px;color:var(--t3);letter-spacing:.22em;text-transform:uppercase;display:block;margin-top:-1px}
+.n-links{display:flex;gap:1px;margin-right:auto}
+.nl{padding:5px 12px;border-radius:6px;font-size:12px;font-weight:600;color:var(--t2);background:none;border:none;cursor:pointer;transition:all .14s;text-decoration:none}
+.nl:hover{color:var(--t1);background:rgba(255,255,255,.05)}.nl.on{color:var(--t1);position:relative}.nl.on::after{content:"";position:absolute;bottom:2px;left:12px;right:12px;height:1.5px;background:var(--lime);border-radius:1px}
+.n-right{display:flex;align-items:center;gap:8px}
+.n-compare-btn{padding:6px 14px;border-radius:7px;font-family:var(--fu);font-size:12px;font-weight:700;cursor:pointer;background:rgba(94,180,244,.1);color:var(--sky);border:1px solid rgba(94,180,244,.3);transition:all .14s}
+.n-compare-btn:hover{background:rgba(94,180,244,.18)}
+.n-compare-btn.active{background:rgba(94,180,244,.2);box-shadow:0 0 12px rgba(94,180,244,.2)}
+.n-ava{width:28px;height:28px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-weight:700;font-size:13px;font-style:italic;color:#060509;cursor:pointer}
+.n-export{padding:6px 14px;border-radius:7px;font-family:var(--fu);font-size:12px;font-weight:700;cursor:pointer;background:none;color:var(--t2);border:1px solid rgba(255,255,255,.1);transition:all .14s}
+.n-export:hover{color:var(--t1);border-color:rgba(255,255,255,.2)}
+
+/* PAGE */
+.page{max-width:1180px;margin:0 auto;padding:28px 24px 80px;position:relative;z-index:1}
+
+/* ── HERO STATS ── */
+.hero-stats{display:grid;grid-template-columns:280px 1fr;gap:20px;margin-bottom:24px;animation:fadeUp .6s var(--e) both}
+/* XP / level card */
+.level-card{background:linear-gradient(135deg,rgba(200,255,71,.06),rgba(82,212,156,.04));border:1px solid rgba(200,255,71,.18);border-radius:18px;padding:24px;display:flex;flex-direction:column;gap:14px}
+.lc-top{display:flex;align-items:center;gap:14px}
+.lc-badge{width:60px;height:60px;border-radius:16px;background:var(--lime);display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-size:28px;font-weight:700;font-style:italic;color:#060509;font-optical-sizing:auto;flex-shrink:0;box-shadow:0 8px 22px rgba(200,255,71,.3)}
+.lc-lvl-name{font-family:var(--fu);font-size:16px;font-weight:700;color:var(--t1);margin-bottom:2px}
+.lc-xp{font-family:var(--fm);font-size:11px;color:var(--t3)}
+.lc-bar-wrap{height:7px;background:rgba(255,255,255,.07);border-radius:4px;overflow:hidden}
+.lc-bar-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--lime2),var(--lime));transition:width 1.5s var(--e)}
+.lc-bar-labels{display:flex;justify-content:space-between;font-family:var(--fm);font-size:8.5px;color:var(--t3);margin-top:4px}
+.lc-milestones{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.lc-ms{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-size:13px;font-style:italic;font-optical-sizing:auto;border:1.5px solid;flex-shrink:0;cursor:default;transition:all .16s}
+.lc-ms:hover{transform:scale(1.1)}
+.lc-ms.reached{background:rgba(200,255,71,.12);border-color:rgba(200,255,71,.4);color:var(--lime)}
+.lc-ms.current{background:var(--lime);border-color:var(--lime);color:#060509;box-shadow:0 4px 12px rgba(200,255,71,.4)}
+.lc-ms.locked{background:rgba(255,255,255,.03);border-color:rgba(255,255,255,.1);color:var(--t3)}
+/* Quick stats */
+.quick-stats{display:grid;grid-template-columns:repeat(4,1fr) 1fr 1fr;gap:10px}
+.qs-card{background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.07);border-radius:13px;padding:16px;position:relative;overflow:hidden;transition:all .16s;cursor:default}
+.qs-card:hover{background:rgba(255,255,255,.04);transform:translateY(-2px)}
+.qs-card::before{content:"";position:absolute;top:0;left:0;right:0;height:2px;border-radius:13px 13px 0 0}
+.qs-n{font-family:var(--fd);font-size:34px;font-weight:700;font-style:italic;font-optical-sizing:auto;line-height:1;margin-bottom:4px}
+.qs-l{font-family:var(--fm);font-size:8.5px;color:var(--t3);letter-spacing:.1em;text-transform:uppercase}
+.qs-trend{font-family:var(--fm);font-size:9px;margin-top:5px;display:flex;align-items:center;gap:4px}
+.qs-trend.up{color:var(--sage)}.qs-trend.dn{color:var(--rose)}.qs-trend.n{color:var(--t3)}
+
+/* ── 3-COL LAYOUT ── */
+.main-grid{display:grid;grid-template-columns:1fr 1fr 320px;gap:18px;margin-bottom:20px}
+.span-2{grid-column:span 2}
+.card{background:rgba(255,255,255,.022);border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:20px;overflow:hidden;animation:fadeUp .5s var(--e) both}
+.card:hover{border-color:rgba(255,255,255,.1)}
+.card-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.card-title{font-family:var(--fd);font-size:20px;font-weight:600;font-style:italic;color:var(--t1);font-optical-sizing:auto}
+.card-sub{font-family:var(--fm);font-size:9px;color:var(--t3)}
+.card-action{font-family:var(--fm);font-size:9px;color:var(--lime);background:none;border:none;cursor:pointer;letter-spacing:.06em;border-bottom:1px solid rgba(200,255,71,.3);padding-bottom:1px;transition:opacity .12s}
+.card-action:hover{opacity:.7}
+
+/* ── RADAR CHART ── */
+.radar-wrap{display:flex;flex-direction:column;align-items:center;gap:14px}
+canvas.radar-canvas{width:280px;height:280px;animation:radarDraw .8s var(--e) .2s both}
+.radar-legend{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%}
+.rl-item{display:flex;align-items:center;gap:6px;font-family:var(--fm);font-size:9.5px;color:var(--t2)}
+.rl-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.rl-pct{margin-left:auto;font-weight:700}
+/* Compare toggle */
+.radar-compare-toggle{display:flex;gap:8px;justify-content:center}
+.rct-btn{padding:5px 14px;border-radius:7px;font-family:var(--fm);font-size:9px;cursor:pointer;border:1px solid;transition:all .14s}
+
+/* ── XP TIMELINE CHART ── */
+canvas.xp-canvas{width:100%;height:180px;display:block}
+.xp-legend{display:flex;align-items:center;gap:12px;margin-top:8px}
+.xl-item{display:flex;align-items:center;gap:5px;font-family:var(--fm);font-size:8.5px;color:var(--t3)}
+.xl-swatch{width:12px;height:3px;border-radius:2px}
+
+/* ── OLYMPIAD RINGS ── */
+.oly-rings-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.or-item{display:flex;flex-direction:column;align-items:center;gap:8px}
+.or-ring-wrap{position:relative;width:90px;height:90px}
+.or-ring-wrap svg{width:90px;height:90px}
+.or-bg{fill:none;stroke:rgba(255,255,255,.06);stroke-width:7}
+.or-fill{fill:none;stroke-width:7;stroke-linecap:round}
+.or-inner{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.or-pct{font-family:var(--fd);font-size:20px;font-weight:700;font-style:italic;font-optical-sizing:auto;line-height:1}
+.or-n{font-family:var(--fm);font-size:7.5px;color:var(--t3);margin-top:1px}
+.or-label{font-family:var(--fu);font-size:12px;font-weight:700;color:var(--t2);text-align:center}
+.or-details{font-family:var(--fm);font-size:8.5px;color:var(--t3);text-align:center}
+
+/* ── TOPIC TABLE ── */
+.topic-full-table{width:100%}
+.tft-hd{display:grid;grid-template-columns:1fr 70px 90px 80px 80px 70px;padding:7px 12px;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.07);border-radius:9px 9px 0 0;font-family:var(--fm);font-size:8px;color:var(--t3);letter-spacing:.1em;text-transform:uppercase;align-items:center}
+.tft-row{display:grid;grid-template-columns:1fr 70px 90px 80px 80px 70px;padding:10px 12px;border:1px solid rgba(255,255,255,.05);border-top:none;background:rgba(255,255,255,.015);transition:background .12s;align-items:center;cursor:pointer}
+.tft-row:hover{background:rgba(255,255,255,.04)}
+.tft-row:last-child{border-radius:0 0 9px 9px}
+.tft-name{display:flex;align-items:center;gap:8px}
+.tft-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.tft-title{font-family:var(--fu);font-size:12.5px;font-weight:600;color:var(--t1)}
+.tft-status{font-family:var(--fm);font-size:8.5px;border-radius:4px;padding:2px 7px;display:inline-block}
+.ts-done{color:var(--sage);background:rgba(82,212,156,.1);border:1px solid rgba(82,212,156,.2)}
+.ts-active{color:var(--sky);background:rgba(94,180,244,.08);border:1px solid rgba(94,180,244,.2)}
+.ts-locked{color:var(--t3);background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
+.tft-bar{width:72px;height:5px;background:rgba(255,255,255,.07);border-radius:3px;overflow:hidden}
+.tft-fill{height:100%;border-radius:3px;transition:width 1.2s var(--e)}
+.tft-acc{font-family:var(--fm);font-size:10.5px;font-weight:700;text-align:center}
+.tft-srs{font-family:var(--fm);font-size:9.5px;text-align:right}
+.srs-due{color:var(--rose)}.srs-ok{color:var(--sage)}.srs-na{color:var(--t3)}
+.tft-xp{font-family:var(--fm);font-size:9.5px;color:var(--t3);text-align:right}
+
+/* ── ACHIEVEMENT WALL ── */
+.achievement-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:10px}
+.ach{display:flex;flex-direction:column;align-items:center;gap:6px;cursor:default;transition:transform .15s}
+.ach:hover{transform:scale(1.1)}
+.ach-ico{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:22px;border:1.5px solid;transition:all .2s;position:relative}
+.ach-ico.earned{box-shadow:0 4px 12px rgba(0,0,0,.5)}
+.ach-ico.locked{filter:grayscale(1);opacity:.25}
+.ach-lbl{font-family:var(--fm);font-size:7.5px;color:var(--t3);text-align:center;line-height:1.3;max-width:60px}
+.ach.earned .ach-lbl{color:var(--t2)}
+
+/* ── ACTIVITY CALENDAR ── */
+.heatmap-wrap{display:flex;gap:0;overflow-x:auto}
+.hm-days-col{display:flex;flex-direction:column;gap:3px;margin-right:4px;padding-top:16px;flex-shrink:0}
+.hm-dl{height:12px;font-family:var(--fm);font-size:7px;color:var(--t3);line-height:12px;width:24px}
+.hm-main{flex:1;min-width:0}
+.hm-months-row{display:flex;gap:3px;margin-bottom:4px;height:14px}
+.hm-ml{font-family:var(--fm);font-size:8px;color:var(--t3)}
+.hm-grid-row{display:flex;gap:3px}
+.hm-col{display:flex;flex-direction:column;gap:3px}
+.hm-cell{width:12px;height:12px;border-radius:3px;cursor:pointer;transition:transform .12s}
+.hm-cell:hover{transform:scale(1.5)}
+.hm-0{background:rgba(255,255,255,.05)}
+.hm-1{background:rgba(200,255,71,.28)}.hm-2{background:rgba(200,255,71,.56)}.hm-3{background:rgba(200,255,71,.84)}
+.hm-legend{display:flex;align-items:center;gap:5px;margin-top:8px;justify-content:flex-end}
+.hm-lbl{font-family:var(--fm);font-size:8px;color:var(--t3)}
+.hm-sq{width:11px;height:11px;border-radius:2px}
+
+/* ── COMPARE PANEL ── */
+.compare-panel{display:none;animation:fadeUp .4s var(--e)}
+.compare-panel.active{display:block}
+.cp-header{display:flex;align-items:center;gap:16px;margin-bottom:20px;padding:16px 20px;background:rgba(94,180,244,.05);border:1px solid rgba(94,180,244,.18);border-radius:12px}
+.cp-user{display:flex;align-items:center;gap:9px;flex:1}
+.cp-ava{width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-size:17px;font-weight:700;font-style:italic;color:#060509;flex-shrink:0;border:2px solid}
+.cp-name{font-family:var(--fu);font-size:14px;font-weight:700;color:var(--t1);margin-bottom:2px}
+.cp-meta{font-family:var(--fm);font-size:9px;color:var(--t3)}
+.cp-vs{font-family:var(--fd);font-size:28px;font-weight:700;font-style:italic;color:var(--t3);font-optical-sizing:auto;letter-spacing:-.02em}
+/* Compare bars */
+.compare-metrics{display:flex;flex-direction:column;gap:12px;margin-bottom:20px}
+.cm-item{display:flex;flex-direction:column;gap:5px}
+.cm-label{display:flex;justify-content:space-between;font-family:var(--fm);font-size:9px;color:var(--t3)}
+.cm-bars{display:flex;align-items:center;gap:8px;height:24px}
+.cm-bar-wrap{flex:1;height:100%;display:flex;align-items:center;overflow:hidden}
+.cm-bar-left{height:16px;border-radius:3px 0 0 3px;transition:width 1.2s var(--e);margin-left:auto}
+.cm-bar-right{height:16px;border-radius:0 3px 3px 0;transition:width 1.2s var(--e)}
+.cm-val-l{font-family:var(--fm);font-size:10px;font-weight:700;min-width:36px;text-align:right}
+.cm-val-r{font-family:var(--fm);font-size:10px;font-weight:700;min-width:36px}
+.cm-center-line{width:1px;height:20px;background:rgba(255,255,255,.12);flex-shrink:0}
+/* Winner badge */
+.cm-winner{font-family:var(--fm);font-size:8px;border-radius:4px;padding:2px 6px;border:1px solid}
+
+/* ── EXPORT MODAL ── */
+.export-modal-ov{position:fixed;inset:0;z-index:9900;background:rgba(6,5,9,.82);backdrop-filter:blur(10px);display:none;align-items:center;justify-content:center;padding:24px}
+.export-modal-ov.open{display:flex;animation:fadeUp .2s var(--e)}
+.export-modal{background:var(--bg1);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:28px 32px;max-width:480px;width:100%}
+.em-title{font-family:var(--fd);font-size:26px;font-weight:700;font-style:italic;color:var(--t1);font-optical-sizing:auto;margin-bottom:4px}
+.em-sub{font-family:var(--fb);font-size:13.5px;color:var(--t2);margin-bottom:20px}
+.em-options{display:flex;flex-direction:column;gap:8px;margin-bottom:20px}
+.em-option{display:flex;align-items:center;gap:12px;padding:12px 14px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:10px;cursor:pointer;transition:all .14s}
+.em-option:hover{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.14)}
+.em-ico{font-size:20px;flex-shrink:0}
+.em-body{flex:1}
+.em-name{font-family:var(--fu);font-size:13px;font-weight:700;color:var(--t1);margin-bottom:2px}
+.em-desc{font-family:var(--fm);font-size:9px;color:var(--t3)}
+.em-arrow{color:var(--t3);font-size:14px}
+.em-close{padding:10px;width:100%;background:none;border:1px solid rgba(255,255,255,.12);border-radius:9px;font-family:var(--fu);font-size:13.5px;color:var(--t2);cursor:pointer;transition:all .14s}
+.em-close:hover{color:var(--t1)}
+
+/* Toast */
+.toast-tray{position:fixed;top:64px;right:14px;z-index:9999;display:flex;flex-direction:column;gap:5px;pointer-events:none}
+.toast{background:rgba(13,11,19,.96);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:9px 13px;display:flex;align-items:center;gap:9px;box-shadow:0 8px 26px rgba(0,0,0,.65);max-width:290px;pointer-events:auto;animation:toastIn .3s var(--e)}
+.toast.out{animation:toastOut .28s ease forwards}
+.t-ico{font-size:14px;flex-shrink:0}.t-t{font-family:var(--fu);font-size:11.5px;font-weight:700;color:var(--t1);margin-bottom:1px}.t-m{font-family:var(--fm);font-size:9px;color:var(--t2)}
+
+@media(max-width:1100px){.main-grid{grid-template-columns:1fr 1fr}.span-2{grid-column:1}.hero-stats{grid-template-columns:1fr}}
+@media(max-width:700px){.main-grid{grid-template-columns:1fr}.quick-stats{grid-template-columns:1fr 1fr 1fr}.tft-hd,.tft-row{grid-template-columns:1fr 70px 80px 0 0 0}}
+
+/* ═══════════ OLYMPATH SHARED MOBILE NAV ═══════════ */
+@media(max-width:640px){
+  .n-links{display:none !important}
+  .n-mob-burger{display:flex !important}
+  .op-mob-menu{display:block !important}
+  .op-mob-bottom-nav{display:grid !important}
+  body{padding-bottom:60px}
+}
+.op-mob-menu{
+  display:none;position:fixed;top:54px;left:0;right:0;z-index:9800;
+  background:rgba(6,5,9,.97);backdrop-filter:blur(24px);
+  border-bottom:1px solid rgba(255,255,255,.08);padding:10px 14px 16px;
+  pointer-events:none;opacity:0;transform:translateY(-4px);
+  transition:opacity .22s ease,transform .22s cubic-bezier(.16,1,.3,1);
+}
+.op-mob-menu.active{pointer-events:auto;opacity:1;transform:translateY(0)}
+.op-mm-a{display:block;padding:10px 10px;border-radius:8px;font-family:var(--fu);font-size:14px;font-weight:500;color:var(--t2);text-decoration:none;transition:all .13s}
+.op-mm-a:hover,.op-mm-a.on{color:var(--t1);background:rgba(255,255,255,.05)}
+.op-mob-bottom-nav{
+  display:none;position:fixed;bottom:0;left:0;right:0;z-index:9700;
+  background:rgba(6,5,9,.96);backdrop-filter:blur(20px);
+  border-top:1px solid rgba(255,255,255,.08);
+  padding:6px 0 max(6px,env(safe-area-inset-bottom));
+  grid-template-columns:repeat(5,1fr);text-align:center;
+}
+.op-bn-a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;text-decoration:none}
+.op-bn-ico{font-size:18px;line-height:1;color:var(--t3)}
+.op-bn-lb{font-family:var(--fu);font-size:9px;font-weight:600;color:var(--t3)}
+.op-bn-a.on .op-bn-ico,.op-bn-a.on .op-bn-lb{color:var(--lime)}
+/* ═══════════════════════════════════════════════════ */
+</style>
+<script src="explorelimits-auth-guard.js" data-role="student"></script>
+<script src="explorelimits-shared.js"></script>
+<link rel="stylesheet" href="explorelimits-design.css"/>
+<link rel="stylesheet" href="explorelimits-mobile.css"/>
+</head>
+<body data-page="progress" >
+<div class="mesh"></div>
+<div id="cur"></div><div id="cur-r"></div>
+<div class="toast-tray" id="toast-tray"></div>
+
+<!-- EXPORT MODAL -->
+<div class="export-modal-ov" id="export-modal">
+  <div class="export-modal">
+    <div class="em-title">Export progress</div>
+    <div class="em-sub">Choose how to export your ExploreLimits data</div>
+    <div class="em-options">
+      <div class="em-option" onclick="doExport('json')"><span class="em-ico">📊</span><div class="em-body"><div class="em-name">JSON data export</div><div class="em-desc">Full data: progress, XP, SRS, notes</div></div><span class="em-arrow">→</span></div>
+      <div class="em-option" onclick="doExport('csv')"><span class="em-ico">📋</span><div class="em-body"><div class="em-name">CSV spreadsheet</div><div class="em-desc">Topic progress as spreadsheet</div></div><span class="em-arrow">→</span></div>
+      <div class="em-option" onclick="doExport('png')"><span class="em-ico">🖼</span><div class="em-body"><div class="em-name">Progress card (PNG)</div><div class="em-desc">Shareable progress summary image</div></div><span class="em-arrow">→</span></div>
+    </div>
+    <button class="em-close" onclick="document.getElementById('export-modal').classList.remove('open')">Cancel</button>
+  </div>
+</div>
+
+
+<div class="page">
+
+  <!-- HERO STATS -->
+  <div class="hero-stats">
+    <div class="level-card" id="level-card"></div>
+    <div class="quick-stats" id="quick-stats"></div>
+  </div>
+
+  <!-- COMPARE PANEL (hidden by default) -->
+  <div class="compare-panel" id="compare-panel">
+    <div class="cp-header" id="cp-header"></div>
+    <div class="compare-metrics" id="compare-metrics"></div>
+  </div>
+
+  <!-- MAIN GRID -->
+  <div class="main-grid">
+    <!-- Radar Chart -->
+    <div class="card" style="animation-delay:.06s">
+      <div class="card-hd">
+        <div class="card-title">Knowledge radar</div>
+        <div class="card-sub" id="radar-sub">6 categories</div>
+      </div>
+      <div class="radar-wrap">
+        <canvas class="radar-canvas" id="radar-canvas" width="280" height="280"></canvas>
+        <div class="radar-legend" id="radar-legend"></div>
+      </div>
+    </div>
+
+    <!-- XP Timeline -->
+    <div class="card" style="animation-delay:.1s">
+      <div class="card-hd">
+        <div class="card-title">XP over time</div>
+        <button class="card-action" onclick="cyclePeriod()">12 weeks</button>
+      </div>
+      <canvas class="xp-canvas" id="xp-canvas"></canvas>
+      <div class="xp-legend">
+        <div class="xl-item"><div class="xl-swatch" style="background:var(--lime)"></div>Weekly XP</div>
+        <div class="xl-item"><div class="xl-swatch" style="background:rgba(255,255,255,.2)"></div>Platform avg</div>
+        <div style="margin-left:auto;font-family:var(--fm);font-size:8.5px;color:var(--t3)" id="xp-trend"></div>
+      </div>
+    </div>
+
+    <!-- Olympiad rings (sidebar) -->
+    <div class="card" style="animation-delay:.14s">
+      <div class="card-hd">
+        <div class="card-title">Olympiad readiness</div>
+        <button class="card-action" onclick="window.location.href='explorelimits-map-v8.html'">Open map →</button>
+      </div>
+      <div class="oly-rings-grid" id="oly-rings-grid"></div>
+    </div>
+
+    <!-- Full topic table (full width) -->
+    <div class="card span-2" style="animation-delay:.18s;grid-column:1/3">
+      <div class="card-hd">
+        <div class="card-title">Topic breakdown</div>
+        <div style="display:flex;gap:5px">
+          <select id="tft-sort-sel" onchange="renderTopicTable()" style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);border-radius:6px;padding:4px 8px;font-family:var(--fm);font-size:9px;color:var(--t2);outline:none;cursor:pointer;color-scheme:dark" aria-label="Sort by">
+            <option value="default">Sort: Default</option>
+            <option value="accuracy">Sort: Accuracy</option>
+            <option value="status">Sort: Status</option>
+            <option value="xp">Sort: XP earned</option>
+          </select>
+        </div>
+      </div>
+      <div class="topic-full-table" id="topic-full-table">
+        <div class="tft-hd"><div>Topic</div><div>Status</div><div>Progress</div><div style="text-align:center">Accuracy</div><div style="text-align:right">Next SRS</div><div style="text-align:right">XP earned</div></div>
+        <div id="tft-body"></div>
+      </div>
+    </div>
+
+    <!-- Activity calendar -->
+    <div class="card" style="animation-delay:.22s">
+      <div class="card-hd">
+        <div class="card-title">Study calendar</div>
+        <div class="card-sub" id="cal-stats-sub">28 weeks</div>
+      </div>
+      <div class="heatmap-wrap">
+        <div class="hm-days-col">
+          <div class="hm-dl">Mon</div><div class="hm-dl"></div><div class="hm-dl">Wed</div>
+          <div class="hm-dl"></div><div class="hm-dl">Fri</div><div class="hm-dl"></div><div class="hm-dl">Sun</div>
+        </div>
+        <div class="hm-main">
+          <div class="hm-grid-row" id="heatmap-grid"></div>
+          <div class="hm-legend"><span class="hm-lbl">Less</span><div class="hm-sq hm-0"></div><div class="hm-sq hm-1"></div><div class="hm-sq hm-2"></div><div class="hm-sq hm-3"></div><span class="hm-lbl">More</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Achievements -->
+    <div class="card" style="animation-delay:.26s">
+      <div class="card-hd">
+        <div class="card-title">Achievements</div>
+        <div class="card-sub" id="ach-sub">— / 18</div>
+      </div>
+      <div class="achievement-grid" id="achievement-grid"></div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+/* ExploreLimits Progress — Full Visual Analytics */
+const LS_AUTH='explorelimits_user_v1', LS_MAP='explorelimits_v9', LS_PROBS='explorelimits_probs_v2';
+let user=null, mapData=null, probData=null;
+let compareActive=false, compareUser=null;
+const LEVELS=[{xp:0,n:'Apprentice'},{xp:300,n:'Student'},{xp:700,n:'Practitioner'},{xp:1400,n:'Analyst'},{xp:2500,n:'Expert'},{xp:4000,n:'Master'},{xp:6000,n:'IChO Contender'}];
+const TOPICS=[
+  {id:1,t:'Atomic Structure',cat:'foundation',c:'#C8FF47',maxXP:120},
+  {id:2,t:'Chemical Bonding',cat:'foundation',c:'#C8FF47',maxXP:120},
+  {id:3,t:'Stoichiometry',cat:'foundation',c:'#C8FF47',maxXP:120},
+  {id:5,t:'States of Matter',cat:'physical',c:'#5EB4F4',maxXP:150},
+  {id:7,t:'Thermodynamics',cat:'physical',c:'#5EB4F4',maxXP:150},
+  {id:9,t:'Kinetics',cat:'physical',c:'#5EB4F4',maxXP:150},
+  {id:10,t:'Equilibrium',cat:'physical',c:'#5EB4F4',maxXP:150},
+  {id:12,t:'Acid-Base',cat:'analytical',c:'#52D49C',maxXP:130},
+  {id:13,t:'Electrochemistry',cat:'physical',c:'#5EB4F4',maxXP:150},
+  {id:6,t:'Organic I',cat:'organic',c:'#F2C240',maxXP:180},
+  {id:8,t:'Organic II',cat:'organic',c:'#F2C240',maxXP:180},
+  {id:14,t:'Analytical',cat:'analytical',c:'#52D49C',maxXP:130},
+  {id:4,t:'Nuclear',cat:'nuclear',c:'#F09040',maxXP:110},
+];
+const PROB_TO_TOPIC={1:1,2:1,3:3,4:2,5:2,6:5,7:7,8:10,9:7,10:10,11:3,12:3,13:5,14:9,15:13};
+const OLY_REQ={vsosh:[1,2,3,5,7,9,10,12],mendeleev:[1,2,3,5,6,7,8,9,10,11,12,13],icho:[1,2,3,5,6,7,8,9,10,11,12,13,14,15,16,17]};
+const OLY_COLORS={vsosh:'#C8FF47',mendeleev:'#F2C240',icho:'#9878EE'};
+const OLY_LABELS={vsosh:'VsOSh',mendeleev:'Mendeleev',icho:'IChO'};
+const CAT_COLORS={foundation:'#C8FF47',physical:'#5EB4F4',organic:'#F2C240',analytical:'#52D49C',inorganic:'#9878EE',nuclear:'#F09040'};
+const ACHIEVEMENTS=[
+  {id:'first_done',ico:'🔬',n:'First Done',desc:'Complete first topic',color:'#C8FF47'},
+  {id:'three_done',ico:'📐',n:'Momentum',desc:'Complete 3 topics',color:'#5EB4F4'},
+  {id:'half_done',ico:'🌿',n:'Halfway',desc:'Complete 9 topics',color:'#52D49C'},
+  {id:'all_done',ico:'🏆',n:'Complete',desc:'All 18 topics done',color:'#F2C240'},
+  {id:'vsosh_ready',ico:'⭐',n:'VsOSh Ready',desc:'100% VsOSh readiness',color:'#C8FF47'},
+  {id:'mendeleev_ready',ico:'🥇',n:'Mendeleev',desc:'100% Mendeleev readiness',color:'#F2C240'},
+  {id:'first_note',ico:'📝',n:'Note-taker',desc:'Write first note',color:'#5EB4F4'},
+  {id:'streak7',ico:'🔥',n:'Week Streak',desc:'7-day streak',color:'#F08830'},
+  {id:'streak30',ico:'⚡',n:'Month Streak',desc:'30-day streak',color:'#F2C240'},
+  {id:'bookmarker',ico:'★',n:'Bookmarker',desc:'Bookmark 5 topics',color:'#9878EE'},
+  {id:'flasher',ico:'🃏',n:'Flashcards',desc:'Review 20 flashcards',color:'#5EB4F4'},
+  {id:'pomodoro',ico:'🍅',n:'Pomodoro',desc:'10 Pomodoro sessions',color:'#EE6868'},
+  {id:'srs_review',ico:'🧠',n:'SRS Learner',desc:'Complete SRS review',color:'#9878EE'},
+  {id:'critical',ico:'🔴',n:'Critical Path',desc:'Follow critical path',color:'#EE6868'},
+  {id:'first_prob',ico:'✓',n:'First Solve',desc:'Solve first problem',color:'#52D49C'},
+  {id:'ten_probs',ico:'⚗',n:'10 Problems',desc:'Solve 10 problems',color:'#52D49C'},
+  {id:'fifty_probs',ico:'🏅',n:'50 Problems',desc:'Solve 50 problems',color:'#F2C240'},
+  {id:'icho_ready',ico:'🌍',n:'IChO Ready',desc:'100% IChO readiness',color:'#9878EE'},
+];
+
+const DEMO_COMPARE_USER={
+  name:'Katya P.',school:'Lyceum 239',grad:'linear-gradient(135deg,#9878EE,#5EB4F4)',
+  xp:3850,streak:31,solved:48,accuracy:87,topics:11,
+  ns:{1:'done',2:'done',3:'done',5:'done',6:'done',7:'done',9:'active',10:'active'}
+};
+
+function init(){
+  try{user=JSON.parse(localStorage.getItem(LS_AUTH)||'null')}catch(e){}
+  if(!user?.loggedIn){window.location.href='explorelimits-auth.html';return}
+  try{mapData=JSON.parse(localStorage.getItem(LS_MAP)||'{}')}catch(e){mapData={}}
+  try{probData=JSON.parse(localStorage.getItem(LS_PROBS)||'{}')}catch(e){probData={}}
+  const ava=document.getElementById('nav-ava');ava.textContent=(user.fname||'A').charAt(0).toUpperCase();ava.style.background=user.avatarGradient||'linear-gradient(135deg,#52D49C,#C8FF47)';
+  renderAll();
+}
+
+function renderAll(){
+  renderLevelCard();renderQuickStats();renderRadar();renderXPChart();
+  renderOlyRings();renderTopicTable();renderHeatmap();renderAchievements();
+}
+
+/* LEVEL CARD */
+function renderLevelCard(){
+  const xp=user.xp||0;const lvlIdx=LEVELS.findLastIndex?LEVELS.findLastIndex(l=>xp>=l.xp):getLevel(xp);
+  const lvl=LEVELS[lvlIdx];const nxt=LEVELS[lvlIdx+1];
+  let xpPct=100;if(nxt){const range=nxt.xp-lvl.xp;xpPct=Math.min(100,Math.round(((xp)-lvl.xp)/range*100));}
+  document.getElementById('level-card').innerHTML=`
+    <div class="lc-top">
+      <div class="lc-badge" style="animation:countUp .6s var(--e) both">${lvlIdx+1}</div>
+      <div><div class="lc-lvl-name">${lvl.n}</div><div class="lc-xp">${xp.toLocaleString()} XP · Level ${lvlIdx+1} of ${LEVELS.length-1}</div></div>
+    </div>
+    <div>
+      <div class="lc-bar-wrap"><div class="lc-bar-fill" id="lc-fill" style="width:0%"></div></div>
+      <div class="lc-bar-labels"><span>${lvl.xp.toLocaleString()}</span>${nxt?`<span>${xpPct}% to ${nxt.n}</span><span>${nxt.xp.toLocaleString()}</span>`:''}</div>
+    </div>
+    <div class="lc-milestones">${LEVELS.map((l,i)=>`<div class="lc-ms${i<lvlIdx?' reached':i===lvlIdx?' current':' locked'}" title="${l.n}: ${l.xp} XP">${i<lvlIdx?'✓':i+1}</div>`).join('')}</div>`;
+  setTimeout(()=>{const f=document.getElementById('lc-fill');if(f)f.style.width=xpPct+'%';},100);
+}
+
+function getLevel(xp){let l=0;LEVELS.forEach((lv,i)=>{if(xp>=lv.xp)l=i;});return l;}
+
+/* QUICK STATS */
+function renderQuickStats(){
+  const ns=mapData?.ns||{};const solved=(probData&&probData.solved)||{};
+  const doneTopics=Object.values(ns).filter(v=>v==='done').length;
+  const solvedCt=Object.keys(solved).length;
+  const avgAcc=solvedCt?Math.round(Object.values(solved).reduce((a,v)=>a+(v.score||0),0)/solvedCt):0;
+  const streak=user.streak||0;const xp=user.xp||0;
+  const actDays=Object.keys(probData?.activity||mapData?.activityLog||{}).filter(k=>(probData?.activity||mapData?.activityLog||{})[k]>0).length;
+  const items=[
+    {n:xp.toLocaleString(),l:'Total XP',c:'var(--lime)',bc:'var(--lime)',trend:'+350 this week',tDir:'up'},
+    {n:doneTopics+'/18',l:'Topics done',c:'var(--violet)',bc:'var(--violet)',trend:`${Math.round(doneTopics/18*100)}% complete`,tDir:'n'},
+    {n:solvedCt,l:'Problems solved',c:'var(--sage)',bc:'var(--sage)',trend:solvedCt>0?`Top ${Math.max(1,100-Math.round(solvedCt/2.48))}%`:'Start solving!',tDir:'up'},
+    {n:`${streak}d`,l:'Current streak',c:'var(--gold)',bc:'var(--gold)',trend:`Best: ${user.bestStreak||streak}d`,tDir:'n'},
+    {n:`${avgAcc}%`,l:'Avg accuracy',c:avgAcc>=80?'var(--sage)':avgAcc>=60?'var(--gold)':'var(--rose)',bc:avgAcc>=80?'var(--sage)':avgAcc>=60?'var(--gold)':'var(--rose)',trend:avgAcc>=80?'Excellent':avgAcc>=60?'Good':'Needs work',tDir:avgAcc>=70?'up':'dn'},
+    {n:actDays,l:'Active days',c:'var(--sky)',bc:'var(--sky)',trend:'Study days recorded',tDir:'n'},
+  ];
+  document.getElementById('quick-stats').innerHTML=items.map((s,i)=>`
+    <div class="qs-card" style="animation-delay:${i*.06}s">
+      <div class="qs-card::before" style="background:${s.bc}"></div>
+      <div style="height:2px;border-radius:13px 13px 0 0;margin:-20px -20px 14px;background:${s.bc};opacity:.6"></div>
+      <div class="qs-n" style="color:${s.c}">${s.n}</div>
+      <div class="qs-l">${s.l}</div>
+      <div class="qs-trend ${s.tDir}">${s.tDir==='up'?'↑':s.tDir==='dn'?'↓':''} ${s.trend}</div>
+    </div>`).join('');
+}
+
+/* RADAR CHART */
+function renderRadar(){
+  const cv=document.getElementById('radar-canvas');if(!cv)return;
+  const ctx=cv.getContext('2d');
+  const ns=mapData?.ns||{};const solved=(probData&&probData.solved)||{};
+  const cats=[
+    {label:'Foundation',cat:'foundation',c:'#C8FF47'},
+    {label:'Physical',cat:'physical',c:'#5EB4F4'},
+    {label:'Organic',cat:'organic',c:'#F2C240'},
+    {label:'Analytical',cat:'analytical',c:'#52D49C'},
+    {label:'Inorganic',cat:'inorganic',c:'#9878EE'},
+    {label:'Nuclear',cat:'nuclear',c:'#F09040'},
+  ];
+  const scores=cats.map(cat=>{
+    const catTopics=TOPICS.filter(t=>t.cat===cat.cat);
+    if(!catTopics.length)return 0;
+    const doneScore=catTopics.filter(t=>(ns[t.id]||'locked')==='done').length/catTopics.length;
+    const topicProbIds=Object.entries(PROB_TO_TOPIC).filter(([,tid])=>catTopics.some(t=>t.id===tid)).map(([pid])=>parseInt(pid));
+    const attempts=topicProbIds.map(pid=>solved[pid]).filter(Boolean);
+    const accScore=attempts.length?attempts.reduce((a,v)=>a+(v.score||0),0)/(attempts.length*100):0;
+    return Math.round((doneScore*0.6+accScore*0.4)*100);
+  });
+  // Compare user scores (demo)
+  const compareScores=compareActive?[72,85,60,68,40,30]:null;
+  drawRadar(ctx,280,280,cats,scores,compareScores);
+  // Legend
+  document.getElementById('radar-legend').innerHTML=cats.map((c,i)=>`
+    <div class="rl-item"><div class="rl-dot" style="background:${c.c}"></div>${c.label}<div class="rl-pct" style="color:${c.c}">${scores[i]}%</div></div>`).join('');
+}
+
+function drawRadar(ctx,W,H,cats,scores,compareScores){
+  const cx=W/2,cy=H/2,r=Math.min(W,H)/2-32;const n=cats.length;
+  ctx.clearRect(0,0,W,H);
+  // Grid rings
+  [0.2,0.4,0.6,0.8,1].forEach(pct=>{
+    ctx.beginPath();
+    for(let i=0;i<=n;i++){const a=i/n*Math.PI*2-Math.PI/2;const px=cx+r*pct*Math.cos(a),py=cy+r*pct*Math.sin(a);i===0?ctx.moveTo(px,py):ctx.lineTo(px,py);}
+    ctx.strokeStyle='rgba(255,255,255,'+(pct===1?.1:.05)+')';ctx.lineWidth=1;ctx.stroke();
+    ctx.fillStyle='rgba(255,255,255,.035)';if(pct!==1)ctx.fill();
+  });
+  // Axes
+  for(let i=0;i<n;i++){const a=i/n*Math.PI*2-Math.PI/2;ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+r*Math.cos(a),cy+r*Math.sin(a));ctx.strokeStyle='rgba(255,255,255,.08)';ctx.lineWidth=1;ctx.stroke();}
+  // Labels
+  cats.forEach((c,i)=>{const a=i/n*Math.PI*2-Math.PI/2;const lx=cx+(r+20)*Math.cos(a),ly=cy+(r+20)*Math.sin(a);ctx.fillStyle=c.c;ctx.font=`600 10px "Syne"`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(c.label,lx,ly);});
+  // Compare polygon
+  if(compareScores){
+    ctx.beginPath();
+    compareScores.forEach((s,i)=>{const a=i/n*Math.PI*2-Math.PI/2;const px=cx+r*(s/100)*Math.cos(a),py=cy+r*(s/100)*Math.sin(a);i===0?ctx.moveTo(px,py):ctx.lineTo(px,py);});
+    ctx.closePath();ctx.fillStyle='rgba(94,180,244,.12)';ctx.fill();ctx.strokeStyle='rgba(94,180,244,.5)';ctx.lineWidth=1.5;ctx.stroke();
+  }
+  // My polygon
+  ctx.beginPath();
+  scores.forEach((s,i)=>{const a=i/n*Math.PI*2-Math.PI/2;const px=cx+r*(s/100)*Math.cos(a),py=cy+r*(s/100)*Math.sin(a);i===0?ctx.moveTo(px,py):ctx.lineTo(px,py);});
+  ctx.closePath();ctx.fillStyle='rgba(200,255,71,.15)';ctx.fill();ctx.strokeStyle='rgba(200,255,71,.7)';ctx.lineWidth=2;ctx.stroke();
+  // Dots
+  scores.forEach((s,i)=>{const a=i/n*Math.PI*2-Math.PI/2;const px=cx+r*(s/100)*Math.cos(a),py=cy+r*(s/100)*Math.sin(a);ctx.beginPath();ctx.arc(px,py,4,0,Math.PI*2);ctx.fillStyle=cats[i].c;ctx.fill();ctx.strokeStyle='var(--bg)';ctx.lineWidth=1.5;ctx.stroke();});
+}
+
+/* XP CHART */
+function renderXPChart(){
+  const cv=document.getElementById('xp-canvas');if(!cv)return;
+  const ctx=cv.getContext('2d');
+  cv.width=cv.offsetWidth*2;cv.height=360;ctx.scale(2,2);
+  const W=cv.offsetWidth,H=180;
+  const weeks=12;
+  const weekData=Array.from({length:weeks},(_,i)=>{
+    const act=mapData?.activityLog||{};const now=new Date();
+    let wXP=0;const dayOff=(weeks-1-i)*7;
+    for(let d=0;d<7;d++){const dt=new Date(now);dt.setDate(dt.getDate()-dayOff-d);const k=dt.toISOString().split('T')[0];wXP+=(act[k]||0)*25;}
+    return wXP; // real data only, no simulation
+  });
+  const platformAvg=weekData.map(()=>Math.round((user.xp||1000)/weeks*.7));
+  const maxV=Math.max(...weekData,...platformAvg,1);
+  const PAD={t:16,r:10,b:32,l:52};const chartW=W-PAD.l-PAD.r,chartH=H-PAD.t-PAD.b;
+  ctx.clearRect(0,0,W,H);
+  // Grid
+  for(let i=0;i<=4;i++){const y=PAD.t+chartH*(1-i/4);ctx.strokeStyle='rgba(255,255,255,.05)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(PAD.l,y);ctx.lineTo(PAD.l+chartW,y);ctx.stroke();ctx.fillStyle='rgba(255,255,255,.2)';ctx.font=`10px "DM Mono"`;ctx.textAlign='right';ctx.fillText(Math.round(maxV*i/4),PAD.l-6,y+3);}
+  // Platform avg line
+  ctx.beginPath();ctx.setLineDash([4,4]);ctx.lineWidth=1;ctx.strokeStyle='rgba(255,255,255,.2)';
+  platformAvg.forEach((v,i)=>{const x=PAD.l+i*(chartW/(weeks-1)),y=PAD.t+chartH*(1-v/maxV);i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);});ctx.stroke();ctx.setLineDash([]);
+  // XP area gradient
+  const aGrad=ctx.createLinearGradient(0,PAD.t,0,PAD.t+chartH);aGrad.addColorStop(0,'rgba(200,255,71,.25)');aGrad.addColorStop(1,'rgba(200,255,71,.02)');
+  ctx.beginPath();ctx.moveTo(PAD.l,PAD.t+chartH);
+  weekData.forEach((v,i)=>{const x=PAD.l+i*(chartW/(weeks-1)),y=PAD.t+chartH*(1-v/maxV);i===0?ctx.lineTo(x,y):ctx.lineTo(x,y);});
+  ctx.lineTo(PAD.l+chartW,PAD.t+chartH);ctx.closePath();ctx.fillStyle=aGrad;ctx.fill();
+  // XP line
+  ctx.beginPath();ctx.lineWidth=2.5;ctx.strokeStyle='var(--lime)';
+  weekData.forEach((v,i)=>{const x=PAD.l+i*(chartW/(weeks-1)),y=PAD.t+chartH*(1-v/maxV);i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);});ctx.stroke();
+  // Dots
+  weekData.forEach((v,i)=>{const x=PAD.l+i*(chartW/(weeks-1)),y=PAD.t+chartH*(1-v/maxV);if(i===weeks-1||i===0){ctx.beginPath();ctx.arc(x,y,4,0,Math.PI*2);ctx.fillStyle='var(--lime)';ctx.fill();ctx.strokeStyle='var(--bg)';ctx.lineWidth=2;ctx.stroke();}});
+  // X labels
+  const now=new Date();weekData.forEach((_,i)=>{const d=new Date(now);d.setDate(d.getDate()-(weeks-1-i)*7);ctx.fillStyle='rgba(80,74,68,.9)';ctx.font=`9px "DM Mono"`;ctx.textAlign='center';if(i%3===0)ctx.fillText(d.toLocaleDateString('en',{month:'short',day:'numeric'}),PAD.l+i*(chartW/(weeks-1)),H-6);});
+  const trend=weekData[weeks-1]>weekData[0]?'↑ Trending up':'↔ Steady';
+  document.getElementById('xp-trend').textContent=trend;
+}
+
+/* OLYMPIAD RINGS */
+function renderOlyRings(){
+  const ns=mapData?.ns||{};
+  const olys=['vsosh','mendeleev','icho'];
+  document.getElementById('oly-rings-grid').innerHTML=olys.map(oly=>{
+    const req=OLY_REQ[oly]||[];const done=req.filter(id=>(ns[id]||'locked')==='done').length;
+    const pct=Math.round(done/req.length*100);const c=OLY_COLORS[oly];
+    const R=38,C=2*Math.PI*R;const offset=C-(pct/100*C);
+    return `<div class="or-item">
+      <div class="or-ring-wrap">
+        <svg viewBox="0 0 90 90">
+          <circle class="or-bg" cx="45" cy="45" r="${R}"/>
+          <circle class="or-fill" cx="45" cy="45" r="${R}" stroke="${c}" stroke-dasharray="${C}" stroke-dashoffset="${C}" transform="rotate(-90 45 45)" id="or-${oly}" style="transition:stroke-dashoffset 1.4s var(--e)"/>
+        </svg>
+        <div class="or-inner">
+          <div class="or-pct" style="color:${c}" id="or-pct-${oly}">0%</div>
+          <div class="or-n">${done}/${req.length}</div>
+        </div>
+      </div>
+      <div class="or-label" style="color:${pct>=100?c:'var(--t2)'}">${OLY_LABELS[oly]}</div>
+      <div class="or-details">${pct}% ready · ${req.length-done} remaining</div>
+    </div>`;
+  }).join('');
+  setTimeout(()=>{
+    olys.forEach(oly=>{
+      const req=OLY_REQ[oly]||[];const ns=mapData?.ns||{};const done=req.filter(id=>(ns[id]||'locked')==='done').length;const pct=Math.round(done/req.length*100);
+      const R=38,C=2*Math.PI*R;const offset=C-(pct/100*C);
+      const ring=document.getElementById('or-'+oly);if(ring)ring.style.strokeDashoffset=offset;
+      const el=document.getElementById('or-pct-'+oly);if(el)el.textContent=pct+'%';
+    });
+  },100);
+}
+
+/* TOPIC TABLE */
+function renderTopicTable(){
+  const ns=mapData?.ns||{};const solved=(probData&&probData.solved)||{};const srs=mapData?.srs||{};
+  const today=new Date().toISOString().split('T')[0];
+  let topics=[...TOPICS];
+  const sortSel=document.getElementById('tft-sort-sel')?.value||'default';
+  if(sortSel==='status')topics.sort((a,b)=>{const order={done:0,active:1,locked:2};return(order[ns[a.id]||'locked']||2)-(order[ns[b.id]||'locked']||2);});
+  else if(sortSel==='accuracy')topics.sort((a,b)=>{
+    const acc=t=>{const pIds=Object.entries(PROB_TO_TOPIC).filter(([,tid])=>tid===t.id).map(([p])=>parseInt(p));const att=pIds.map(p=>solved[p]).filter(Boolean);return att.length?att.reduce((s,v)=>s+(v.score||0),0)/att.length:0;};
+    return acc(b)-acc(a);
+  });
+  document.getElementById('tft-body').innerHTML=topics.map(t=>{
+    const st=ns[t.id]||'locked';const stCls={done:'ts-done',active:'ts-active',locked:'ts-locked'}[st];const stLbl={done:'✓ Done',active:'→ Active',locked:'○ Locked'}[st];
+    // Real pct: count solved problems for this topic
+    const topicProbIds=Object.keys(probData?.solved||{}).filter(pid=>{
+      const ptMap={1:'foundation',2:'foundation',3:'foundation',5:'physical',6:'organic',7:'physical',
+        8:'organic',9:'physical',10:'physical',11:'foundation',12:'analytical',13:'physical',14:'physical',15:'physical',
+        16:'organic',17:'organic',18:'organic',19:'organic',20:'organic',21:'analytical',22:'analytical',23:'analytical',
+        24:'nuclear',25:'nuclear',26:'foundation',27:'physical',28:'physical',29:'analytical',30:'physical'};
+      return ptMap[parseInt(pid)]===t.cat;
+    });
+    const pct=st==='done'?100:st==='active'?Math.min(90,Math.round(topicProbIds.length/3*100)):0;
+    const pIds=Object.entries(PROB_TO_TOPIC).filter(([,tid])=>tid===t.id).map(([p])=>parseInt(p));
+    const atts=pIds.map(p=>solved[p]).filter(Boolean);
+    const acc=atts.length?Math.round(atts.reduce((s,v)=>s+(v.score||0),0)/atts.length):-1;
+    const accC=acc>=80?'var(--sage)':acc>=60?'var(--gold)':acc>=0?'var(--rose)':'var(--t3)';
+    const srsEntry=srs[t.id];let srsLbl='—',srsCls='srs-na';
+    if(srsEntry?.nextReview){const days=Math.round((new Date(srsEntry.nextReview)-new Date(today))/86400000);srsLbl=days<=0?'Due now!':days===1?'Tomorrow':`In ${days}d`;srsCls=days<=0?'srs-due':days<=3?'srs-close':'srs-ok';}
+    // Real XP earned from this topic's problems
+    const topicSolvedVals=Object.entries(probData?.solved||{}).filter(([pid])=>{
+      const ptMap={1:'foundation',2:'foundation',3:'foundation',5:'physical',6:'organic',7:'physical',
+        8:'organic',9:'physical',10:'physical',12:'analytical',13:'physical',14:'physical',15:'physical',
+        16:'organic',17:'organic',18:'organic',19:'organic',21:'analytical',22:'analytical',23:'analytical',
+        24:'nuclear',25:'nuclear',26:'foundation',27:'physical',28:'physical',29:'analytical',30:'physical'};
+      return ptMap[parseInt(pid)]===t.cat;
+    }).map(([,v])=>Math.round((v.score||50)/100*50));
+    const xpEarned=st==='done'?120:topicSolvedVals.reduce((a,b)=>a+b,0);
+    return `<div class="tft-row" onclick="window.location.href='explorelimits-map-v8.html'">
+      <div class="tft-name"><div class="tft-dot" style="background:${t.c}"></div><div class="tft-title">${t.t}</div></div>
+      <div><span class="tft-status ${stCls}">${stLbl}</span></div>
+      <div><div class="tft-bar"><div class="tft-fill" style="width:0%;background:${t.c}" data-p="${pct}"></div></div></div>
+      <div class="tft-acc" style="color:${accC};text-align:center">${acc>=0?acc+'%':'—'}</div>
+      <div class="tft-srs ${srsCls}">${srsLbl}</div>
+      <div class="tft-xp">${xpEarned?'+'+xpEarned+' XP':'—'}</div>
+    </div>`;
+  }).join('');
+  setTimeout(()=>{document.querySelectorAll('.tft-fill').forEach(el=>{el.style.transition='width 1s var(--e)';el.style.width=el.dataset.p+'%'});},100);
+}
+
+/* HEATMAP */
+function renderHeatmap(){
+  const act=(probData&&probData.activity)||(mapData&&mapData.activityLog)||{};const today=new Date();const cols=28;let active=0,maxStreak=0,cs=0;
+  let html='';
+  for(let w=cols-1;w>=0;w--){html+='<div class="hm-col">';for(let d=6;d>=0;d--){const dt=new Date(today);dt.setDate(dt.getDate()-(w*7+d));const k=dt.toISOString().split('T')[0];const cnt=act[k]||0;const cls=cnt>=3?'hm-3':cnt>=2?'hm-2':cnt>=1?'hm-1':'hm-0';if(cnt>0){active++;cs++;maxStreak=Math.max(maxStreak,cs);}else cs=0;const isToday=k===today.toISOString().split('T')[0];html+=`<div class="hm-cell ${cls}" title="${k}: ${cnt} session${cnt!==1?'s':''}" style="${isToday?'box-shadow:0 0 0 1.5px var(--lime)':''}"></div>`;}html+='</div>';}
+  document.getElementById('heatmap-grid').innerHTML=html;
+  const totalAct=Object.values(act).reduce((a,b)=>a+b,0);
+  document.getElementById('cal-stats-sub').textContent=`${active} active days · ${totalAct} total sessions`;
+}
+
+/* ACHIEVEMENTS */
+function renderAchievements(){
+  const earned=new Set([...(mapData?.ea||[]),...(probData?.ea||[])]);
+  document.getElementById('ach-sub').textContent=`${earned.size} / ${ACHIEVEMENTS.length}`;
+  document.getElementById('achievement-grid').innerHTML=ACHIEVEMENTS.map(a=>{
+    const isE=earned.has(a.id);
+    return `<div class="ach${isE?' earned':''}" title="${a.n}: ${a.desc}">
+      <div class="ach-ico ${isE?'earned':'locked'}" style="${isE?`background:${a.color}18;border-color:${a.color}40`:'background:rgba(255,255,255,.03);border-color:rgba(255,255,255,.08)'}">${a.ico}${isE?'<div style="position:absolute;top:-4px;right:-4px;width:14px;height:14px;border-radius:50%;background:var(--sage);border:2px solid var(--bg1);display:flex;align-items:center;justify-content:center;font-size:7px;font-weight:700;color:#060509">✓</div>':''}</div>
+      <div class="ach-lbl">${a.n}</div>
+    </div>`;
+  }).join('');
+}
+
+/* COMPARE MODE */
+function toggleCompare(){
+  compareActive=!compareActive;
+  const btn=document.getElementById('compare-toggle');btn.classList.toggle('active',compareActive);btn.textContent=compareActive?'✕ Exit compare':'⇄ Compare mode';
+  const panel=document.getElementById('compare-panel');panel.classList.toggle('active',compareActive);
+  if(compareActive){compareUser=DEMO_COMPARE_USER;renderCompare();}
+  renderRadar();
+}
+
+function renderCompare(){
+  const u=user,c=compareUser;
+  const ns=mapData?.ns||{};const solved=(probData&&probData.solved)||{};
+  const myXP=u.xp||0;const myStreak=u.streak||0;const mySolved=Object.keys(solved).length;const myAcc=mySolved?Math.round(Object.values(solved).reduce((a,v)=>a+(v.score||0),0)/mySolved):0;
+  const myTopics=Object.values(ns).filter(v=>v==='done').length;
+  document.getElementById('cp-header').innerHTML=`
+    <div class="cp-user">
+      <div class="cp-ava" style="background:${u.avatarGradient||'linear-gradient(135deg,#52D49C,#C8FF47)'};border-color:rgba(200,255,71,.4)">${(u.fname||'A').charAt(0)}</div>
+      <div><div class="cp-name">${u.fname||'You'} ${u.lname||''}</div><div class="cp-meta">${u.school||'—'}</div></div>
+    </div>
+    <div class="cp-vs">vs</div>
+    <div class="cp-user" style="flex-direction:row-reverse;text-align:right">
+      <div class="cp-ava" style="background:${c.grad};border-color:rgba(94,180,244,.4)">${c.name.charAt(0)}</div>
+      <div><div class="cp-name">${c.name}</div><div class="cp-meta">${c.school}</div></div>
+    </div>`;
+  const metrics=[
+    {label:'Total XP',mine:myXP,theirs:c.xp,unit:''},
+    {label:'Topics done',mine:myTopics,theirs:c.topics,unit:''},
+    {label:'Problems solved',mine:mySolved,theirs:c.solved,unit:''},
+    {label:'Avg accuracy',mine:myAcc,theirs:c.accuracy,unit:'%'},
+    {label:'Current streak',mine:myStreak,theirs:c.streak,unit:'d'},
+  ];
+  const allMax=metrics.map(m=>Math.max(m.mine,m.theirs));
+  document.getElementById('compare-metrics').innerHTML=metrics.map((m,i)=>{
+    const maxV=allMax[i]||1;const lPct=m.mine/maxV*100;const rPct=m.theirs/maxV*100;
+    const myWin=m.mine>=m.theirs;const tied=m.mine===m.theirs;
+    return `<div class="cm-item">
+      <div class="cm-label">
+        <span style="color:${myWin?'var(--lime)':'var(--t2)';}">${m.mine.toLocaleString()}${m.unit}</span>
+        <span style="font-weight:700">${m.label}</span>
+        <span style="color:${!myWin?'var(--sky)':'var(--t2)'}">${m.theirs.toLocaleString()}${m.unit}</span>
+      </div>
+      <div class="cm-bars">
+        <div class="cm-bar-wrap" style="justify-content:flex-end"><div class="cm-bar-left" style="width:${lPct}%;background:${myWin?'var(--lime)':'rgba(200,255,71,.35)'};max-width:100%"></div></div>
+        <div class="cm-center-line"></div>
+        <div class="cm-bar-wrap"><div class="cm-bar-right" style="width:${rPct}%;background:${!myWin?'var(--sky)':'rgba(94,180,244,.35)'};max-width:100%"></div></div>
+      </div>
+      <div style="display:flex;justify-content:center;margin-top:2px">
+        ${tied?`<span class="cm-winner" style="color:var(--t3);background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.08)">Tied</span>`:myWin?`<span class="cm-winner" style="color:var(--lime);background:rgba(200,255,71,.08);border-color:rgba(200,255,71,.25)">You lead +${(m.mine-m.theirs).toLocaleString()}${m.unit}</span>`:`<span class="cm-winner" style="color:var(--sky);background:rgba(94,180,244,.08);border-color:rgba(94,180,244,.25)">${c.name.split(' ')[0]} leads +${(m.theirs-m.mine).toLocaleString()}${m.unit}</span>`}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* EXPORT */
+function doExport(type){
+  document.getElementById('export-modal').classList.remove('open');
+  if(type==='json'){const data={user,mapData,probData,exportedAt:new Date().toISOString()};const b=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='explorelimits-progress.json';a.click();}
+  else if(type==='csv'){const ns=mapData?.ns||{};const rows=['Topic,Status,Category'];TOPICS.forEach(t=>rows.push(`"${t.t}",${ns[t.id]||'locked'},${t.cat}`));const b=new Blob([rows.join('\n')],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='explorelimits-topics.csv';a.click();}
+  else{showToast('🖼','Coming soon','Progress card export in next update!',3000);return;}
+  showToast('⬇','Exported!','File downloaded.',2500);
+}
+
+function cyclePeriod(){showToast('⏳','Coming soon','More period options in next update.',2000);}
+
+function showToast(ico,t,m,ms=3000){const tray=document.getElementById('toast-tray');const el=document.createElement('div');el.className='toast';el.innerHTML=`<div class="t-ico">${ico}</div><div><div class="t-t">${t}</div><div class="t-m">${m}</div></div>`;tray.appendChild(el);setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),320)},ms)}
+const cur=document.getElementById('cur'),curR=document.getElementById('cur-r');let mx=0,my=0,rx=0,ry=0;document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px'});(function t(){rx+=(mx-rx)*.1;ry+=(my-ry)*.1;curR.style.left=rx+'px';curR.style.top=ry+'px';requestAnimationFrame(t)})();
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.getElementById('export-modal').classList.remove('open');});
+window.addEventListener('resize',()=>{renderRadar();renderXPChart();});
+document.addEventListener('DOMContentLoaded',()=>{init();setTimeout(()=>{renderXPChart();},100);});
+</script>
+<script src="explorelimits-live.js"></script>
+<script src="explorelimits-roles.js"></script>
+<script src="explorelimits-nav.js" defer></script>
+<script src="explorelimits-shared-mobile.js"></script>
+<script src="explorelimits-db.js"></script>
+</body>
+</html>

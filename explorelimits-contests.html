@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="manifest" href="explorelimits-manifest.json"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Contests — ExploreLimits</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,600;1,700&family=Syne:wght@400;500;600;700;800&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=Lora:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/katex.min.css"/>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/contrib/auto-render.min.js"></script>
+<style>
+:root{
+  --bg:#060509;--bg1:#0D0B13;--bg2:#141119;--bg3:#1C1924;--bg4:#252230;--bg5:#33303F;
+  --lime:#C8FF47;--lime2:#A8D830;--sage:#52D49C;--gold:#F2C240;--amber:#F08830;
+  --rose:#EE6868;--sky:#5EB4F4;--violet:#9878EE;
+  --t1:#EDE8DC;--t2:#8A8478;--t3:#504A44;
+  --fd:"Cormorant Garamond",serif;--fb:"Lora",serif;--fu:"Syne",sans-serif;--fm:"DM Mono",monospace;
+  --e:cubic-bezier(.16,1,.3,1);--es:cubic-bezier(.34,1.56,.64,1);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--t1);font-family:var(--fu);-webkit-font-smoothing:antialiased;min-height:100vh;cursor:default;overflow-x:hidden}
+::selection{background:rgba(200,255,71,.18)}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-thumb{background:var(--bg5);border-radius:2px}
+body::before{content:"";position:fixed;inset:0;z-index:9;pointer-events:none;opacity:.02;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");background-size:160px;animation:grain 12s steps(8) infinite}
+@keyframes grain{0%{background-position:0 0}25%{background-position:-42px 22px}50%{background-position:18px -32px}75%{background-position:-18px 14px}100%{background-position:0 0}}
+.mesh{position:fixed;inset:0;z-index:0;pointer-events:none}
+.mesh::before{content:"";position:absolute;width:200%;height:200%;top:-50%;left:-50%;
+  background:radial-gradient(ellipse 55% 42% at 28% 36%,rgba(200,255,71,.022) 0%,transparent 55%),
+    radial-gradient(ellipse 44% 52% at 74% 64%,rgba(238,104,104,.016) 0%,transparent 55%),
+    radial-gradient(ellipse 34% 46% at 14% 82%,rgba(94,180,244,.012) 0%,transparent 55%);
+  animation:meshMove 22s ease-in-out infinite alternate}
+@keyframes meshMove{0%{transform:translate(0,0)}100%{transform:translate(-2%,3%) scale(1.04)}}
+#cur{position:fixed;z-index:9999;pointer-events:none;width:6px;height:6px;background:var(--lime);border-radius:50%;transform:translate(-50%,-50%);mix-blend-mode:normal}
+#cur-r{position:fixed;z-index:9998;pointer-events:none;width:28px;height:28px;border:1.5px solid rgba(200,255,71,.22);border-radius:50%;transform:translate(-50%,-50%);transition:width .32s var(--e),height .32s var(--e)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes scaleIn{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:scale(1)}}
+@keyframes draw{from{stroke-dashoffset:600}to{stroke-dashoffset:0}}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.38;transform:scale(1.35)}}
+@keyframes toastIn{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:translateX(0)}}
+@keyframes toastOut{from{opacity:1}to{opacity:0;transform:scale(.88) translateX(12px)}}
+@keyframes timerPulse{0%,100%{opacity:1}50%{opacity:.3}}
+@keyframes countdownRing{from{stroke-dashoffset:0}to{stroke-dashoffset:var(--rd)}}
+@keyframes urgentPulse{0%,100%{opacity:1}50%{opacity:.4}}
+@keyframes rankIn{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:translateX(0)}}
+@keyframes liveBlip{0%,100%{background:var(--rose);box-shadow:0 0 6px var(--rose)}50%{background:rgba(238,104,104,.3);box-shadow:none}}
+@keyframes submitAnim{0%{transform:scale(1)}40%{transform:scale(.95)}70%{transform:scale(1.04)}100%{transform:scale(1)}}
+@keyframes confettiFall{0%{transform:translateY(-20px) rotate(0);opacity:1}100%{transform:translateY(80px) rotate(720deg);opacity:0}}
+
+/* NAV */
+nav{position:sticky;top:0;z-index:500;height:56px;display:flex;align-items:center;padding:0 24px;background:rgba(6,5,9,.94);backdrop-filter:blur(24px) saturate(1.6);-webkit-backdrop-filter:blur(24px) saturate(1.6);border-bottom:1px solid rgba(255,255,255,.07);box-shadow:0 4px 16px rgba(0,0,0,.3)}
+nav::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(200,255,71,.5) 30%,rgba(82,212,156,.3) 70%,transparent);opacity:.8}
+nav::after{content:"";position:absolute;inset:0 0 auto;height:1px;background:linear-gradient(90deg,transparent,rgba(200,255,71,.55) 30%,rgba(82,212,156,.32) 60%,transparent)}
+.n-logo{display:flex;align-items:center;gap:9px;text-decoration:none;flex-shrink:0;margin-right:20px}
+.nm{font-family:var(--fd);font-size:22px;font-weight:700;font-style:italic;color:var(--t1);letter-spacing:-.02em;line-height:1;display:block}
+.nm em{color:var(--lime);font-style:normal}
+.ns{font-family:var(--fm);font-size:7px;color:var(--t3);letter-spacing:.22em;text-transform:uppercase;display:block;margin-top:-1px}
+.n-links{display:flex;gap:1px;margin-right:auto}
+.nl{padding:5px 12px;border-radius:6px;font-size:12px;font-weight:600;color:var(--t2);background:none;border:none;cursor:pointer;transition:all .14s;text-decoration:none}
+.nl:hover{color:var(--t1);background:rgba(255,255,255,.05)}
+.nl.on{color:var(--t1);position:relative}.nl.on::after{content:"";position:absolute;bottom:2px;left:12px;right:12px;height:1.5px;background:var(--lime);border-radius:1px}
+.n-ava{width:28px;height:28px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-weight:700;font-size:13px;font-style:italic;color:#060509;cursor:pointer;margin-left:8px}
+
+/* ═══ VIEWS ═══ */
+.view{display:none;position:relative;z-index:1}
+.view.active{display:block}
+
+/* ─── LOBBY VIEW ─── */
+.lobby{max-width:1100px;margin:0 auto;padding:36px 24px 80px}
+/* Hero */
+.lobby-hero{margin-bottom:36px;animation:fadeUp .6s var(--e) both}
+.lh-eyebrow{font-family:var(--fm);font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--rose);margin-bottom:9px;display:flex;align-items:center;gap:8px}
+.lh-eyebrow::before{content:"";width:22px;height:1px;background:var(--rose)}
+.lh-title{font-family:var(--fd);font-size:clamp(38px,5vw,62px);font-weight:700;font-style:italic;color:var(--t1);font-optical-sizing:auto;letter-spacing:-.03em;line-height:1.06;margin-bottom:10px}
+.lh-title em{color:var(--rose);font-style:normal}
+.lh-sub{font-family:var(--fb);font-size:15px;color:var(--t2);line-height:1.72;max-width:500px}
+/* Contest grid */
+.contest-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px;margin-bottom:32px}
+/* Contest card */
+.contest-card{background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.08);border-radius:16px;overflow:hidden;cursor:pointer;transition:all .2s;position:relative}
+.contest-card:hover{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.14);transform:translateY(-3px);box-shadow:0 12px 28px rgba(0,0,0,.45)}
+.cc-header{padding:18px 20px 14px;position:relative}
+.cc-status-bar{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.cc-live{display:flex;align-items:center;gap:5px;font-family:var(--fm);font-size:8px;letter-spacing:.12em;text-transform:uppercase}
+.cc-live-dot{width:6px;height:6px;border-radius:50%;animation:liveBlip 1.2s ease-in-out infinite}
+.cc-soon{font-family:var(--fm);font-size:8px;color:var(--gold);letter-spacing:.1em;text-transform:uppercase}
+.cc-ended{font-family:var(--fm);font-size:8px;color:var(--t3);letter-spacing:.1em;text-transform:uppercase}
+.cc-oly{font-family:var(--fm);font-size:8px;border-radius:4px;padding:2px 8px;border:1px solid;margin-left:auto}
+.cc-title{font-family:var(--fd);font-size:22px;font-weight:700;font-style:italic;color:var(--t1);font-optical-sizing:auto;letter-spacing:-.01em;margin-bottom:5px}
+.cc-sub{font-family:var(--fb);font-size:13px;color:var(--t2);line-height:1.6;margin-bottom:12px;font-style:italic}
+.cc-meta{display:flex;gap:10px;flex-wrap:wrap}
+.cc-m{font-family:var(--fm);font-size:9px;color:var(--t3);display:flex;align-items:center;gap:4px}
+.cc-footer{padding:12px 20px;border-top:1px solid rgba(255,255,255,.07);display:flex;align-items:center;justify-content:space-between}
+.cc-participants{font-family:var(--fm);font-size:9px;color:var(--t3)}
+.cc-btn{padding:7px 16px;border-radius:8px;font-family:var(--fu);font-size:12.5px;font-weight:700;cursor:pointer;border:none;transition:all .15s}
+.cc-btn-live{background:var(--rose);color:#fff}
+.cc-btn-live:hover{background:#f54444}
+.cc-btn-soon{background:rgba(242,196,64,.12);color:var(--gold);border:1px solid rgba(242,196,64,.3)}
+.cc-btn-ended{background:rgba(255,255,255,.07);color:var(--t2);border:1px solid rgba(255,255,255,.12)}
+.cc-btn-ended:hover{background:rgba(255,255,255,.12);color:var(--t1)}
+/* Countdown badge */
+.cc-countdown{font-family:var(--fm);font-size:10px;font-weight:700;background:rgba(242,196,64,.1);border:1px solid rgba(242,196,64,.25);border-radius:6px;padding:3px 9px;color:var(--gold)}
+/* Archive stats */
+.archive-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:28px;animation:fadeUp .5s var(--e) .1s both}
+.as-card{background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:14px 16px}
+.as-n{font-family:var(--fd);font-size:28px;font-weight:700;font-style:italic;font-optical-sizing:auto;line-height:1;margin-bottom:3px}
+.as-l{font-family:var(--fm);font-size:8.5px;color:var(--t3);letter-spacing:.1em;text-transform:uppercase}
+
+/* ─── CONTEST VIEW (during contest) ─── */
+.contest-shell{display:grid;grid-template-columns:260px 1fr 280px;height:calc(100vh - 54px);overflow:hidden}
+
+/* Left: problem list */
+.prob-list-panel{background:rgba(13,11,19,.98);border-right:1px solid rgba(255,255,255,.08);display:flex;flex-direction:column;overflow:hidden}
+.plp-header{padding:14px 16px;border-bottom:1px solid rgba(255,255,255,.07);flex-shrink:0}
+.plp-contest-name{font-family:var(--fd);font-size:16px;font-weight:600;font-style:italic;color:var(--t1);font-optical-sizing:auto;margin-bottom:3px}
+.plp-meta{font-family:var(--fm);font-size:8.5px;color:var(--t3)}
+/* Big timer */
+.plp-timer-wrap{padding:14px 16px;border-bottom:1px solid rgba(255,255,255,.07);flex-shrink:0;display:flex;flex-direction:column;align-items:center;gap:8px}
+.plp-timer{font-family:var(--fd);font-size:44px;font-weight:700;font-style:italic;color:var(--t1);font-optical-sizing:auto;line-height:1;letter-spacing:-.02em;text-align:center}
+.plp-timer.warning{color:var(--rose);animation:timerPulse 1s ease-in-out infinite}
+.plp-timer.critical{color:var(--rose)}
+.plp-timer-label{font-family:var(--fm);font-size:8px;color:var(--t3);letter-spacing:.1em;text-transform:uppercase}
+/* Circular timer */
+.timer-ring-wrap{position:relative;width:100px;height:100px;flex-shrink:0}
+.timer-ring-wrap svg{width:100px;height:100px}
+.tr-bg{fill:none;stroke:rgba(255,255,255,.06);stroke-width:6}
+.tr-fill{fill:none;stroke-width:6;stroke-linecap:round;transition:stroke-dashoffset .5s linear}
+.timer-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.tc-time{font-family:var(--fd);font-size:18px;font-weight:700;font-style:italic;font-optical-sizing:auto;line-height:1}
+.tc-label{font-family:var(--fm);font-size:7px;color:var(--t3);letter-spacing:.1em}
+/* Problem items */
+.plp-probs{flex:1;overflow-y:auto;padding:8px}
+.plp-probs::-webkit-scrollbar{width:2px}
+.plp-prob-item{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:8px;cursor:pointer;transition:all .13s;margin-bottom:2px;border:1px solid transparent}
+.plp-prob-item:hover{background:rgba(255,255,255,.05)}
+.plp-prob-item.active{background:rgba(200,255,71,.07);border-color:rgba(200,255,71,.25)}
+.plp-prob-item.solved{border-color:rgba(82,212,156,.2)}
+.plp-prob-item.partial{border-color:rgba(242,196,64,.2)}
+.plp-prob-item.attempted{border-color:rgba(238,104,104,.15)}
+.ppi-num{font-family:var(--fm);font-size:9.5px;font-weight:700;width:20px;flex-shrink:0;text-align:center}
+.ppi-title{font-family:var(--fu);font-size:12px;font-weight:600;color:var(--t1);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ppi-pts{font-family:var(--fm);font-size:9px;color:var(--t3);flex-shrink:0}
+.ppi-status{font-size:11px;flex-shrink:0;width:16px;text-align:center}
+/* Score summary */
+.plp-score{padding:12px 16px;border-top:1px solid rgba(255,255,255,.07);flex-shrink:0}
+.plp-score-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px}
+.plp-score-label{font-family:var(--fm);font-size:9px;color:var(--t3)}
+.plp-score-val{font-family:var(--fd);font-size:22px;font-weight:700;font-style:italic;color:var(--lime);font-optical-sizing:auto;line-height:1}
+.plp-progress-track{height:4px;background:rgba(255,255,255,.07);border-radius:2px;overflow:hidden}
+.plp-progress-fill{height:100%;background:linear-gradient(90deg,var(--lime2),var(--lime));border-radius:2px;transition:width .5s var(--e)}
+/* Submit all */
+.plp-submit-btn{width:100%;padding:10px;background:var(--rose);color:#fff;border:none;border-radius:9px;font-family:var(--fu);font-size:14px;font-weight:700;cursor:pointer;transition:all .18s;margin-top:8px}
+.plp-submit-btn:hover{background:#f54444;transform:translateY(-1px)}
+.plp-submit-btn:disabled{opacity:.4;pointer-events:none}
+
+/* Center: problem workspace */
+.contest-workspace{display:flex;flex-direction:column;overflow:hidden}
+/* Problem header */
+.cw-header{display:flex;align-items:center;gap:12px;padding:12px 20px;border-bottom:1px solid rgba(255,255,255,.07);background:rgba(13,11,19,.7);flex-shrink:0}
+.cw-num{font-family:var(--fm);font-size:9px;color:var(--t3);letter-spacing:.1em;text-transform:uppercase;flex-shrink:0}
+.cw-title{font-family:var(--fd);font-size:22px;font-weight:600;font-style:italic;color:var(--t1);font-optical-sizing:auto;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cw-pts{font-family:var(--fd);font-size:20px;font-weight:700;font-style:italic;color:var(--lime);font-optical-sizing:auto;line-height:1;flex-shrink:0}
+.cw-pts-l{font-family:var(--fm);font-size:8px;color:var(--t3)}
+/* Problem body */
+.cw-body{flex:1;overflow-y:auto;padding:20px 24px;display:grid;grid-template-rows:1fr auto}
+.cw-body::-webkit-scrollbar{width:3px}
+.prob-text{font-family:var(--fb);font-size:14.5px;color:var(--t1);line-height:1.84}
+.prob-text p{margin-bottom:12px}
+.prob-text .given-data{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.09);border-radius:9px;padding:12px 14px;margin:12px 0;font-family:var(--fm);font-size:12.5px;line-height:1.8}
+.prob-text .given-data .gd-label{font-size:9px;color:var(--t3);letter-spacing:.12em;text-transform:uppercase;margin-bottom:7px;font-family:var(--fm)}
+/* Answer area */
+.cw-answer-wrap{border-top:1px solid rgba(255,255,255,.07);padding:14px 24px;flex-shrink:0;background:rgba(6,5,9,.5)}
+.caw-header{display:flex;align-items:center;gap:9px;margin-bottom:8px}
+.caw-label{font-family:var(--fm);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--lime)}
+.caw-type{font-family:var(--fm);font-size:8px;color:var(--t3);background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);border-radius:4px;padding:1px 7px}
+.caw-saved{font-family:var(--fm);font-size:8.5px;color:var(--sage);margin-left:auto;display:none}
+.caw-saved.show{display:flex;align-items:center;gap:4px}
+.caw-row{display:flex;gap:8px}
+.caw-input{flex:1;background:rgba(255,255,255,.05);border:1.5px solid rgba(200,255,71,.2);border-radius:9px;padding:10px 14px;font-family:var(--fu);font-size:14px;color:var(--t1);outline:none;transition:all .2s}
+.caw-input:focus{border-color:rgba(200,255,71,.5);background:rgba(200,255,71,.04)}
+.caw-input::placeholder{color:var(--t3);font-size:13px;font-style:italic}
+.caw-input.saved-state{border-color:rgba(82,212,156,.4)}
+.caw-save-btn{padding:10px 18px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:9px;font-family:var(--fu);font-size:13px;font-weight:700;color:var(--t2);cursor:pointer;transition:all .15s;flex-shrink:0}
+.caw-save-btn:hover{background:rgba(255,255,255,.12);color:var(--t1)}
+.caw-save-btn.saved{background:rgba(82,212,156,.1);border-color:rgba(82,212,156,.3);color:var(--sage)}
+/* Partial answers (multi-part) */
+.caw-parts{display:flex;flex-direction:column;gap:6px;margin-bottom:8px}
+.caw-part-row{display:grid;grid-template-columns:40px 1fr;gap:8px;align-items:center}
+.caw-part-lbl{font-family:var(--fm);font-size:9px;color:var(--t3);text-align:right}
+
+/* Right: live leaderboard */
+.live-lb-panel{background:rgba(13,11,19,.98);border-left:1px solid rgba(255,255,255,.08);display:flex;flex-direction:column;overflow:hidden}
+.llb-header{padding:14px 16px 10px;border-bottom:1px solid rgba(255,255,255,.07);flex-shrink:0}
+.llb-title{font-family:var(--fd);font-size:17px;font-weight:600;font-style:italic;color:var(--t1);font-optical-sizing:auto;margin-bottom:3px;display:flex;align-items:center;gap:8px}
+.llb-live-dot{width:6px;height:6px;border-radius:50%;animation:liveBlip 1.2s ease-in-out infinite;flex-shrink:0}
+.llb-sub{font-family:var(--fm);font-size:8.5px;color:var(--t3)}
+/* Leaderboard rows */
+.llb-rows{flex:1;overflow-y:auto;padding:6px 8px}
+.llb-rows::-webkit-scrollbar{width:2px}
+.llb-row{display:grid;grid-template-columns:28px 1fr auto;gap:8px;align-items:center;padding:8px 9px;border-radius:8px;transition:all .15s;margin-bottom:2px;border:1px solid transparent;animation:rankIn .3s var(--e) both}
+.llb-row:hover{background:rgba(255,255,255,.04)}
+.llb-row.me{background:rgba(200,255,71,.05)!important;border-color:rgba(200,255,71,.2)}
+.llb-rank{font-family:var(--fd);font-size:16px;font-weight:700;font-style:italic;font-optical-sizing:auto;text-align:center;color:var(--t3);line-height:1}
+.llb-rank.r1{color:var(--gold)}.llb-rank.r2{color:var(--t2)}.llb-rank.r3{color:var(--amber)}
+.llb-user{min-width:0}
+.llb-name{font-family:var(--fu);font-size:12px;font-weight:600;color:var(--t1);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:flex;align-items:center;gap:5px}
+.llb-you{font-family:var(--fm);font-size:7px;color:var(--lime);background:rgba(200,255,71,.1);border-radius:3px;padding:1px 4px}
+.llb-prog{display:flex;gap:2px;margin-top:3px}
+.llb-prog-dot{width:8px;height:8px;border-radius:2px}
+.ld-solved{background:var(--sage)}.ld-partial{background:var(--gold)}.ld-blank{background:rgba(255,255,255,.08)}.ld-wrong{background:var(--rose)}
+.llb-score{font-family:var(--fd);font-size:19px;font-weight:700;font-style:italic;font-optical-sizing:auto;line-height:1;color:var(--t1);text-align:right;flex-shrink:0}
+.llb-score.me-score{color:var(--lime)}
+/* Delta indicator */
+.llb-delta{font-family:var(--fm);font-size:8px;text-align:right;margin-top:2px}
+.delta-up{color:var(--sage)}.delta-dn{color:var(--rose)}.delta-eq{color:var(--t3)}
+/* My position callout */
+.llb-my-pos{padding:10px 16px;border-top:1px solid rgba(255,255,255,.07);flex-shrink:0;background:rgba(200,255,71,.04)}
+.llb-my-rank{font-family:var(--fd);font-size:30px;font-weight:700;font-style:italic;color:var(--lime);font-optical-sizing:auto;line-height:1;margin-bottom:2px}
+.llb-my-label{font-family:var(--fm);font-size:8.5px;color:var(--t3)}
+
+/* ─── RESULTS VIEW ─── */
+.results-view{max-width:800px;margin:0 auto;padding:40px 24px 80px;position:relative;z-index:1}
+.rv-title{font-family:var(--fd);font-size:clamp(36px,5vw,56px);font-weight:700;font-style:italic;color:var(--t1);font-optical-sizing:auto;letter-spacing:-.03em;text-align:center;margin-bottom:6px;animation:fadeUp .6s var(--e) both}
+.rv-sub{font-family:var(--fb);font-size:15px;color:var(--t2);text-align:center;margin-bottom:32px;animation:fadeUp .6s var(--e) .06s both}
+/* Score big */
+.rv-score-wrap{display:flex;justify-content:center;margin-bottom:32px;animation:scaleIn .5s var(--e) .1s both}
+.rv-score-circle{position:relative;width:180px;height:180px}
+.rv-score-circle svg{width:180px;height:180px}
+.rv-bg{fill:none;stroke:rgba(255,255,255,.06);stroke-width:10}
+.rv-fill{fill:none;stroke-width:10;stroke-linecap:round;transition:stroke-dashoffset 2s var(--e)}
+.rv-inner{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.rv-pct{font-family:var(--fd);font-size:46px;font-weight:700;font-style:italic;font-optical-sizing:auto;line-height:1;animation:fadeUp .6s var(--e) .4s both}
+.rv-pts{font-family:var(--fm);font-size:11px;color:var(--t3);margin-top:4px}
+/* Problems breakdown */
+.rv-problems{display:flex;flex-direction:column;gap:10px;margin-bottom:28px;animation:fadeUp .5s var(--e) .16s both}
+.rv-prob-card{background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:14px 18px;display:grid;grid-template-columns:32px 1fr auto;gap:12px;align-items:center;cursor:pointer;transition:all .15s}
+.rv-prob-card:hover{background:rgba(255,255,255,.05);transform:translateX(3px)}
+.rv-prob-num{font-family:var(--fd);font-size:22px;font-weight:700;font-style:italic;color:var(--t3);font-optical-sizing:auto;line-height:1;text-align:center}
+.rv-prob-info{min-width:0}
+.rv-prob-title{font-family:var(--fu);font-size:13px;font-weight:700;color:var(--t1);margin-bottom:3px}
+.rv-prob-bar{display:flex;gap:4px;align-items:center}
+.rv-prob-bar-track{flex:1;height:4px;background:rgba(255,255,255,.07);border-radius:2px;overflow:hidden;max-width:200px}
+.rv-prob-bar-fill{height:100%;border-radius:2px;transition:width 1.5s var(--e)}
+.rv-prob-pct{font-family:var(--fm);font-size:9px;color:var(--t3)}
+.rv-prob-score{font-family:var(--fd);font-size:24px;font-weight:700;font-style:italic;font-optical-sizing:auto;line-height:1;flex-shrink:0}
+/* Stats */
+.rv-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:24px;animation:fadeUp .5s var(--e) .2s both}
+.rv-stat{background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.07);border-radius:10px;padding:13px;text-align:center}
+.rv-stat-n{font-family:var(--fd);font-size:26px;font-weight:700;font-style:italic;font-optical-sizing:auto;line-height:1;margin-bottom:3px}
+.rv-stat-l{font-family:var(--fm);font-size:8.5px;color:var(--t3);letter-spacing:.08em}
+/* Final leaderboard */
+.rv-lb{animation:fadeUp .5s var(--e) .28s both}
+.rv-lb-title{font-family:var(--fd);font-size:22px;font-weight:600;font-style:italic;color:var(--t1);font-optical-sizing:auto;margin-bottom:14px}
+.rv-lb-row{display:grid;grid-template-columns:36px 1fr auto;gap:10px;align-items:center;padding:10px 14px;border:1px solid rgba(255,255,255,.06);border-top:none;background:rgba(255,255,255,.018);transition:background .13s}
+.rv-lb-row:first-of-type{border-radius:10px 10px 0 0;border-top:1px solid rgba(255,255,255,.06)}
+.rv-lb-row:last-child{border-radius:0 0 10px 10px}
+.rv-lb-row:hover{background:rgba(255,255,255,.04)}
+.rv-lb-row.me{background:rgba(200,255,71,.04)!important;border-color:rgba(200,255,71,.2)!important}
+/* Actions */
+.rv-actions{display:flex;gap:10px;justify-content:center;margin-top:24px;animation:fadeUp .5s var(--e) .32s both}
+.rv-btn{padding:11px 22px;border-radius:10px;font-family:var(--fu);font-size:14px;font-weight:700;cursor:pointer;border:1px solid;transition:all .15s}
+.rv-btn-primary{background:var(--lime);color:#060509;border-color:var(--lime)}
+.rv-btn-primary:hover{background:#dcff50}
+.rv-btn-ghost{background:none;color:var(--t2);border-color:rgba(255,255,255,.14)}
+.rv-btn-ghost:hover{color:var(--t1)}
+
+/* Confetti */
+.confetti-piece{position:fixed;width:8px;height:8px;border-radius:2px;pointer-events:none;z-index:9999;animation:confettiFall 1.5s ease-in forwards}
+
+/* Toast */
+.toast-tray{position:fixed;top:64px;right:14px;z-index:9999;display:flex;flex-direction:column;gap:5px;pointer-events:none}
+.toast{background:rgba(13,11,19,.96);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:9px 13px;display:flex;align-items:center;gap:9px;box-shadow:0 8px 26px rgba(0,0,0,.65);max-width:290px;pointer-events:auto;animation:toastIn .3s var(--e)}
+.toast.out{animation:toastOut .28s ease forwards}
+.t-ico{font-size:14px;flex-shrink:0}.t-t{font-family:var(--fu);font-size:11.5px;font-weight:700;color:var(--t1);margin-bottom:1px}.t-m{font-family:var(--fm);font-size:9px;color:var(--t2)}
+
+@media(max-width:1100px){.contest-shell{grid-template-columns:220px 1fr 0}.live-lb-panel{display:none}}
+@media(max-width:800px){.contest-shell{grid-template-columns:1fr}.prob-list-panel{display:none}}
+
+/* ═══════════ OLYMPATH SHARED MOBILE NAV ═══════════ */
+@media(max-width:640px){
+  .n-links{display:none !important}
+  .n-mob-burger{display:flex !important}
+  .op-mob-menu{display:block !important}
+  .op-mob-bottom-nav{display:grid !important}
+  body{padding-bottom:60px}
+}
+.op-mob-menu{
+  display:none;position:fixed;top:54px;left:0;right:0;z-index:9800;
+  background:rgba(6,5,9,.97);backdrop-filter:blur(24px);
+  border-bottom:1px solid rgba(255,255,255,.08);padding:10px 14px 16px;
+  pointer-events:none;opacity:0;transform:translateY(-4px);
+  transition:opacity .22s ease,transform .22s cubic-bezier(.16,1,.3,1);
+}
+.op-mob-menu.active{pointer-events:auto;opacity:1;transform:translateY(0)}
+.op-mm-a{display:block;padding:10px 10px;border-radius:8px;font-family:var(--fu);font-size:14px;font-weight:500;color:var(--t2);text-decoration:none;transition:all .13s}
+.op-mm-a:hover,.op-mm-a.on{color:var(--t1);background:rgba(255,255,255,.05)}
+.op-mob-bottom-nav{
+  display:none;position:fixed;bottom:0;left:0;right:0;z-index:9700;
+  background:rgba(6,5,9,.96);backdrop-filter:blur(20px);
+  border-top:1px solid rgba(255,255,255,.08);
+  padding:6px 0 max(6px,env(safe-area-inset-bottom));
+  grid-template-columns:repeat(5,1fr);text-align:center;
+}
+.op-bn-a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;text-decoration:none}
+.op-bn-ico{font-size:18px;line-height:1;color:var(--t3)}
+.op-bn-lb{font-family:var(--fu);font-size:9px;font-weight:600;color:var(--t3)}
+.op-bn-a.on .op-bn-ico,.op-bn-a.on .op-bn-lb{color:var(--lime)}
+/* ═══════════════════════════════════════════════════ */
+</style>
+<script src="explorelimits-auth-guard.js" data-role="student"></script>
+<script src="explorelimits-shared.js"></script>
+  <meta property="og:title" content="Contests — ExploreLimits"/>
+  <meta property="og:description" content="Live and practice chemistry olympiad contests. VsOSh simulator, Mendeleev archive, weekly sprints."/>
+  <meta property="og:type" content="website"/>
+  <meta property="og:site_name" content="ExploreLimits"/>
+  <meta property="og:image" content="https://iplgyolprjffsmzlygpk.supabase.co/storage/v1/object/public/assets/og-image.png"/>
+  <meta name="twitter:card" content="summary"/>
+  <meta name="twitter:title" content="Contests — ExploreLimits"/>
+  <meta name="twitter:description" content="Live and practice chemistry olympiad contests. VsOSh simulator, Mendeleev archive, weekly sprints."/>
+  <meta name="description" content="Live and practice chemistry olympiad contests. VsOSh simulator, Mendeleev archive, weekly sprints."/>
+<link rel="stylesheet" href="explorelimits-design.css"/>
+<link rel="stylesheet" href="explorelimits-mobile.css"/>
+</head>
+<body data-page="contests">
+<div class="mesh"></div>
+<div id="cur"></div><div id="cur-r"></div>
+<div class="toast-tray" id="toast-tray"></div>
+
+
+<!-- ══ LOBBY VIEW ══ -->
+<div class="view active" id="view-lobby">
+  <div class="lobby">
+    <div class="lobby-hero">
+      <div class="lh-eyebrow">Virtual Olympiad Mode</div>
+      <h1 class="lh-title">Chemistry <em>contests</em></h1>
+      <p class="lh-sub">Timed virtual olympiads. Solve under real conditions, see live rankings, analyse your performance.</p>
+    </div>
+    <div class="archive-stats">
+      <div class="as-card"><div class="as-n" style="color:var(--lime)">24</div><div class="as-l">Total contests</div></div>
+      <div class="as-card"><div class="as-n" style="color:var(--rose)">1</div><div class="as-l">Live now</div></div>
+      <div class="as-card"><div class="as-n" style="color:var(--sky)">2,412</div><div class="as-l">Participants</div></div>
+      <div class="as-card"><div class="as-n" style="color:var(--gold)">18,400</div><div class="as-l">Total attempts</div></div>
+    </div>
+    <div class="contest-grid" id="contest-grid"></div>
+  </div>
+</div>
+
+<!-- ══ CONTEST VIEW ══ -->
+<div class="view" id="view-contest">
+  <div class="contest-shell">
+    <!-- Problem list -->
+    <div class="prob-list-panel">
+      <div class="plp-header">
+        <div class="plp-contest-name" id="plp-contest-name">—</div>
+        <div class="plp-meta" id="plp-meta">—</div>
+      </div>
+      <div class="plp-timer-wrap">
+        <div class="timer-ring-wrap">
+          <svg viewBox="0 0 100 100">
+            <circle class="tr-bg" cx="50" cy="50" r="44"/>
+            <circle class="tr-fill" id="tr-fill" cx="50" cy="50" r="44" stroke="var(--lime)" stroke-dasharray="276.5" stroke-dashoffset="0" transform="rotate(-90 50 50)"/>
+          </svg>
+          <div class="timer-center">
+            <div class="tc-time" id="tc-time" style="color:var(--lime)">00:00</div>
+            <div class="tc-label">remaining</div>
+          </div>
+        </div>
+      </div>
+      <div class="plp-probs" id="plp-probs"></div>
+      <div class="plp-score">
+        <div class="plp-score-row">
+          <span class="plp-score-label">Your score</span>
+          <span class="plp-score-val" id="plp-score-val">0</span>
+        </div>
+        <div class="plp-progress-track"><div class="plp-progress-fill" id="plp-prog-fill" style="width:0%"></div></div>
+        <button class="plp-submit-btn" id="plp-submit-btn" onclick="submitContest()">Submit contest</button>
+      </div>
+    </div>
+    <!-- Workspace -->
+    <div class="contest-workspace">
+      <div class="cw-header">
+        <span class="cw-num" id="cw-num">Problem 1</span>
+        <span class="cw-title" id="cw-title">—</span>
+        <div style="text-align:right;flex-shrink:0">
+          <div class="cw-pts" id="cw-pts">—</div>
+          <div class="cw-pts-l">points</div>
+        </div>
+      </div>
+      <div class="cw-body">
+        <div class="prob-text" id="cw-prob-text">Select a problem to begin.</div>
+        <div class="cw-answer-wrap">
+          <div class="caw-header">
+            <span class="caw-label">Your answer</span>
+            <span class="caw-type" id="caw-type">—</span>
+            <div class="caw-saved" id="caw-saved">✓ Saved</div>
+          </div>
+          <div class="caw-parts" id="caw-parts" style="display:none"></div>
+          <div class="caw-row">
+            <input class="caw-input" id="caw-input" type="text" placeholder="Enter your answer here…" onkeydown="if(event.key==='Enter')saveAnswer()" oninput="onContestAnswerInput()" aria-label="Contest answer"/>
+            <button class="caw-save-btn" id="caw-save-btn" onclick="saveAnswer()">Save ↵</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- Live leaderboard -->
+    <div class="live-lb-panel">
+      <div class="llb-header">
+        <div class="llb-title"><div class="llb-live-dot" style="background:var(--rose)"></div>Live Rankings</div>
+        <div class="llb-sub" id="llb-sub">— participants</div>
+      </div>
+      <div class="llb-rows" id="llb-rows"></div>
+      <div class="llb-my-pos">
+        <div class="llb-my-rank" id="llb-my-rank">#—</div>
+        <div class="llb-my-label">Your position</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ RESULTS VIEW ══ -->
+<div class="view" id="view-results">
+  <div class="results-view">
+    <div class="rv-title" id="rv-title">Contest Complete!</div>
+    <div class="rv-sub" id="rv-sub">—</div>
+    <div class="rv-score-wrap">
+      <div class="rv-score-circle">
+        <svg viewBox="0 0 180 180"><circle class="rv-bg" cx="90" cy="90" r="80"/><circle class="rv-fill" id="rv-ring" cx="90" cy="90" r="80" stroke="var(--lime)" stroke-dasharray="502" stroke-dashoffset="502" transform="rotate(-90 90 90)"/></svg>
+        <div class="rv-inner"><div class="rv-pct" id="rv-pct">0%</div><div class="rv-pts" id="rv-pts-lbl">0 / 0 pts</div></div>
+      </div>
+    </div>
+    <div class="rv-problems" id="rv-problems"></div>
+    <div class="rv-stats" id="rv-stats"></div>
+    <div class="rv-lb">
+      <div class="rv-lb-title">Final standings</div>
+      <div id="rv-lb-rows"></div>
+    </div>
+    <div class="rv-actions">
+      <button class="rv-btn rv-btn-primary" onclick="showView('lobby')">Browse more contests</button>
+      <button class="rv-btn rv-btn-ghost" onclick="reviewContest()">Review solutions</button>
+      <button class="rv-btn rv-btn-ghost" onclick="window.location.href='explorelimits-profile.html'">My profile</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ══════════════════════════════════════════════════════════════
+   ExploreLimits Contests — Full Contest System
+══════════════════════════════════════════════════════════════ */
+
+const LS_AUTH='explorelimits_user_v1', LS_CONTEST='explorelimits_contest_v1';
+
+let user = null;
+let activeContest = null;
+let contestTimerSec = 0;
+let contestInterval = null;
+let currentProbIdx = 0;
+let contestAnswers = {};
+let lbUpdateInterval = null;
+
+/* ══════════════════════════════════════════════════════════════
+   CONTEST DATA
+══════════════════════════════════════════════════════════════ */
+const CONTESTS = [
+  {
+    id: 'vsosh-2024-sim',
+    title: 'VsOSh 2024 Simulator',
+    subtitle: 'Regional stage · 8 problems · 4 hours',
+    status: 'live', // 'live' | 'upcoming' | 'ended'
+    olympiad: 'VsOSh',
+    olyColor: '#C8FF47',
+    duration: 240 * 60, // 4h in seconds (demo: 30 min)
+    demoMode: true,
+    participants: 312,
+    totalPts: 80,
+    problems: [
+      { id:'p1', title:'Electron Configuration', topic:'Atomic Structure', pts:10, type:'config',
+        statement:`<p>Write the ground state electron configuration of <strong>Cr</strong> (Z=24). Explain why this configuration deviates from the expected Aufbau order.</p>
+        <div class="given-data"><div class="gd-label">Given</div>Z(Cr) = 24</div>`,
+        expected:'[Ar] 3d5 4s1', acceptedForms:['1s2 2s2 2p6 3s2 3p6 3d5 4s1'] },
+      { id:'p2', title:'Stoichiometry: Combustion', topic:'Stoichiometry', pts:10, type:'numeric',
+        statement:`<p>A gaseous fuel contains 80.0% CH₄ and 20.0% C₂H₆ by volume. Calculate the mass (in grams) of CO₂ produced when 10.0 L of this fuel (measured at STP) is completely combusted.</p>
+        <div class="given-data"><div class="gd-label">Given</div>STP: T = 0°C, P = 1 atm · M(CO₂) = 44.01 g/mol</div>`,
+        expected:'24.4', acceptedForms:['24.4 g','24.5 g'] },
+      { id:'p3', title:'Acid-Base Equilibrium', topic:'Acid-Base', pts:10, type:'numeric',
+        statement:`<p>Calculate the pH of a solution obtained by mixing 50 mL of 0.100 M CH₃COOH with 25 mL of 0.100 M NaOH at 25°C.</p>
+        <div class="given-data"><div class="gd-label">Given</div>Ka(CH₃COOH) = 1.75 × 10⁻⁵</div>`,
+        expected:'4.74', acceptedForms:['4.75'] },
+      { id:'p4', title:'Electrochemistry: Nernst', topic:'Electrochemistry', pts:10, type:'numeric',
+        statement:`<p>Calculate the cell potential at 25°C for the electrochemical cell: Zn|Zn²⁺(0.010 M)||Cu²⁺(2.00 M)|Cu</p>
+        <p>$E°_{cell} = 1.10\\text{ V}$, use the Nernst equation: $E = E° - \\frac{RT}{nF}\\ln Q$</p>`,
+        expected:'1.160', acceptedForms:['1.16 V','1.16'] },
+      { id:'p5', title:'Organic Synthesis', topic:'Organic Chemistry', pts:10, type:'formula',
+        statement:`<p>What is the major product of the reaction of 2-bromopropane with sodium hydroxide (aqueous, dilute) at 25°C?</p>
+        <p>Name the mechanism and state whether it proceeds with retention or inversion of configuration.</p>`,
+        expected:'C3H7OH', acceptedForms:['(CH3)2CHOH','propan-2-ol','2-propanol'] },
+      { id:'p6', title:'Thermodynamics: Gibbs', topic:'Thermodynamics', pts:10, type:'numeric',
+        statement:`<p>For the reaction N₂(g) + 3H₂(g) → 2NH₃(g) at 500°C:</p>
+        <div class="given-data"><div class="gd-label">Given at 25°C</div>$\\Delta H° = -92.4\\text{ kJ/mol}$<br>$\\Delta S° = -198.1\\text{ J/mol·K}$</div>
+        <p>Calculate $\\Delta G°$ at 500°C (773 K). Is the reaction spontaneous?</p>`,
+        expected:'61', acceptedForms:['61 kJ/mol','+61','61.1'] },
+      { id:'p7', title:'Chemical Kinetics: Rate Law', topic:'Chemical Kinetics', pts:10, type:'numeric',
+        statement:`<p>The following data were obtained for 2A + B → C:</p>
+        <table><tr><th>[A] (M)</th><th>[B] (M)</th><th>Rate (M/s)</th></tr>
+        <tr><td>0.100</td><td>0.100</td><td>2.0×10⁻⁴</td></tr>
+        <tr><td>0.200</td><td>0.100</td><td>4.0×10⁻⁴</td></tr>
+        <tr><td>0.100</td><td>0.200</td><td>8.0×10⁻⁴</td></tr></table>
+        <p>Determine the rate constant k (M⁻² s⁻¹).</p>`,
+        expected:'0.200', acceptedForms:['0.20','2.0e-1'] },
+      { id:'p8', title:'Coordination Chemistry', topic:'Inorganic Chemistry', pts:10, type:'formula',
+        statement:`<p>Write the IUPAC formula for the complex ion with: central atom Fe³⁺, four CN⁻ ligands, two H₂O ligands, in the outer coordination sphere there is a K⁺ counterion.</p>
+        <p>Is this complex high-spin or low-spin? How many unpaired electrons does it have?</p>`,
+        expected:'[Fe(CN)4(H2O)2]-', acceptedForms:['[Fe(H2O)2(CN)4]-'] },
+    ],
+  },
+  {
+    id: 'mendeleev-2023',
+    title: 'Mendeleev Olympiad 2023',
+    subtitle: 'Archive · 6 problems · 3 hours',
+    status: 'ended',
+    olympiad: 'Mendeleev',
+    olyColor: '#F2C240',
+    duration: 180 * 60,
+    demoMode: true,
+    participants: 4820,
+    totalPts: 60,
+    yourBestScore: 38,
+    problems: [
+      { id:'m1', title:'Thermochemical Cycles', topic:'Thermodynamics', pts:10, type:'numeric',
+        statement:`<p>Using Hess's law, calculate ΔHf°(Fe₂O₃) from the following data:</p>
+        <div class="given-data"><div class="gd-label">Given</div>
+        2Fe(s) + ³⁄₂ O₂(g) → Fe₂O₃(s) &nbsp;&nbsp; ΔH = ?<br>
+        4Fe(s) + 3O₂(g) → 2Fe₂O₃(s) &nbsp;&nbsp; ΔH₁ = −1648 kJ<br>
+        </div>`,
+        expected:'-824', acceptedForms:['-824 kJ/mol','-824.0'] },
+      { id:'m2', title:'Redox Titration', topic:'Analytical Chemistry', pts:10, type:'numeric',
+        statement:`<p>A 25.00 mL sample of FeSO₄ solution required 18.45 mL of 0.0200 M KMnO₄ for complete oxidation in acidic solution. Calculate the molarity of the FeSO₄ solution.</p>`,
+        expected:'0.0738', acceptedForms:['0.074 M','7.38e-2'] },
+      { id:'m3', title:'Nuclear Decay', topic:'Nuclear Chemistry', pts:10, type:'formula',
+        statement:`<p>Complete the nuclear equation: ²³⁸U → ? + ⁴He (α decay). Then state the atomic number and mass number of the product.</p>`,
+        expected:'234Th', acceptedForms:['Th-234','thorium-234','²³⁴Th'] },
+      { id:'m4', title:'Phase Diagram', topic:'Physical Chemistry', pts:10, type:'numeric',
+        statement:`<p>The vapor pressure of water at 25°C is 23.8 mmHg. Using the Clausius-Clapeyron equation and ΔHvap = 44.0 kJ/mol, calculate the vapor pressure at 35°C.</p>`,
+        expected:'41.8', acceptedForms:['41.9 mmHg','42 mmHg'] },
+      { id:'m5', title:'Organic Reactions', topic:'Organic Chemistry', pts:10, type:'text',
+        statement:`<p>Propose a 3-step synthesis of acetylsalicylic acid (aspirin) starting from benzene. Name each step and the reagent used.</p>`,
+        expected:'Friedel-Crafts acetylation, then Kolbe reaction, then acetylation with acetic anhydride',
+        keywords:['Friedel-Crafts','salicylic','acetic anhydride','acetylation'] },
+      { id:'m6', title:'Crystal Structure', topic:'Physical Chemistry', pts:10, type:'numeric',
+        statement:`<p>Silver crystallises in a face-centred cubic (FCC) structure. The density of Ag is 10.50 g/cm³. Calculate the edge length of the unit cell in pm.</p>
+        <div class="given-data"><div class="gd-label">Given</div>M(Ag) = 107.87 g/mol · Nₐ = 6.022×10²³</div>`,
+        expected:'409', acceptedForms:['409 pm','408 pm','4.09e-8 cm'] },
+    ],
+  },
+  {
+    id: 'icho-sim-2025',
+    title: 'IChO 2025 Preparatory',
+    subtitle: 'Practice · 5 hard problems · 5 hours',
+    status: 'upcoming',
+    olympiad: 'IChO',
+    olyColor: '#9878EE',
+    duration: 300 * 60,
+    demoMode: true,
+    // Next Saturday 16:00 UTC
+    startDate: (function(){
+      const d=new Date(); const day=d.getUTCDay();
+      const daysUntilSat=((6-day)+7)%7||7;
+      d.setUTCDate(d.getUTCDate()+daysUntilSat);
+      d.setUTCHours(16,0,0,0); return d.toISOString();
+    })(),
+    get startsIn(){return Math.max(0,Math.round((new Date(this.startDate)-Date.now())/1000));},
+    participants: 89,
+    totalPts: 100,
+    problems: [],
+  },
+  {
+    id: 'weekly-sprint-1',
+    title: 'Weekly Sprint #14',
+    subtitle: '30 min · 4 problems · All levels',
+    status: 'ended',
+    olympiad: 'VsOSh',
+    olyColor: '#C8FF47',
+    duration: 30 * 60,
+    demoMode: true,
+    participants: 512,
+    totalPts: 40,
+    yourBestScore: 32,
+    problems: [],
+  },
+];
+
+const DEMO_LB_USERS = [
+  {name:'Amir S.', school:'NIS Astana', g:'linear-gradient(135deg,#52D49C,#C8FF47)', scores:[]},
+  {name:'Katya P.', school:'Lyceum 239', g:'linear-gradient(135deg,#9878EE,#5EB4F4)', scores:[]},
+  {name:'Marcus T.', school:'TNHS', g:'linear-gradient(135deg,#F2C240,#F08830)', scores:[]},
+  {name:'Zara K.', school:'IST Seoul', g:'linear-gradient(135deg,#EE6868,#9878EE)', scores:[]},
+  {name:'Pavel M.', school:'PhMD Almaty', g:'linear-gradient(135deg,#5EB4F4,#52D49C)', scores:[]},
+  {name:'Sofia A.', school:'MSU Lyceum', g:'linear-gradient(135deg,#C8FF47,#F2C240)', scores:[]},
+];
+
+/* ══ INIT ══ */
+function init() {
+  try { user = JSON.parse(localStorage.getItem(LS_AUTH)||'null'); } catch(e){}
+  if (!user?.loggedIn) { window.location.href='explorelimits-auth.html'; return; }
+  const ava = document.getElementById('nav-ava');
+  ava.textContent = (user.fname||'A').charAt(0).toUpperCase();
+  ava.style.background = user.avatarGradient || 'linear-gradient(135deg,#52D49C,#C8FF47)';
+  renderLobby();
+}
+
+/* ══ LOBBY ══ */
+function renderLobby() {
+  document.getElementById('contest-grid').innerHTML = CONTESTS.map(c => {
+    const statusBadge = c.status === 'live'
+      ? `<div class="cc-live"><div class="cc-live-dot" style="background:var(--rose)"></div><span style="color:var(--rose)">LIVE NOW</span></div>`
+      : c.status === 'upcoming'
+      ? `<div class="cc-soon">Upcoming</div>`
+      : `<div class="cc-ended">Ended</div>`;
+    const btn = c.status === 'live'
+      ? `<button class="cc-btn cc-btn-live" onclick="event.stopPropagation();enterContest('${c.id}')">Join contest →</button>`
+      : c.status === 'upcoming'
+      ? (isRegistered(c.id)
+        ? `<span style="display:inline-flex;align-items:center;gap:5px;padding:4px 10px;background:rgba(82,212,156,.1);border:1px solid rgba(82,212,156,.25);border-radius:6px;font-family:var(--fm);font-size:9px;color:var(--sage)">✓ Registered <span class="cc-countdown" id="cd-${c.id}" style="color:var(--t3)"></span></span>`
+        : `<button class="cc-btn" style="background:rgba(200,255,71,.1);border:1px solid rgba(200,255,71,.25);color:var(--lime)" onclick="event.stopPropagation();registerForContest('${c.id}',event)">Register →</button> <span class="cc-countdown" id="cd-${c.id}">—</span>`)
+      : `<button class="cc-btn cc-btn-ended" onclick="event.stopPropagation();enterContest('${c.id}')">Practice mode →</button>`;
+    const score = c.yourBestScore !== undefined
+      ? `<div style="font-family:var(--fm);font-size:9px;color:var(--sage)">✓ Your best: ${c.yourBestScore}/${c.totalPts}</div>` : '';
+    const dur = formatDuration(c.duration);
+    return `<div class="contest-card" onclick="enterContest('${c.id}')">
+      <div class="cc-header">
+        <div class="cc-status-bar">
+          ${statusBadge}
+          <span class="cc-oly" style="color:${c.olyColor};background:${c.olyColor}14;border-color:${c.olyColor}30">${c.olympiad}</span>
+        </div>
+        <div class="cc-title">${c.title}</div>
+        <div class="cc-sub">${c.subtitle}</div>
+        <div class="cc-meta">
+          <div class="cc-m">⏱ ${dur}</div>
+          <div class="cc-m">📋 ${c.problems.length || '?'} problems</div>
+          <div class="cc-m">⚡ ${c.totalPts} pts</div>
+          <div class="cc-m">👥 ${c.participants.toLocaleString()}</div>
+        </div>
+      </div>
+      <div class="cc-footer">${score}<div class="cc-m">All levels</div>${btn}</div>
+    </div>`;
+  }).join('');
+  // Countdown timers for upcoming
+  CONTESTS.filter(c=>c.status==='upcoming'&&c.startsIn).forEach(c=>{
+    const el = document.getElementById('cd-'+c.id);
+    if (!el) return;
+    let sec = c.startsIn;
+    const t = setInterval(()=>{
+      sec--;
+      if (sec<=0) { clearInterval(t); el.textContent='Starting now!'; return; }
+      const h=Math.floor(sec/3600), m=Math.floor((sec%3600)/60), s=sec%60;
+      el.textContent = `Starts in ${h>0?h+'h ':''}${m}m ${s}s`;
+    }, 1000);
+    const h=Math.floor(sec/3600), m=Math.floor((sec%3600)/60), s=sec%60;
+    el.textContent = `Starts in ${h>0?h+'h ':''}${m}m ${s}s`;
+  });
+}
+
+/* ══ REGISTRATION ══ */
+const LS_REGS = 'explorelimits_registrations_v1';
+function getRegs(){ try{return JSON.parse(localStorage.getItem(LS_REGS)||'{}')}catch{return {}} }
+function isRegistered(id){ return !!getRegs()[id]; }
+function registerForContest(id, e){
+  e && e.stopPropagation();
+  const c = CONTESTS.find(x=>x.id===id); if(!c) return;
+  const regs = getRegs();
+  if(regs[id]){ showToast('✓','Already registered','You're on the list.',2500); return; }
+  regs[id] = {ts: Date.now(), name: user?.fname||'Student'};
+  localStorage.setItem(LS_REGS, JSON.stringify(regs));
+  c.participants++;
+  renderLobby();
+  showToast('🎯','Registered!',`You're in for ${c.title}. See you at the start.`,4000);
+  // Sync to Supabase
+  const SB='https://iplgyolprjffsmzlygpk.supabase.co';
+  const K='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlwbGd5b2xwcmpmZnNtemx5Z3BrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQwNzY5NDMsImV4cCI6MjA4OTY1Mjk0M30.8k4tzbfi-avSJILiDHU3Gu7XYNtD1PB_B56reEThEnM';
+  fetch(`${SB}/rest/v1/contest_registrations`,{method:'POST',headers:{'apikey':K,'Authorization':'Bearer '+K,'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify({contest_id:id,user_id:user?.id||null,registered_at:new Date().toISOString()})}).catch(()=>{});
+}
+window.registerForContest = registerForContest;
+
+/* ══ ENTER CONTEST ══ */
+function enterContest(id) {
+  const c = CONTESTS.find(x=>x.id===id);
+  if (!c) return;
+  if (!c.problems.length) {
+    // Show a nice modal instead of a bare toast
+    const ov=document.createElement('div');
+    ov.style.cssText='position:fixed;inset:0;z-index:9500;background:rgba(6,5,9,.88);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;padding:20px';
+    ov.innerHTML=`<div style="background:rgba(13,11,19,.97);border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:28px;max-width:380px;width:100%;text-align:center">
+      <div style="font-size:36px;margin-bottom:14px">🏆</div>
+      <div style="font-family:var(--fd);font-size:22px;font-weight:700;font-style:italic;color:var(--t1);margin-bottom:8px;font-optical-sizing:auto">${c.title}</div>
+      <div style="font-family:var(--fb);font-size:14px;color:var(--t2);line-height:1.7;margin-bottom:20px">This contest is coming soon. Problems are being prepared by our contributors. Register now to be notified when it opens.</div>
+      <div style="display:flex;gap:10px">
+        <button onclick="registerForContest('${c.id}',event)" style="flex:1;padding:11px;background:var(--lime);color:#060509;border:none;border-radius:9px;font-family:var(--fu);font-size:13px;font-weight:700;cursor:pointer">Register →</button>
+        <button onclick="this.closest('div[style]').parentElement.remove()" style="padding:11px 16px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:9px;font-family:var(--fu);font-size:13px;color:var(--t2);cursor:pointer">Close</button>
+      </div>
+    </div>`;
+    ov.addEventListener('click',e=>{if(e.target===ov)ov.remove();});
+    document.body.appendChild(ov);
+    return;
+  }
+  activeContest = c;
+  contestAnswers = {};
+  currentProbIdx = 0;
+  contestTimerSec = c.demoMode ? Math.min(c.duration, 30*60) : c.duration; // cap demo at 30 min
+  // Init LB users
+  const nProbs = c.problems.length;
+  DEMO_LB_USERS.forEach(u => { u.scores = Array(nProbs).fill(0); });
+  showView('contest');
+  renderContestShell(c);
+  renderContestProblem(0);
+  // Delay timer start to ensure SVG ring is in DOM
+  requestAnimationFrame(()=>{
+    requestAnimationFrame(()=>{
+      startContestTimer();
+    });
+  });
+  startLBSimulation();
+  showToast('🚀','Contest started!',`${c.title} · ${formatDuration(contestTimerSec)}`,4000);
+}
+
+/* ══ CONTEST SHELL ══ */
+function renderContestShell(c) {
+  document.getElementById('plp-contest-name').textContent = c.title;
+  document.getElementById('plp-meta').textContent = `${c.problems.length} problems · ${formatDuration(c.duration)}`;
+  document.getElementById('llb-sub').textContent = `${DEMO_LB_USERS.length+1} participants`;
+  renderProblemList();
+}
+
+function renderProblemList() {
+  const c = activeContest;
+  document.getElementById('plp-probs').innerHTML = c.problems.map((p,i)=>{
+    const ans = contestAnswers[p.id];
+    let cls = '', ico='○', color='var(--t3)';
+    if (i===currentProbIdx) { cls='active'; color='var(--lime)'; }
+    else if (ans?.saved) { cls='solved'; ico='✓'; color='var(--sage)'; }
+    return `<div class="plp-prob-item ${cls}" onclick="renderContestProblem(${i})">
+      <span class="ppi-num" style="color:${color}">${i+1}</span>
+      <span class="ppi-title">${p.title}</span>
+      <span class="ppi-pts">${p.pts}pt</span>
+      <span class="ppi-status">${ico}</span>
+    </div>`;
+  }).join('');
+  // Update score
+  const totalEarned = Object.values(contestAnswers).reduce((s,a)=>s+(a.saved?a.pts:0),0);
+  const maxPts = c.problems.reduce((s,p)=>s+p.pts,0);
+  document.getElementById('plp-score-val').textContent = totalEarned;
+  document.getElementById('plp-prog-fill').style.width = (totalEarned/maxPts*100)+'%';
+}
+
+function renderContestProblem(idx) {
+  currentProbIdx = idx;
+  const p = activeContest.problems[idx];
+  document.getElementById('cw-num').textContent = `Problem ${idx+1}`;
+  document.getElementById('cw-title').textContent = p.title;
+  document.getElementById('cw-pts').textContent = p.pts;
+  document.getElementById('caw-type').textContent = p.type;
+  document.getElementById('cw-prob-text').innerHTML = p.statement;
+  // Restore saved answer
+  const saved = contestAnswers[p.id];
+  const input = document.getElementById('caw-input');
+  input.value = saved?.answer || '';
+  input.className = 'caw-input' + (saved?.saved?' saved-state':'');
+  document.getElementById('caw-save-btn').className = 'caw-save-btn' + (saved?.saved?' saved':'');
+  document.getElementById('caw-save-btn').textContent = saved?.saved ? '✓ Saved' : 'Save ↵';
+  document.getElementById('caw-saved').classList.toggle('show', !!saved?.saved);
+  renderProblemList();
+  // Render KaTeX
+  setTimeout(()=>{
+    if (window.renderMathInElement) {
+      try { renderMathInElement(document.getElementById('cw-prob-text'), {delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false}); } catch(e){}
+    }
+  }, 80);
+}
+
+function onContestAnswerInput() {
+  document.getElementById('caw-save-btn').textContent = 'Save ↵';
+  document.getElementById('caw-save-btn').classList.remove('saved');
+}
+
+function saveAnswer() {
+  const p = activeContest.problems[currentProbIdx];
+  const answer = document.getElementById('caw-input').value.trim();
+  if (!answer) return;
+  contestAnswers[p.id] = { answer, saved: true, pts: p.pts, savedAt: Date.now() };
+
+  // Sync to Supabase contest_attempts
+  if(user?.id&&activeContest?.id){
+    const SB='https://iplgyolprjffsmzlygpk.supabase.co';
+    const K='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlwbGd5b2xwcmpmZnNtemx5Z3BrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQwNzY5NDMsImV4cCI6MjA4OTY1Mjk0M30.8k4tzbfi-avSJILiDHU3Gu7XYNtD1PB_B56reEThEnM';
+    fetch(`${SB}/rest/v1/contest_attempts`,{
+      method:'POST',
+      headers:{'apikey':K,'Authorization':'Bearer '+(user.accessToken||K),'Content-Type':'application/json','Prefer':'resolution=merge-duplicates'},
+      body:JSON.stringify({user_id:user.id,contest_id:activeContest.id,problem_id:p.id,answer,score:p.pts,time_sec:Math.round((Date.now()-contestAnswers[p.id].savedAt)/1000)||1,submitted_at:new Date().toISOString()})
+    }).catch(()=>{});
+  }
+
+  document.getElementById('caw-save-btn').textContent = '✓ Saved';
+  document.getElementById('caw-save-btn').classList.add('saved');
+  document.getElementById('caw-input').classList.add('saved-state');
+  document.getElementById('caw-saved').classList.add('show');
+  renderProblemList();
+  showToast('💾','Answer saved',`Problem ${currentProbIdx+1}: "${answer.slice(0,30)}${answer.length>30?'…':''}"`,2000);
+  // Auto-advance to next
+  if (currentProbIdx < activeContest.problems.length-1) {
+    setTimeout(()=>renderContestProblem(currentProbIdx+1), 400);
+  }
+}
+
+/* ══ TIMER ══ */
+function startContestTimer() {
+  if (contestInterval) clearInterval(contestInterval);
+  // Refresh leaderboard every 30s during live contest
+  if(activeContest?.id){
+    const lbRefresh=setInterval(()=>{
+      if(!activeContest)return clearInterval(lbRefresh);
+      // Just re-render with current local scores
+      startLBSimulation();
+    },30000);
+  }
+  const totalSec = contestTimerSec;
+  const C = 2*Math.PI*44;
+  contestInterval = setInterval(()=>{
+    contestTimerSec--;
+    if (contestTimerSec <= 0) { clearInterval(contestInterval); submitContest(); return; }
+    updateTimerDisplay(contestTimerSec, totalSec, C);
+  }, 1000);
+  updateTimerDisplay(contestTimerSec, totalSec, C);
+}
+
+function updateTimerDisplay(sec, total, C) {
+  const m=Math.floor(sec/60), s=sec%60;
+  const timeStr = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  document.getElementById('tc-time').textContent = timeStr;
+  const pct = sec/total;
+  const c = sec < 300 ? 'var(--rose)' : sec < 600 ? 'var(--gold)' : 'var(--lime)';
+  document.getElementById('tr-fill').style.stroke = c;
+  document.getElementById('tr-fill').style.strokeDashoffset = C*(1-pct);
+  document.getElementById('tc-time').style.color = c;
+  // Add urgency animation when time is low
+  const wrapper = document.getElementById('tc-time');
+  if(wrapper){
+    if(sec < 60){
+      if(!wrapper.classList.contains('urgent')){
+        wrapper.classList.add('urgent');
+        wrapper.style.animation='urgentPulse .5s ease-in-out infinite';
+      }
+    } else {
+      wrapper.classList.remove('urgent');
+      wrapper.style.animation='';
+    }
+  }
+}
+
+/* ══ LIVE LEADERBOARD SIMULATION ══ */
+function startLBSimulation() {
+  if (lbUpdateInterval) clearInterval(lbUpdateInterval);
+  // Initialize random scores for demo users
+  DEMO_LB_USERS.forEach(u => {
+    u.scores = activeContest.problems.map(p => Math.random()>0.5?Math.round(p.pts*(0.5+Math.random()*0.5)):0);
+  });
+  renderLiveLeaderboard();
+  lbUpdateInterval = setInterval(()=>{
+    // Randomly update one user's score
+    const u = DEMO_LB_USERS[Math.floor(Math.random()*DEMO_LB_USERS.length)];
+    const pi = Math.floor(Math.random()*activeContest.problems.length);
+    u.scores[pi] = Math.round(activeContest.problems[pi].pts*(0.6+Math.random()*0.4));
+    renderLiveLeaderboard();
+  }, 3000);
+}
+
+function renderLiveLeaderboard() {
+  if (!activeContest) return;
+  const myScore = Object.values(contestAnswers).reduce((s,a)=>s+(a.saved?a.pts*0.8:0),0);
+  const me = {name:(user.fname||'You')+' '+(user.lname||''), g:user.avatarGradient||'linear-gradient(135deg,#52D49C,#C8FF47)', scores:activeContest.problems.map(p=>contestAnswers[p.id]?.saved?p.pts*0.8:0), isMe:true};
+  const all = [...DEMO_LB_USERS, me];
+  all.forEach(u=>u.total=u.scores.reduce((a,b)=>a+b,0));
+  all.sort((a,b)=>b.total-a.total);
+  const myRank = all.findIndex(u=>u.isMe)+1;
+  document.getElementById('llb-my-rank').textContent = '#'+myRank;
+  const maxPts = activeContest.problems.reduce((s,p)=>s+p.pts,0);
+  document.getElementById('llb-rows').innerHTML = all.slice(0,12).map((u,i)=>{
+    const rankCls = i===0?'r1':i===1?'r2':i===2?'r3':'';
+    const progressDots = u.scores.map((s,pi)=>{
+      const p = activeContest.problems[pi];
+      const cls = s>=p.pts*0.9?'ld-solved':s>=p.pts*0.5?'ld-partial':s>0?'ld-wrong':'ld-blank';
+      return `<div class="llb-prog-dot ${cls}" title="${p.title}: ${s.toFixed(0)}/${p.pts}" style="width:${Math.max(8,Math.floor(100/activeContest.problems.length)-3)}px"></div>`;
+    }).join('');
+    return `<div class="llb-row${u.isMe?' me':''}" style="animation-delay:${i*.03}s">
+      <div class="llb-rank ${rankCls}">${i+1}</div>
+      <div class="llb-user">
+        <div class="llb-name">${u.name.split(' ')[0]}${u.isMe?'<span class="llb-you">You</span>':''}</div>
+        <div class="llb-prog">${progressDots}</div>
+      </div>
+      <div style="text-align:right"><div class="llb-score${u.isMe?' me-score':''}">${u.total.toFixed(0)}</div></div>
+    </div>`;
+  }).join('');
+}
+
+/* ══ SUBMIT ══ */
+function submitContest() {
+  clearInterval(contestInterval);
+  clearInterval(lbUpdateInterval);
+  showView('results');
+  renderResults();
+  const score = Object.values(contestAnswers).reduce((s,a)=>s+(a.saved?a.pts:0),0);
+  const max = activeContest.problems.reduce((s,p)=>s+p.pts,0);
+  if (score/max > 0.7) spawnConfetti();
+}
+
+function renderResults() {
+  const c = activeContest;
+  const maxPts = c.problems.reduce((s,p)=>s+p.pts,0);
+  const earned = Object.values(contestAnswers).reduce((s,a)=>s+(a.saved?a.pts:0),0);
+  const pct = Math.round(earned/maxPts*100);
+  const grade = pct>=90?'Exceptional!':pct>=75?'Great work!':pct>=60?'Good effort!':'Keep practising!';
+  document.getElementById('rv-title').textContent = grade;
+  document.getElementById('rv-sub').textContent = `${c.title} · ${earned}/${maxPts} points · ${pct}%`;
+  document.getElementById('rv-pct').textContent = pct+'%';
+  document.getElementById('rv-pct').style.color = pct>=75?'var(--sage)':pct>=50?'var(--gold)':'var(--rose)';
+  document.getElementById('rv-pts-lbl').textContent = `${earned} / ${maxPts} pts`;
+  // Ring
+  const R=80, C=2*Math.PI*R, fill=C-(pct/100*C);
+  const ring=document.getElementById('rv-ring');
+  ring.style.stroke=pct>=75?'var(--sage)':pct>=50?'var(--gold)':'var(--rose)';
+  setTimeout(()=>ring.style.strokeDashoffset=fill, 200);
+  // Problems
+  document.getElementById('rv-problems').innerHTML = c.problems.map((p,i)=>{
+    const ans = contestAnswers[p.id];
+    const score = ans?.saved ? p.pts : 0;
+    const pctP = Math.round(score/p.pts*100);
+    const col = pctP>=80?'var(--sage)':pctP>=50?'var(--gold)':pctP>0?'var(--rose)':'var(--t3)';
+    return `<div class="rv-prob-card" onclick="showView('contest');renderContestProblem(${i})">
+      <div class="rv-prob-num" style="color:${col}">${i+1}</div>
+      <div class="rv-prob-info">
+        <div class="rv-prob-title">${p.title}</div>
+        <div class="rv-prob-bar"><div class="rv-prob-bar-track"><div class="rv-prob-bar-fill" style="width:${pctP}%;background:${col}"></div></div><div class="rv-prob-pct">${pctP}%</div></div>
+      </div>
+      <div class="rv-prob-score" style="color:${col}">${score.toFixed(0)}<span style="font-family:var(--fm);font-size:9px;color:var(--t3)">/${p.pts}</span></div>
+    </div>`;
+  }).join('');
+  // Stats
+  const answered = Object.values(contestAnswers).filter(a=>a.saved).length;
+  const elapsed = (c.demoMode?Math.min(c.duration,30*60):c.duration) - contestTimerSec;
+  const em=Math.floor(elapsed/60), es=elapsed%60;
+  document.getElementById('rv-stats').innerHTML=[
+    {n:pct+'%',l:'Score',c:pct>=75?'var(--sage)':pct>=50?'var(--gold)':'var(--rose)'},
+    {n:answered+'/'+c.problems.length,l:'Answered',c:'var(--sky)'},
+    {n:`${em}:${String(es).padStart(2,'0')}`,l:'Time used',c:'var(--violet)'},
+    {n:'#'+(Math.floor(Math.random()*15)+2),l:'Your rank',c:'var(--gold)'},
+  ].map(s=>`<div class="rv-stat"><div class="rv-stat-n" style="color:${s.c}">${s.n}</div><div class="rv-stat-l">${s.l}</div></div>`).join('');
+  // Final LB
+  const myEarned = earned;
+  const all=[...DEMO_LB_USERS.map(u=>({name:u.name,g:u.g,total:u.total||0})),{name:(user.fname||'You'),g:user.avatarGradient||'linear-gradient(135deg,#52D49C,#C8FF47)',total:myEarned,isMe:true}];
+  all.sort((a,b)=>b.total-a.total);
+  document.getElementById('rv-lb-rows').innerHTML=all.map((u,i)=>`
+    <div class="rv-lb-row${u.isMe?' me':''}">
+      <div style="font-family:var(--fd);font-size:18px;font-style:italic;color:${i<3?['var(--gold)','var(--t2)','var(--amber)'][i]:'var(--t3)'};text-align:center;font-optical-sizing:auto">${i+1}</div>
+      <div style="font-family:var(--fu);font-size:12.5px;font-weight:700;color:var(--t1)">${u.name}${u.isMe?'<span style="font-family:var(--fm);font-size:7.5px;color:var(--lime);background:rgba(200,255,71,.1);border-radius:3px;padding:1px 5px;margin-left:5px">You</span>':''}</div>
+      <div style="font-family:var(--fd);font-size:20px;font-style:italic;color:${u.isMe?'var(--lime)':'var(--t1)'};font-optical-sizing:auto">${u.total.toFixed(0)}</div>
+    </div>`).join('');
+}
+
+function reviewContest() {
+  showView('contest');
+  renderContestProblem(0);
+  showToast('📖','Review mode','Contest has ended. All answers are saved.',3000);
+}
+
+/* ══ UTILITIES ══ */
+function showView(name) {
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById('view-'+name).classList.add('active');
+}
+function formatDuration(sec) {
+  const h=Math.floor(sec/3600), m=Math.floor((sec%3600)/60);
+  return h?`${h}h${m?` ${m}min`:''}`:m?`${m} min`:'—';
+}
+function spawnConfetti(){const colors=['#C8FF47','#52D49C','#F2C240','#5EB4F4','#9878EE','#EE6868'];for(let i=0;i<30;i++){const el=document.createElement('div');el.className='confetti-piece';el.style.cssText=`left:${20+Math.random()*60}%;top:${20+Math.random()*20}%;background:${colors[i%colors.length]};animation-delay:${Math.random()*.5}s;animation-duration:${.8+Math.random()*1}s;transform:rotate(${Math.random()*360}deg)`;document.body.appendChild(el);setTimeout(()=>el.remove(),2000);}}
+function showToast(ico,t,m,ms=3000){const tray=document.getElementById('toast-tray');const el=document.createElement('div');el.className='toast';el.innerHTML=`<div class="t-ico">${ico}</div><div><div class="t-t">${t}</div><div class="t-m">${m}</div></div>`;tray.appendChild(el);setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),320)},ms)}
+const cur=document.getElementById('cur'),curR=document.getElementById('cur-r');let mx=0,my=0,rx=0,ry=0;document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px'});(function t(){rx+=(mx-rx)*.1;ry+=(my-ry)*.1;curR.style.left=rx+'px';curR.style.top=ry+'px';requestAnimationFrame(t)})();
+document.addEventListener('DOMContentLoaded',init);
+</script>
+<script src="explorelimits-live.js"></script>
+<script src="explorelimits-roles.js"></script>
+<script src="explorelimits-shortcuts.js"></script>
+<script src="explorelimits-nav.js" defer></script>
+<script src="explorelimits-shared-mobile.js"></script>
+<script src="explorelimits-db.js"></script>
+</body>
+</html>

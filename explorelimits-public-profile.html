@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="manifest" href="explorelimits-manifest.json"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title id="page-title">Profile — ExploreLimits</title>
+<meta name="description" id="page-desc" content="ExploreLimits student profile"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,600;1,700&family=Syne:wght@400;500;600;700;800&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=Lora:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#060509;--bg1:#0D0B13;--bg2:#141119;--bg3:#1C1924;--bg4:#252230;--bg5:#33303F;--bg6:#433F52;
+  --lime:#C8FF47;--lime2:#A8D830;--sage:#52D49C;--gold:#F2C240;--amber:#F08830;
+  --rose:#EE6868;--sky:#5EB4F4;--violet:#9878EE;
+  --t1:#EDE8DC;--t2:#8A8478;--t3:#504A44;
+  --fd:"Cormorant Garamond",serif;--fb:"Lora",serif;--fu:"Syne",sans-serif;--fm:"DM Mono",monospace;
+  --e:cubic-bezier(.16,1,.3,1);--es:cubic-bezier(.34,1.56,.64,1);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--t1);font-family:var(--fu);-webkit-font-smoothing:antialiased;min-height:100vh;cursor:default}
+::selection{background:rgba(200,255,71,.18)}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-thumb{background:var(--bg5);border-radius:2px}
+body::before{content:"";position:fixed;inset:0;z-index:9;pointer-events:none;opacity:.02;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size:160px;animation:grain 12s steps(8) infinite}
+@keyframes grain{0%{background-position:0 0}25%{background-position:-42px 22px}50%{background-position:18px -32px}75%{background-position:-18px 14px}100%{background-position:0 0}}
+/* Mesh */
+.mesh{position:fixed;inset:0;z-index:0;pointer-events:none}
+.mesh::before{content:"";position:absolute;width:200%;height:200%;top:-50%;left:-50%;
+  background:radial-gradient(ellipse 55% 42% at 28% 36%,var(--user-color,rgba(200,255,71,.022)) 0%,transparent 55%),
+    radial-gradient(ellipse 44% 52% at 74% 64%,rgba(82,212,156,.016) 0%,transparent 55%),
+    radial-gradient(ellipse 34% 46% at 14% 82%,rgba(152,120,238,.012) 0%,transparent 55%);
+  animation:meshMove 22s ease-in-out infinite alternate}
+@keyframes meshMove{0%{transform:translate(0,0)}100%{transform:translate(-2%,3%) scale(1.04)}}
+#cur{position:fixed;z-index:9999;pointer-events:none;width:6px;height:6px;background:var(--lime);border-radius:50%;transform:translate(-50%,-50%);mix-blend-mode:normal}
+#cur-r{position:fixed;z-index:9998;pointer-events:none;width:28px;height:28px;border:1.5px solid rgba(200,255,71,.22);border-radius:50%;transform:translate(-50%,-50%);transition:width .32s var(--e),height .32s var(--e)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes scaleIn{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:scale(1)}}
+@keyframes draw{from{stroke-dashoffset:600}to{stroke-dashoffset:0}}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.38;transform:scale(1.35)}}
+@keyframes toastIn{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:translateX(0)}}
+@keyframes toastOut{from{opacity:1}to{opacity:0;transform:scale(.88) translateX(12px)}}
+@keyframes ringFill{from{stroke-dashoffset:283}to{stroke-dashoffset:var(--rd)}}
+@keyframes avaFloat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-4px) scale(1.02)}}
+
+/* NAV */
+nav{position:sticky;top:0;z-index:500;height:56px;display:flex;align-items:center;padding:0 24px;
+  background:rgba(6,5,9,.94);backdrop-filter:blur(24px) saturate(1.6);-webkit-backdrop-filter:blur(24px) saturate(1.6);border-bottom:1px solid rgba(255,255,255,.07);box-shadow:0 4px 16px rgba(0,0,0,.3)}
+nav::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(200,255,71,.5) 30%,rgba(82,212,156,.3) 70%,transparent);opacity:.8}
+nav::after{content:"";position:absolute;inset:0 0 auto;height:1px;background:linear-gradient(90deg,transparent,rgba(200,255,71,.55) 30%,rgba(82,212,156,.32) 60%,transparent)}
+.n-logo{display:flex;align-items:center;gap:9px;text-decoration:none;flex-shrink:0;margin-right:20px}
+.nm{font-family:var(--fd);font-size:22px;font-weight:700;font-style:italic;color:var(--t1);letter-spacing:-.02em;line-height:1;display:block}.nm em{color:var(--lime);font-style:normal}
+.ns{font-family:var(--fm);font-size:7px;color:var(--t3);letter-spacing:.22em;text-transform:uppercase;display:block;margin-top:-1px}
+.n-links{display:flex;gap:1px;margin-right:auto}
+.nl{padding:5px 12px;border-radius:6px;font-size:12px;font-weight:600;color:var(--t2);background:none;border:none;cursor:pointer;transition:all .14s;text-decoration:none}
+.nl:hover{color:var(--t1);background:rgba(255,255,255,.05)}
+.n-right{display:flex;align-items:center;gap:8px}
+.n-btn{padding:6px 14px;border-radius:7px;font-family:var(--fu);font-size:12px;font-weight:700;cursor:pointer;transition:all .14s;border:1px solid}
+.n-btn-lime{background:var(--lime);color:#060509;border-color:var(--lime)}
+.n-btn-lime:hover{background:#dcff50}
+.n-btn-ghost{background:none;color:var(--t2);border-color:rgba(255,255,255,.12)}
+.n-btn-ghost:hover{color:var(--t1);border-color:rgba(255,255,255,.22)}
+.n-ava{width:28px;height:28px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-weight:700;font-size:13px;font-style:italic;color:#060509;cursor:pointer}
+
+/* PAGE */
+.page{max-width:900px;margin:0 auto;padding:0 24px 80px;position:relative;z-index:1}
+
+/* HERO BANNER */
+.profile-banner{height:200px;position:relative;overflow:hidden;margin-bottom:-80px}
+.banner-bg{position:absolute;inset:0;opacity:.18}
+.banner-particles{position:absolute;inset:0;overflow:hidden}
+.bp{position:absolute;border-radius:50%;animation:pulse 3s ease-in-out infinite}
+.banner-overlay{position:absolute;inset:0;background:linear-gradient(to bottom,transparent 0%,var(--bg) 100%)}
+
+/* PROFILE CARD */
+.profile-card{background:rgba(13,11,19,.95);border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:28px 32px;margin-bottom:24px;position:relative;animation:fadeUp .6s var(--e) both;backdrop-filter:blur(12px)}
+.pc-top{display:grid;grid-template-columns:auto 1fr auto;gap:20px;align-items:flex-start;margin-bottom:22px}
+/* Avatar */
+.pc-ava-wrap{position:relative}
+.pc-ava{width:100px;height:100px;border-radius:22px;display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-size:40px;font-weight:700;font-style:italic;color:#060509;border:3px solid rgba(255,255,255,.12);box-shadow:0 8px 24px rgba(0,0,0,.6);animation:avaFloat 6s ease-in-out infinite;overflow:hidden;position:relative}
+.pc-ava-img{position:absolute;inset:0;background-size:cover;background-position:center;border-radius:20px}
+.pc-lvl{position:absolute;bottom:-9px;left:50%;transform:translateX(-50%);font-family:var(--fm);font-size:9px;font-weight:700;border-radius:6px;padding:2px 9px;white-space:nowrap;letter-spacing:.04em;border:1.5px solid;box-shadow:0 2px 8px rgba(0,0,0,.5)}
+.pc-role-badge{position:absolute;top:-9px;right:-9px;font-size:13px;width:26px;height:26px;border-radius:8px;display:flex;align-items:center;justify-content:center;border:2px solid var(--bg1);box-shadow:0 2px 8px rgba(0,0,0,.6)}
+/* Info */
+.pc-info{min-width:0}
+.pc-name{font-family:var(--fd);font-size:clamp(26px,3.5vw,36px);font-weight:700;font-style:italic;color:var(--t1);font-optical-sizing:auto;letter-spacing:-.025em;line-height:1.1;margin-bottom:4px}
+.pc-username{font-family:var(--fm);font-size:10px;color:var(--t3);letter-spacing:.1em;margin-bottom:10px}
+.pc-badges{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:9px}
+.pc-badge{font-family:var(--fm);font-size:8px;border-radius:5px;padding:2px 9px;border:1px solid;letter-spacing:.04em}
+.pc-bio{font-family:var(--fb);font-size:13.5px;color:var(--t2);line-height:1.68;font-style:italic;max-width:380px}
+/* Actions */
+.pc-actions{display:flex;flex-direction:column;gap:7px;flex-shrink:0}
+.pa{padding:8px 16px;border-radius:9px;font-family:var(--fu);font-size:12.5px;font-weight:700;cursor:pointer;transition:all .15s;white-space:nowrap;border:1.5px solid;text-align:center;text-decoration:none;display:block}
+.pa-primary{background:var(--lime);color:#060509;border-color:var(--lime)}
+.pa-primary:hover{background:#dcff50}
+.pa-ghost{background:none;color:var(--t2);border-color:rgba(255,255,255,.14)}
+.pa-ghost:hover{color:var(--t1);border-color:rgba(255,255,255,.24);background:rgba(255,255,255,.04)}
+/* Divider */
+.pc-divider{height:1px;background:rgba(255,255,255,.07);margin-bottom:18px}
+/* Stats row */
+.pc-stats{display:grid;grid-template-columns:repeat(5,1fr);gap:0}
+.pcs{text-align:center;padding:0 8px;border-right:1px solid rgba(255,255,255,.07);cursor:default}
+.pcs:last-child{border-right:none}
+.pcs-n{font-family:var(--fd);font-size:28px;font-weight:700;font-style:italic;font-optical-sizing:auto;line-height:1;margin-bottom:4px}
+.pcs-l{font-family:var(--fm);font-size:8.5px;color:var(--t3);letter-spacing:.1em;text-transform:uppercase}
+
+/* XP BAR */
+.xp-section{background:rgba(200,255,71,.04);border:1px solid rgba(200,255,71,.14);border-radius:14px;padding:16px 20px;margin-bottom:22px;animation:fadeUp .6s var(--e) .08s both}
+.xp-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.xp-lvl-num{font-family:var(--fd);font-size:38px;font-weight:700;font-style:italic;color:var(--lime);font-optical-sizing:auto;line-height:1}
+.xp-lvl-name{font-family:var(--fu);font-size:15px;font-weight:700;color:var(--t1);margin-bottom:2px}
+.xp-lvl-sub{font-family:var(--fm);font-size:9px;color:var(--t3)}
+.xp-pts{font-family:var(--fd);font-size:24px;font-weight:700;font-style:italic;color:var(--lime);font-optical-sizing:auto;text-align:right}
+.xp-pts-l{font-family:var(--fm);font-size:8.5px;color:var(--t3);text-align:right}
+.xp-bar-track{height:7px;background:rgba(255,255,255,.07);border-radius:4px;overflow:hidden;margin-bottom:5px}
+.xp-bar-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--lime2),var(--lime));box-shadow:0 0 8px rgba(200,255,71,.35);transition:width 1.4s var(--e);width:0}
+.xp-bar-labels{display:flex;justify-content:space-between;font-family:var(--fm);font-size:8.5px;color:var(--t3)}
+/* Level milestones */
+.level-milestones{display:flex;gap:6px;margin-top:12px;overflow-x:auto;padding-bottom:2px}
+.lm-dot{width:26px;height:26px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-size:11px;font-style:italic;border:1.5px solid;transition:all .2s;flex-shrink:0;cursor:default}
+.lm-dot.reached{background:rgba(200,255,71,.12);border-color:rgba(200,255,71,.4);color:var(--lime)}
+.lm-dot.current{background:var(--lime);border-color:var(--lime);color:#060509;box-shadow:0 0 10px rgba(200,255,71,.4)}
+.lm-dot.locked{background:rgba(255,255,255,.03);border-color:rgba(255,255,255,.1);color:var(--t3)}
+.lm-name{font-family:var(--fm);font-size:7px;color:var(--t3);text-align:center;max-width:54px;line-height:1.3;margin-top:3px}
+
+/* GRID */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:20px}
+.card{background:rgba(255,255,255,.022);border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:18px 20px;animation:fadeUp .6s var(--e) both}
+.card-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.card-title{font-family:var(--fd);font-size:19px;font-weight:600;font-style:italic;color:var(--t1);font-optical-sizing:auto}
+
+/* OLYMPIAD RINGS */
+.oly-rings{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.or-item{display:flex;flex-direction:column;align-items:center;gap:6px}
+.or-ring-wrap{position:relative;width:72px;height:72px}
+.or-ring-wrap svg{width:72px;height:72px}
+.or-ring-bg{fill:none;stroke:rgba(255,255,255,.06);stroke-width:5.5}
+.or-ring-fill{fill:none;stroke-width:5.5;stroke-linecap:round;transition:stroke-dashoffset 1.4s var(--e)}
+.or-inner{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.or-pct{font-family:var(--fd);font-size:17px;font-weight:700;font-style:italic;font-optical-sizing:auto;line-height:1}
+.or-n{font-family:var(--fm);font-size:7.5px;color:var(--t3)}
+.or-label{font-family:var(--fu);font-size:11.5px;font-weight:600;color:var(--t2);text-align:center}
+
+/* ACHIEVEMENTS */
+.ach-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(50px,1fr));gap:7px}
+.ach{display:flex;flex-direction:column;align-items:center;gap:5px;cursor:default;transition:transform .14s}
+.ach:hover{transform:scale(1.1)}
+.ach-ico{width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:19px;border:1.5px solid;transition:all .2s}
+.ach-ico.earned{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14)}
+.ach-ico.locked{background:rgba(255,255,255,.025);border-color:rgba(255,255,255,.07);filter:grayscale(1);opacity:.3}
+.ach-lbl{font-family:var(--fm);font-size:7.5px;color:var(--t3);text-align:center;line-height:1.3;max-width:50px}
+.ach.earned .ach-lbl{color:var(--t2)}
+
+/* TOPIC PROGRESS */
+.topic-list{display:flex;flex-direction:column;gap:6px}
+.tl-item{display:flex;align-items:center;gap:9px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.04)}
+.tl-item:last-child{border-bottom:none}
+.tl-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.tl-name{font-family:var(--fu);font-size:12px;font-weight:600;color:var(--t1);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tl-bar{width:70px;height:3px;background:rgba(255,255,255,.07);border-radius:2px;overflow:hidden;flex-shrink:0}
+.tl-fill{height:100%;border-radius:2px;transition:width 1s var(--e)}
+.tl-pct{font-family:var(--fm);font-size:9px;color:var(--t3);width:28px;text-align:right;flex-shrink:0}
+.tl-ico{font-size:10px;flex-shrink:0;width:14px}
+
+/* RECENT PROBLEMS */
+.rp-item{display:flex;align-items:center;gap:9px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.04)}
+.rp-item:last-child{border-bottom:none}
+.rp-status{width:22px;height:22px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:10px;flex-shrink:0}
+.rp-title{font-family:var(--fu);font-size:12px;font-weight:600;color:var(--t1);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rp-score{font-family:var(--fm);font-size:9.5px;font-weight:700;flex-shrink:0}
+
+/* NOT FOUND */
+.not-found{text-align:center;padding:100px 24px;animation:fadeUp .6s var(--e) both}
+.nf-ico{font-size:52px;opacity:.14;display:block;margin-bottom:20px}
+.nf-title{font-family:var(--fd);font-size:32px;font-weight:700;font-style:italic;color:var(--t2);font-optical-sizing:auto;margin-bottom:8px}
+.nf-sub{font-family:var(--fb);font-size:14px;color:var(--t3);line-height:1.7;margin-bottom:24px}
+.nf-btn{padding:11px 24px;background:var(--lime);color:#060509;border:none;border-radius:10px;font-family:var(--fu);font-size:14px;font-weight:700;cursor:pointer;transition:all .15s;text-decoration:none;display:inline-block}
+.nf-btn:hover{background:#dcff50}
+
+/* HEATMAP mini */
+.hm-mini{display:flex;gap:2px}
+.hm-mc{display:flex;flex-direction:column;gap:2px}
+.hm-cell{width:10px;height:10px;border-radius:2px}
+.hm-0{background:rgba(255,255,255,.05)}
+.hm-1{background:rgba(200,255,71,.28)}.hm-2{background:rgba(200,255,71,.6)}.hm-3{background:rgba(200,255,71,.85)}
+
+/* CONTRIBUTOR PANEL */
+.contrib-panel{background:rgba(152,120,238,.05);border:1px solid rgba(152,120,238,.18);border-radius:14px;padding:16px 20px;margin-bottom:20px;animation:fadeUp .5s var(--e) .2s both}
+.cp-hd{font-family:var(--fm);font-size:9px;color:var(--violet);letter-spacing:.14em;text-transform:uppercase;margin-bottom:10px}
+.cp-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.cp-s{text-align:center}
+.cp-n{font-family:var(--fd);font-size:26px;font-weight:700;font-style:italic;color:var(--violet);font-optical-sizing:auto;line-height:1;margin-bottom:3px}
+.cp-l{font-family:var(--fm);font-size:8.5px;color:var(--t3);letter-spacing:.08em}
+
+/* LOADING */
+.loading{display:flex;align-items:center;justify-content:center;height:60vh;flex-direction:column;gap:14px}
+.loading-spinner{width:36px;height:36px;border:2.5px solid rgba(200,255,71,.2);border-top-color:var(--lime);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-text{font-family:var(--fm);font-size:10px;color:var(--t3);letter-spacing:.1em}
+
+/* Toast */
+.toast-tray{position:fixed;top:64px;right:14px;z-index:9999;display:flex;flex-direction:column;gap:5px;pointer-events:none}
+.toast{background:rgba(13,11,19,.96);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:9px 13px;display:flex;align-items:center;gap:9px;box-shadow:0 8px 26px rgba(0,0,0,.65);max-width:290px;pointer-events:auto;animation:toastIn .3s var(--e)}
+.toast.out{animation:toastOut .28s ease forwards}
+.t-ico{font-size:14px;flex-shrink:0}.t-t{font-family:var(--fu);font-size:11.5px;font-weight:700;color:var(--t1);margin-bottom:1px}.t-m{font-family:var(--fm);font-size:9px;color:var(--t2)}
+
+@media(max-width:760px){.pc-top{grid-template-columns:auto 1fr}.pc-actions{display:none}.pc-stats{grid-template-columns:repeat(3,1fr)}.two-col{grid-template-columns:1fr}.oly-rings{grid-template-columns:repeat(3,1fr)}}
+
+/* ── Mobile bottom nav (shared) ── */
+.op-mob-bottom-nav{display:none;position:fixed;bottom:0;left:0;right:0;z-index:9700;background:rgba(6,5,9,.96);backdrop-filter:blur(20px);border-top:1px solid rgba(255,255,255,.08);padding:6px 0 max(6px,env(safe-area-inset-bottom));grid-template-columns:repeat(5,1fr);text-align:center}
+.op-bn-a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;text-decoration:none}
+.op-bn-ico{font-size:18px;line-height:1;color:var(--t3)}
+.op-bn-lb{font-family:var(--fu,sans-serif);font-size:9px;font-weight:600;color:var(--t3)}
+.op-bn-a.on .op-bn-ico,.op-bn-a.on .op-bn-lb{color:var(--lime,#C8FF47)}
+@media(max-width:640px){.op-mob-bottom-nav{display:grid}body{padding-bottom:60px}}
+
+</style>
+<script src="explorelimits-live.js"></script>
+<link rel="stylesheet" href="explorelimits-design.css"/>
+<link rel="stylesheet" href="explorelimits-mobile.css"/>
+</head>
+<body data-page="profile" >
+<div class="mesh" id="mesh"></div>
+<div id="cur"></div><div id="cur-r"></div>
+<div class="toast-tray" id="toast-tray"></div>
+
+
+<div class="page" id="page-content">
+  <div class="loading" id="loading-state">
+    <div class="loading-spinner"></div>
+    <div class="loading-text">Loading profile…</div>
+  </div>
+</div>
+
+<script>
+/* ══════════════════════════════════════════════
+   ExploreLimits Public Profile
+   URL: explorelimits-public-profile.html?u=username
+        explorelimits-public-profile.html?id=userId
+        explorelimits-public-profile.html (= my own profile)
+══════════════════════════════════════════════ */
+
+const LS_AUTH='explorelimits_user_v1', LS_MAP='explorelimits_v9', LS_PROBS='explorelimits_probs_v2';
+const LEVELS=[{xp:0,n:'Apprentice'},{xp:300,n:'Student'},{xp:700,n:'Practitioner'},{xp:1400,n:'Analyst'},{xp:2500,n:'Expert'},{xp:4000,n:'Master'},{xp:6000,n:'IChO Contender'}];
+const TOPICS=[{id:1,t:'Atomic Structure',c:'#C8FF47'},{id:2,t:'Chemical Bonding',c:'#C8FF47'},{id:3,t:'Stoichiometry',c:'#C8FF47'},{id:5,t:'States of Matter',c:'#5EB4F4'},{id:7,t:'Thermodynamics',c:'#5EB4F4'},{id:9,t:'Kinetics',c:'#5EB4F4'},{id:10,t:'Equilibrium',c:'#5EB4F4'},{id:12,t:'Acid-Base',c:'#52D49C'},{id:13,t:'Electrochemistry',c:'#5EB4F4'},{id:6,t:'Organic I',c:'#F2C240'},{id:8,t:'Organic II',c:'#F2C240'},{id:14,t:'Analytical',c:'#52D49C'}];
+const OLY_REQ={vsosh:[1,2,3,5,7,9,10,12],mendeleev:[1,2,3,5,6,7,8,9,10,11,12,13],icho:[1,2,3,5,6,7,8,9,10,11,12,13,14,15,16,17]};
+const OLY_LABELS={vsosh:'VsOSh',mendeleev:'Mendeleev',icho:'IChO'};
+const OLY_COLORS={vsosh:'#C8FF47',mendeleev:'#F2C240',icho:'#9878EE'};
+const ACHIEVEMENTS=[{id:'first_done',ico:'🔬',n:'First Done'},{id:'three_done',ico:'📐',n:'Momentum'},{id:'half_done',ico:'🌿',n:'Halfway'},{id:'all_done',ico:'🏆',n:'Master'},{id:'vsosh_ready',ico:'🇷🇺',n:'VsOSh Ready'},{id:'first_note',ico:'📝',n:'Note-taker'},{id:'level_up',ico:'⬆️',n:'Level Up'},{id:'streak7',ico:'🔥',n:'Week Streak'},{id:'bookmarker',ico:'★',n:'Bookmarker'},{id:'flasher',ico:'🃏',n:'Flashcards'},{id:'pomodoro',ico:'🍅',n:'Pomodoro'},{id:'srs_review',ico:'🧠',n:'SRS Learner'},{id:'critical',ico:'🔴',n:'Critical Path'},{id:'pal_user',ico:'⌨️',n:'Power User'},{id:'first_prob',ico:'✓',n:'Solver'},{id:'ten_probs',ico:'⚗',n:'10 Problems'},{id:'fifty_probs',ico:'🏅',n:'50 Problems'},{id:'icho_ready',ico:'🌍',n:'IChO Ready'}];
+const PROB_TITLES={1:'Electron config of Fe³⁺',2:'Anomalous configs Cr/Cu',3:'Ionisation energy',4:'VSEPR: xenon fluorides',5:'MO theory: O₂/N₂/NO',6:'Van der Waals: CO₂',7:'Gibbs energy',8:'ICE table: N₂O₄',9:'Henderson-Hasselbalch',10:'Nernst equation',11:'Limiting reagent',12:'Back-titration',13:'Clausius-Clapeyron',14:'Arrhenius equation',15:'Electrolysis of CuSO₄'};
+const ROLE_ICONS={student:'🎓',contributor:'✍️',moderator:'🛡',teacher:'📋',admin:'⚡'};
+const DEMO_PROFILES=[
+  {id:'demo1',fname:'Amir',lname:'Seitkali',username:'amirchemistry',school:'NIS PhMD Astana',city:'Astana',country:'kz',role:'contributor',oly:'vsosh',bio:'Chemistry olympiad enthusiast. Preparing for IChO 2026. Founder of ExploreLimits.',avatarGradient:'linear-gradient(135deg,#52D49C,#C8FF47)',xp:2400,streak:14,bestStreak:28,level:3,ns:{1:'done',2:'done',3:'done',5:'done',7:'active',9:'active'},solved:{1:{score:92,time:487},3:{score:78,time:623},5:{score:88,time:890},10:{score:71,time:543}},ea:['first_done','streak7','bookmarker','srs_review','first_prob'],createdAt:'2025-01-15T00:00:00Z'},
+  {id:'demo2',fname:'Katya',lname:'P.',username:'katya239',school:'Lyceum 239',city:'Moscow',country:'ru',role:'contributor',oly:'mendeleev',bio:'Mendeleev olympiad silver medalist. Loves organic synthesis and mechanism puzzles.',avatarGradient:'linear-gradient(135deg,#9878EE,#5EB4F4)',xp:3850,streak:31,bestStreak:45,level:4,ns:{1:'done',2:'done',3:'done',5:'done',6:'done',7:'done',9:'active'},solved:{1:{score:96,time:320},2:{score:91,time:410},5:{score:87,time:780},7:{score:82,time:650},8:{score:76,time:920}},ea:['first_done','three_done','streak7','level_up','srs_review','first_prob','ten_probs','vsosh_ready'],createdAt:'2025-02-03T00:00:00Z'},
+];
+
+let currentUser=null, viewingUser=null, isOwnProfile=false;
+
+function load(){
+  try{currentUser=JSON.parse(localStorage.getItem(LS_AUTH)||'null')}catch(e){}
+  // Update nav
+  if(currentUser?.loggedIn){
+    const navAva=document.getElementById('nav-ava');navAva.style.display='flex';navAva.textContent=(currentUser.fname||'A').charAt(0).toUpperCase();navAva.style.background=currentUser.avatarGradient||'linear-gradient(135deg,#52D49C,#C8FF47)';
+  } else {
+    const cta=document.getElementById('nav-cta');if(cta)cta.style.display='block';
+  }
+  const params=new URLSearchParams(location.search);
+  const username=params.get('u'); const userId=params.get('id');
+
+  // Own profile
+  if(!username && !userId) {
+    if(currentUser?.loggedIn) loadOwnProfile();
+    else showNotFound('Whose profile?','Share a profile URL like <code>?u=username</code>');
+    return;
+  }
+  if(username==='me' || (currentUser && (currentUser.username===username||currentUser.id===userId))) {
+    loadOwnProfile(); return;
+  }
+
+  // Try to load from Supabase first, then demo fallback
+  loadRemoteProfile(username, userId);
+}
+
+async function loadRemoteProfile(username, userId) {
+  // First try ELLive for cleaner API
+  if (window.ELLive) {
+    try {
+      const p = await ELLive.fetchPublicProfile(username || userId);
+      if (p) {
+        renderProfile({
+          id: p.id,
+          fname: p.fname || 'Student',
+          lname: p.lname || '',
+          username: p.username || '',
+          school: p.school || '',
+          city: p.city || '',
+          country: p.country || '',
+          bio: p.bio || '',
+          avatarGradient: p.avatar_gradient || 'linear-gradient(135deg,#52D49C,#C8FF47)',
+          avatarUrl: p.avatar_url || null,
+          xp: p.xp || 0,
+          streak: p.streak || 0,
+          bestStreak: p.best_streak || p.streak || 0,
+          level: p.level || 1,
+          role: p.role || 'student',
+          oly: p.oly || 'vsosh',
+          oly_results: p.oly_results || '',
+          telegram: p.telegram || '',
+          github: p.github || '',
+          vk: p.vk || '',
+          website: p.website || '',
+          grade: p.grade || '',
+          createdAt: p.created_at || '',
+          ns: {}, solved: {}, ea: [],
+        });
+        return;
+      }
+    } catch(e) {}
+  }
+  // fallback to original:
+  return _loadRemoteProfileOld(username, userId);
+}
+async function _loadRemoteProfileOld(username, userId) {
+  // Show skeleton
+  document.getElementById('profile-loading').style.display='flex';
+
+  try {
+    const SUPABASE_URL='https://iplgyolprjffsmzlygpk.supabase.co';
+    const KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlwbGd5b2xwcmpmZnNtemx5Z3BrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQwNzY5NDMsImV4cCI6MjA4OTY1Mjk0M30.8k4tzbfi-avSJILiDHU3Gu7XYNtD1PB_B56reEThEnM';
+    const HDR={'apikey':KEY,'Authorization':'Bearer '+KEY};
+
+    let q = username
+      ? `username=eq.${encodeURIComponent(username)}`
+      : `id=eq.${userId}`;
+    const r=await fetch(`${SUPABASE_URL}/rest/v1/profiles?${q}&select=*`,{headers:HDR});
+    if(r.ok){
+      const rows=await r.json();
+      if(rows&&rows[0]){
+        const p=rows[0];
+        // Enrich with attempt stats
+        const attR=await fetch(`${SUPABASE_URL}/rest/v1/problem_attempts?user_id=eq.${p.id}&select=problem_id,score`,{headers:HDR});
+        const attempts=attR.ok?await attR.json():[];
+        const solved={};
+        attempts.forEach(a=>{solved[a.problem_id]={score:a.score}});
+        // Map to profile shape
+        renderProfile({
+          id:p.id, fname:p.fname||'', lname:p.lname||'',
+          username:p.username||'', school:p.school||'', city:p.city||'',
+          country:p.country||'int', role:p.role||'student', oly:p.oly||'vsosh',
+          bio:p.bio||p.about||'', avatarGradient:p.avatar_gradient||'linear-gradient(135deg,#52D49C,#C8FF47)',
+          xp:p.xp||0, streak:p.streak||0, bestStreak:p.best_streak||p.streak||0, level:p.level||1,
+          ns:{}, solved, ea:[], createdAt:p.created_at,
+          telegram:p.telegram||p.social_telegram||'',
+          github:p.github||p.social_github||'',
+          vk:p.vk||'', website:p.website||'',
+          grade:p.grade||'', oly_results:p.oly_results||'',
+          avatarUrl:p.avatar_url||null
+        });
+        document.getElementById('profile-loading').style.display='none';
+        return;
+      }
+    }
+  } catch(e){}
+
+  // Fallback to demo profiles
+  const demo=DEMO_PROFILES.find(p=>p.username===username||p.id===userId);
+  document.getElementById('profile-loading').style.display='none';
+  if(demo) renderProfile(demo);
+  else showNotFound('Profile not found','This user may not exist or their profile is private.');
+}
+
+function loadOwnProfile(){
+  if(!currentUser?.loggedIn){window.location.href='explorelimits-auth.html';return}
+  isOwnProfile=true;
+  let mapData={},probData={};
+  try{mapData=JSON.parse(localStorage.getItem(LS_MAP)||'{}')}catch(e){}
+  try{probData=JSON.parse(localStorage.getItem(LS_PROBS)||'{}')}catch(e){}
+  const profile={
+    ...currentUser,
+    ns:mapData.ns||{},
+    solved:probData.solved||{},
+    ea:[...(mapData.ea||[]),...(probData.ea||[])],
+  };
+  renderProfile(profile);
+}
+
+function renderProfile(p){
+  viewingUser=p;
+  isOwnProfile=currentUser?.loggedIn&&(currentUser.email===p.email||currentUser.id===p.id||currentUser.username===p.username);
+  document.getElementById('loading-state').style.display='none';
+  // Meta tags
+  const fullName=[p.fname,p.lname].filter(Boolean).join(' ')||'Student';
+  document.getElementById('page-title').textContent=`${fullName} — ExploreLimits`;
+  document.getElementById('page-desc').setAttribute('content',`${fullName} on ExploreLimits. ${p.school?p.school+'. ':''}Chemistry olympiad student.`);
+  // Mesh color
+  document.getElementById('mesh').style.setProperty('--user-color',hexToRgba(p.avatarGradient?.match(/#[0-9A-Fa-f]{6}/)?.[0]||'#C8FF47',0.03));
+  const lvlIdx=getLvl(p.xp||0);const lvl=LEVELS[lvlIdx];const nxt=LEVELS[lvlIdx+1];
+  const ns=p.ns||{};const solved=p.solved||{};const ea=new Set(p.ea||[]);
+  const doneTopics=Object.values(ns).filter(v=>v==='done').length;
+  const solvedCt=Object.keys(solved).length;
+  const avgAcc=solvedCt?Math.round(Object.values(solved).reduce((a,v)=>a+(v.score||0),0)/solvedCt):0;
+  const role=p.role||'student';
+  const letter=(p.fname||'A').charAt(0).toUpperCase();
+  // XP progress
+  let xpPct=100;if(nxt){const range=nxt.xp-lvl.xp;xpPct=Math.min(100,Math.round(((p.xp||0)-lvl.xp)/range*100))}
+  document.getElementById('page-content').innerHTML=buildHTML(p,fullName,letter,lvlIdx,lvl,nxt,xpPct,ns,solved,solvedCt,avgAcc,doneTopics,ea,role);
+  // Animate bars
+  // Load contributor stats if applicable
+  if((p.role==='contributor'||p.role==='moderator'||p.role==='admin')&&p.id){
+    const SB='https://iplgyolprjffsmzlygpk.supabase.co';
+    const K='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlwbGd5b2xwcmpmZnNtemx5Z3BrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQwNzY5NDMsImV4cCI6MjA4OTY1Mjk0M30.8k4tzbfi-avSJILiDHU3Gu7XYNtD1PB_B56reEThEnM';
+    Promise.all([
+      fetch(`${SB}/rest/v1/problems?submitted_by=eq.${p.id}&select=id,status`,{headers:{'apikey':K,'Authorization':'Bearer '+K}}).then(r=>r.json()).catch(()=>[]),
+    ]).then(([probs])=>{
+      const written=probs.length;
+      const published=probs.filter(x=>x.status==='published').length;
+      const n1=document.getElementById('cp-n-written');if(n1)n1.textContent=written;
+      const n2=document.getElementById('cp-n-published');if(n2)n2.textContent=published;
+    });
+  }
+  setTimeout(()=>{
+    const xpBar=document.getElementById('xp-bar-fill');if(xpBar)xpBar.style.width=xpPct+'%';
+    document.querySelectorAll('.tl-fill').forEach(el=>{el.style.transition='width 1s var(--e)';el.style.width=el.dataset.p+'%'});
+    document.querySelectorAll('.or-ring-fill').forEach(el=>{const R=29,C=2*Math.PI*R;const rd=C-(parseFloat(el.dataset.pct)/100*C);el.style.strokeDashoffset=rd});
+  },120);
+}
+
+function buildHTML(p,fullName,letter,lvlIdx,lvl,nxt,xpPct,ns,solved,solvedCt,avgAcc,doneTopics,ea,role){
+  const joined=p.createdAt?new Date(p.createdAt).toLocaleDateString('en',{month:'long',year:'numeric'}):'—';
+  // Badges
+  const badges=[];
+  if(p.role&&p.role!=='student'){
+    const roleColors={contributor:'var(--violet)',moderator:'var(--sky)',teacher:'var(--gold)',admin:'var(--rose)'};
+    const roleIcons={contributor:'✍️ Contributor',moderator:'🛡 Moderator',teacher:'🎓 Teacher',admin:'⚡ Admin'};
+    if(roleIcons[p.role])badges.push(`<span class="pc-badge" style="color:${roleColors[p.role]||'var(--violet)'};background:${roleColors[p.role]||'var(--violet)'}14;border-color:${roleColors[p.role]||'var(--violet)'}30">${roleIcons[p.role]}</span>`);
+  }
+  if(p.grade)badges.push(`<span class="pc-badge" style="color:var(--gold);background:rgba(242,196,64,.08);border-color:rgba(242,196,64,.18)">Grade ${p.grade}</span>`);
+  if(p.oly)badges.push(`<span class="pc-badge" style="color:${OLY_COLORS[p.oly]||'var(--lime)'};background:${OLY_COLORS[p.oly]||'#C8FF47'}14;border-color:${OLY_COLORS[p.oly]||'#C8FF47'}30">${{vsosh:'VsOSh path',mendeleev:'Mendeleev path',icho:'IChO path',explore:'Exploring'}[p.oly]||p.oly}</span>`);
+  if(p.school)badges.push(`<span class="pc-badge" style="color:var(--sky);background:rgba(94,180,244,.08);border-color:rgba(94,180,244,.2)">${p.school}</span>`);
+  if(p.city)badges.push(`<span class="pc-badge" style="color:var(--t2);background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.08)">📍 ${p.city}</span>`);
+  badges.push(`<span class="pc-badge" style="color:var(--t3);background:rgba(255,255,255,.03);border-color:rgba(255,255,255,.07)">Since ${joined}</span>`);
+  // Readiness rings
+  const ringsHTML=['vsosh','mendeleev','icho'].map(k=>{
+    const req=OLY_REQ[k]||[];const done=req.filter(id=>(ns[id]||'locked')==='done').length;const pct=Math.round(done/req.length*100);
+    const R=29,C=2*Math.PI*R,startDash=C;
+    return `<div class="or-item">
+      <div class="or-ring-wrap"><svg viewBox="0 0 72 72"><circle class="or-ring-bg" cx="36" cy="36" r="${R}"/><circle class="or-ring-fill" cx="36" cy="36" r="${R}" stroke="${OLY_COLORS[k]}" stroke-dasharray="${C}" stroke-dashoffset="${C}" data-pct="${pct}" transform="rotate(-90 36 36)"/></svg>
+      <div class="or-inner"><div class="or-pct" style="color:${OLY_COLORS[k]}">${pct}%</div><div class="or-n">${done}/${req.length}</div></div></div>
+      <div class="or-label">${OLY_LABELS[k]}</div>
+    </div>`;
+  }).join('');
+  // Topics
+  const topicsHTML=TOPICS.slice(0,10).map(t=>{const st=ns[t.id]||'locked';const pct=st==='done'?100:st==='active'?50:0;const ico=st==='done'?'✓':st==='active'?'→':'○';const icoC=st==='done'?'var(--sage)':st==='active'?t.c:'var(--t3)';return `<div class="tl-item"><div class="tl-dot" style="background:${t.c}"></div><div class="tl-name">${t.t}</div><div class="tl-bar"><div class="tl-fill" style="width:0%;background:${t.c}" data-p="${pct}"></div></div><div class="tl-pct">${pct?pct+'%':'—'}</div><div class="tl-ico" style="color:${icoC}">${ico}</div></div>`;}).join('');
+  // Recent solved
+  const recentSolved=Object.entries(solved).sort((a,b)=>new Date(b[1].date||0)-new Date(a[1].date||0)).slice(0,5);
+  const solvedHTML=recentSolved.length?recentSolved.map(([id,d])=>{const s=d.score||0;const c=s>=80?'var(--sage)':s>=60?'var(--gold)':'var(--rose)';const bg=s>=80?'rgba(82,212,156,.1)':s>=60?'rgba(242,196,64,.1)':'rgba(238,104,104,.1)';return `<div class="rp-item"><div class="rp-status" style="background:${bg};color:${c}">✓</div><div class="rp-title">${PROB_TITLES[parseInt(id)]||'Problem #'+id}</div><div class="rp-score" style="color:${c}">${s}%</div></div>`}).join(''):'<div style="font-family:var(--fb);font-size:13px;color:var(--t3);font-style:italic;padding:12px 0;text-align:center">No problems solved yet.</div>';
+  // Achievements
+  const achHTML=ACHIEVEMENTS.map(a=>{const earned=ea.has(a.id);return `<div class="ach${earned?' earned':''}"><div class="ach-ico ${earned?'earned':'locked'}" title="${a.n}${earned?' ✓':''}">${a.ico}</div><div class="ach-lbl">${a.n}</div></div>`}).join('');
+  // Contributor section
+  const contribHTML=role==='contributor'||role==='admin'?`
+    <div class="contrib-panel">
+      <div class="cp-hd">${ROLE_ICONS[role]||'✍️'} Contributor stats</div>
+      <div class="cp-stats" id="cp-stats-live">
+        <div class="cp-s"><div class="cp-n" id="cp-n-written">—</div><div class="cp-l">Submitted</div></div>
+        <div class="cp-s"><div class="cp-n" id="cp-n-published">—</div><div class="cp-l">Published</div></div>
+        <div class="cp-s"><div class="cp-n" id="cp-n-solved">${solvedCt}</div><div class="cp-l">Problems solved</div></div>
+      </div>
+    </div>`:'';
+  // Heatmap mini (16 cols) — real data from solved problems
+  let hmHTML='<div class="hm-mini">';
+  const today=new Date();
+  // Build activity map from solved problems
+  const hmAct={};
+  Object.values(p.solved||{}).forEach(s=>{
+    if(s.date){const k=s.date.split('T')[0];hmAct[k]=(hmAct[k]||0)+1;}
+  });
+  for(let w=15;w>=0;w--){
+    hmHTML+='<div class="hm-mc">';
+    for(let d=6;d>=0;d--){
+      const dt=new Date(today);dt.setDate(dt.getDate()-(w*7+d));
+      const k=dt.toISOString().split('T')[0];
+      const cnt=hmAct[k]||0;
+      const cls=cnt>=3?'hm-3':cnt>=2?'hm-2':cnt>=1?'hm-1':'hm-0';
+      hmHTML+=`<div class="hm-cell ${cls}" title="${k}${cnt?' · '+cnt+' solved':''}"></div>`;
+    }
+    hmHTML+='</div>';
+  }
+  hmHTML+='</div>';
+  // Level milestones
+  const mlHTML=LEVELS.map((lv,i)=>{const cls=i<lvlIdx?'reached':i===lvlIdx?'current':'locked';return `<div style="display:flex;flex-direction:column;align-items:center;gap:3px;flex-shrink:0"><div class="lm-dot ${cls}" title="${lv.n}">${cls==='reached'?'✓':i+1}</div><div class="lm-name">${lv.n}</div></div>`}).join('');
+  return `
+  <!-- Banner -->
+  <div class="profile-banner"><div class="banner-bg" style="background:${p.avatarGradient||'linear-gradient(135deg,#52D49C,#C8FF47)'}"></div><div class="banner-overlay"></div></div>
+  <!-- PROFILE CARD -->
+  <div class="profile-card">
+    <div class="pc-top">
+      <div class="pc-ava-wrap">
+        <div class="pc-ava" style="background:${p.avatarGradient||'linear-gradient(135deg,#52D49C,#C8FF47)'};${p.avatarUrl?'background:none;':''}">${!p.avatarUrl?letter:''}</div>
+        <div class="pc-lvl" style="background:${OLY_COLORS[p.oly||'vsosh']||'var(--lime)'};color:#060509;border-color:rgba(0,0,0,.2)">Lvl ${lvlIdx+1} · ${lvl.n}</div>
+        ${role!=='student'?`<div class="pc-role-badge" style="background:${role==='admin'?'var(--rose)':'var(--violet)'};color:#fff" title="${role}">${ROLE_ICONS[role]||'★'}</div>`:''}
+      </div>
+      <div class="pc-info">
+        <div class="pc-name">${fullName}</div>
+        <div class="pc-username">${p.username?'@'+p.username:'ExploreLimits Student'}</div>
+        ${p.bio?`<div class="pc-bio" style="font-family:var(--fb);font-size:13px;color:var(--t2);line-height:1.7;max-width:360px;margin-bottom:10px">${p.bio}</div>`:''}
+        <div class="pc-social" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:2px">
+          ${p.telegram||p.social_telegram?`<a href="${(p.telegram||p.social_telegram).startsWith('http')?p.telegram:('https://t.me/'+(p.telegram||p.social_telegram).replace('@',''))}" target="_blank" style="display:flex;align-items:center;gap:5px;padding:3px 10px;background:rgba(94,180,244,.1);border:1px solid rgba(94,180,244,.2);border-radius:6px;font-family:var(--fm);font-size:9.5px;color:var(--sky);text-decoration:none">✈️ Telegram</a>`:''}
+          ${p.github||p.social_github?`<a href="https://github.com/${(p.github||p.social_github).replace('github.com/','').replace('@','')}" target="_blank" style="display:flex;align-items:center;gap:5px;padding:3px 10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:6px;font-family:var(--fm);font-size:9.5px;color:var(--t2);text-decoration:none">💻 GitHub</a>`:''}
+          ${p.vk?`<a href="https://vk.com/${p.vk}" target="_blank" style="display:flex;align-items:center;gap:5px;padding:3px 10px;background:rgba(78,143,220,.1);border:1px solid rgba(78,143,220,.2);border-radius:6px;font-family:var(--fm);font-size:9.5px;color:#4E8FDC;text-decoration:none">💬 VK</a>`:''}
+          ${p.website?`<a href="${p.website.startsWith('http')?p.website:'https://'+p.website}" target="_blank" style="display:flex;align-items:center;gap:5px;padding:3px 10px;background:rgba(200,255,71,.07);border:1px solid rgba(200,255,71,.15);border-radius:6px;font-family:var(--fm);font-size:9.5px;color:var(--lime);text-decoration:none">🔗 Website</a>`:''}
+        </div>
+        <div class="pc-badges">${badges.join('')}</div>
+        ${p.oly_results?`<div style="font-family:var(--fm);font-size:9px;color:var(--gold);margin-top:6px;padding:3px 9px;background:rgba(242,196,64,.07);border:1px solid rgba(242,196,64,.15);border-radius:5px;display:inline-block">🏅 ${p.oly_results}</div>`:''}
+      </div>
+      <div class="pc-actions">
+        ${isOwnProfile?`<a class="pa pa-primary" href="explorelimits-profile.html">Edit profile →</a>`:`<a class="pa pa-primary" href="explorelimits-auth.html">Join ExploreLimits →</a>`}
+        <a class="pa pa-ghost" href="explorelimits-leaderboard.html">Rankings</a>
+        <button class="pa pa-ghost" onclick="(function(){const url=window.location.href;navigator.clipboard?navigator.clipboard.writeText(url).then(()=>showToast('🔗','Link copied!',url.slice(0,50)+'…',3000)):showToast('🔗','Link:',url,5000)})()" style="cursor:pointer">🔗 Share</button>
+      </div>
+    </div>
+    <div class="pc-divider"></div>
+    <div class="pc-stats">
+      <div class="pcs"><div class="pcs-n" style="color:var(--lime)">${(p.xp||0).toLocaleString()}</div><div class="pcs-l">Total XP</div></div>
+      <div class="pcs"><div class="pcs-n" style="color:var(--sage)">${solvedCt}</div><div class="pcs-l">Solved</div></div>
+      <div class="pcs"><div class="pcs-n" style="color:var(--gold)">🔥${p.streak||0}</div><div class="pcs-l">Streak</div></div>
+      <div class="pcs"><div class="pcs-n" style="color:var(--violet)">${doneTopics}/18</div><div class="pcs-l">Topics</div></div>
+      <div class="pcs"><div class="pcs-n" style="color:${avgAcc>=80?'var(--sage)':avgAcc>=60?'var(--gold)':'var(--rose)'}">${avgAcc?avgAcc+'%':'—'}</div><div class="pcs-l">Accuracy</div></div>
+    </div>
+  </div>
+  <!-- XP SECTION -->
+  <div class="xp-section">
+    <div class="xp-top">
+      <div style="display:flex;align-items:center;gap:12px"><div class="xp-lvl-num">${lvlIdx+1}</div><div><div class="xp-lvl-name">${lvl.n}</div><div class="xp-lvl-sub">${nxt?`${(nxt.xp-(p.xp||0)).toLocaleString()} XP to ${nxt.n}`:'Maximum level!'}</div></div></div>
+      <div><div class="xp-pts">${(p.xp||0).toLocaleString()}</div><div class="xp-pts-l">total XP</div></div>
+    </div>
+    <div class="xp-bar-track"><div class="xp-bar-fill" id="xp-bar-fill" style="width:0%"></div></div>
+    <div class="xp-bar-labels"><span>${lvl.xp.toLocaleString()} XP</span>${nxt?`<span>${nxt.xp.toLocaleString()} XP</span>`:''}</div>
+    <div class="level-milestones">${mlHTML}</div>
+  </div>
+  ${contribHTML}
+  <!-- TWO COLS -->
+  <div class="two-col">
+    <div class="card" style="animation-delay:.1s">
+      <div class="card-hd"><div class="card-title">Olympiad readiness</div></div>
+      <div class="oly-rings">${ringsHTML}</div>
+    </div>
+    <div class="card" style="animation-delay:.14s">
+      <div class="card-hd"><div class="card-title">Recent problems</div></div>
+      ${solvedHTML}
+    </div>
+  </div>
+  <div class="two-col">
+    <div class="card" style="animation-delay:.18s">
+      <div class="card-hd"><div class="card-title">Knowledge map</div></div>
+      <div class="topic-list">${topicsHTML}</div>
+    </div>
+    <div class="card" style="animation-delay:.22s">
+      <div class="card-hd"><div class="card-title">Achievements <span style="font-family:var(--fm);font-size:9px;color:var(--t3)">${ea.size}/${ACHIEVEMENTS.length}</span></div></div>
+      <div class="ach-grid">${achHTML}</div>
+    </div>
+  </div>
+  <!-- ACTIVITY -->
+  <div class="card" style="animation-delay:.26s;margin-bottom:20px">
+    <div class="card-hd"><div class="card-title">Study activity</div><span style="font-family:var(--fm);font-size:9px;color:var(--t3)">16 weeks</span></div>
+    ${hmHTML}
+  </div>`;
+}
+
+function showNotFound(title, sub){
+  document.getElementById('loading-state').style.display='none';
+  const requestedUser = decodeURIComponent(new URLSearchParams(location.search).get('u') || new URLSearchParams(location.search).get('id') || '');
+  document.getElementById('page-content').innerHTML=`
+    <div class="not-found" style="text-align:center;padding:60px 20px;max-width:400px;margin:0 auto">
+      <div style="font-size:52px;margin-bottom:18px;opacity:.5">👤</div>
+      <div style="font-family:var(--fd,Georgia,serif);font-size:28px;font-weight:700;font-style:italic;color:var(--t1);margin-bottom:8px;font-optical-sizing:auto">${title}</div>
+      <div style="font-family:var(--fb,'Lora',serif);font-size:15px;color:var(--t2);line-height:1.7;margin-bottom:24px">${sub}</div>
+      ${requestedUser ? `<div style="font-family:var(--fm,'DM Mono',monospace);font-size:10px;color:var(--t3);background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:8px;padding:8px 14px;margin-bottom:20px">Looking for: @${requestedUser}</div>` : ''}
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+        <a href="explorelimits-search.html?q=${encodeURIComponent(requestedUser)}" style="padding:10px 20px;background:var(--lime,#C8FF47);color:#060509;border-radius:9px;font-family:var(--fu,'Syne',sans-serif);font-size:13px;font-weight:700;text-decoration:none">Search ExploreLimits</a>
+        <a href="explorelimits-leaderboard.html" style="padding:10px 18px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:9px;font-family:var(--fu,'Syne',sans-serif);font-size:13px;font-weight:600;color:var(--t2);text-decoration:none">Browse rankings</a>
+      </div>
+    </div>`;
+}
+
+function getLvl(xp){let l=0;for(let i=LEVELS.length-1;i>=0;i--){if(xp>=LEVELS[i].xp){l=i;break}}return l}
+function hexToRgba(hex,a){try{const r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);return `rgba(${r},${g},${b},${a})`}catch(e){return `rgba(200,255,71,${a})`}}
+
+/* TOAST */
+function showToast(i,t,m,ms=3000){const tray=document.getElementById('toast-tray');const el=document.createElement('div');el.className='toast';el.innerHTML=`<div class="t-ico">${i}</div><div><div class="t-t">${t}</div><div class="t-m">${m}</div></div>`;tray.appendChild(el);setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),320)},ms)}
+
+/* CURSOR */
+if(!window.matchMedia('(pointer:coarse)').matches){
+const cur=document.getElementById('cur'),curR=document.getElementById('cur-r');let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px'});
+(function t(){rx+=(mx-rx)*.12;ry+=(my-ry)*.12;curR.style.left=rx+'px';curR.style.top=ry+'px';requestAnimationFrame(t)})();
+}
+(function t(){rx+=(mx-rx)*.1;ry+=(my-ry)*.1;curR.style.left=rx+'px';curR.style.top=ry+'px';requestAnimationFrame(t)})();
+
+document.addEventListener('DOMContentLoaded',load);
+</script>
+<script src="explorelimits-db.js"></script>
+<nav class="op-mob-bottom-nav">
+  <a class="op-bn-a" href="explorelimits-dashboard.html"><span class="op-bn-ico">📊</span><span class="op-bn-lb">Home</span></a>
+  <a class="op-bn-a" href="explorelimits-map-v8.html"><span class="op-bn-ico">🗺</span><span class="op-bn-lb">Map</span></a>
+  <a class="op-bn-a" href="explorelimits-problems-v2.html"><span class="op-bn-ico">⚡</span><span class="op-bn-lb">Problems</span></a>
+  <a class="op-bn-a" href="explorelimits-forum.html"><span class="op-bn-ico">💬</span><span class="op-bn-lb">Forum</span></a>
+  <a class="op-bn-a" href="explorelimits-profile.html"><span class="op-bn-ico">👤</span><span class="op-bn-lb">Profile</span></a>
+</nav>
+<script src="explorelimits-nav.js" defer></script>
+</body>
+</html>
